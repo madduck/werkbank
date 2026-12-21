@@ -1,0 +1,132 @@
+// Renders the subset of JSON Schema that Werkbank can show. Anything else is reported as
+// unsupported rather than guessed at, and the step is handed to the CLI instead.
+// The engine validates every submission; this module only shapes the inputs.
+
+export type FieldKind = 'text' | 'textarea' | 'number' | 'date' | 'checkbox' | 'select';
+
+export interface SelectOption {
+  value: string;
+  label: string;
+}
+
+export interface Field {
+  name: string;
+  label: string;
+  description?: string;
+  kind: FieldKind;
+  required: boolean;
+  numeric: boolean;
+  integer?: boolean;
+  minimum?: number;
+  maximum?: number;
+  maxLength?: number;
+  options: SelectOption[];
+}
+
+export type ParsedForm = { ok: true; fields: Field[] } | { ok: false; reason: string };
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const num = (value: unknown): number | undefined => (typeof value === 'number' ? value : undefined);
+
+export function parseForm(schema: Record<string, unknown> | null): ParsedForm {
+  if (schema === null) return { ok: true, fields: [] };
+  if (schema.type !== 'object' || !isRecord(schema.properties)) {
+    return { ok: false, reason: 'This form has a layout Werkbank cannot show yet.' };
+  }
+  const required = new Set(
+    Array.isArray(schema.required) ? schema.required.filter((x): x is string => typeof x === 'string') : []
+  );
+  const fields: Field[] = [];
+  for (const [name, prop] of Object.entries(schema.properties)) {
+    const field = parseField(name, prop, required.has(name));
+    if (!field) {
+      return {
+        ok: false,
+        reason: `The field “${name}” uses a type Werkbank cannot show yet. Submit this step with the CLI: prozesswerk tasks submit.`
+      };
+    }
+    fields.push(field);
+  }
+  return { ok: true, fields };
+}
+
+function parseField(name: string, prop: unknown, required: boolean): Field | null {
+  if (!isRecord(prop) || '$ref' in prop) return null;
+  const base = {
+    name,
+    label: typeof prop.title === 'string' ? prop.title : name,
+    description: typeof prop.description === 'string' ? prop.description : undefined,
+    required,
+    numeric: false,
+    options: [] as SelectOption[]
+  };
+
+  if (prop.type === 'boolean') return { ...base, kind: 'checkbox' };
+
+  if (prop.type === 'integer' || prop.type === 'number') {
+    return {
+      ...base,
+      kind: 'number',
+      numeric: true,
+      integer: prop.type === 'integer',
+      minimum: num(prop.minimum),
+      maximum: num(prop.maximum)
+    };
+  }
+
+  if (prop.type === 'string') {
+    if (Array.isArray(prop.enum) && prop.enum.every((v) => typeof v === 'string')) {
+      const options = (prop.enum as string[]).map((value) => ({ value, label: value }));
+      return { ...base, kind: 'select', options };
+    }
+    if (prop.format === 'date') return { ...base, kind: 'date' };
+    // The engine requires an explicit maxLength on every string (threat T-07).
+    const maxLength = num(prop.maxLength);
+    if (maxLength === undefined) return null;
+    return { ...base, kind: maxLength > 255 ? 'textarea' : 'text', maxLength };
+  }
+
+  return null;
+}
+
+/**
+ * Builds the submitted data. Blank values are left out, because the engine treats an empty
+ * string, null or empty list as unanswered (ADR-0032). A false checkbox is an answer and is kept.
+ */
+export function buildData(fields: Field[], values: Record<string, unknown>): Record<string, unknown> {
+  const data: Record<string, unknown> = {};
+  for (const field of fields) {
+    const raw = values[field.name];
+    if (field.kind === 'checkbox') {
+      data[field.name] = raw === true;
+      continue;
+    }
+    if (raw === undefined || raw === null || raw === '') continue;
+    if (field.numeric) {
+      const n = Number(raw);
+      // Leave unparseable input as sent, so the engine reports a type error for that field.
+      data[field.name] = Number.isFinite(n) ? n : raw;
+    } else {
+      data[field.name] = raw;
+    }
+  }
+  return data;
+}
+
+const ERROR_TEXT: Record<string, string> = {
+  required: 'This field is required.',
+  maxLength: 'This value is too long.',
+  minimum: 'This value is too small.',
+  maximum: 'This value is too large.',
+  enum: 'Choose one of the listed options.',
+  type: 'Enter a valid value.',
+  format: 'Enter a valid value.',
+  unexpected: 'This field is not part of the form.'
+};
+
+/** Maps an engine validator code to text. The engine never sends the submitted value back. */
+export function describeFieldError(code: string): string {
+  return ERROR_TEXT[code] ?? 'This value is not valid.';
+}

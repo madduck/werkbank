@@ -1,0 +1,47 @@
+<script lang="ts">
+  import '../app.css';
+  import { onMount, type Snippet } from 'svelte';
+  import { AuthRequiredError } from '#lib/api/client';
+  import { getMe, logout } from '#lib/api/endpoints';
+  import { redirectToLogin, SIGN_IN_PATH } from '#lib/api/auth';
+  import type { CurrentUser } from '#lib/api/types';
+  import ThemeSwitcher from '#lib/theme/ThemeSwitcher.svelte';
+
+  let { children }: { children: Snippet } = $props();
+  let me = $state<CurrentUser | null>(null);
+
+  onMount(async () => {
+    // The sign-in page is public, and must not call `me` and redirect to itself.
+    if (window.location.pathname === SIGN_IN_PATH) return;
+    try {
+      me = await getMe();
+    } catch (e) {
+      if (e instanceof AuthRequiredError) redirectToLogin();
+    }
+  });
+
+  async function signOut() {
+    try {
+      await logout();
+    } catch {
+      // The cookies may already be gone. Either way the sign-in page is shown next.
+    }
+    window.location.assign(`${SIGN_IN_PATH}?signed_out=1`);
+  }
+</script>
+
+<header class="flex items-center justify-between border-b border-border px-4 py-3">
+  <a href="/" class="font-semibold">Werkbank</a>
+  <div class="flex items-center gap-3">
+    <ThemeSwitcher />
+    {#if me}
+      {#if me.is_admin}<a href="/admin" class="text-sm underline underline-offset-2">Admin</a>{/if}
+      <span class="text-sm text-muted">{me.display_name}</span>
+      <button type="button" onclick={signOut} class="text-sm underline underline-offset-2">Sign out</button>
+    {/if}
+  </div>
+</header>
+
+<main class="mx-auto max-w-3xl p-4">
+  {@render children()}
+</main>

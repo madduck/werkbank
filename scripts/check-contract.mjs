@@ -1,0 +1,82 @@
+// Checks that the operations and fields Werkbank relies on exist in the engine's OpenAPI document.
+// Run after refreshing contract/openapi.json from the engine's /openapi.json.
+import { readFileSync } from 'node:fs';
+
+const spec = JSON.parse(readFileSync(new URL('../contract/openapi.json', import.meta.url), 'utf8'));
+const failures = [];
+
+function need(condition, message) {
+  if (!condition) failures.push(message);
+}
+
+// Operations used by src/lib/api/endpoints.ts and the auth helpers.
+const operations = [
+  ['get', '/api/v1/auth/me'],
+  ['post', '/api/v1/auth/logout'],
+  ['post', '/api/v1/auth/refresh'],
+  ['get', '/api/v1/tasks'],
+  ['get', '/api/v1/tasks/{id}'],
+  ['post', '/api/v1/tasks/{id}/submissions'],
+  ['get', '/api/v1/runs'],
+  ['get', '/api/v1/runs/{id}'],
+  ['get', '/api/v1/runs/{id}/deliverables'],
+  ['get', '/api/v1/users'],
+  ['post', '/api/v1/users'],
+  ['get', '/api/v1/groups'],
+  ['post', '/api/v1/groups'],
+  ['put', '/api/v1/users/{user_id}/local-groups/{group}'],
+  ['delete', '/api/v1/users/{user_id}/local-groups/{group}']
+];
+for (const [method, path] of operations) {
+  need(spec.paths?.[path]?.[method], `missing operation ${method.toUpperCase()} ${path}`);
+}
+
+// Creation endpoints must take an Idempotency-Key header.
+for (const [method, path] of [['post', '/api/v1/users'], ['post', '/api/v1/groups'], ['post', '/api/v1/tasks/{id}/submissions']]) {
+  const header = spec.paths?.[path]?.[method]?.parameters?.some((p) => p.name === 'Idempotency-Key' && p.in === 'header');
+  need(header, `${method.toUpperCase()} ${path} no longer declares Idempotency-Key`);
+}
+
+// Submissions must carry an Idempotency-Key header parameter.
+const submit = spec.paths?.['/api/v1/tasks/{id}/submissions']?.post;
+need(
+  submit?.parameters?.some((p) => p.name === 'Idempotency-Key' && p.in === 'header'),
+  'submissions no longer declare the Idempotency-Key header'
+);
+
+// Fields that src/lib/api/types.ts relies on, and that the spec marks as required.
+const schemas = spec.components?.schemas ?? {};
+const expectRequired = {
+  TaskView: ['id', 'run_id', 'step_name', 'action_label', 'done_label', 'status', 'head_seq', 'form'],
+  RunView: ['id', 'status', 'head_seq', 'active_steps'],
+  TaskPage: ['items', 'next_cursor'],
+  RunPage: ['items', 'next_cursor'],
+  Submission: ['head_seq'],
+  CurrentUser: ['id', 'display_name', 'email', 'groups', 'is_admin'],
+  Deliverables: ['steps'],
+  UserView: ['id', 'display_name', 'is_active'],
+  UserPage: ['items', 'next_cursor'],
+  GroupView: ['id', 'name'],
+  GroupPage: ['items', 'next_cursor'],
+  MembershipResult: ['changed'],
+  LocalCredentials: ['username', 'password']
+};
+for (const [name, fields] of Object.entries(expectRequired)) {
+  const schema = schemas[name];
+  need(schema, `missing schema ${name}`);
+  if (!schema) continue;
+  for (const field of fields) {
+    need(schema.properties?.[field], `${name} has no field ${field}`);
+  }
+}
+
+// Shapes the client depends on.
+need(schemas.RunView?.properties?.active_steps?.items?.type === 'string', 'RunView.active_steps is no longer string[]');
+need(schemas.TaskPage?.properties?.items?.type === 'array', 'TaskPage.items is no longer an array');
+
+if (failures.length) {
+  console.error('Contract check failed:');
+  for (const f of failures) console.error(`  - ${f}`);
+  process.exit(1);
+}
+console.log(`Contract check passed: ${operations.length} operations, ${Object.keys(expectRequired).length} schemas.`);
