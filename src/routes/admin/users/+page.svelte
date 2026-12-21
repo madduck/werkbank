@@ -13,7 +13,7 @@
   } from '#lib/api/endpoints';
   import { attemptFor, type Attempt } from '#lib/api/idempotency';
   import ConfirmDialog, { type Pending } from '#lib/admin/ConfirmDialog.svelte';
-  import Pill from '#lib/admin/Pill.svelte';
+  import PillPicker from '#lib/admin/PillPicker.svelte';
   import type { GroupView, UserView } from '#lib/api/types';
 
   let users = $state<UserView[]>([]);
@@ -26,8 +26,6 @@
   let username = $state('');
   let password = $state('');
   let groupName = $state('');
-  /** The add control in each row. It resets after a choice. */
-  let pick = $state<Record<string, string>>({});
 
   /** Keys for retries of the same request. A changed body gets a new key. */
   let userAttempt: Attempt | null = null;
@@ -170,17 +168,6 @@
     }
   }
 
-  /** The add control is a pill in the same row. Choosing a name adds at once. */
-  async function choose(key: string, add: (value: string) => Promise<boolean>) {
-    const value = pick[key];
-    if (!value) return;
-    pick[key] = '';
-    await add(value);
-  }
-
-  const selectClass =
-    'min-h-11 rounded-full border border-dashed border-border bg-surface px-3 text-sm text-muted disabled:opacity-50';
-
   onMount(load);
 </script>
 
@@ -207,29 +194,19 @@
               <div class="font-mono text-xs text-muted">{u.id}</div>
             </td>
             <td class="py-3 pr-4">
-              <div class="flex flex-wrap items-center gap-2">
-                {#each u.groups as m (`${m.name}:${m.source}`)}
-                  <Pill
-                    label={m.name}
-                    note={m.source === 'oidc' ? 'from sign-in' : undefined}
-                    disabled={busy}
-                    onRemove={m.source === 'local' ? () => confirmRemove(u.id, u.display_name, m.name) : undefined}
-                  />
-                {/each}
-                {#if addableGroups(u).length && u.is_active}
-                  <label class="sr-only" for={`add-group-${u.id}`}>Add {u.display_name} to a group</label>
-                  <select
-                    id={`add-group-${u.id}`}
-                    class={selectClass}
-                    disabled={busy}
-                    bind:value={pick[u.id]}
-                    onchange={() => choose(u.id, (group) => change(u.id, group, true))}
-                  >
-                    <option value="">+ Add group</option>
-                    {#each addableGroups(u) as g (g.id)}<option value={g.name}>{g.name}</option>{/each}
-                  </select>
-                {/if}
-              </div>
+              <PillPicker
+                label={`Groups of ${u.display_name}`}
+                placeholder="Add group"
+                items={u.groups.map((m) => ({
+                  key: `${m.name}:${m.source}`,
+                  label: m.name,
+                  note: m.source === 'oidc' ? 'from sign-in' : undefined,
+                  onRemove: m.source === 'local' ? () => confirmRemove(u.id, u.display_name, m.name) : undefined
+                }))}
+                options={u.is_active ? addableGroups(u).map((g) => ({ key: g.name, label: g.name })) : []}
+                disabled={busy}
+                onAdd={(group) => change(u.id, group, true)}
+              />
             </td>
             <td class="py-3">
               {#if u.is_active}
@@ -284,31 +261,20 @@
               <div class="font-mono text-xs text-muted">{g.id}</div>
             </td>
             <td class="py-3 pr-4">
-              <div class="flex flex-wrap items-center gap-2">
-                {#each g.members as m (`${m.user_id}:${m.source}`)}
-                  <Pill
-                    label={m.display_name}
-                    note={m.source === 'oidc' ? 'from sign-in' : !m.is_active ? 'deactivated' : undefined}
-                    disabled={busy}
-                    onRemove={m.source === 'local'
-                      ? () => confirmRemove(m.user_id, m.display_name, g.name)
-                      : undefined}
-                  />
-                {/each}
-                {#if addableUsers(g).length}
-                  <label class="sr-only" for={`add-user-${g.id}`}>Add a user to {g.name}</label>
-                  <select
-                    id={`add-user-${g.id}`}
-                    class={selectClass}
-                    disabled={busy}
-                    bind:value={pick[g.id]}
-                    onchange={() => choose(g.id, (userId) => change(userId, g.name, true))}
-                  >
-                    <option value="">+ Add user</option>
-                    {#each addableUsers(g) as u (u.id)}<option value={u.id}>{u.display_name}</option>{/each}
-                  </select>
-                {/if}
-              </div>
+              <PillPicker
+                label={`Members of ${g.name}`}
+                placeholder="Add user"
+                items={g.members.map((m) => ({
+                  key: `${m.user_id}:${m.source}`,
+                  label: m.display_name,
+                  note: m.source === 'oidc' ? 'from sign-in' : !m.is_active ? 'deactivated' : undefined,
+                  onRemove:
+                    m.source === 'local' ? () => confirmRemove(m.user_id, m.display_name, g.name) : undefined
+                }))}
+                options={addableUsers(g).map((u) => ({ key: u.id, label: u.display_name }))}
+                disabled={busy}
+                onAdd={(userId) => change(userId, g.name, true)}
+              />
             </td>
             <td class="py-3">
               <button
