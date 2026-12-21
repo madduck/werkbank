@@ -20,10 +20,16 @@
   {#if onRemove}
     <button
       type="button"
-      class="-my-2 -mr-2 min-h-11 min-w-11 rounded-full font-mono text-muted hover:text-fg disabled:opacity-50"
+      class="-my-2 -mr-2 grid min-h-11 min-w-11 place-items-center rounded-full text-muted hover:text-fg disabled:opacity-50"
       aria-label={`Remove ${label}`}
+      title={`Remove ${label}`}
       {disabled}
-      onclick={onRemove}>[x]</button
+      onclick={onRemove}
     >
+      <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </svg>
+    </button>
   {/if}
 </span>
