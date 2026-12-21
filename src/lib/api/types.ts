@@ -37,6 +37,19 @@ export interface TaskPage {
   next_cursor: string | null;
 }
 
+/** A user shown by name only, as the engine shows participants. */
+export interface Person {
+  id: string;
+  display_name: string;
+}
+
+/** An open step and the people it still waits on. */
+export interface ActiveStep {
+  id: string;
+  name: string | null;
+  waiting_on: Person[];
+}
+
 export interface RunView {
   id: string;
   definition_id: string;
@@ -45,7 +58,7 @@ export interface RunView {
   head_seq: number;
   started_at: string;
   completed_at: string | null;
-  active_steps: string[];
+  active_steps: ActiveStep[];
 }
 
 export interface RunPage {
@@ -56,6 +69,40 @@ export interface RunPage {
 export interface Submission {
   head_seq: number;
   data: Record<string, unknown>;
+  /** Set only by an administrator, for a step that allows a proxy (ADR-0083). */
+  reason?: string;
+}
+
+/** An open task in a run, with the person it is assigned to. Oversight only. */
+export interface RunTaskView extends TaskView {
+  actor: Person;
+}
+
+export interface RunTaskList {
+  items: RunTaskView[];
+}
+
+export interface DefinitionView {
+  id: string;
+  name: string;
+  version: number;
+  bundle_hash: string;
+  start_kind: string;
+  start_ref: string | null;
+  /** Participant name to its kind, as declared by the definition. */
+  participants: Record<string, string>;
+  /** JSON Schema 2020-12 for the kickoff data, or null when the run starts without a form. */
+  start_form: Record<string, unknown> | null;
+}
+
+export interface DefinitionPage {
+  items: DefinitionView[];
+  next_cursor: string | null;
+}
+
+export interface StartRun {
+  definition_id: string;
+  kickoff: Record<string, unknown>;
 }
 
 /**
@@ -66,10 +113,20 @@ export interface Deliverables {
   steps: Record<string, Record<string, unknown> | null>;
 }
 
+/** Where a membership came from. Only local memberships can be changed here (ADR-0003). */
+export type MembershipSource = 'local' | 'oidc';
+
+export interface MembershipRef {
+  group_id: string;
+  name: string;
+  source: MembershipSource;
+}
+
 export interface UserView {
   id: string;
   display_name: string;
   is_active: boolean;
+  groups: MembershipRef[];
 }
 
 export interface UserPage {
@@ -77,9 +134,17 @@ export interface UserPage {
   next_cursor: string | null;
 }
 
+export interface MemberRef {
+  user_id: string;
+  display_name: string;
+  is_active: boolean;
+  source: MembershipSource;
+}
+
 export interface GroupView {
   id: string;
   name: string;
+  members: MemberRef[];
 }
 
 export interface GroupPage {

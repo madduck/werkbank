@@ -20,6 +20,10 @@ const operations = [
   ['get', '/api/v1/runs'],
   ['get', '/api/v1/runs/{id}'],
   ['get', '/api/v1/runs/{id}/deliverables'],
+  ['post', '/api/v1/runs'],
+  ['get', '/api/v1/runs/{id}/tasks'],
+  ['get', '/api/v1/definitions'],
+  ['get', '/api/v1/definitions/{id}'],
   ['get', '/api/v1/users'],
   ['post', '/api/v1/users'],
   ['get', '/api/v1/groups'],
@@ -51,12 +55,15 @@ const expectRequired = {
   RunView: ['id', 'status', 'head_seq', 'active_steps'],
   TaskPage: ['items', 'next_cursor'],
   RunPage: ['items', 'next_cursor'],
-  Submission: ['head_seq'],
+  Submission: ['head_seq', 'data', 'reason'],
+  RunTaskList: ['items'],
+  DefinitionView: ['id', 'name', 'version', 'participants', 'start_form'],
+  ActiveStep: ['id', 'name', 'waiting_on'],
   CurrentUser: ['id', 'display_name', 'email', 'groups', 'is_admin'],
   Deliverables: ['steps'],
-  UserView: ['id', 'display_name', 'is_active'],
+  UserView: ['id', 'display_name', 'is_active', 'groups'],
   UserPage: ['items', 'next_cursor'],
-  GroupView: ['id', 'name'],
+  GroupView: ['id', 'name', 'members'],
   GroupPage: ['items', 'next_cursor'],
   MembershipResult: ['changed'],
   LocalCredentials: ['username', 'password']
@@ -71,7 +78,10 @@ for (const [name, fields] of Object.entries(expectRequired)) {
 }
 
 // Shapes the client depends on.
-need(schemas.RunView?.properties?.active_steps?.items?.type === 'string', 'RunView.active_steps is no longer string[]');
+need(
+  schemas.RunView?.properties?.active_steps?.items?.$ref?.endsWith('/ActiveStep'),
+  'RunView.active_steps no longer lists ActiveStep objects'
+);
 need(schemas.TaskPage?.properties?.items?.type === 'array', 'TaskPage.items is no longer an array');
 
 if (failures.length) {
