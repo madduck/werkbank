@@ -29,6 +29,7 @@ const operations = [
   ['delete', '/api/v1/groups/{group}'],
   ['post', '/api/v1/users/{user_id}/deactivate'],
   ['post', '/api/v1/users/{user_id}/reactivate'],
+  ['post', '/api/v1/users/{user_id}/display-name'],
   ['post', '/api/v1/users/{user_id}/password'],
   ['get', '/api/v1/users'],
   ['post', '/api/v1/users'],
@@ -42,7 +43,7 @@ for (const [method, path] of operations) {
 }
 
 // Creation endpoints must take an Idempotency-Key header.
-for (const [method, path] of [['post', '/api/v1/users'], ['post', '/api/v1/groups'], ['post', '/api/v1/tasks/{id}/submissions'], ['post', '/api/v1/users/{user_id}/reactivate']]) {
+for (const [method, path] of [['post', '/api/v1/users'], ['post', '/api/v1/groups'], ['post', '/api/v1/tasks/{id}/submissions'], ['post', '/api/v1/users/{user_id}/reactivate'], ['post', '/api/v1/users/{user_id}/display-name']]) {
   const header = spec.paths?.[path]?.[method]?.parameters?.some((p) => p.name === 'Idempotency-Key' && p.in === 'header');
   need(header, `${method.toUpperCase()} ${path} no longer declares Idempotency-Key`);
 }
