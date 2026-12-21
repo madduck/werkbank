@@ -8,9 +8,11 @@
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run",
-    "check:contract": "node scripts/check-contract.mjs"
+    "check:contract": "node scripts/check-contract.mjs",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@sveltejs/adapter-static": "4.0.1",
     "@sveltejs/kit": "3.5.3",
     "@sveltejs/vite-plugin-svelte": "7.3.3",
