@@ -9,6 +9,7 @@
     deleteGroup,
     listGroups,
     listUsers,
+    reactivateUser,
     setMembership,
     setPassword
   } from '#lib/api/endpoints';
@@ -16,9 +17,9 @@
   import { attemptFor, type Attempt } from '#lib/api/idempotency';
   import ConfirmDialog, { type Pending } from '#lib/admin/ConfirmDialog.svelte';
   import PillPicker from '#lib/admin/PillPicker.svelte';
-  import type { GroupView, UserView } from '#lib/api/types';
+  import type { GroupView, UserEntry, UserView } from '#lib/api/types';
 
-  let users = $state<UserView[]>([]);
+  let users = $state<UserEntry[]>([]);
   let groups = $state<GroupView[]>([]);
   let notice = $state('');
   let error = $state('');
@@ -36,6 +37,7 @@
   let userAttempt: Attempt | null = null;
   let groupAttempt: Attempt | null = null;
   let deactivateAttempt: Attempt | null = null;
+  let reactivateAttempt: Attempt | null = null;
   let passwordAttempt: Attempt | null = null;
 
   /** The engine's problem slug, in words a person can act on. */
@@ -115,6 +117,23 @@
         }
       }
     };
+  }
+
+  async function reactivate(user: UserEntry) {
+    error = '';
+    notice = '';
+    busy = true;
+    reactivateAttempt = attemptFor(reactivateAttempt, user.id);
+    try {
+      await reactivateUser(user.id, reactivateAttempt.key);
+      reactivateAttempt = null;
+      notice = `Reactivated ${user.display_name}.`;
+      await load();
+    } catch (e) {
+      fail(e);
+    } finally {
+      busy = false;
+    }
   }
 
   function openPassword(user: UserView) {
@@ -216,7 +235,7 @@
     <div role="row" class="hidden gap-4 border-b border-border py-2 text-muted sm:flex">
       <span role="columnheader" class="w-48 shrink-0 font-medium">Name</span>
       <span role="columnheader" class="min-w-0 flex-1 font-medium">Groups</span>
-      <span role="columnheader" class="w-28 shrink-0 font-medium">Account</span>
+      <span role="columnheader" class="w-36 shrink-0 font-medium">Account</span>
     </div>
     <div role="rowgroup">
         {#each users as u (u.id)}
@@ -248,7 +267,7 @@
                 </form>
               {/if}
             </div>
-            <div role="cell" class="flex gap-2 sm:w-28 sm:shrink-0">
+            <div role="cell" class="flex flex-wrap items-center gap-2 sm:w-36 sm:shrink-0">
               {#if u.is_active}
                 {#if AUTH_LOCAL}
                   <button
@@ -283,6 +302,20 @@
                 </button>
               {:else}
                 <span class="text-muted">Deactivated</span>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onclick={() => reactivate(u)}
+                  aria-label={`Reactivate ${u.display_name}`}
+                  title={`Reactivate ${u.display_name}`}
+                  class="grid min-h-11 min-w-11 place-items-center rounded-md border border-border disabled:opacity-50"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <polyline points="16 11 18 13 22 9" />
+                  </svg>
+                </button>
               {/if}
             </div>
           </div>

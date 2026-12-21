@@ -129,8 +129,13 @@ export interface UserView {
   groups: MembershipRef[];
 }
 
+/** An account in the admin list. `local_login` is true when it has a local password. */
+export interface UserEntry extends UserView {
+  local_login: boolean;
+}
+
 export interface UserPage {
-  items: UserView[];
+  items: UserEntry[];
   next_cursor: string | null;
 }
 

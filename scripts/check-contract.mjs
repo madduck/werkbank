@@ -28,6 +28,7 @@ const operations = [
   ['get', '/api/v1/definitions/{id}/xml'],
   ['delete', '/api/v1/groups/{group}'],
   ['post', '/api/v1/users/{user_id}/deactivate'],
+  ['post', '/api/v1/users/{user_id}/reactivate'],
   ['post', '/api/v1/users/{user_id}/password'],
   ['get', '/api/v1/users'],
   ['post', '/api/v1/users'],
@@ -41,7 +42,7 @@ for (const [method, path] of operations) {
 }
 
 // Creation endpoints must take an Idempotency-Key header.
-for (const [method, path] of [['post', '/api/v1/users'], ['post', '/api/v1/groups'], ['post', '/api/v1/tasks/{id}/submissions']]) {
+for (const [method, path] of [['post', '/api/v1/users'], ['post', '/api/v1/groups'], ['post', '/api/v1/tasks/{id}/submissions'], ['post', '/api/v1/users/{user_id}/reactivate']]) {
   const header = spec.paths?.[path]?.[method]?.parameters?.some((p) => p.name === 'Idempotency-Key' && p.in === 'header');
   need(header, `${method.toUpperCase()} ${path} no longer declares Idempotency-Key`);
 }
@@ -67,6 +68,7 @@ const expectRequired = {
   CurrentUser: ['id', 'display_name', 'email', 'groups', 'is_admin'],
   Deliverables: ['steps'],
   UserView: ['id', 'display_name', 'is_active', 'groups'],
+  UserEntry: ['id', 'display_name', 'is_active', 'groups', 'local_login'],
   UserPage: ['items', 'next_cursor'],
   GroupView: ['id', 'name', 'members'],
   GroupPage: ['items', 'next_cursor'],
