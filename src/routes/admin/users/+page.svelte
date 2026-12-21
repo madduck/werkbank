@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { ApiError, AuthRequiredError } from '#lib/api/client';
   import { redirectToLogin } from '#lib/api/auth';
   import {
@@ -10,6 +10,7 @@
     listGroups,
     listUsers,
     reactivateUser,
+    setDisplayName,
     setMembership,
     setPassword
   } from '#lib/api/endpoints';
@@ -28,6 +29,13 @@
   /** The local user whose new password is being typed, if any. */
   let passwordFor = $state<UserView | null>(null);
   let newPassword = $state('');
+  /** The local user whose display name is being edited, the name typed so far, and any refusal. */
+  let renaming = $state<UserEntry | null>(null);
+  let newName = $state('');
+  let renameError = $state('');
+  let renameInput = $state<HTMLInputElement>();
+  /** The pencil button that opened the form, so focus returns to it. */
+  let renameTrigger: HTMLElement | null = null;
 
   let username = $state('');
   let password = $state('');
@@ -39,6 +47,7 @@
   let deactivateAttempt: Attempt | null = null;
   let reactivateAttempt: Attempt | null = null;
   let passwordAttempt: Attempt | null = null;
+  let renameAttempt: Attempt | null = null;
 
   /** The engine's problem slug, in words a person can act on. */
   const REASONS: Record<string, string> = {
@@ -47,6 +56,11 @@
     user_has_waiting_tasks: 'This person still has waiting tasks. Finish or reassign them first.',
     last_active_administrator: 'This is the last active administrator.'
   };
+
+  /** Copy for the display-name form on this screen. */
+  const NAME_RULE =
+    'The name must be 1 to 255 characters and cannot contain control or invisible characters.';
+  const NO_LOCAL_LOGIN = 'This account has no local login, so its name comes from the identity provider.';
 
   function fail(e: unknown): void {
     if (e instanceof AuthRequiredError) return redirectToLogin();
@@ -131,6 +145,52 @@
       await load();
     } catch (e) {
       fail(e);
+    } finally {
+      busy = false;
+    }
+  }
+
+  function openRename(user: UserEntry, trigger: HTMLElement) {
+    renaming = user;
+    newName = user.display_name;
+    renameError = '';
+    renameAttempt = null;
+    renameTrigger = trigger;
+    tick().then(() => renameInput?.focus());
+  }
+
+  function closeRename() {
+    const trigger = renameTrigger;
+    renaming = null;
+    newName = '';
+    renameError = '';
+    renameAttempt = null;
+    renameTrigger = null;
+    tick().then(() => trigger?.focus());
+  }
+
+  async function saveName(event: SubmitEvent, user: UserEntry) {
+    event.preventDefault();
+    error = '';
+    notice = '';
+    renameError = '';
+    // Only the empty check trims. The engine trims the stored value and is the authority.
+    if (!newName.trim()) {
+      renameError = NAME_RULE;
+      return;
+    }
+    busy = true;
+    renameAttempt = attemptFor(renameAttempt, JSON.stringify({ user: user.id, display_name: newName }));
+    try {
+      await setDisplayName(user.id, newName, renameAttempt.key);
+      renameAttempt = null;
+      closeRename();
+      notice = 'Changed the display name.';
+      await load();
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 422) renameError = NAME_RULE;
+      else if (e instanceof ApiError && e.status === 404) renameError = NO_LOCAL_LOGIN;
+      else fail(e);
     } finally {
       busy = false;
     }
@@ -241,8 +301,50 @@
         {#each users as u (u.id)}
           <div role="row" class="flex flex-col gap-2 border-b border-border py-3 sm:flex-row sm:items-start sm:gap-4">
             <div role="cell" class="min-w-0 sm:w-48 sm:shrink-0">
-              <div class="break-words font-medium">{u.display_name}</div>
+              <div class="flex items-center gap-2">
+                <div class="min-w-0 break-words font-medium">{u.display_name}</div>
+                {#if u.local_login}
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onclick={(e) => openRename(u, e.currentTarget)}
+                    aria-label={`Rename ${u.display_name}`}
+                    title={`Rename ${u.display_name}`}
+                    class="grid size-11 shrink-0 place-items-center rounded-md border border-border disabled:opacity-50"
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 20h9" />
+                      <path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg>
+                  </button>
+                {/if}
+              </div>
               <div class="font-mono text-xs text-muted" title={u.id}>({u.id.slice(0, 8)})</div>
+              {#if renaming?.id === u.id}
+                <form onsubmit={(e) => saveName(e, u)} class="mt-3 grid gap-2">
+                  <label class="text-sm">Display name for {u.display_name}
+                    <input
+                      bind:this={renameInput}
+                      bind:value={newName}
+                      onkeydown={(e) => {
+                        if (e.key === 'Escape') closeRename();
+                      }}
+                      required
+                      maxlength="255"
+                      autocomplete="off"
+                      disabled={busy}
+                      aria-describedby={renameError ? `name-help-${u.id} name-error-${u.id}` : `name-help-${u.id}`}
+                      class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2"
+                    />
+                  </label>
+                  <p id={`name-help-${u.id}`} class="text-xs text-muted">1 to 255 characters. No control or invisible characters.</p>
+                  {#if renameError}<p id={`name-error-${u.id}`} role="alert" class="text-sm text-danger">{renameError}</p>{/if}
+                  <div class="flex gap-2">
+                    <button disabled={busy} class="min-h-11 rounded-md bg-accent px-3 text-surface disabled:opacity-50">Save name</button>
+                    <button type="button" disabled={busy} onclick={closeRename} class="min-h-11 rounded-md border border-border px-3 disabled:opacity-50">Cancel</button>
+                  </div>
+                </form>
+              {/if}
             </div>
             <div role="cell" class="min-w-0 sm:flex-1">
               <PillPicker

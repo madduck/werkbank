@@ -85,6 +85,14 @@ export const deactivateUser = (userId: string, reason: string, idempotencyKey: s
 export const reactivateUser = (userId: string, idempotencyKey: string) =>
   api.request<void>(`/users/${q(userId)}/reactivate`, { method: 'POST', idempotencyKey });
 
+/** Changes a local account's display name. Holders rename themselves; administrators rename any local account. */
+export const setDisplayName = (userId: string, displayName: string, idempotencyKey: string) =>
+  api.request<void>(`/users/${q(userId)}/display-name`, {
+    method: 'POST',
+    body: { display_name: displayName },
+    idempotencyKey
+  });
+
 /** Sets a local account's password. Administrators need not give the current one. */
 export const setPassword = (userId: string, password: string, idempotencyKey: string) =>
   api.request<void>(`/users/${q(userId)}/password`, {
