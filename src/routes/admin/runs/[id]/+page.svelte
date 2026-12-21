@@ -7,6 +7,8 @@
   import { attemptFor, type Attempt } from '#lib/api/idempotency';
   import FormRenderer from '#lib/forms/FormRenderer.svelte';
   import { buildData, describeFieldError, parseForm, type ParsedForm } from '#lib/forms/schema';
+  import { subscribe } from '#lib/live/socket';
+  import { coalesce, shouldReadRun } from '#lib/live/updates';
   import type { RunTaskView, RunView } from '#lib/api/types';
 
   let run = $state<RunView | null>(null);
@@ -85,7 +87,19 @@
     }
   }
 
-  onMount(load);
+  const reload = coalesce(load);
+
+  onMount(() => {
+    load();
+    // Notices come only for runs you take part in (ADR-0072). For other runs this page does not
+    // update until it is loaded again.
+    return subscribe({
+      onConnect: reload,
+      onNotice: (notice) => {
+        if (shouldReadRun(notice, { runId: page.params.id ?? '', headSeq: run?.head_seq ?? -1 })) reload();
+      }
+    });
+  });
 </script>
 
 {#if loadError}

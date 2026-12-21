@@ -6,6 +6,7 @@
   import { asset } from '$app/paths';
   import { redirectToLogin, SIGN_IN_PATH } from '#lib/api/auth';
   import type { CurrentUser } from '#lib/api/types';
+  import { startUpdates, stopUpdates } from '#lib/live/socket';
   import ThemeSwitcher from '#lib/theme/ThemeSwitcher.svelte';
 
   let { children }: { children: Snippet } = $props();
@@ -16,12 +17,14 @@
     if (window.location.pathname === SIGN_IN_PATH) return;
     try {
       me = await getMe();
+      startUpdates();
     } catch (e) {
       if (e instanceof AuthRequiredError) redirectToLogin();
     }
   });
 
   async function signOut() {
+    stopUpdates();
     try {
       await logout();
     } catch {

@@ -6,6 +6,8 @@
   import { getDeliverables, getMe, getRun } from '#lib/api/endpoints';
   import { toRows, type DeliverableRow } from '#lib/deliverables';
   import { mustClear } from '#lib/session-scope';
+  import { subscribe } from '#lib/live/socket';
+  import { coalesce, shouldReadRun } from '#lib/live/updates';
   import type { RunView } from '#lib/api/types';
 
   let run = $state<RunView | null>(null);
@@ -57,7 +59,17 @@
     }
   }
 
-  onMount(load);
+  const reload = coalesce(load);
+
+  onMount(() => {
+    reload();
+    return subscribe({
+      onConnect: reload,
+      onNotice: (notice) => {
+        if (shouldReadRun(notice, { runId: page.params.id ?? '', headSeq: run?.head_seq ?? -1 })) reload();
+      }
+    });
+  });
 </script>
 
 <h1 class="mb-4 text-xl font-semibold">Run</h1>

@@ -4,18 +4,36 @@
   import { redirectToLogin } from '#lib/api/auth';
   import { listRuns } from '#lib/api/endpoints';
   import type { RunView } from '#lib/api/types';
+  import { subscribe } from '#lib/live/socket';
+  import { coalesce, FALLBACK_POLL_MS } from '#lib/live/updates';
 
   let runs = $state<RunView[]>([]);
   let error = $state('');
 
-  onMount(async () => {
+  async function load() {
     try {
       // The first page of runs you can see, newest activity first. Open runs are those still running.
       runs = (await listRuns()).items.filter((r) => r.status === 'running');
+      error = '';
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
       error = e instanceof ApiError ? e.message : 'Could not load runs.';
     }
+  }
+
+  const reload = coalesce(load);
+
+  onMount(() => {
+    reload();
+    // Notices cover only runs you take part in, and this page lists every open run. Poll slowly for the rest.
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') reload();
+    }, FALLBACK_POLL_MS);
+    const stop = subscribe({ onConnect: reload, onNotice: reload });
+    return () => {
+      clearInterval(timer);
+      stop();
+    };
   });
 </script>
 
