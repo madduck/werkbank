@@ -81,6 +81,14 @@ export const deactivateUser = (userId: string, reason: string, idempotencyKey: s
     idempotencyKey
   });
 
+/** Sets a local account's password. Administrators need not give the current one. */
+export const setPassword = (userId: string, password: string, idempotencyKey: string) =>
+  api.request<void>(`/users/${q(userId)}/password`, {
+    method: 'POST',
+    body: { password },
+    idempotencyKey
+  });
+
 /** The stored bundle of a deployed version, as a ZIP. Administrators only. */
 export const downloadBundle = (definitionId: string) =>
   api.download(`/definitions/${q(definitionId)}/bundle`);

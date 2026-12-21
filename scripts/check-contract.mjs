@@ -28,6 +28,7 @@ const operations = [
   ['get', '/api/v1/definitions/{id}/xml'],
   ['delete', '/api/v1/groups/{group}'],
   ['post', '/api/v1/users/{user_id}/deactivate'],
+  ['post', '/api/v1/users/{user_id}/password'],
   ['get', '/api/v1/users'],
   ['post', '/api/v1/users'],
   ['get', '/api/v1/groups'],

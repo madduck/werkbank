@@ -9,8 +9,10 @@
     deleteGroup,
     listGroups,
     listUsers,
-    setMembership
+    setMembership,
+    setPassword
   } from '#lib/api/endpoints';
+  import { AUTH_LOCAL } from '#lib/config';
   import { attemptFor, type Attempt } from '#lib/api/idempotency';
   import ConfirmDialog, { type Pending } from '#lib/admin/ConfirmDialog.svelte';
   import PillPicker from '#lib/admin/PillPicker.svelte';
@@ -22,6 +24,9 @@
   let error = $state('');
   let busy = $state(false);
   let pending = $state<Pending | null>(null);
+  /** The local user whose new password is being typed, if any. */
+  let passwordFor = $state<UserView | null>(null);
+  let newPassword = $state('');
 
   let username = $state('');
   let password = $state('');
@@ -31,6 +36,7 @@
   let userAttempt: Attempt | null = null;
   let groupAttempt: Attempt | null = null;
   let deactivateAttempt: Attempt | null = null;
+  let passwordAttempt: Attempt | null = null;
 
   /** The engine's problem slug, in words a person can act on. */
   const REASONS: Record<string, string> = {
@@ -109,6 +115,36 @@
         }
       }
     };
+  }
+
+  function openPassword(user: UserView) {
+    passwordFor = user;
+    newPassword = '';
+    passwordAttempt = null;
+  }
+
+  function closePassword() {
+    passwordFor = null;
+    newPassword = '';
+    passwordAttempt = null;
+  }
+
+  async function changePassword(event: SubmitEvent, user: UserView) {
+    event.preventDefault();
+    error = '';
+    notice = '';
+    busy = true;
+    // Same fingerprint scheme as createUser: the password is kept only in memory, never echoed.
+    passwordAttempt = attemptFor(passwordAttempt, JSON.stringify({ user: user.id, password: newPassword }));
+    try {
+      await setPassword(user.id, newPassword, passwordAttempt.key);
+      closePassword();
+      notice = `Changed the password of ${user.display_name}.`;
+    } catch (e) {
+      fail(e);
+    } finally {
+      busy = false;
+    }
   }
 
   function confirmDeleteGroup(group: GroupView) {
@@ -201,9 +237,35 @@
                 disabled={busy}
                 onAdd={(group) => change(u.id, group, true)}
               />
+              {#if passwordFor?.id === u.id}
+                <form onsubmit={(e) => changePassword(e, u)} class="mt-3 grid gap-2 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+                  <label class="text-sm">New password for {u.display_name}
+                    <input type="password" bind:value={newPassword} required minlength="12" maxlength="4096" autocomplete="new-password" disabled={busy} aria-describedby={`password-help-${u.id}`} class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2" />
+                  </label>
+                  <button disabled={busy} class="min-h-11 rounded-md bg-accent px-3 text-surface disabled:opacity-50">Save password</button>
+                  <button type="button" disabled={busy} onclick={closePassword} class="min-h-11 rounded-md border border-border px-3 disabled:opacity-50">Cancel</button>
+                  <p id={`password-help-${u.id}`} class="text-xs text-muted sm:col-span-3">At least 12 characters.</p>
+                </form>
+              {/if}
             </div>
-            <div role="cell" class="sm:w-28 sm:shrink-0">
+            <div role="cell" class="flex gap-2 sm:w-28 sm:shrink-0">
               {#if u.is_active}
+                {#if AUTH_LOCAL}
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onclick={() => openPassword(u)}
+                    aria-label={`Change password of ${u.display_name}`}
+                    title={`Change password of ${u.display_name}`}
+                    class="grid h-8 w-8 place-items-center rounded-md border border-border disabled:opacity-50"
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4" />
+                      <path d="m21 2-9.6 9.6" />
+                      <circle cx="7.5" cy="15.5" r="5.5" />
+                    </svg>
+                  </button>
+                {/if}
                 <button
                   type="button"
                   disabled={busy}

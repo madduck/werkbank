@@ -57,7 +57,7 @@ Every request goes through `src/lib/api/client.ts`. Do not call `fetch` directly
 | `/` | `GET /tasks` (waiting on you), `GET /runs` (runs you take part in) | Built |
 | `/tasks/[id]` | `GET /tasks/{id}`, `POST /tasks/{id}/submissions` | Built |
 | `/login` | `POST /auth/local/login` (local), link to `GET /auth/login` (SSO) | Built. Shows `signed_out` notice after sign-out. |
-| `/admin/users` | `GET /users`, `GET /groups`, `PUT`/`DELETE /users/{id}/local-groups/{group}`, `POST /users`, `POST /groups`, `DELETE /groups/{group}`, `POST /users/{id}/deactivate` | Built, administrators only. Two tables with pills. Removing a local membership, deleting a group and deactivating a user are confirmed first. Provider memberships are read-only. Users are deactivated, never deleted. Not yet run against a live engine. |
+| `/admin/users` | `GET /users`, `GET /groups`, `PUT`/`DELETE /users/{id}/local-groups/{group}`, `POST /users`, `POST /groups`, `DELETE /groups/{group}`, `POST /users/{id}/deactivate`, `POST /users/{id}/password` | Built, administrators only. Two tables with pills. Removing a local membership, deleting a group and deactivating a user are confirmed first. Administrators set a local password from a form under the user's groups, shown only when `PUBLIC_AUTH_LOCAL` is on, for every active user: `UserView` has no local/OIDC flag, so the engine decides. There is no OIDC account link in the contract. Provider memberships are read-only. Users are deactivated, never deleted. Not yet run against a live engine. |
 | `/admin/definitions`, `/admin/definitions/[id]` | `GET /definitions`, `GET /definitions/{id}`, `GET /definitions/{id}/xml`, `GET /definitions/{id}/bundle`, `POST /runs` | Built, administrators only. Shows the BPMN as text and downloads the bundle ZIP. Start forms use the form subset; others point to the CLI. Not yet run against a live engine. |
 | `/admin/runs`, `/admin/runs/[id]` | `GET /runs`, `GET /runs/{id}`, `GET /runs/{id}/tasks`, `POST /tasks/{id}/submissions` with `reason` | Built, administrators only. Recording a step for an assignee is a proxy submission (ADR-0083). The step must declare `pw:proxy`. Not yet run against a live engine. |
 | Guest step links | none | **Not built.** See open question 1. |
@@ -209,7 +209,7 @@ Werkbank status:
 Not built, by design:
 
 - Kickoff forms, deadlines, task filters, reverts, voting, guest invitations and file attachments. The contract doesn't have them yet.
-- Password change and account deactivation. Planned in the engine, absent from the contract.
+- Changing your own password (needs `current_password`) and editing display names. Not in the contract.
 - WebSocket updates. Polling is the update protocol.
 
 Missing capabilities, still open against `main`:
