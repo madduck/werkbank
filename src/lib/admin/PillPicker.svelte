@@ -38,11 +38,25 @@
   let open = $state(false);
   let active = $state(0);
   let input = $state<HTMLInputElement | null>(null);
+  let pills = $state<HTMLElement | null>(null);
+  /** True when some pills do not fit on the line. */
+  let clipped = $state(false);
 
   const matches = $derived(
     options.filter((o) => o.label.toLowerCase().includes(query.trim().toLowerCase()))
   );
   const showList = $derived(open && matches.length > 0);
+
+  $effect(() => {
+    void items;
+    const el = pills;
+    if (!el) return;
+    const measure = () => (clipped = el.scrollWidth > el.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  });
 
   function pick(option: PickOption) {
     // Disabling the input would blur it and close the list, so the guard lives here.
@@ -75,17 +89,24 @@
 </script>
 
 <div class="relative" {onfocusout}>
-  <!-- Clicking the empty part of the box focuses the input. Clicks on a pill's remove button are left alone. -->
+  <!-- One line, always 44px high. Clicks on a pill's remove button are left alone. -->
   <div
     role="presentation"
-    class="flex min-h-11 flex-wrap items-center gap-2 rounded-md border border-border bg-surface px-2 py-1 focus-within:ring-2 focus-within:ring-accent"
+    class="flex h-11 items-center gap-1 rounded-md border border-border bg-surface px-2 focus-within:ring-2 focus-within:ring-accent"
     onclick={(event) => {
-      if (event.target === event.currentTarget) input?.focus();
+      if (!(event.target instanceof Element && event.target.closest('button'))) input?.focus();
     }}
   >
-    {#each items as item (item.key)}
-      <Pill label={item.label} note={item.note} {disabled} onRemove={item.onRemove} />
-    {/each}
+    <div bind:this={pills} class="flex h-full min-w-0 items-center gap-2 overflow-hidden">
+      {#each items as item (item.key)}
+        <span class="flex shrink-0">
+          <Pill label={item.label} note={item.note} {disabled} onRemove={item.onRemove} />
+        </span>
+      {/each}
+    </div>
+    {#if clipped}
+      <span class="shrink-0 px-1 text-muted" aria-hidden="true" title={items.map((i) => i.label).join(', ')}>…</span>
+    {/if}
     {#if options.length}
       <input
         bind:this={input}
@@ -98,7 +119,7 @@
         aria-controls={listId}
         aria-activedescendant={showList ? `${listId}-${active}` : undefined}
         autocomplete="off"
-        class="min-h-11 min-w-[8rem] flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted disabled:opacity-50"
+        class="h-full min-w-[6rem] flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted"
         onfocus={() => (open = true)}
         oninput={() => {
           open = true;
