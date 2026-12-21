@@ -1,0 +1,82 @@
+<script lang="ts">
+  /** A destructive step waiting for confirmation. `run` returns true when it succeeded. */
+  export interface Pending {
+    title: string;
+    message: string;
+    confirmLabel: string;
+    /** When set, the user must type a reason, which `run` receives. */
+    reasonLabel?: string;
+    run: (reason: string) => Promise<boolean>;
+  }
+
+  let { pending = $bindable(null) }: { pending: Pending | null } = $props();
+
+  let dialog = $state<HTMLDialogElement | null>(null);
+  let reason = $state('');
+  let busy = $state(false);
+
+  $effect(() => {
+    if (!dialog) return;
+    if (pending && !dialog.open) {
+      reason = '';
+      dialog.showModal();
+    } else if (!pending && dialog.open) {
+      dialog.close();
+    }
+  });
+
+  async function confirm(event: SubmitEvent) {
+    event.preventDefault();
+    if (!pending) return;
+    busy = true;
+    try {
+      if (await pending.run(reason.trim())) pending = null;
+    } finally {
+      busy = false;
+    }
+  }
+</script>
+
+<dialog
+  bind:this={dialog}
+  onclose={() => (pending = null)}
+  aria-labelledby="confirm-title"
+  class="w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-border bg-surface p-0 text-fg backdrop:bg-black/50"
+>
+  {#if pending}
+    <form onsubmit={confirm} class="space-y-4 p-5">
+      <h2 id="confirm-title" class="text-lg font-semibold">{pending.title}</h2>
+      <p class="text-sm">{pending.message}</p>
+      {#if pending.reasonLabel}
+        <label class="block space-y-1 text-sm">
+          <span class="font-medium">{pending.reasonLabel}</span>
+          <textarea
+            bind:value={reason}
+            required
+            maxlength="1024"
+            rows="3"
+            disabled={busy}
+            class="w-full rounded-md border border-border bg-surface px-3 py-2 text-fg"
+          ></textarea>
+        </label>
+      {/if}
+      <div class="flex justify-end gap-3">
+        <button
+          type="button"
+          disabled={busy}
+          onclick={() => (pending = null)}
+          class="min-h-11 rounded-md border border-border px-4 disabled:opacity-50"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          disabled={busy || (!!pending.reasonLabel && !reason.trim())}
+          class="min-h-11 rounded-md bg-accent px-4 font-medium text-surface disabled:opacity-50"
+        >
+          {busy ? 'Working…' : pending.confirmLabel}
+        </button>
+      </div>
+    </form>
+  {/if}
+</dialog>
