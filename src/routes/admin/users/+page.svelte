@@ -176,27 +176,22 @@
 
 <section class="mb-10" aria-labelledby="users-heading">
   <h2 id="users-heading" class="mb-3 text-lg font-medium">Users</h2>
-  <div class="overflow-x-auto">
-    <table class="w-full min-w-[32rem] text-left text-sm">
-      <caption class="sr-only">Users and their groups</caption>
-      <thead class="border-b border-border text-muted">
-        <tr>
-          <th scope="col" class="py-2 pr-4 font-medium">Name</th>
-          <th scope="col" class="py-2 pr-4 font-medium">Groups</th>
-          <th scope="col" class="py-2 font-medium">Account</th>
-        </tr>
-      </thead>
-      <tbody>
+  <div role="table" aria-label="Users and their groups" class="w-full text-left text-sm">
+    <div role="row" class="hidden gap-4 border-b border-border py-2 text-muted sm:flex">
+      <span role="columnheader" class="w-48 shrink-0 font-medium">Name</span>
+      <span role="columnheader" class="min-w-0 flex-1 font-medium">Groups</span>
+      <span role="columnheader" class="w-28 shrink-0 font-medium">Account</span>
+    </div>
+    <div role="rowgroup">
         {#each users as u (u.id)}
-          <tr class="border-b border-border align-top">
-            <td class="py-3 pr-4">
-              <div class="font-medium">{u.display_name}</div>
-              <div class="font-mono text-xs text-muted">{u.id}</div>
-            </td>
-            <td class="py-3 pr-4">
+          <div role="row" class="flex flex-col gap-2 border-b border-border py-3 sm:flex-row sm:items-start sm:gap-4">
+            <div role="cell" class="min-w-0 sm:w-48 sm:shrink-0">
+              <div class="break-words font-medium">{u.display_name}</div>
+              <div class="font-mono text-xs text-muted" title={u.id}>{u.id.slice(0, 8)}</div>
+            </div>
+            <div role="cell" class="min-w-0 sm:flex-1">
               <PillPicker
                 label={`Groups of ${u.display_name}`}
-                placeholder="Add group"
                 items={u.groups.map((m) => ({
                   key: `${m.name}:${m.source}`,
                   label: m.name,
@@ -207,8 +202,8 @@
                 disabled={busy}
                 onAdd={(group) => change(u.id, group, true)}
               />
-            </td>
-            <td class="py-3">
+            </div>
+            <div role="cell" class="sm:w-28 sm:shrink-0">
               {#if u.is_active}
                 <button
                   type="button"
@@ -228,11 +223,10 @@
               {:else}
                 <span class="text-muted">Deactivated</span>
               {/if}
-            </td>
-          </tr>
+            </div>
+          </div>
         {/each}
-      </tbody>
-    </table>
+    </div>
   </div>
   <form onsubmit={addUser} class="mt-6 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
     <label class="text-sm">Username<input bind:value={username} required autocomplete="off" class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2" /></label>
@@ -243,27 +237,22 @@
 
 <section aria-labelledby="groups-heading">
   <h2 id="groups-heading" class="mb-3 text-lg font-medium">Groups</h2>
-  <div class="overflow-x-auto">
-    <table class="w-full min-w-[32rem] text-left text-sm">
-      <caption class="sr-only">Groups and their members</caption>
-      <thead class="border-b border-border text-muted">
-        <tr>
-          <th scope="col" class="py-2 pr-4 font-medium">Name</th>
-          <th scope="col" class="py-2 pr-4 font-medium">Members</th>
-          <th scope="col" class="py-2 font-medium">Group</th>
-        </tr>
-      </thead>
-      <tbody>
+  <div role="table" aria-label="Groups and their members" class="w-full text-left text-sm">
+    <div role="row" class="hidden gap-4 border-b border-border py-2 text-muted sm:flex">
+      <span role="columnheader" class="w-48 shrink-0 font-medium">Name</span>
+      <span role="columnheader" class="min-w-0 flex-1 font-medium">Members</span>
+      <span role="columnheader" class="w-28 shrink-0 font-medium">Group</span>
+    </div>
+    <div role="rowgroup">
         {#each groups as g (g.id)}
-          <tr class="border-b border-border align-top">
-            <td class="py-3 pr-4">
-              <div class="font-medium">{g.name}</div>
+          <div role="row" class="flex flex-col gap-2 border-b border-border py-3 sm:flex-row sm:items-start sm:gap-4">
+            <div role="cell" class="min-w-0 sm:w-48 sm:shrink-0">
+              <div class="break-words font-medium">{g.name}</div>
               <div class="font-mono text-xs text-muted">{g.id}</div>
-            </td>
-            <td class="py-3 pr-4">
+            </div>
+            <div role="cell" class="min-w-0 sm:flex-1">
               <PillPicker
                 label={`Members of ${g.name}`}
-                placeholder="Add user"
                 items={g.members.map((m) => ({
                   key: `${m.user_id}:${m.source}`,
                   label: m.display_name,
@@ -275,8 +264,8 @@
                 disabled={busy}
                 onAdd={(userId) => change(userId, g.name, true)}
               />
-            </td>
-            <td class="py-3">
+            </div>
+            <div role="cell" class="sm:w-28 sm:shrink-0">
               <button
                 type="button"
                 disabled={busy || g.name === 'Administrators'}
@@ -293,11 +282,10 @@
                   <line x1="14" x2="14" y1="11" y2="17" />
                 </svg>
               </button>
-            </td>
-          </tr>
+            </div>
+          </div>
         {/each}
-      </tbody>
-    </table>
+    </div>
   </div>
   <form onsubmit={addGroup} class="mt-6 flex gap-2">
     <label class="flex-1 text-sm">Group name<input bind:value={groupName} required class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2" /></label>

@@ -14,19 +14,19 @@
   } = $props();
 </script>
 
-<span class="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-3 py-1 text-sm">
+<span class="inline-flex h-6 items-center gap-1 rounded-full border border-border bg-surface pl-2.5 pr-1 text-xs">
   <span>{label}</span>
   {#if note}<span class="text-muted">({note})</span>{/if}
   {#if onRemove}
     <button
       type="button"
-      class="-my-2 -mr-2 grid min-h-11 min-w-11 place-items-center rounded-full text-muted hover:text-fg disabled:opacity-50"
+      class="grid h-full w-5 shrink-0 place-items-center rounded-full text-muted hover:text-fg disabled:opacity-50"
       aria-label={`Remove ${label}`}
       title={`Remove ${label}`}
       {disabled}
       onclick={onRemove}
     >
-      <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg aria-hidden="true" viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M18 6 6 18" />
         <path d="m6 6 12 12" />
       </svg>
