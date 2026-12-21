@@ -81,6 +81,10 @@ export const deactivateUser = (userId: string, reason: string, idempotencyKey: s
     idempotencyKey
   });
 
+/** Sets an ended account active again. Its sessions stay ended, so the person signs in again. */
+export const reactivateUser = (userId: string, idempotencyKey: string) =>
+  api.request<void>(`/users/${q(userId)}/reactivate`, { method: 'POST', idempotencyKey });
+
 /** Sets a local account's password. Administrators need not give the current one. */
 export const setPassword = (userId: string, password: string, idempotencyKey: string) =>
   api.request<void>(`/users/${q(userId)}/password`, {
