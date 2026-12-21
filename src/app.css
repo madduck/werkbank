@@ -8,6 +8,8 @@
   --color-accent: var(--accent);
   --color-border: var(--border);
   --color-danger: var(--danger);
+  /* The diagram canvas is light in every theme, because BPMN lines are dark. Black on white. */
+  --color-paper: #ffffff;
 }
 
 /* Default: dark gray. */

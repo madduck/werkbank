@@ -1,11 +1,12 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import { ApiError, AuthRequiredError } from '#lib/api/client';
   import { redirectToLogin } from '#lib/api/auth';
   import { downloadBundle, getDefinition, getDefinitionXml, startRun } from '#lib/api/endpoints';
   import { attemptFor, type Attempt } from '#lib/api/idempotency';
+  import { diagramFailure } from '#lib/bpmn/errors';
   import FormRenderer from '#lib/forms/FormRenderer.svelte';
   import { buildData, parseForm, type ParsedForm } from '#lib/forms/schema';
   import type { DefinitionView } from '#lib/api/types';
@@ -20,6 +21,35 @@
   let attempt: Attempt | null = null;
   let xml = $state<string | null>(null);
   let fileNotice = $state('');
+  let canvas = $state<HTMLDivElement | null>(null);
+  let diagramReady = $state(false);
+  let diagramError = $state('');
+  let destroyDiagram: (() => void) | null = null;
+  let unmounted = false;
+
+  /** Draws the stored BPMN read-only. A failure shows here and leaves the rest of the page working. */
+  async function showDiagram(el: HTMLDivElement) {
+    diagramError = '';
+    let source: string;
+    try {
+      source = await getDefinitionXml(page.params.id ?? '');
+    } catch (e) {
+      if (e instanceof AuthRequiredError) return redirectToLogin();
+      diagramError = diagramFailure('load', e);
+      return;
+    }
+    try {
+      // Loaded on demand, so the bpmn-js code is not part of the admin list.
+      const { drawDiagram } = await import('#lib/bpmn/viewer');
+      const destroy = await drawDiagram(el, source);
+      // The page may have been left while the diagram was loading.
+      if (unmounted) return destroy();
+      destroyDiagram = destroy;
+      diagramReady = true;
+    } catch (e) {
+      diagramError = diagramFailure('draw', e);
+    }
+  }
 
   function fileFailure(e: unknown): void {
     if (e instanceof AuthRequiredError) return redirectToLogin();
@@ -49,7 +79,7 @@
     }
   }
 
-  onMount(async () => {
+  async function loadDefinition() {
     try {
       const next = await getDefinition(page.params.id ?? '');
       definition = next;
@@ -58,7 +88,19 @@
       if (e instanceof AuthRequiredError) return redirectToLogin();
       loadError =
         e instanceof ApiError && e.status === 404 ? 'This definition was not found.' : 'Could not load this definition.';
+      return;
     }
+    // The canvas exists only once the definition is on screen.
+    await tick();
+    if (canvas) showDiagram(canvas);
+  }
+
+  onMount(() => {
+    loadDefinition();
+    return () => {
+      unmounted = true;
+      destroyDiagram?.();
+    };
   });
 
   async function start(event: SubmitEvent) {
@@ -118,6 +160,21 @@
       {/if}
     </dd>
   </dl>
+
+  <section class="mt-8" aria-labelledby="diagram-heading">
+    <h3 id="diagram-heading" class="mb-3 font-medium">Process diagram</h3>
+    <p class="mb-3 text-sm text-muted">Read only. The BPMN text is under Stored files.</p>
+    <div
+      bind:this={canvas}
+      class:hidden={diagramError !== ''}
+      class="h-[28rem] w-full overflow-hidden rounded-md border border-border bg-paper"
+    ></div>
+    {#if diagramError}
+      <p role="alert" class="mt-3 text-sm text-danger">{diagramError}</p>
+    {:else if !diagramReady}
+      <p class="mt-3 text-sm text-muted">Loading diagram…</p>
+    {/if}
+  </section>
 
   <section class="mt-8" aria-labelledby="files-heading">
     <h3 id="files-heading" class="mb-3 font-medium">Stored files</h3>

@@ -27,5 +27,8 @@
   },
   "imports": {
     "#lib/*": "./src/lib/*"
+  },
+  "dependencies": {
+    "bpmn-js": "18.33.1"
   }
 }
