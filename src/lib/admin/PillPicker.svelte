@@ -17,7 +17,6 @@
 
   let {
     label,
-    placeholder,
     items,
     options,
     onAdd,
@@ -25,7 +24,6 @@
   }: {
     /** Accessible name of the input and the list. */
     label: string;
-    placeholder: string;
     items: PickItem[];
     /** Choices not yet picked. The list shows those that match the typed text. */
     options: PickOption[];
@@ -92,7 +90,7 @@
   <!-- One line, always 44px high. Clicks on a pill's remove button are left alone. -->
   <div
     role="presentation"
-    class="flex h-11 items-center gap-1 rounded-md border border-border bg-surface px-2 focus-within:ring-2 focus-within:ring-accent"
+    class="flex h-11 items-center gap-1 rounded-md border border-border bg-fg/5 px-2 focus-within:ring-2 focus-within:ring-accent"
     onclick={(event) => {
       if (!(event.target instanceof Element && event.target.closest('button'))) input?.focus();
     }}
@@ -111,7 +109,6 @@
       <input
         bind:this={input}
         bind:value={query}
-        {placeholder}
         role="combobox"
         aria-label={label}
         aria-autocomplete="list"
@@ -119,7 +116,7 @@
         aria-controls={listId}
         aria-activedescendant={showList ? `${listId}-${active}` : undefined}
         autocomplete="off"
-        class="h-full min-w-[6rem] flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted"
+        class="h-full min-w-[6rem] flex-1 bg-transparent px-1 text-sm outline-none"
         onfocus={() => (open = true)}
         oninput={() => {
           open = true;
