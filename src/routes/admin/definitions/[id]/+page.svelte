@@ -4,7 +4,7 @@
   import { page } from '$app/state';
   import { ApiError, AuthRequiredError } from '#lib/api/client';
   import { redirectToLogin } from '#lib/api/auth';
-  import { getDefinition, startRun } from '#lib/api/endpoints';
+  import { downloadBundle, getDefinition, getDefinitionXml, startRun } from '#lib/api/endpoints';
   import { attemptFor, type Attempt } from '#lib/api/idempotency';
   import FormRenderer from '#lib/forms/FormRenderer.svelte';
   import { buildData, parseForm, type ParsedForm } from '#lib/forms/schema';
@@ -18,6 +18,36 @@
   let loadError = $state('');
   let busy = $state(false);
   let attempt: Attempt | null = null;
+  let xml = $state<string | null>(null);
+  let fileNotice = $state('');
+
+  function fileFailure(e: unknown): void {
+    if (e instanceof AuthRequiredError) return redirectToLogin();
+    fileNotice = e instanceof ApiError ? e.message : 'Could not load the file.';
+  }
+
+  async function showXml() {
+    fileNotice = '';
+    try {
+      xml = await getDefinitionXml(page.params.id ?? '');
+    } catch (e) {
+      fileFailure(e);
+    }
+  }
+
+  async function saveBundle() {
+    fileNotice = '';
+    try {
+      const blob = await downloadBundle(page.params.id ?? '');
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `${definition?.name ?? 'definition'}-v${definition?.version ?? ''}.zip`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    } catch (e) {
+      fileFailure(e);
+    }
+  }
 
   onMount(async () => {
     try {
@@ -88,6 +118,22 @@
       {/if}
     </dd>
   </dl>
+
+  <section class="mt-8" aria-labelledby="files-heading">
+    <h3 id="files-heading" class="mb-3 font-medium">Stored files</h3>
+    <div class="flex flex-wrap gap-3">
+      <button type="button" onclick={saveBundle} class="min-h-11 rounded-md border border-border px-4">
+        Download bundle (.zip)
+      </button>
+      <button type="button" onclick={showXml} class="min-h-11 rounded-md border border-border px-4">
+        Show BPMN
+      </button>
+    </div>
+    {#if fileNotice}<p role="alert" class="mt-3 text-sm text-danger">{fileNotice}</p>{/if}
+    {#if xml !== null}
+      <pre class="mt-4 max-h-[32rem] overflow-auto whitespace-pre-wrap break-words rounded-md border border-border bg-surface p-3 font-mono text-xs">{xml}</pre>
+    {/if}
+  </section>
 
   <section class="mt-8" aria-labelledby="start-heading">
     <h3 id="start-heading" class="mb-3 font-medium">Start a run</h3>
