@@ -41,7 +41,7 @@
   bind:this={dialog}
   onclose={() => (pending = null)}
   aria-labelledby="confirm-title"
-  class="w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-border bg-surface p-0 text-fg backdrop:bg-black/50"
+  class="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-border bg-surface p-0 text-fg backdrop:bg-black/50"
 >
   {#if pending}
     <form onsubmit={confirm} class="space-y-4 p-5">
