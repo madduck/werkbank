@@ -223,7 +223,7 @@
           <div role="row" class="flex flex-col gap-2 border-b border-border py-3 sm:flex-row sm:items-start sm:gap-4">
             <div role="cell" class="min-w-0 sm:w-48 sm:shrink-0">
               <div class="break-words font-medium">{u.display_name}</div>
-              <div class="font-mono text-xs text-muted" title={u.id}>{u.id.slice(0, 8)}</div>
+              <div class="font-mono text-xs text-muted" title={u.id}>({u.id.slice(0, 8)})</div>
             </div>
             <div role="cell" class="min-w-0 sm:flex-1">
               <PillPicker
