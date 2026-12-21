@@ -2,13 +2,17 @@ import { API_ORIGIN } from '#lib/config';
 import { createClient } from './client';
 import type {
   CurrentUser,
+  DefinitionPage,
+  DefinitionView,
   Deliverables,
   GroupPage,
   GroupView,
   LocalCredentials,
   MembershipResult,
   RunPage,
+  RunTaskList,
   RunView,
+  StartRun,
   Submission,
   TaskPage,
   TaskView,
@@ -36,6 +40,18 @@ export const submitTask = (id: string, body: Submission, idempotencyKey: string)
 export const listRuns = () => api.request<RunPage>('/runs?limit=50');
 
 export const getRun = (id: string) => api.request<RunView>(`/runs/${q(id)}`);
+
+/** Open tasks in a run with their assignees. Administrators and auditors only. */
+export const listRunTasks = (runId: string) => api.request<RunTaskList>(`/runs/${q(runId)}/tasks`);
+
+/** Start a run from a deployed version, with optional kickoff data. */
+export const startRun = (body: StartRun, idempotencyKey: string) =>
+  api.request<RunView>('/runs', { method: 'POST', body, idempotencyKey });
+
+/** Every deployed version, newest first. Administrators see all of them. */
+export const listDefinitions = () => api.request<DefinitionPage>('/definitions?limit=50');
+
+export const getDefinition = (id: string) => api.request<DefinitionView>(`/definitions/${q(id)}`);
 
 /** Authorised reference data for the caller. 403 when not visible to them. */
 export const getDeliverables = (runId: string) =>
