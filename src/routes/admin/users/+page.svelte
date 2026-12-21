@@ -195,7 +195,6 @@
                 items={u.groups.map((m) => ({
                   key: `${m.name}:${m.source}`,
                   label: m.name,
-                  note: m.source === 'oidc' ? 'from sign-in' : undefined,
                   onRemove: m.source === 'local' ? () => confirmRemove(u.id, u.display_name, m.name) : undefined
                 }))}
                 options={u.is_active ? addableGroups(u).map((g) => ({ key: g.name, label: g.name })) : []}
@@ -256,7 +255,7 @@
                 items={g.members.map((m) => ({
                   key: `${m.user_id}:${m.source}`,
                   label: m.display_name,
-                  note: m.source === 'oidc' ? 'from sign-in' : !m.is_active ? 'deactivated' : undefined,
+                  note: m.is_active ? undefined : 'deactivated',
                   onRemove:
                     m.source === 'local' ? () => confirmRemove(m.user_id, m.display_name, g.name) : undefined
                 }))}
