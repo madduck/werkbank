@@ -237,9 +237,16 @@
                   type="button"
                   disabled={busy}
                   onclick={() => confirmDeactivate(u)}
-                  class="min-h-11 rounded-md border border-border px-3 disabled:opacity-50"
+                  aria-label={`Deactivate ${u.display_name}`}
+                  title={`Deactivate ${u.display_name}`}
+                  class="grid min-h-11 min-w-11 place-items-center rounded-md border border-border disabled:opacity-50"
                 >
-                  Deactivate {u.display_name}
+                  <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <line x1="17" x2="22" y1="8" y2="13" />
+                    <line x1="22" x2="17" y1="8" y2="13" />
+                  </svg>
                 </button>
               {:else}
                 <span class="text-muted">Deactivated</span>
