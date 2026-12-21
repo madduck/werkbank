@@ -1,0 +1,85 @@
+import { redirectToLogin } from '#lib/api/auth';
+import { AuthRequiredError } from '#lib/api/client';
+import { getMe } from '#lib/api/endpoints';
+import { API_ORIGIN } from '#lib/config';
+import type { RunNotice } from '#lib/api/types';
+import { closeAction, parseNotice, reconnectDelay, socketUrl } from './updates';
+
+/**
+ * The browser side of the update socket: one per tab, shared by every page through `subscribe`.
+ * Notices are not stored, so `onConnect` means: read everything on screen again.
+ * Only runs the caller takes part in produce notices (ADR-0072). Admins need polling for the rest.
+ */
+export interface UpdateListener {
+  onConnect: () => void;
+  onNotice: (notice: RunNotice) => void;
+}
+
+const listeners = new Set<UpdateListener>();
+let socket: WebSocket | null = null;
+let timer: ReturnType<typeof setTimeout> | null = null;
+let attempt = 0;
+let running = false;
+
+export function subscribe(listener: UpdateListener): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/** Opens the tab's socket. Call once after sign-in; further calls do nothing. */
+export function startUpdates(): void {
+  if (running) return;
+  running = true;
+  connect();
+}
+
+/** Closes the socket and stops reconnecting, for sign-out. */
+export function stopUpdates(): void {
+  running = false;
+  if (timer !== null) clearTimeout(timer);
+  timer = null;
+  const ws = socket;
+  socket = null;
+  ws?.close(1000);
+}
+
+function connect(): void {
+  const ws = new WebSocket(socketUrl(API_ORIGIN || window.location.origin));
+  socket = ws;
+  ws.onopen = () => {
+    attempt = 0;
+    for (const listener of listeners) listener.onConnect();
+  };
+  ws.onmessage = (event) => {
+    const notice = parseNotice(event.data);
+    if (notice) for (const listener of listeners) listener.onNotice(notice);
+  };
+  ws.onclose = (event) => {
+    if (socket !== ws) return;
+    socket = null;
+    reconnect(closeAction(event.code) === 'probe');
+  };
+}
+
+function reconnect(probe: boolean): void {
+  const delay = reconnectDelay(attempt);
+  attempt += 1;
+  timer = setTimeout(async () => {
+    timer = null;
+    // A probe uses the normal request path, so an expired access token is refreshed first.
+    if (probe) {
+      try {
+        await getMe();
+      } catch (e) {
+        if (e instanceof AuthRequiredError) {
+          stopUpdates();
+          redirectToLogin();
+          return;
+        }
+      }
+    }
+    if (running) connect();
+  }, delay);
+}

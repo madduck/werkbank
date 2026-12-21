@@ -19,7 +19,8 @@ export default defineConfig({
   ],
   server: {
     proxy: {
-      '/api': { target: engine, changeOrigin: false }
+      // ws: the live-update socket (/api/v1/updates) goes through the proxy too.
+      '/api': { target: engine, changeOrigin: false, ws: true }
     }
   },
   test: {

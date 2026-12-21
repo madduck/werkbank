@@ -66,6 +66,12 @@ export interface RunPage {
   next_cursor: string | null;
 }
 
+/** A run changed. Read it again when `head_seq` is newer than yours (ADR-0072). */
+export interface RunNotice {
+  run_id: string;
+  head_seq: number;
+}
+
 export interface Submission {
   head_seq: number;
   data: Record<string, unknown>;

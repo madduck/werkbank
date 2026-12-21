@@ -2,19 +2,18 @@
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import { AuthRequiredError, ApiError } from '#lib/api/client';
+  import { getMe, listRuns, listTasks } from '#lib/api/endpoints';
   import { redirectToLogin } from '#lib/api/auth';
-  import { listRuns, listTasks } from '#lib/api/endpoints';
   import type { RunView, TaskView } from '#lib/api/types';
-
-  /** Polling is the baseline until the engine's update protocol is agreed (see AGENTS.md). */
-  const POLL_MS = 60_000;
-  let inFlight = false;
+  import { coalesce, FALLBACK_POLL_MS } from '#lib/live/updates';
+  import { subscribe } from '#lib/live/socket';
 
   let tasks = $state<TaskView[]>([]);
   let tasksCursor = $state<string | null>(null);
   let runs = $state<RunView[]>([]);
   let loading = $state(true);
   let error = $state('');
+  let admin = $state(false);
   const done = $derived(page.url.searchParams.get('done'));
 
   function fail(e: unknown) {
@@ -23,8 +22,6 @@
   }
 
   async function load() {
-    if (inFlight) return;
-    inFlight = true;
     loading = true;
     error = '';
     try {
@@ -36,9 +33,11 @@
       fail(e);
     } finally {
       loading = false;
-      inFlight = false;
     }
   }
+
+  /** Any notice may change the task list or the run list, so both are read again. */
+  const reload = coalesce(load);
 
   async function more() {
     if (!tasksCursor) return;
@@ -52,19 +51,22 @@
   }
 
   onMount(() => {
-    load();
-    // Poll only while the tab is visible, and refresh when it becomes visible again.
+    reload();
+    // A failed check only leaves the admin fallback off. The layout handles sign-in.
+    getMe()
+      .then((me) => (admin = me.is_admin))
+      .catch(() => undefined);
+    return subscribe({ onConnect: reload, onNotice: reload });
+  });
+
+  // Notices cover only runs you take part in. Administrators also see every other run in the
+  // list, so they poll slowly for those. Everyone else relies on the socket alone.
+  $effect(() => {
+    if (!admin) return;
     const timer = setInterval(() => {
-      if (document.visibilityState === 'visible') load();
-    }, POLL_MS);
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') load();
-    };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener('visibilitychange', onVisible);
-    };
+      if (document.visibilityState === 'visible') reload();
+    }, FALLBACK_POLL_MS);
+    return () => clearInterval(timer);
   });
 </script>
 
@@ -81,7 +83,7 @@
 <section class="mb-8" aria-labelledby="waiting-heading">
   <div class="mb-2 flex items-baseline justify-between">
     <h2 id="waiting-heading" class="text-lg font-medium">Waiting on you</h2>
-    <button type="button" onclick={load} class="text-sm underline underline-offset-2" disabled={loading}>Refresh</button>
+    <button type="button" onclick={reload} class="text-sm underline underline-offset-2" disabled={loading}>Refresh</button>
   </div>
 
   {#if loading && tasks.length === 0}
