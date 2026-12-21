@@ -42,9 +42,11 @@
   const matches = $derived(
     options.filter((o) => o.label.toLowerCase().includes(query.trim().toLowerCase()))
   );
-  const showList = $derived(open && !disabled && matches.length > 0);
+  const showList = $derived(open && matches.length > 0);
 
   function pick(option: PickOption) {
+    // Disabling the input would blur it and close the list, so the guard lives here.
+    if (disabled) return;
     query = '';
     active = 0;
     onAdd(option.key);
@@ -88,7 +90,6 @@
       <input
         bind:this={input}
         bind:value={query}
-        {disabled}
         {placeholder}
         role="combobox"
         aria-label={label}
