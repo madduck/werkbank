@@ -104,19 +104,35 @@ export function createClient(options: ClientOptions = {}) {
     return recentlyRefreshedSafe(recently);
   }
 
-  async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+  /** Sends a request, refreshing the session once on 401, and returns a successful response. */
+  async function succeed(path: string, opts: RequestOptions): Promise<Response> {
     let res = await send(path, opts);
     if (res.status === 401) {
       if (!(await refresh())) throw new AuthRequiredError();
       res = await send(path, opts);
       if (res.status === 401) throw new AuthRequiredError();
     }
-    if (res.status === 204) return undefined as T;
     if (!res.ok) throw await toApiError(res);
+    return res;
+  }
+
+  async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+    const res = await succeed(path, opts);
+    if (res.status === 204) return undefined as T;
     return (await res.json()) as T;
   }
 
-  return { request };
+  /** A file, such as a bundle ZIP. The caller decides what to do with the bytes. */
+  async function download(path: string): Promise<Blob> {
+    return (await succeed(path, {})).blob();
+  }
+
+  /** Plain text, such as XML. Never render it as HTML. */
+  async function text(path: string): Promise<string> {
+    return (await succeed(path, {})).text();
+  }
+
+  return { request, download, text };
 }
 
 function recentlyRefreshedSafe(check: () => boolean): boolean {

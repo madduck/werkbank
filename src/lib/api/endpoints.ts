@@ -69,6 +69,26 @@ export const listGroups = (cursor?: string | null) =>
 export const createGroup = (name: string, idempotencyKey: string) =>
   api.request<GroupView>('/groups', { method: 'POST', body: { name }, idempotencyKey });
 
+/** Deletes a group no definition names. Refused for Administrators (409 `group_protected`). */
+export const deleteGroup = (name: string) =>
+  api.request<MembershipResult>(`/groups/${q(name)}`, { method: 'DELETE' });
+
+/** Ends an account and its sessions. The reason is kept with the account's history. */
+export const deactivateUser = (userId: string, reason: string, idempotencyKey: string) =>
+  api.request<MembershipResult>(`/users/${q(userId)}/deactivate`, {
+    method: 'POST',
+    body: { reason },
+    idempotencyKey
+  });
+
+/** The stored bundle of a deployed version, as a ZIP. Administrators only. */
+export const downloadBundle = (definitionId: string) =>
+  api.download(`/definitions/${q(definitionId)}/bundle`);
+
+/** The deployed BPMN of a version, as XML text. Administrators only. */
+export const getDefinitionXml = (definitionId: string) =>
+  api.text(`/definitions/${q(definitionId)}/xml`);
+
 /** Adds or removes a local group membership. The engine reports whether anything changed. */
 export const setMembership = (userId: string, group: string, add: boolean) =>
   api.request<MembershipResult>(`/users/${q(userId)}/local-groups/${q(group)}`, {
