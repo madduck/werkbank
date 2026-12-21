@@ -324,12 +324,12 @@
                   disabled={busy}
                   onclick={() => openRename(u)}
                   title="Click to rename"
-                  class="min-h-11 max-w-full break-words rounded-md text-left font-medium underline-offset-4 hover:underline disabled:opacity-50"
+                  class="-my-2.5 block w-fit max-w-full break-words rounded-md py-2.5 text-left font-medium underline-offset-4 hover:underline disabled:opacity-50"
                 >{u.display_name}</button>
               {:else}
-                <div class="min-h-11 break-words font-medium">{u.display_name}</div>
+                <div class="break-words font-medium">{u.display_name}</div>
               {/if}
-              <div class="font-mono text-xs text-muted" title={u.id}>({u.id.slice(0, 8)})</div>
+              <div class="font-mono text-xs text-muted" title={u.id}>{u.id.slice(0, 8)}</div>
             </div>
             <div role="cell" class="min-w-0 sm:flex-1">
               <PillPicker
