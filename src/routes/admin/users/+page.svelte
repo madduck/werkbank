@@ -303,9 +303,6 @@
                   <input
                     bind:this={renameInput}
                     bind:value={newName}
-                    onkeydown={(e) => {
-                      if (e.key === 'Escape') closeRename();
-                    }}
                     required
                     maxlength="255"
                     autocomplete="off"
@@ -476,5 +473,7 @@
     <button class="h-8 self-end rounded-md bg-accent px-3 text-surface">Add group</button>
   </form>
 </section>
+
+<svelte:window onkeydown={(e) => { if (renaming && e.key === 'Escape') closeRename(); }} />
 
 <ConfirmDialog bind:pending />
