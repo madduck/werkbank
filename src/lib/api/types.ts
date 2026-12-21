@@ -1,0 +1,97 @@
+// Wire types for the Prozesswerk API (see docs/api.md and src/prozesswerk/api/schemas.py
+// in the engine repository). Keep them in step with the engine; they are not generated.
+
+/** RFC 9457 problem details. `fields` maps a field name to a validator code. */
+export interface ProblemDetails {
+  type?: string;
+  title?: string;
+  status?: number;
+  detail?: string;
+  fields?: Record<string, string>;
+}
+
+export interface CurrentUser {
+  id: string;
+  display_name: string;
+  email: string | null;
+  groups: string[];
+  is_admin: boolean;
+}
+
+export interface TaskView {
+  id: string;
+  run_id: string;
+  activation_id: string;
+  step_id: string;
+  step_name: string | null;
+  action_label: string | null;
+  done_label: string | null;
+  status: string;
+  head_seq: number;
+  /** JSON Schema 2020-12 object, or null for a task without input. */
+  form: Record<string, unknown> | null;
+}
+
+export interface TaskPage {
+  items: TaskView[];
+  next_cursor: string | null;
+}
+
+export interface RunView {
+  id: string;
+  definition_id: string;
+  starter_id: string;
+  status: string;
+  head_seq: number;
+  started_at: string;
+  completed_at: string | null;
+  active_steps: string[];
+}
+
+export interface RunPage {
+  items: RunView[];
+  next_cursor: string | null;
+}
+
+export interface Submission {
+  head_seq: number;
+  data: Record<string, unknown>;
+}
+
+/**
+ * Authorised reference data for a run. Each key is a step id. A null value means the step has
+ * no record. Treat the values as reference for the reader, never as form prefill.
+ */
+export interface Deliverables {
+  steps: Record<string, Record<string, unknown> | null>;
+}
+
+export interface UserView {
+  id: string;
+  display_name: string;
+  is_active: boolean;
+}
+
+export interface UserPage {
+  items: UserView[];
+  next_cursor: string | null;
+}
+
+export interface GroupView {
+  id: string;
+  name: string;
+}
+
+export interface GroupPage {
+  items: GroupView[];
+  next_cursor: string | null;
+}
+
+export interface MembershipResult {
+  changed: boolean;
+}
+
+export interface LocalCredentials {
+  username: string;
+  password: string;
+}

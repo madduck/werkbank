@@ -1,0 +1,60 @@
+import { API_ORIGIN } from '#lib/config';
+import { createClient } from './client';
+import type {
+  CurrentUser,
+  Deliverables,
+  GroupPage,
+  GroupView,
+  LocalCredentials,
+  MembershipResult,
+  RunPage,
+  RunView,
+  Submission,
+  TaskPage,
+  TaskView,
+  UserPage,
+  UserView
+} from './types';
+
+const api = createClient({ origin: API_ORIGIN });
+const q = encodeURIComponent;
+
+export const getMe = () => api.request<CurrentUser>('/auth/me');
+
+export const logout = () => api.request<void>('/auth/logout', { method: 'POST' });
+
+/** Waiting tasks for the caller, soonest deadline first (engine default). */
+export const listTasks = (cursor?: string | null) =>
+  api.request<TaskPage>(`/tasks?limit=50${cursor ? `&cursor=${q(cursor)}` : ''}`);
+
+export const getTask = (id: string) => api.request<TaskView>(`/tasks/${q(id)}`);
+
+export const submitTask = (id: string, body: Submission, idempotencyKey: string) =>
+  api.request<RunView>(`/tasks/${q(id)}/submissions`, { method: 'POST', body, idempotencyKey });
+
+/** Runs the caller can see: runs they started or act in. */
+export const listRuns = () => api.request<RunPage>('/runs?limit=50');
+
+export const getRun = (id: string) => api.request<RunView>(`/runs/${q(id)}`);
+
+/** Authorised reference data for the caller. 403 when not visible to them. */
+export const getDeliverables = (runId: string) =>
+  api.request<Deliverables>(`/runs/${q(runId)}/deliverables`);
+
+export const listUsers = (cursor?: string | null) =>
+  api.request<UserPage>(`/users?limit=50${cursor ? `&cursor=${q(cursor)}` : ''}`);
+
+export const createUser = (body: LocalCredentials, idempotencyKey: string) =>
+  api.request<UserView>('/users', { method: 'POST', body, idempotencyKey });
+
+export const listGroups = (cursor?: string | null) =>
+  api.request<GroupPage>(`/groups?limit=50${cursor ? `&cursor=${q(cursor)}` : ''}`);
+
+export const createGroup = (name: string, idempotencyKey: string) =>
+  api.request<GroupView>('/groups', { method: 'POST', body: { name }, idempotencyKey });
+
+/** Adds or removes a local group membership. The engine reports whether anything changed. */
+export const setMembership = (userId: string, group: string, add: boolean) =>
+  api.request<MembershipResult>(`/users/${q(userId)}/local-groups/${q(group)}`, {
+    method: add ? 'PUT' : 'DELETE'
+  });
