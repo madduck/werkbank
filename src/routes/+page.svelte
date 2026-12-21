@@ -112,7 +112,7 @@
       {#each runs as r (r.id)}
         <li class="flex items-baseline justify-between gap-4 border-b border-border py-3">
           <a href="/runs/{r.id}" class="font-mono text-sm underline underline-offset-2">{r.id.slice(0, 8)}</a>
-          <span class="text-sm text-muted">{r.status}{r.active_steps.length ? ` · ${r.active_steps.join(', ')}` : ''}</span>
+          <span class="text-sm text-muted">{r.status}{r.active_steps.length ? ` · ${r.active_steps.map((s) => s.name ?? s.id).join(', ')}` : ''}</span>
         </li>
       {/each}
     </ul>

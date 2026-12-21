@@ -72,7 +72,7 @@
     <dt class="text-muted">Started</dt><dd>{run.started_at}</dd>
     {#if run.completed_at}<dt class="text-muted">Completed</dt><dd>{run.completed_at}</dd>{/if}
     <dt class="text-muted">Active steps</dt>
-    <dd>{run.active_steps.length ? run.active_steps.join(', ') : 'None'}</dd>
+    <dd>{run.active_steps.length ? run.active_steps.map((s) => s.name ?? s.id).join(', ') : 'None'}</dd>
   </dl>
 
   <section aria-labelledby="ref-heading">
