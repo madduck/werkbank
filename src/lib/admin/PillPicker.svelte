@@ -87,10 +87,10 @@
 </script>
 
 <div class="relative" {onfocusout}>
-  <!-- One line, always 44px high. Clicks on a pill's remove button are left alone. -->
+  <!-- One line, always 32px high. Clicks on a pill's remove button are left alone. -->
   <div
     role="presentation"
-    class="flex h-11 items-center gap-1 rounded-md border border-border bg-fg/5 px-2 focus-within:ring-2 focus-within:ring-accent"
+    class="flex h-8 items-center gap-1 rounded-md border border-border bg-fg/5 px-2 focus-within:ring-2 focus-within:ring-accent"
     onclick={(event) => {
       if (!(event.target instanceof Element && event.target.closest('button'))) input?.focus();
     }}

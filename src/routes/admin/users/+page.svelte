@@ -210,7 +210,7 @@
                   onclick={() => confirmDeactivate(u)}
                   aria-label={`Deactivate ${u.display_name}`}
                   title={`Deactivate ${u.display_name}`}
-                  class="grid min-h-11 min-w-11 place-items-center rounded-md border border-border disabled:opacity-50"
+                  class="grid h-8 w-8 place-items-center rounded-md border border-border disabled:opacity-50"
                 >
                   <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -230,7 +230,7 @@
   <form onsubmit={addUser} class="mt-6 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
     <label class="text-sm">Username<input bind:value={username} required autocomplete="off" class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2" /></label>
     <label class="text-sm">Password<input type="password" bind:value={password} required autocomplete="new-password" class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2" /></label>
-    <button class="min-h-11 self-end rounded-md bg-accent px-3 text-surface">Add user</button>
+    <button class="h-8 self-end rounded-md bg-accent px-3 text-surface">Add user</button>
   </form>
 </section>
 
@@ -247,7 +247,7 @@
           <div role="row" class="flex flex-col gap-2 border-b border-border py-3 sm:flex-row sm:items-start sm:gap-4">
             <div role="cell" class="min-w-0 sm:w-48 sm:shrink-0">
               <div class="break-words font-medium">{g.name}</div>
-              <div class="font-mono text-xs text-muted">{g.id}</div>
+              <div class="font-mono text-xs text-muted" title={g.id}>{g.id.slice(0, 8)}</div>
             </div>
             <div role="cell" class="min-w-0 sm:flex-1">
               <PillPicker
@@ -271,7 +271,7 @@
                 aria-label={`Delete ${g.name}`}
                 title={g.name === 'Administrators' ? 'The Administrators group cannot be deleted.' : `Delete ${g.name}`}
                 onclick={() => confirmDeleteGroup(g)}
-                class="grid min-h-11 min-w-11 place-items-center rounded-md border border-border disabled:opacity-50"
+                class="grid h-8 w-8 place-items-center rounded-md border border-border disabled:opacity-50"
               >
                 <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M3 6h18" />
@@ -288,7 +288,7 @@
   </div>
   <form onsubmit={addGroup} class="mt-6 flex gap-2">
     <label class="flex-1 text-sm">Group name<input bind:value={groupName} required class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2" /></label>
-    <button class="min-h-11 self-end rounded-md bg-accent px-3 text-surface">Add group</button>
+    <button class="h-8 self-end rounded-md bg-accent px-3 text-surface">Add group</button>
   </form>
 </section>
 
