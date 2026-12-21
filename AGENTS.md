@@ -62,7 +62,7 @@ Every request goes through `src/lib/api/client.ts`. Do not call `fetch` directly
 | `/admin/runs`, `/admin/runs/[id]` | `GET /runs`, `GET /runs/{id}`, `GET /runs/{id}/tasks`, `POST /tasks/{id}/submissions` with `reason` | Built, administrators only. Recording a step for an assignee is a proxy submission (ADR-0083). The step must declare `pw:proxy`. Not yet run against a live engine. |
 | Guest step links | none | **Not built.** See open question 1. |
 | Team-wide awaited runs | none | **Not built.** See open question 2. |
-| Live updates | polling, 60 s, visible tab only | **Baseline.** The engine's WebSocket auth exists but no WebSocket route is registered. Keep polling until the update protocol is agreed. |
+| Live updates | WebSocket `/api/v1/updates` (ADR-0072), one per tab, opened after sign-in and closed on sign-out. Every notice and every connect reads the lists again, and an open run reads again when its `head_seq` is newer. Admin list pages also poll every 60 s, visible tab only, for runs the socket does not cover. | **Built.** Close 1012 reconnects. Close 4401 and 1006 (a refused handshake) check the session first. Reconnects back off to 30 s. The engine accepts a socket only from an `https://` origin, so `npm run dev` over plain http gets no live updates. Not yet run against a live engine. |
 | Voting | none | **Not built.** Ordinary completion comes first. |
 | Authorised input data and deliverable retrieval | none | **Not built.** The engine expects task responses to gain authorised input, and a separate deliverable operation. Do not guess their shape. Ignore unknown fields in responses. |
 
@@ -110,7 +110,7 @@ Each package is independent unless noted. Each must leave `npm run check`, `npm 
 
 **A. Engine contract check.** Read the engine's `docs/api.md` and `api/schemas.py` at the commit Werkbank targets. Confirm each type in `src/lib/api/types.ts`, the 401 refresh behaviour, and whether logout needs `X-Prozesswerk-Session`. Record the commit in this file.
 
-**B. Dashboard.** Pagination for runs (currently the first 50). Empty and error states. A polling interval only after decision 3 below.
+**B. Dashboard.** Pagination for runs (currently the first 50). Empty and error states.
 
 **C. Task page.** Keyboard and screen-reader pass on all three field kinds. A test that a 409 reloads the task and keeps the user's values. A test that the idempotency key is reused on retry.
 
@@ -128,7 +128,7 @@ Each package is independent unless noted. Each must leave `npm run check`, `npm 
 
 1. **Guest step links: blocked by the engine's decisions.** The brief asks for links that carry a token and make Prozesswerk redirect to Werkbank. The engine decided against this: ADR-0019 says links carry no token and a leaked link must give only a login prompt, and ADR-0047 says the engine builds no UI links and emails carry none. A guest flow is a new credential type, so it needs a new ADR, a threat-model entry (`docs/threat-model.md`) and changes to `docs/auth.md`, before any code. Do not build a token-in-URL flow here.
 2. **Team-wide awaited runs.** `GET /runs` shows only runs the caller starts or acts in (US-DIS-01). Nothing lists runs awaited by the team. This needs a story in `docs/user-stories.md` and an endpoint or filter in the engine. Until then the dashboard shows "runs you take part in" and does not claim more.
-3. **Live updates.** WebSocket authentication exists, but no WebSocket route is registered. Polling is the interim option. Decide the interval, and whether to wait for the socket.
+3. **Live updates.** Resolved: the engine's `/api/v1/updates` socket (ADR-0072). Admin list pages keep a 60-second fallback poll for runs the socket does not cover.
 4. **File uploads.** Multipart on submission, or upload-first to get a reference? This affects the engine's submission contract.
 5. **Repository location.** This is a separate repository. ADR-0026 and ADR-0033 describe the Svelte application as part of the product. Decide whether it lives in the engine repo (for example `ui/`) or stays separate.
 6. **Deadlines and escalation.** `TaskView` has no deadline. US-DIS-04 requires one. Ask the engine maintainers when it is exposed.
@@ -178,7 +178,7 @@ Remaining, to check before relying on them:
 - **Guest step completion.** A proposed contract, not an available feature. No Werkbank code until the engine ADR (0065, reserved) is accepted. See the Prozesswerk notes for the problem and decisions. The guest route is not built, and no guest path should be stubbed.
 - **Voting.** Build after ordinary task completion works end to end.
 - **Authorised input and deliverable retrieval.** Expected in the engine. Build after the operations exist in `contract/openapi.json`.
-- **Live updates.** Polling is the baseline. Replace it only once the update protocol is agreed with the engine.
+- **Live updates.** The socket is built. The 60-second fallback poll stays on admin list pages only.
 
 ## 15. Definition of done
 
@@ -204,13 +204,13 @@ Werkbank status:
 - **Tasks.** Built. Vocabulary comes from the definition, forms are optional, and submission returns a `RunView`. On 409 the task page reloads the task and the run. On 422 it reads `fields`. Idempotency keys are per operation.
 - **Run page** (`/runs/[id]`). Built. It shows the run and the deliverables as reference only, never as prefill. A null step means no record. 403 and 503 are shown separately. The data stays in memory and is cleared when the signed-in user changes (`src/lib/session-scope.ts`).
 - **Administration** (`/admin`). Built, admins only: list and create users and groups, add or remove local memberships, reactivate deactivated accounts, and rename local accounts. Passwords are never echoed.
-- **Dashboard.** Polls every 60 seconds while the tab is visible. Run IDs link to the run page.
+- **Dashboard.** Reads again on every live notice. Administrators also poll every 60 seconds while the tab is visible, because the socket covers only runs they take part in. Run IDs link to the run page.
 
 Not built, by design:
 
 - Kickoff forms, deadlines, task filters, reverts, voting, guest invitations and file attachments. The contract doesn't have them yet.
 - Changing your own password (needs `current_password`). The page does not offer it yet.
-- WebSocket updates. Polling is the update protocol.
+- Notices for runs you do not take part in. The engine sends none (ADR-0072), so administrators poll for those.
 
 Missing capabilities, still open against `main`:
 
