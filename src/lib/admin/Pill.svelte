@@ -14,7 +14,7 @@
   } = $props();
 </script>
 
-<span class={`inline-flex h-6 items-center gap-1 rounded-full border pl-2.5 pr-1 text-xs ${onRemove ? 'border-accent bg-accent/15' : 'border-border bg-surface'}`}>
+<span class={`inline-flex h-6 items-center gap-1 rounded-full border pl-2.5 text-xs ${onRemove ? 'border-accent bg-accent/15 pr-1' : 'border-border bg-surface pr-2.5'}`}>
   <span>{label}</span>
   {#if note}<span class="text-muted">({note})</span>{/if}
   {#if onRemove}
