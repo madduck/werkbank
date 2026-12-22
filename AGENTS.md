@@ -408,14 +408,10 @@ not re-checked. `contract/openapi.json` was regenerated from the engine's
 
 ## 17. Browser tests
 
-- Use the real binary `/usr/lib/chromium/chromium` through `CHROMIUM_PATH`. Do
-  not use the `/usr/bin/chromium` wrapper: it sources `/etc/chromium.d`, which
-  does not exist in this sandbox.
-- Run headless. There is no X display. `playwright.config.ts` passes
-  `--no-sandbox` when `CHROMIUM_PATH` is set, because the sandbox helper in
-  `/usr/lib/chromium` is not setuid root. Do not remove that flag without a
-  reason.
-- The live spec uses the dev database and its agent-owned accounts (see the
-  engine's `AGENTS.md`). It reads the password only from the file named in
-  `PROZESSWERK_DEV_PASSWORD_FILE`. Never print that password or put it in a
-  trace.
+The browser test instructions are in the skill
+`.agents/skills/werkbank-browser-tests/SKILL.md`. Read it before you run or
+write a Playwright spec.
+
+- Never print the dev password or put it in a trace.
+- The `--no-sandbox` flag that `playwright.config.ts` sets when `CHROMIUM_PATH`
+  is set is a known exception. The sandbox helper is not setuid root.
