@@ -14,8 +14,9 @@ test('live: jane signs in on the real engine and the update socket stays open', 
   test.skip(!PASSWORD_FILE, 'set PROZESSWERK_DEV_PASSWORD_FILE to run the live spec');
   const password = readFileSync(PASSWORD_FILE ?? '', 'utf8').trim();
 
-  // Werkbank shows no connection state, so the check is on the wire. The socket opens after
-  // sign-in, so listen before signing in: the browser must not report an error or close it.
+  // The header shows the socket state, and the wire check below catches errors and closes. The
+  // socket opens after sign-in, so listen before signing in: the browser must not report an error
+  // or close it.
   const problems: string[] = [];
   const sockets: string[] = [];
   page.on('websocket', (ws) => {
@@ -33,6 +34,7 @@ test('live: jane signs in on the real engine and the update socket stays open', 
 
   await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible();
+  await expect(page.getByText('Live updates: Connected', { exact: true })).toBeVisible();
 
   // A refused handshake fails at once, so 1.5 s without a problem is the signal.
   await new Promise((resolve) => setTimeout(resolve, 1500));
