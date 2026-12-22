@@ -61,6 +61,11 @@ export interface RunView {
   active_steps: ActiveStep[];
 }
 
+/** Body of `POST /runs/{id}/cancel`. Administrators only (ADR-0087). */
+export interface CancelRun {
+  reason: string;
+}
+
 export interface RunPage {
   items: RunView[];
   next_cursor: string | null;
