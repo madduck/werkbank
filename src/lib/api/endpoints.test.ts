@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { archiveRun, cancelRun, listRuns, reactivateUser, setDisplayName } from './endpoints';
+import {
+  archiveRun,
+  cancelRun,
+  listRunTasks,
+  listRuns,
+  listWebhookBindings,
+  reactivateUser,
+  setDisplayName
+} from './endpoints';
 
 /** Records each request the client sends, through the global fetch that the client uses. */
 function stubFetch(status: number, body: string | null = null) {
@@ -81,5 +89,27 @@ describe('setDisplayName', () => {
     expect(headers.get('X-Prozesswerk-Request')).toBe('1');
     expect(headers.get('Idempotency-Key')).toBe('key-2');
     expect(headers.get('Content-Type')).toBe('application/json');
+  });
+});
+
+describe('listRunTasks', () => {
+  it('asks for the first page with no cursor', async () => {
+    const calls = stubFetch(200, '{"items":[],"next_cursor":null}');
+    await listRunTasks('0b1f');
+    expect(calls[0].url).toBe('/api/v1/runs/0b1f/tasks?limit=50');
+  });
+
+  it('sends the cursor back encoded, exactly as the engine gave it', async () => {
+    const calls = stubFetch(200, '{"items":[],"next_cursor":null}');
+    await listRunTasks('0b1f', '4f6a1b2c-0000-4000-8000-000000000001');
+    expect(calls[0].url).toBe('/api/v1/runs/0b1f/tasks?limit=50&cursor=4f6a1b2c-0000-4000-8000-000000000001');
+  });
+});
+
+describe('listWebhookBindings', () => {
+  it('sends a process/name cursor encoded, so the slash survives the query string', async () => {
+    const calls = stubFetch(200, '{"items":[],"next_cursor":null}');
+    await listWebhookBindings('billing/invoice paid');
+    expect(calls[0].url).toBe('/api/v1/webhook-bindings?limit=50&cursor=billing%2Finvoice%20paid');
   });
 });
