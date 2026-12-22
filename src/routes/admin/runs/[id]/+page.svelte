@@ -5,6 +5,7 @@
   import { redirectToLogin } from '#lib/api/auth';
   import { archiveRun, cancelRun, getRun, listRunTasks, submitTask } from '#lib/api/endpoints';
   import { attemptFor, type Attempt } from '#lib/api/idempotency';
+  import { appendPage, hasMore } from '#lib/api/paging';
   import ConfirmDialog, { type Pending } from '#lib/admin/ConfirmDialog.svelte';
   import { checkReason, runAction } from '#lib/admin/run-actions';
   import FormRenderer from '#lib/forms/FormRenderer.svelte';
@@ -15,6 +16,10 @@
 
   let run = $state<RunView | null>(null);
   let tasks = $state<RunTaskView[]>([]);
+  let tasksCursor = $state<string | null>(null);
+  let moreBusy = $state(false);
+  /** Bumped when the first page is replaced, so a Load more that was in flight is dropped. */
+  let listVersion = 0;
   let loadError = $state('');
   let notice = $state('');
 
@@ -33,11 +38,34 @@
   async function load() {
     try {
       const id = page.params.id ?? '';
-      [run, tasks] = await Promise.all([getRun(id), listRunTasks(id).then((r) => r.items)]);
+      const [r, t] = await Promise.all([getRun(id), listRunTasks(id)]);
+      run = r;
+      tasks = t.items;
+      tasksCursor = t.next_cursor;
+      listVersion += 1;
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
       loadError =
         e instanceof ApiError && e.status === 404 ? 'This run was not found, or you cannot see it.' : 'Could not load this run.';
+    }
+  }
+
+  /** Reads the next page of open tasks and shows it below the rows already listed. */
+  async function more() {
+    const id = page.params.id ?? '';
+    const version = listVersion;
+    moreBusy = true;
+    try {
+      const next = await listRunTasks(id, tasksCursor);
+      // A reload replaced the first page while this one loaded, so it no longer follows the list.
+      if (version !== listVersion) return;
+      tasks = appendPage(tasks, next);
+      tasksCursor = next.next_cursor;
+    } catch (e) {
+      if (e instanceof AuthRequiredError) return redirectToLogin();
+      notice = 'Could not load more tasks. Try again.';
+    } finally {
+      moreBusy = false;
     }
   }
 
@@ -260,6 +288,16 @@
           </li>
         {/each}
       </ul>
+      {#if hasMore(tasksCursor)}
+        <button
+          type="button"
+          onclick={more}
+          disabled={moreBusy}
+          class="mt-4 min-h-11 rounded-md border border-border px-4 disabled:opacity-50"
+        >
+          {moreBusy ? 'Loading…' : 'Load more'}
+        </button>
+      {/if}
     {/if}
   </section>
 {/if}
