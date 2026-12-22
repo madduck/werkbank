@@ -405,3 +405,17 @@ still missing. `TaskView` now has `inputs` and `candidates` (ADR-0092). Item 4
 is resolved (`deadline_at`, engine 97c8e40). Item 7 is still open. Item 6 was
 not re-checked. `contract/openapi.json` was regenerated from the engine's
 `main`. The live engine has not been probed since.
+
+## 17. Browser tests
+
+- Use the real binary `/usr/lib/chromium/chromium` through `CHROMIUM_PATH`. Do
+  not use the `/usr/bin/chromium` wrapper: it sources `/etc/chromium.d`, which
+  does not exist in this sandbox.
+- Run headless. There is no X display. `playwright.config.ts` passes
+  `--no-sandbox` when `CHROMIUM_PATH` is set, because the sandbox helper in
+  `/usr/lib/chromium` is not setuid root. Do not remove that flag without a
+  reason.
+- The live spec uses the dev database and its agent-owned accounts (see the
+  engine's `AGENTS.md`). It reads the password only from the file named in
+  `PROZESSWERK_DEV_PASSWORD_FILE`. Never print that password or put it in a
+  trace.
