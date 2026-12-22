@@ -22,6 +22,10 @@ There are two kinds of spec:
 - **The live spec** (`e2e/live-login.e2e.ts`) signs in as `jane` on the real
   engine and checks the update socket. It needs the engine running, as described
   below. Without `PROZESSWERK_DEV_PASSWORD_FILE` it is skipped.
+- **The live run spec** (`e2e/live-run.e2e.ts`) starts a run of the seeded "Team
+  sign-off" process, works through its first step, and checks the task and run
+  pages. It writes to the development database. It cancels and archives its run
+  at the end, and a run left by a crash does not affect the next one.
 
 ## Chromium
 
