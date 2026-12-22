@@ -3,8 +3,10 @@
   import { page } from '$app/state';
   import { ApiError, AuthRequiredError } from '#lib/api/client';
   import { redirectToLogin } from '#lib/api/auth';
-  import { getRun, listRunTasks, submitTask } from '#lib/api/endpoints';
+  import { archiveRun, cancelRun, getRun, listRunTasks, submitTask } from '#lib/api/endpoints';
   import { attemptFor, type Attempt } from '#lib/api/idempotency';
+  import ConfirmDialog, { type Pending } from '#lib/admin/ConfirmDialog.svelte';
+  import { checkReason, runAction } from '#lib/admin/run-actions';
   import FormRenderer from '#lib/forms/FormRenderer.svelte';
   import { buildData, describeFieldError, parseForm, type ParsedForm } from '#lib/forms/schema';
   import { subscribe } from '#lib/live/socket';
@@ -24,6 +26,9 @@
   let errors = $state<Record<string, string>>({});
   let busy = $state(false);
   let attempt: Attempt | null = null;
+  let pending = $state<Pending | null>(null);
+  let cancelAttempt: Attempt | null = null;
+  let archiveAttempt: Attempt | null = null;
 
   async function load() {
     try {
@@ -87,6 +92,72 @@
     }
   }
 
+  /** Opens the confirmation for cancelling the run. The reason is required (ADR-0087). */
+  function confirmCancel() {
+    const current = run;
+    if (!current) return;
+    pending = {
+      title: 'Cancel this run?',
+      message:
+        'The run stops, and its waiting tasks close. Nobody can record a step in it after this. Cancelling cannot be undone.',
+      confirmLabel: 'Cancel run',
+      reasonLabel: 'Reason, kept in the run history',
+      checkReason,
+      run: (reason) => {
+        const attempt = attemptFor(cancelAttempt, JSON.stringify({ run: current.id, reason }));
+        cancelAttempt = attempt;
+        return command(() => cancelRun(current.id, { reason }, attempt.key), 'Run cancelled.');
+      }
+    };
+  }
+
+  /** Opens the confirmation for archiving a cancelled run. Its events are kept (ADR-0087). */
+  function confirmArchive() {
+    const current = run;
+    if (!current) return;
+    pending = {
+      title: 'Archive this run?',
+      message: 'The run leaves the default list. Its events are kept, and it shows under Archived on the runs page.',
+      confirmLabel: 'Archive run',
+      run: () => {
+        const attempt = attemptFor(archiveAttempt, current.id);
+        archiveAttempt = attempt;
+        return command(() => archiveRun(current.id, attempt.key), 'Run archived.');
+      }
+    };
+  }
+
+  /** Sends a cancel or archive command, then reads the run again. The outcome shows as a notice. */
+  async function command(send: () => Promise<RunView>, done: string): Promise<boolean> {
+    notice = '';
+    try {
+      await send();
+      notice = done;
+    } catch (e) {
+      if (e instanceof AuthRequiredError) {
+        redirectToLogin();
+        return true;
+      }
+      notice = failure(e);
+    }
+    await load();
+    return true;
+  }
+
+  function failure(e: unknown): string {
+    if (!(e instanceof ApiError)) return 'Could not change this run. Try again.';
+    if (e.status === 409) {
+      if (e.problem === 'run_not_running') return 'This run is no longer running, so it cannot be cancelled. It has been reloaded.';
+      if (e.problem === 'run_not_cancelled') return 'Only a cancelled run can be archived. This run is not cancelled. It has been reloaded.';
+      if (e.problem === 'run_already_archived') return 'This run is already archived. It has been reloaded.';
+      return 'The run changed, or this request conflicts with an earlier one. It has been reloaded. Check it and try again.';
+    }
+    if (e.status === 403) return 'Only administrators can cancel or archive a run.';
+    if (e.status === 404) return 'This run was not found.';
+    if (e.status === 422) return 'The engine rejected the reason. Check it and try again.';
+    return e.message;
+  }
+
   const reload = coalesce(load);
 
   onMount(() => {
@@ -111,6 +182,16 @@
   <p class="mt-1 text-sm text-muted">{run.status} · revision {run.head_seq} · started {new Date(run.started_at).toLocaleString()}</p>
 
   {#if notice}<p role="status" class="mt-4 text-sm">{notice}</p>{/if}
+
+  {#if runAction(run.status) === 'cancel'}
+    <button type="button" onclick={confirmCancel} class="mt-4 min-h-11 rounded-md border border-border px-4 text-danger">
+      Cancel run
+    </button>
+  {:else if runAction(run.status) === 'archive'}
+    <button type="button" onclick={confirmArchive} class="mt-4 min-h-11 rounded-md border border-border px-4">
+      Archive run
+    </button>
+  {/if}
 
   <section class="mt-6" aria-labelledby="open-heading">
     <h3 id="open-heading" class="mb-2 font-medium">Open tasks</h3>
@@ -182,3 +263,5 @@
     {/if}
   </section>
 {/if}
+
+<ConfirmDialog bind:pending />
