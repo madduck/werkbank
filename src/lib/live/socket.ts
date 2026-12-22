@@ -8,7 +8,7 @@ import { closeAction, parseNotice, reconnectDelay, socketUrl } from './updates';
 /**
  * The browser side of the update socket: one per tab, shared by every page through `subscribe`.
  * Notices are not stored, so `onConnect` means: read everything on screen again.
- * Only runs the caller takes part in produce notices (ADR-0072). Admins need polling for the rest.
+ * The engine sends a notice for each run the caller may see (ADR-0072, ADR-0091), so pages do not poll.
  */
 export interface UpdateListener {
   onConnect: () => void;
