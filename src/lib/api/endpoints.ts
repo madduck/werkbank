@@ -1,6 +1,7 @@
 import { API_ORIGIN } from '#lib/config';
 import { createClient } from './client';
 import type {
+  CancelRun,
   CurrentUser,
   DefinitionPage,
   DefinitionView,
@@ -36,10 +37,22 @@ export const getTask = (id: string) => api.request<TaskView>(`/tasks/${q(id)}`);
 export const submitTask = (id: string, body: Submission, idempotencyKey: string) =>
   api.request<RunView>(`/tasks/${q(id)}/submissions`, { method: 'POST', body, idempotencyKey });
 
-/** Runs the caller can see: runs they started or act in. */
-export const listRuns = () => api.request<RunPage>('/runs?limit=50');
+/**
+ * Runs the caller can see: runs they started or act in. Archived runs only when `archived` is set,
+ * and then only those (ADR-0087).
+ */
+export const listRuns = (archived = false) =>
+  api.request<RunPage>(`/runs?limit=50${archived ? '&archived=true' : ''}`);
 
 export const getRun = (id: string) => api.request<RunView>(`/runs/${q(id)}`);
+
+/** Stops a running run. Refused with 409 `run_not_running` for any other state (ADR-0087). */
+export const cancelRun = (runId: string, body: CancelRun, idempotencyKey: string) =>
+  api.request<RunView>(`/runs/${q(runId)}/cancel`, { method: 'POST', body, idempotencyKey });
+
+/** Hides a cancelled run from the default list. Refused with 409 for other states (ADR-0087). */
+export const archiveRun = (runId: string, idempotencyKey: string) =>
+  api.request<RunView>(`/runs/${q(runId)}/archive`, { method: 'POST', idempotencyKey });
 
 /** Open tasks in a run with their assignees. Administrators and auditors only. */
 export const listRunTasks = (runId: string) => api.request<RunTaskList>(`/runs/${q(runId)}/tasks`);
