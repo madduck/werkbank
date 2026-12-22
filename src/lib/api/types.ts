@@ -18,6 +18,12 @@ export interface CurrentUser {
   is_admin: boolean;
 }
 
+/** An earlier step's field that a waiting task may read. */
+export interface InputRef {
+  step: string;
+  field: string;
+}
+
 export interface TaskView {
   id: string;
   run_id: string;
@@ -30,6 +36,12 @@ export interface TaskView {
   head_seq: number;
   /** JSON Schema 2020-12 object, or null for a task without input. */
   form: Record<string, unknown> | null;
+  inputs: InputRef[];
+  /**
+   * People the actor may name, keyed by form field: the pool of a `x-pw-people` array and the
+   * list of a `x-pw-person` string. Only the assigned actor gets them (ADR-0092).
+   */
+  candidates: Record<string, Person[]>;
 }
 
 export interface TaskPage {
@@ -50,11 +62,14 @@ export interface ActiveStep {
   waiting_on: Person[];
 }
 
+/** Stored run states. `archived` is a cancelled run that is hidden from the default list (ADR-0087). */
+export type RunStatus = 'running' | 'completed' | 'cancelled' | 'archived';
+
 export interface RunView {
   id: string;
   definition_id: string;
   starter_id: string;
-  status: string;
+  status: RunStatus;
   head_seq: number;
   started_at: string;
   completed_at: string | null;
@@ -93,12 +108,15 @@ export interface RunTaskList {
   items: RunTaskView[];
 }
 
+/** Who may start a run from a version. */
+export type StartKind = 'any_authenticated' | 'group' | 'person';
+
 export interface DefinitionView {
   id: string;
   name: string;
   version: number;
   bundle_hash: string;
-  start_kind: string;
+  start_kind: StartKind;
   start_ref: string | null;
   /** Participant name to its kind, as declared by the definition. */
   participants: Record<string, string>;
@@ -122,6 +140,7 @@ export interface StartRun {
  */
 export interface Deliverables {
   steps: Record<string, Record<string, unknown> | null>;
+  head_seq: number;
 }
 
 /** Where a membership came from. Only local memberships can be changed here (ADR-0003). */

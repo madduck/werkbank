@@ -28,7 +28,7 @@ export const getMe = () => api.request<CurrentUser>('/auth/me');
 
 export const logout = () => api.request<void>('/auth/logout', { method: 'POST' });
 
-/** Waiting tasks for the caller, soonest deadline first (engine default). */
+/** Waiting tasks for the caller, in task ID order (the engine's only order). */
 export const listTasks = (cursor?: string | null) =>
   api.request<TaskPage>(`/tasks?limit=50${cursor ? `&cursor=${q(cursor)}` : ''}`);
 
