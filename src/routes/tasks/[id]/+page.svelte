@@ -4,15 +4,18 @@
   import { page } from '$app/state';
   import { ApiError, AuthRequiredError } from '#lib/api/client';
   import { redirectToLogin } from '#lib/api/auth';
-  import { getRun, getTask, submitTask } from '#lib/api/endpoints';
+  import { getDeliverables, getRun, getTask, submitTask } from '#lib/api/endpoints';
   import { attemptFor, type Attempt } from '#lib/api/idempotency';
   import { formatDeadline } from '#lib/deadline';
   import FormRenderer from '#lib/forms/FormRenderer.svelte';
   import { buildData, parseForm, type ParsedForm } from '#lib/forms/schema';
+  import { taskInputs, type TaskInput } from '#lib/task-inputs';
   import type { RunView, TaskView } from '#lib/api/types';
 
   let task = $state<TaskView | null>(null);
   let run = $state<RunView | null>(null);
+  let inputs = $state<TaskInput[]>([]);
+  let inputsNotice = $state('');
   let form = $state<ParsedForm | null>(null);
   let values = $state<Record<string, unknown>>({});
   let errors = $state<Record<string, string>>({});
@@ -28,12 +31,27 @@
       form = parseForm(next.form);
       // Reload the run too, so a conflict shows where the run stands now.
       run = await getRun(next.run_id).catch(() => null);
+      inputs = await loadInputs(next);
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
       loadError =
         e instanceof ApiError && e.status === 404
           ? 'This task was not found, or you cannot see it.'
           : 'Could not load this task.';
+    }
+  }
+
+  /** The values of the inputs a waiting task reads. The engine answers only for the assigned actor. */
+  async function loadInputs(next: TaskView): Promise<TaskInput[]> {
+    inputsNotice = '';
+    if (next.status !== 'waiting' || next.inputs.length === 0) return [];
+    try {
+      return taskInputs(next.inputs, await getDeliverables(next.run_id));
+    } catch (e) {
+      if (!(e instanceof ApiError)) throw e;
+      inputsNotice =
+        e.status === 503 ? 'The inputs are temporarily unavailable. Try again shortly.' : 'Could not load the inputs for this task.';
+      return [];
     }
   }
 
@@ -79,6 +97,25 @@
   <h1 class="text-xl font-semibold">{task.step_name ?? 'Task'}</h1>
   {#if run}<p class="mt-1 text-sm text-muted">Run {run.id.slice(0, 8)} · {run.status}</p>{/if}
   {#if due}<p class="mt-1 text-sm text-muted">Due {due}</p>{/if}
+
+  {#if inputs.length > 0 || inputsNotice}
+    <section class="mt-6" aria-labelledby="inputs-heading">
+      <h2 id="inputs-heading" class="text-lg font-medium">Inputs</h2>
+      <p class="mt-1 text-sm text-muted">Earlier answers, for reading only. They are not filled into the form.</p>
+      {#if inputsNotice}
+        <p role="status" class="mt-2 text-muted">{inputsNotice}</p>
+      {:else}
+        <dl class="mt-3 space-y-3 text-sm">
+          {#each inputs as input (`${input.step}/${input.field}`)}
+            <div>
+              <dt class="text-muted">{input.field} <span class="font-mono">from {input.step}</span></dt>
+              <dd class="whitespace-pre-wrap break-words">{input.value}</dd>
+            </div>
+          {/each}
+        </dl>
+      {/if}
+    </section>
+  {/if}
 
   {#if task.status !== 'waiting'}
     <p class="mt-4 text-muted">This task is no longer waiting for you.</p>
