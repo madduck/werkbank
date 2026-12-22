@@ -191,6 +191,13 @@ export interface MembershipResult {
   changed: boolean;
 }
 
+/** Sign-in methods the deployment enables, from `GET /auth/methods`. */
+export interface SignInMethods {
+  oidc: boolean;
+  local: boolean;
+  password_min_length: number;
+}
+
 export interface LocalCredentials {
   username: string;
   password: string;

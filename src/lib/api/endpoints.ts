@@ -13,6 +13,7 @@ import type {
   RunPage,
   RunTaskList,
   RunView,
+  SignInMethods,
   StartRun,
   Submission,
   TaskPage,
@@ -27,6 +28,9 @@ const q = encodeURIComponent;
 export const getMe = () => api.request<CurrentUser>('/auth/me');
 
 export const logout = () => api.request<void>('/auth/logout', { method: 'POST' });
+
+/** Enabled sign-in methods and the password minimum. Needs no sign-in. */
+export const getSignInMethods = () => api.request<SignInMethods>('/auth/methods');
 
 /** Waiting tasks for the caller, in task ID order (the engine's only order). */
 export const listTasks = (cursor?: string | null) =>
