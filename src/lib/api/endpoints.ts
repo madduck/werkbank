@@ -19,7 +19,8 @@ import type {
   TaskPage,
   TaskView,
   UserPage,
-  UserView
+  UserView,
+  WebhookBindingPage
 } from './types';
 
 const api = createClient({ origin: API_ORIGIN });
@@ -58,8 +59,13 @@ export const cancelRun = (runId: string, body: CancelRun, idempotencyKey: string
 export const archiveRun = (runId: string, idempotencyKey: string) =>
   api.request<RunView>(`/runs/${q(runId)}/archive`, { method: 'POST', idempotencyKey });
 
-/** Open tasks in a run with their assignees. Administrators and auditors only. */
-export const listRunTasks = (runId: string) => api.request<RunTaskList>(`/runs/${q(runId)}/tasks`);
+/** One page of open tasks in a run with their assignees. Administrators and auditors only. */
+export const listRunTasks = (runId: string, cursor?: string | null) =>
+  api.request<RunTaskList>(`/runs/${q(runId)}/tasks?limit=50${cursor ? `&cursor=${q(cursor)}` : ''}`);
+
+/** One page of declared webhooks and their bindings. Administrators only. Secrets are never listed. */
+export const listWebhookBindings = (cursor?: string | null) =>
+  api.request<WebhookBindingPage>(`/webhook-bindings?limit=50${cursor ? `&cursor=${q(cursor)}` : ''}`);
 
 /** Start a run from a deployed version, with optional kickoff data. */
 export const startRun = (body: StartRun, idempotencyKey: string) =>

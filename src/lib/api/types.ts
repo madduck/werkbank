@@ -106,6 +106,8 @@ export interface RunTaskView extends TaskView {
 
 export interface RunTaskList {
   items: RunTaskView[];
+  /** Pass back unchanged for the next page. Null on the last page. */
+  next_cursor: string | null;
 }
 
 /** Who may start a run from a version. */
@@ -180,6 +182,21 @@ export interface GroupView {
   id: string;
   name: string;
   members: MemberRef[];
+}
+
+/** A declared webhook and its binding status. The secret is never listed (ADR-0049). */
+export interface WebhookBindingView {
+  process: string;
+  name: string;
+  events: string[];
+  status: 'bound' | 'unbound';
+  url: string | null;
+}
+
+export interface WebhookBindingPage {
+  items: WebhookBindingView[];
+  /** A `process/name` string. Pass it back unchanged for the next page. */
+  next_cursor: string | null;
 }
 
 export interface GroupPage {

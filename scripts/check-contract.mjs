@@ -22,6 +22,7 @@ const operations = [
   ['get', '/api/v1/runs/{id}/deliverables'],
   ['post', '/api/v1/runs'],
   ['get', '/api/v1/runs/{id}/tasks'],
+  ['get', '/api/v1/webhook-bindings'],
   ['post', '/api/v1/runs/{id}/cancel'],
   ['post', '/api/v1/runs/{id}/archive'],
   ['get', '/api/v1/definitions'],
@@ -65,7 +66,9 @@ const expectRequired = {
   TaskPage: ['items', 'next_cursor'],
   RunPage: ['items', 'next_cursor'],
   Submission: ['head_seq', 'data', 'reason'],
-  RunTaskList: ['items'],
+  RunTaskList: ['items', 'next_cursor'],
+  WebhookBindingList: ['items', 'next_cursor'],
+  WebhookBindingView: ['process', 'name', 'events', 'status', 'url'],
   DefinitionView: ['id', 'name', 'version', 'participants', 'start_form'],
   ActiveStep: ['id', 'name', 'waiting_on'],
   CurrentUser: ['id', 'display_name', 'email', 'groups', 'is_admin'],
@@ -94,6 +97,12 @@ need(
   'RunView.active_steps no longer lists ActiveStep objects'
 );
 need(schemas.TaskPage?.properties?.items?.type === 'array', 'TaskPage.items is no longer an array');
+
+// Paged list routes take `limit` and `cursor`, so the client can read every page.
+for (const path of ['/api/v1/tasks', '/api/v1/runs/{id}/tasks', '/api/v1/webhook-bindings']) {
+  const query = (spec.paths?.[path]?.get?.parameters ?? []).filter((p) => p.in === 'query').map((p) => p.name);
+  need(query.includes('limit') && query.includes('cursor'), `GET ${path} no longer takes limit and cursor`);
+}
 
 if (failures.length) {
   console.error('Contract check failed:');
