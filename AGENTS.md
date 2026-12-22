@@ -44,8 +44,8 @@ Every request goes through `src/lib/api/client.ts`. Do not call `fetch` directly
 
 ## 4. Forms
 
-- The task's `form` is JSON Schema 2020-12 (ADR-0032). `src/lib/forms/schema.ts` renders a **subset**: object properties of type string (with `maxLength`, `enum` or `format: date`), `integer`/`number`, and `boolean`.
-- Anything else (arrays, nested objects, `$ref`, unions, `format: date-time`) is reported as unsupported. Do not guess. The step then points the user to the CLI. Widening the subset is a deliberate change: add a test and update this list.
+- The task's `form` is JSON Schema 2020-12 (ADR-0032). `src/lib/forms/schema.ts` renders a **subset**: object properties of type string (with `maxLength`, `enum` or `format: date`), `integer`/`number`, and `boolean`. On a task form only, it also renders a top-level array of strings with `x-pw-people` as checkboxes, and a string with `x-pw-person` as a choice among the people checked in that array (ADR-0092). The people come from `TaskView.candidates`, which the engine sends to the assigned actor only.
+- Anything else (arrays without `x-pw-people`, nested objects, `$ref`, unions, `format: date-time`) is reported as unsupported. Do not guess. The step then points the user to the CLI. Widening the subset is a deliberate change: add a test and update this list.
 - Blank values are **unanswered**: empty strings, null and empty lists are left out of `data` (ADR-0032). A false checkbox is an answer and is sent.
 - Client-side constraints are for convenience only. The engine is the authority, and its field errors are shown next to the inputs.
 - Forms cannot carry files yet. A `file` property is unsupported until the upload design is decided (open question 4).

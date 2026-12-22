@@ -1,17 +1,26 @@
 <script lang="ts">
-  import { describeFieldError, type Field } from './schema';
+  import type { Person } from '#lib/api/types';
+  import { describeFieldError, personOptions, type Field } from './schema';
 
   let {
     fields,
     values = $bindable({}),
     errors = {},
-    disabled = false
+    disabled = false,
+    candidates = {}
   }: {
     fields: Field[];
     values: Record<string, unknown>;
     errors?: Record<string, string>;
     disabled?: boolean;
+    /** People the actor may name, keyed by field name (TaskView.candidates). */
+    candidates?: Record<string, Person[]>;
   } = $props();
+
+  const chosen = (name: string): string[] => (Array.isArray(values[name]) ? (values[name] as string[]) : []);
+  const toggle = (name: string, id: string, on: boolean) => {
+    values[name] = on ? [...chosen(name).filter((x) => x !== id), id] : chosen(name).filter((x) => x !== id);
+  };
 
   const control =
     'w-full rounded-md border border-border bg-surface px-3 py-2 text-fg disabled:opacity-60';
@@ -39,6 +48,25 @@
         />
         <span class="text-sm font-medium">{f.label}{#if f.required}<span class="text-danger" aria-hidden="true"> *</span>{/if}</span>
       </label>
+    {:else if f.kind === 'people'}
+      <fieldset class="space-y-1" aria-describedby={described || undefined}>
+        <legend class="text-sm font-medium">
+          {f.label}{#if f.required}<span class="text-danger" aria-hidden="true"> *</span>{/if}
+        </legend>
+        {#each personOptions(candidates[f.name] ?? []) as o (o.value)}
+          <label class="flex min-h-11 items-center gap-2">
+            <input
+              type="checkbox"
+              class="h-4 w-4 accent-accent"
+              value={o.value}
+              checked={chosen(f.name).includes(o.value)}
+              {disabled}
+              onchange={(e) => toggle(f.name, o.value, (e.currentTarget as HTMLInputElement).checked)}
+            />
+            <span class="text-sm">{o.label}</span>
+          </label>
+        {/each}
+      </fieldset>
     {:else}
       <label for={idFor(f.name)} class="block text-sm font-medium">
         {f.label}{#if f.required}<span class="text-danger" aria-hidden="true"> *</span>{/if}
@@ -56,7 +84,7 @@
           value={text(values[f.name])}
           oninput={(e) => (values[f.name] = (e.currentTarget as HTMLTextAreaElement).value)}
         ></textarea>
-      {:else if f.kind === 'select'}
+      {:else if f.kind === 'select' || f.kind === 'person'}
         <select
           id={idFor(f.name)}
           class={control}
@@ -67,7 +95,7 @@
           onchange={(e) => (values[f.name] = (e.currentTarget as HTMLSelectElement).value)}
         >
           <option value="">Choose…</option>
-          {#each f.options as o (o.value)}
+          {#each f.kind === 'person' ? personOptions(candidates[f.of ?? ''] ?? [], values[f.of ?? '']) : f.options as o (o.value)}
             <option value={o.value}>{o.label}</option>
           {/each}
         </select>

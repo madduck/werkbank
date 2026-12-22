@@ -84,7 +84,13 @@
   {:else}
     <form onsubmit={submit} class="mt-6 space-y-6">
       {#if form?.ok}
-        <FormRenderer fields={form.fields} bind:values {errors} disabled={busy} />
+        <FormRenderer
+          fields={form.fields}
+          bind:values
+          {errors}
+          disabled={busy}
+          candidates={task.candidates}
+        />
       {/if}
       {#if notice}<p role="alert" class="text-sm text-danger">{notice}</p>{/if}
       <button
