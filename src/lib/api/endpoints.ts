@@ -33,7 +33,7 @@ export const logout = () => api.request<void>('/auth/logout', { method: 'POST' }
 /** Enabled sign-in methods and the password minimum. Needs no sign-in. */
 export const getSignInMethods = () => api.request<SignInMethods>('/auth/methods');
 
-/** Waiting tasks for the caller, in task ID order (the engine's only order). */
+/** Waiting tasks for the caller, soonest deadline first (nulls last), then start time, then ID. */
 export const listTasks = (cursor?: string | null) =>
   api.request<TaskPage>(`/tasks?limit=50${cursor ? `&cursor=${q(cursor)}` : ''}`);
 
