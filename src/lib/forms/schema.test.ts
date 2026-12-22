@@ -1,5 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { buildData, describeFieldError, parseForm } from './schema';
+import { buildData, describeFieldError, parseForm, personOptions } from './schema';
+
+const pooled = {
+  type: 'object',
+  properties: {
+    people: {
+      type: 'array',
+      minItems: 1,
+      maxItems: 10,
+      items: { type: 'string', maxLength: 36 },
+      'x-pw-people': 'finance'
+    },
+    lead: { type: 'string', maxLength: 36, 'x-pw-person': 'people' }
+  }
+};
+
+const people = [
+  { id: 'u-1', display_name: 'Ada' },
+  { id: 'u-2', display_name: 'Grace' }
+];
 
 const schema = {
   type: 'object',
@@ -52,6 +71,53 @@ describe('buildData', () => {
     const parsed = parseForm(schema);
     if (!parsed.ok) throw new Error('fixture should parse');
     expect(buildData(parsed.fields, { amount: 'abc' })).toEqual({ amount: 'abc', approved: false });
+  });
+});
+
+describe('people keywords', () => {
+  it('reads a pool as people and a lead as a person of that pool', () => {
+    const parsed = parseForm(pooled);
+    if (!parsed.ok) throw new Error('fixture should parse');
+    const byName = Object.fromEntries(parsed.fields.map((f) => [f.name, f]));
+    expect(byName.people).toMatchObject({ kind: 'people', required: false });
+    expect(byName.lead).toMatchObject({ kind: 'person', of: 'people' });
+  });
+
+  it('refuses a pool whose items are not strings', () => {
+    const schema = {
+      type: 'object',
+      properties: { people: { type: 'array', items: { type: 'integer' }, 'x-pw-people': 'f' } }
+    };
+    expect(parseForm(schema).ok).toBe(false);
+  });
+
+  it('keeps a pool of people and drops an empty pool', () => {
+    const parsed = parseForm(pooled);
+    if (!parsed.ok) throw new Error('fixture should parse');
+    expect(buildData(parsed.fields, { people: ['u-1'], lead: 'u-1' })).toEqual({
+      people: ['u-1'],
+      lead: 'u-1'
+    });
+    expect(buildData(parsed.fields, { people: [], lead: '' })).toEqual({});
+  });
+
+  it('drops a lead who is not among the chosen people', () => {
+    const parsed = parseForm(pooled);
+    if (!parsed.ok) throw new Error('fixture should parse');
+    expect(buildData(parsed.fields, { people: ['u-1'], lead: 'u-2' })).toEqual({ people: ['u-1'] });
+  });
+});
+
+describe('personOptions', () => {
+  it('maps each person to a value and label', () => {
+    expect(personOptions(people)).toEqual([
+      { value: 'u-1', label: 'Ada' },
+      { value: 'u-2', label: 'Grace' }
+    ]);
+  });
+
+  it('keeps only the chosen people when a list is given', () => {
+    expect(personOptions(people, ['u-2'])).toEqual([{ value: 'u-2', label: 'Grace' }]);
   });
 });
 

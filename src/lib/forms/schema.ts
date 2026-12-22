@@ -2,7 +2,18 @@
 // unsupported rather than guessed at, and the step is handed to the CLI instead.
 // The engine validates every submission; this module only shapes the inputs.
 
-export type FieldKind = 'text' | 'textarea' | 'number' | 'date' | 'checkbox' | 'select';
+import type { Person } from '#lib/api/types';
+
+/** `people` is an array drawn from a pool (`x-pw-people`); `person` names one of those people. */
+export type FieldKind =
+  | 'text'
+  | 'textarea'
+  | 'number'
+  | 'date'
+  | 'checkbox'
+  | 'select'
+  | 'people'
+  | 'person';
 
 export interface SelectOption {
   value: string;
@@ -21,6 +32,8 @@ export interface Field {
   maximum?: number;
   maxLength?: number;
   options: SelectOption[];
+  /** For `person`: the `people` field whose chosen people it must be one of. */
+  of?: string;
 }
 
 export type ParsedForm = { ok: true; fields: Field[] } | { ok: false; reason: string };
@@ -65,6 +78,14 @@ function parseField(name: string, prop: unknown, required: boolean): Field | nul
 
   if (prop.type === 'boolean') return { ...base, kind: 'checkbox' };
 
+  if (prop.type === 'array' && typeof prop['x-pw-people'] === 'string') {
+    return isRecord(prop.items) && prop.items.type === 'string' ? { ...base, kind: 'people' } : null;
+  }
+
+  if (prop.type === 'string' && typeof prop['x-pw-person'] === 'string') {
+    return { ...base, kind: 'person', of: prop['x-pw-person'] };
+  }
+
   if (prop.type === 'integer' || prop.type === 'number') {
     return {
       ...base,
@@ -103,6 +124,18 @@ export function buildData(fields: Field[], values: Record<string, unknown>): Rec
       data[field.name] = raw === true;
       continue;
     }
+    if (field.kind === 'people') {
+      if (Array.isArray(raw) && raw.length > 0) data[field.name] = raw;
+      continue;
+    }
+    if (field.kind === 'person') {
+      // The engine refuses a person who is not in the chosen people, so drop a stale choice here.
+      const chosen = values[field.of ?? ''];
+      if (typeof raw === 'string' && raw !== '' && Array.isArray(chosen) && chosen.includes(raw)) {
+        data[field.name] = raw;
+      }
+      continue;
+    }
     if (raw === undefined || raw === null || raw === '') continue;
     if (field.numeric) {
       const n = Number(raw);
@@ -113,6 +146,14 @@ export function buildData(fields: Field[], values: Record<string, unknown>): Rec
     }
   }
   return data;
+}
+
+/** Lists the people to choose from. With `only`, keeps those whose IDs are in it. */
+export function personOptions(people: Person[], only?: unknown): SelectOption[] {
+  const ids = Array.isArray(only) ? only : null;
+  return people
+    .filter((p) => ids === null || ids.includes(p.id))
+    .map((p) => ({ value: p.id, label: p.display_name }));
 }
 
 const ERROR_TEXT: Record<string, string> = {
