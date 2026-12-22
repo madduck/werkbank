@@ -5,6 +5,7 @@
   import { redirectToLogin } from '#lib/api/auth';
   import { getDeliverables, getMe, getRun } from '#lib/api/endpoints';
   import { toRows, type DeliverableRow } from '#lib/deliverables';
+  import { formatTime } from '#lib/time';
   import { mustClear } from '#lib/session-scope';
   import { subscribe } from '#lib/live/socket';
   import { coalesce, shouldReadRun } from '#lib/live/updates';
@@ -81,8 +82,8 @@
 {:else if run}
   <dl class="mb-8 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
     <dt class="text-muted">Status</dt><dd>{run.status}</dd>
-    <dt class="text-muted">Started</dt><dd>{run.started_at}</dd>
-    {#if run.completed_at}<dt class="text-muted">Completed</dt><dd>{run.completed_at}</dd>{/if}
+    <dt class="text-muted">Started</dt><dd><time datetime={run.started_at} title={run.started_at}>{formatTime(run.started_at) ?? run.started_at}</time></dd>
+    {#if run.completed_at}<dt class="text-muted">Completed</dt><dd><time datetime={run.completed_at} title={run.completed_at}>{formatTime(run.completed_at) ?? run.completed_at}</time></dd>{/if}
     <dt class="text-muted">Active steps</dt>
     <dd>{run.active_steps.length ? run.active_steps.map((s) => s.name ?? s.id).join(', ') : 'None'}</dd>
   </dl>
