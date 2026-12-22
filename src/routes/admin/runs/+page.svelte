@@ -6,7 +6,7 @@
   import { listRuns } from '#lib/api/endpoints';
   import type { RunView } from '#lib/api/types';
   import { subscribe } from '#lib/live/socket';
-  import { coalesce, FALLBACK_POLL_MS } from '#lib/live/updates';
+  import { coalesce } from '#lib/live/updates';
 
   let runs = $state<RunView[]>([]);
   let error = $state('');
@@ -35,17 +35,7 @@
     reload();
   });
 
-  onMount(() => {
-    // Notices cover only runs you take part in, and this page lists every run. Poll slowly for the rest.
-    const timer = setInterval(() => {
-      if (document.visibilityState === 'visible') reload();
-    }, FALLBACK_POLL_MS);
-    const stop = subscribe({ onConnect: reload, onNotice: reload });
-    return () => {
-      clearInterval(timer);
-      stop();
-    };
-  });
+  onMount(() => subscribe({ onConnect: reload, onNotice: reload }));
 </script>
 
 {#if error}<p role="alert" class="text-danger">{error}</p>{/if}

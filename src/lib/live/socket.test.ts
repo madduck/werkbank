@@ -1,0 +1,77 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { startUpdates, stopUpdates, subscribe } from './socket';
+
+const RUN = '0b6f2c1e-3d4a-4b5c-8d6e-7f8091a2b3c4';
+
+/** A stand-in for the browser WebSocket: the test drives its events by hand. */
+class FakeSocket {
+  static instances: FakeSocket[] = [];
+  onopen: (() => void) | null = null;
+  onmessage: ((event: { data: unknown }) => void) | null = null;
+  onclose: ((event: { code: number }) => void) | null = null;
+
+  constructor(readonly url: string) {
+    FakeSocket.instances.push(this);
+  }
+
+  close(): void {
+    // Nothing to do: the tests never wait for a real close.
+  }
+}
+
+function listener() {
+  return { onConnect: vi.fn(), onNotice: vi.fn() };
+}
+
+let unsubscribe: Array<() => void> = [];
+
+beforeEach(() => {
+  FakeSocket.instances = [];
+  unsubscribe = [];
+  vi.stubGlobal('WebSocket', FakeSocket);
+  vi.stubGlobal('window', { location: { origin: 'https://werkbank.example.org' } });
+});
+
+afterEach(() => {
+  for (const stop of unsubscribe) stop();
+  stopUpdates();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe('live socket dispatch', () => {
+  it('passes each notice to every page on screen, whatever the caller is', () => {
+    // The socket carries no role: an administrator's notice for any run reaches the same pages.
+    const dashboard = listener();
+    const adminRuns = listener();
+    unsubscribe.push(subscribe(dashboard), subscribe(adminRuns));
+    startUpdates();
+    const ws = FakeSocket.instances[0];
+    ws.onopen?.();
+    ws.onmessage?.({ data: JSON.stringify({ run_id: RUN, head_seq: 3 }) });
+
+    expect(dashboard.onNotice).toHaveBeenCalledWith({ run_id: RUN, head_seq: 3 });
+    expect(adminRuns.onNotice).toHaveBeenCalledWith({ run_id: RUN, head_seq: 3 });
+  });
+
+  it('does not read anything on a timer once the socket is open', () => {
+    vi.useFakeTimers();
+    const page = listener();
+    unsubscribe.push(subscribe(page));
+    startUpdates();
+    FakeSocket.instances[0].onopen?.();
+    vi.advanceTimersByTime(5 * 60_000);
+
+    expect(page.onConnect).toHaveBeenCalledTimes(1);
+    expect(page.onNotice).not.toHaveBeenCalled();
+  });
+
+  it('drops a message that is not a notice', () => {
+    const page = listener();
+    unsubscribe.push(subscribe(page));
+    startUpdates();
+    FakeSocket.instances[0].onmessage?.({ data: 'not json' });
+
+    expect(page.onNotice).not.toHaveBeenCalled();
+  });
+});

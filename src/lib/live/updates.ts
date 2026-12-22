@@ -6,9 +6,6 @@ import type { RunNotice } from '#lib/api/types';
  * vitest. The browser wrapper lives in socket.ts.
  */
 
-/** Pages that list all runs poll this often, because notices cover only runs the caller joins. */
-export const FALLBACK_POLL_MS = 60_000;
-
 export const RECONNECT_MAX_MS = 30_000;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

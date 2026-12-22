@@ -2,10 +2,10 @@
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import { AuthRequiredError, ApiError } from '#lib/api/client';
-  import { getMe, listRuns, listTasks } from '#lib/api/endpoints';
+  import { listRuns, listTasks } from '#lib/api/endpoints';
   import { redirectToLogin } from '#lib/api/auth';
   import type { RunView, TaskView } from '#lib/api/types';
-  import { coalesce, FALLBACK_POLL_MS } from '#lib/live/updates';
+  import { coalesce } from '#lib/live/updates';
   import { subscribe } from '#lib/live/socket';
 
   let tasks = $state<TaskView[]>([]);
@@ -13,7 +13,6 @@
   let runs = $state<RunView[]>([]);
   let loading = $state(true);
   let error = $state('');
-  let admin = $state(false);
   const done = $derived(page.url.searchParams.get('done'));
 
   function fail(e: unknown) {
@@ -52,21 +51,7 @@
 
   onMount(() => {
     reload();
-    // A failed check only leaves the admin fallback off. The layout handles sign-in.
-    getMe()
-      .then((me) => (admin = me.is_admin))
-      .catch(() => undefined);
     return subscribe({ onConnect: reload, onNotice: reload });
-  });
-
-  // Notices cover only runs you take part in. Administrators also see every other run in the
-  // list, so they poll slowly for those. Everyone else relies on the socket alone.
-  $effect(() => {
-    if (!admin) return;
-    const timer = setInterval(() => {
-      if (document.visibilityState === 'visible') reload();
-    }, FALLBACK_POLL_MS);
-    return () => clearInterval(timer);
   });
 </script>
 
