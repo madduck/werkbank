@@ -7,6 +7,11 @@ export interface DeliverableRow {
   fields: Array<[string, string]>;
 }
 
+/** A submitted value as text: strings as they are, other values as JSON. */
+export function fieldText(value: unknown): string {
+  return typeof value === 'string' ? value : JSON.stringify(value);
+}
+
 /**
  * Turns the engine's deliverables into display rows. Values are shown as text. Nothing here
  * decides visibility or prefills forms: the engine has already filtered what this user may see.
@@ -18,6 +23,6 @@ export function toRows(deliverables: Deliverables): DeliverableRow[] {
     fields:
       value === null
         ? []
-        : Object.entries(value).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)])
+        : Object.entries(value).map(([k, v]) => [k, fieldText(v)])
   }));
 }
