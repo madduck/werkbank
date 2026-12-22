@@ -8,11 +8,11 @@ describe('taskInputs', () => {
         { step: 'draft', field: 'summary' },
         { step: 'draft', field: 'amount' }
       ],
-      { steps: { draft: { summary: 'Q4 summary', amount: 12 } }, head_seq: 3 }
+      { steps: { draft: { summary: 'Q4 summary', amount: 12 } }, names: { draft: 'Draft' }, head_seq: 3 }
     );
     expect(inputs).toEqual([
-      { step: 'draft', field: 'summary', value: 'Q4 summary' },
-      { step: 'draft', field: 'amount', value: '12' }
+      { step: 'draft', name: 'Draft', field: 'summary', value: 'Q4 summary' },
+      { step: 'draft', name: 'Draft', field: 'amount', value: '12' }
     ]);
   });
 
@@ -23,12 +23,12 @@ describe('taskInputs', () => {
         { step: 'review', field: 'note' },
         { step: 'draft', field: 'missing' }
       ],
-      { steps: { draft: { summary: 'Q4 summary' }, review: null }, head_seq: 3 }
+      { steps: { draft: { summary: 'Q4 summary' }, review: null }, names: { draft: null, review: 'Review' }, head_seq: 3 }
     );
-    expect(inputs).toEqual([{ step: 'draft', field: 'summary', value: 'Q4 summary' }]);
+    expect(inputs).toEqual([{ step: 'draft', name: 'draft', field: 'summary', value: 'Q4 summary' }]);
   });
 
   it('gives nothing for a task with no inputs', () => {
-    expect(taskInputs([], { steps: {}, head_seq: 3 })).toEqual([]);
+    expect(taskInputs([], { steps: {}, names: {}, head_seq: 3 })).toEqual([]);
   });
 });

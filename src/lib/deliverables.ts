@@ -2,6 +2,8 @@ import type { Deliverables } from './api/types';
 
 export interface DeliverableRow {
   step: string;
+  /** The step's label, or its id if the definition sets none. */
+  name: string;
   /** False when the engine returned null: the step has no record. */
   present: boolean;
   fields: Array<[string, string]>;
@@ -19,6 +21,7 @@ export function fieldText(value: unknown): string {
 export function toRows(deliverables: Deliverables): DeliverableRow[] {
   return Object.entries(deliverables.steps).map(([step, value]) => ({
     step,
+    name: deliverables.names[step] ?? step,
     present: value !== null,
     fields:
       value === null

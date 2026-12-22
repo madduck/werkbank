@@ -145,6 +145,8 @@ export interface StartRun {
  */
 export interface Deliverables {
   steps: Record<string, Record<string, unknown> | null>;
+  /** The label of each step in `steps`, or null if the definition sets none. */
+  names: Record<string, string | null>;
   head_seq: number;
 }
 

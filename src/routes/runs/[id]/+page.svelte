@@ -99,7 +99,7 @@
     {:else}
       {#each rows as row (row.step)}
         <div class="mb-4 border-b border-border pb-3">
-          <h3 class="font-mono text-sm">{row.step}</h3>
+          <h3 class="text-sm font-medium">{row.name}</h3>
           {#if !row.present}
             <p class="text-sm text-muted">No record for this step.</p>
           {:else}

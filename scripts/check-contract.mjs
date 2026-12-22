@@ -72,7 +72,7 @@ const expectRequired = {
   DefinitionView: ['id', 'name', 'version', 'participants', 'start_form'],
   ActiveStep: ['id', 'name', 'waiting_on'],
   CurrentUser: ['id', 'display_name', 'email', 'groups', 'is_admin'],
-  Deliverables: ['steps', 'head_seq'],
+  Deliverables: ['steps', 'names', 'head_seq'],
   CancelRun: ['reason'],
   UserView: ['id', 'display_name', 'is_active', 'groups'],
   UserEntry: ['id', 'display_name', 'is_active', 'groups', 'local_login'],
