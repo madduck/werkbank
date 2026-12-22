@@ -38,9 +38,11 @@ The first variable is for development only: never set it on a deployed engine.
 Without both, the socket is refused. `127.0.0.1` gets no live updates.
 
 Browser tests run headless Chromium through Playwright. Point `CHROMIUM_PATH` at
-an installed Chromium so Playwright does not download its own:
+the Chromium binary itself so Playwright does not download its own. Use
+`/usr/lib/chromium/chromium`, not the `/usr/bin/chromium` wrapper, which sources
+`/etc/chromium.d` and fails where that directory is absent:
 
-    CHROMIUM_PATH=/usr/bin/chromium npx playwright test --reporter=line
+    CHROMIUM_PATH=/usr/lib/chromium/chromium npx playwright test --reporter=line
 
 The `live-login` spec signs in as `jane` on the real engine. It needs the engine
 on port 8002 with the two variables above, and the path to the engine's dev

@@ -8,7 +8,11 @@ export default defineConfig({
   testMatch: '**/*.e2e.ts',
   use: {
     baseURL: 'http://localhost:5173',
-    launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined }
+    // The sandbox binary in the sandbox image is not setuid root, so Chromium needs --no-sandbox.
+    launchOptions: {
+      executablePath: process.env.CHROMIUM_PATH || undefined,
+      args: process.env.CHROMIUM_PATH ? ['--no-sandbox'] : []
+    }
   },
   webServer: {
     command: 'PUBLIC_AUTH_LOCAL=true npm run dev -- --host localhost --port 5173 --strictPort',
