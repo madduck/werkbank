@@ -6,6 +6,8 @@
     confirmLabel: string;
     /** When set, the user must type a reason, which `run` receives. */
     reasonLabel?: string;
+    /** Returns why a typed reason cannot be sent, or null when it can. */
+    checkReason?: (reason: string) => string | null;
     run: (reason: string) => Promise<boolean>;
   }
 
@@ -14,6 +16,7 @@
   let dialog = $state<HTMLDialogElement | null>(null);
   let reason = $state('');
   let busy = $state(false);
+  let problem = $derived(pending?.checkReason && reason ? pending.checkReason(reason.trim()) : null);
 
   $effect(() => {
     if (!dialog) return;
@@ -56,9 +59,13 @@
             maxlength="1024"
             rows="3"
             disabled={busy}
+            aria-describedby={problem ? 'confirm-reason-error' : undefined}
             class="w-full rounded-md border border-border bg-surface px-3 py-2 text-fg"
           ></textarea>
         </label>
+        {#if problem}
+          <p id="confirm-reason-error" role="alert" class="text-sm text-danger">{problem}</p>
+        {/if}
       {/if}
       <div class="flex justify-end gap-3">
         <button
@@ -71,7 +78,7 @@
         </button>
         <button
           type="submit"
-          disabled={busy || (!!pending.reasonLabel && !reason.trim())}
+          disabled={busy || !!problem || (!!pending.reasonLabel && !reason.trim())}
           class="min-h-11 rounded-md bg-accent px-4 font-medium text-surface disabled:opacity-50"
         >
           {busy ? 'Working…' : pending.confirmLabel}
