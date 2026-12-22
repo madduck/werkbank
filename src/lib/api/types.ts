@@ -34,6 +34,8 @@ export interface TaskView {
   done_label: string | null;
   status: string;
   head_seq: number;
+  /** When the task is due, as RFC 3339 with a zone. Null when it has no deadline. */
+  deadline_at: string | null;
   /** JSON Schema 2020-12 object, or null for a task without input. */
   form: Record<string, unknown> | null;
   inputs: InputRef[];
@@ -46,6 +48,7 @@ export interface TaskView {
 
 export interface TaskPage {
   items: TaskView[];
+  /** Pass back unchanged for the next page. Null on the last page. */
   next_cursor: string | null;
 }
 

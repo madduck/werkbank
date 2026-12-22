@@ -61,7 +61,7 @@ need(
 // Fields that src/lib/api/types.ts relies on, and that the spec marks as required.
 const schemas = spec.components?.schemas ?? {};
 const expectRequired = {
-  TaskView: ['id', 'run_id', 'step_name', 'action_label', 'done_label', 'status', 'head_seq', 'form', 'inputs', 'candidates'],
+  TaskView: ['id', 'run_id', 'step_name', 'action_label', 'done_label', 'status', 'head_seq', 'deadline_at', 'form', 'inputs', 'candidates'],
   RunView: ['id', 'status', 'head_seq', 'active_steps'],
   TaskPage: ['items', 'next_cursor'],
   RunPage: ['items', 'next_cursor'],
@@ -99,9 +99,16 @@ need(
 need(schemas.TaskPage?.properties?.items?.type === 'array', 'TaskPage.items is no longer an array');
 
 // Paged list routes take `limit` and `cursor`, so the client can read every page.
+// The cursor is an opaque string: the client sends it back unchanged, so it must not be a UUID.
 for (const path of ['/api/v1/tasks', '/api/v1/runs/{id}/tasks', '/api/v1/webhook-bindings']) {
-  const query = (spec.paths?.[path]?.get?.parameters ?? []).filter((p) => p.in === 'query').map((p) => p.name);
+  const parameters = spec.paths?.[path]?.get?.parameters ?? [];
+  const query = parameters.filter((p) => p.in === 'query').map((p) => p.name);
   need(query.includes('limit') && query.includes('cursor'), `GET ${path} no longer takes limit and cursor`);
+  const kinds = parameters.find((p) => p.name === 'cursor')?.schema?.anyOf ?? [];
+  need(
+    kinds.some((s) => s.type === 'string') && !kinds.some((s) => s.format === 'uuid'),
+    `GET ${path} cursor is no longer an opaque string`
+  );
 }
 
 if (failures.length) {

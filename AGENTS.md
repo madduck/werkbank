@@ -238,8 +238,9 @@ changes.
 5. **Repository location.** This is a separate repository. ADR-0026 and ADR-0033
    describe the Svelte application as part of the product. Decide whether it
    lives in the engine repo (for example `ui/`) or stays separate.
-6. **Deadlines and escalation.** `TaskView` has no deadline. US-DIS-04 requires
-   one. Ask the engine maintainers when it is exposed.
+6. **Escalation.** `TaskView.deadline_at` is exposed (engine 97c8e40) and is null
+   for every task until the engine writes deadlines. The engine's `src` has no
+   escalation code yet; only `docs/user-stories.md` describes it.
 7. **Content-Security-Policy.** Decide the policy with the reverse proxy and
    whether Svelte's runtime styles need `'unsafe-inline'` or nonces.
 
@@ -381,7 +382,8 @@ Missing capabilities, still open against `main`:
    `run_id` filter that respects visibility.
 3. **Deliverables and state together.** Deliverables carry no `head_seq`, so the
    UI can't tell when they are stale.
-4. **Deadlines.** `TaskView` has no `due_at`.
+4. **Deadlines.** Resolved: `TaskView.deadline_at` (engine 97c8e40). It is null
+   until the engine writes deadlines.
 5. **Deliverables errors.** The operation documents only 200 and 422. The
    handover says 403 and 503 can occur, and the UI handles both. Requested:
    declare them in the OpenAPI document.
@@ -399,6 +401,6 @@ Missing capabilities, still open against `main`:
 Update, 2026-12-22 (engine `main`, f4a568b). Items 2, 3 and 5 are resolved:
 `GET /tasks?run=` exists, deliverables carry `head_seq`, and 403 and 503 are
 declared. Item 1 is resolved for step names and assignees, but step statuses are
-still missing. `TaskView` now has `inputs` and `candidates` (ADR-0092). Items 4
-and 7 are still open. Item 6 was not re-checked. `contract/openapi.json` was
+still missing. `TaskView` now has `inputs` and `candidates` (ADR-0092). Item 4
+is resolved (`deadline_at`, engine 97c8e40). Item 7 is still open. Item 6 was not re-checked. `contract/openapi.json` was
 regenerated from the engine's `main`. The live engine has not been probed since.
