@@ -5,7 +5,7 @@ import { defineConfig } from 'vitest/config';
 
 // In development the engine is reached through the Vite proxy, so the browser sees one origin.
 // This matters: engine cookies are __Host- cookies and return_to must be a same-origin path.
-const engine = process.env.PROZESSWERK_URL ?? 'http://127.0.0.1:8001';
+const engine = process.env.PROZESSWERK_URL ?? 'http://127.0.0.1:8002';
 
 export default defineConfig({
   // Expose PUBLIC_* variables to the client as import.meta.env.PUBLIC_*.
