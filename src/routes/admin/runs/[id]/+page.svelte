@@ -8,6 +8,7 @@
   import { appendPage, hasMore } from '#lib/api/paging';
   import ConfirmDialog, { type Pending } from '#lib/admin/ConfirmDialog.svelte';
   import { checkReason, runAction } from '#lib/admin/run-actions';
+  import { formatDeadline } from '#lib/deadline';
   import FormRenderer from '#lib/forms/FormRenderer.svelte';
   import { buildData, describeFieldError, parseForm, type ParsedForm } from '#lib/forms/schema';
   import { subscribe } from '#lib/live/socket';
@@ -228,11 +229,12 @@
     {:else}
       <ul class="space-y-4">
         {#each tasks as t (t.id)}
+          {@const due = formatDeadline(t.deadline_at)}
           <li class="border-b border-border pb-4 text-sm">
             <div class="flex items-center justify-between gap-3">
               <span>
                 <span class="font-medium">{t.step_name ?? t.step_id}</span>
-                <span class="text-muted"> · {t.actor.display_name}</span>
+                <span class="text-muted"> · {t.actor.display_name}{due ? ` · due ${due}` : ''}</span>
               </span>
               {#if openTask?.id !== t.id}
                 <button

@@ -21,7 +21,7 @@ describe('appendPage', () => {
 describe('hasMore', () => {
   it('is true while the engine sends a cursor', () => {
     expect(hasMore('billing/invoice')).toBe(true);
-    expect(hasMore('4f6a1b2c-0000-4000-8000-000000000001')).toBe(true);
+    expect(hasMore('k2:7+Vd/x==')).toBe(true);
   });
 
   it('is false on the last page, where the cursor is null', () => {

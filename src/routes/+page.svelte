@@ -5,6 +5,7 @@
   import { listRuns, listTasks } from '#lib/api/endpoints';
   import { redirectToLogin } from '#lib/api/auth';
   import type { RunView, TaskView } from '#lib/api/types';
+  import { formatDeadline } from '#lib/deadline';
   import { coalesce } from '#lib/live/updates';
   import { subscribe } from '#lib/live/socket';
 
@@ -78,9 +79,10 @@
   {:else}
     <ul>
       {#each tasks as t (t.id)}
+        {@const due = formatDeadline(t.deadline_at)}
         <li class="flex items-baseline justify-between gap-4 border-b border-border py-3">
           <a href="/tasks/{t.id}" class="font-medium underline underline-offset-2">{t.step_name ?? 'Task'}</a>
-          <span class="text-sm text-muted">{t.action_label ?? ''}</span>
+          <span class="text-sm text-muted">{t.action_label ?? ''}{due ? ` · due ${due}` : ''}</span>
         </li>
       {/each}
     </ul>
