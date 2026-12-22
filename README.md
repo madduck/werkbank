@@ -14,19 +14,28 @@ See [AGENTS.md](./AGENTS.md) for the rules and the open decisions, and
 
 ## Develop
 
-Start the engine locally, then:
+Start the engine locally first. Its development API listens on port 8002 (see
+the engine's `docs/repository-setup.md`). Then run this in the Werkbank
+checkout:
 
     npm install
-    PROZESSWERK_URL=http://127.0.0.1:8000 npm run dev
+    PROZESSWERK_URL=http://127.0.0.1:8002 PUBLIC_AUTH_LOCAL=true PUBLIC_AUTH_SSO=false npm run dev -- --host localhost --port 5173 --strictPort
 
-Vite proxies `/api` to the engine, so the browser sees one origin, as in
-production.
+Vite proxies `/api` to `PROZESSWERK_URL` (default `http://127.0.0.1:8002`), so
+the browser sees one origin, as in production.
+
+`PUBLIC_AUTH_SSO=false` hides the single sign-on link. Without OIDC on the
+engine, that link would open the engine's own chooser, which Werkbank users must
+not see (AGENTS.md section 2). The default stays `true` for production builds.
 
 Open the UI at `http://localhost:5173`. Live updates need the engine to accept
-that origin. For local development, the engine accepts `http://localhost` only
-when it runs with `PROZESSWERK_DEV_ALLOW_HTTP_LOCALHOST=1`. This variable is for
-development only: never set it on a deployed engine. `127.0.0.1` gets no live
-updates.
+that origin. Set both variables on the engine, then restart it:
+
+    PROZESSWERK_DEV_ALLOW_HTTP_LOCALHOST=1
+    PROZESSWERK_AUTH__WEBSOCKET_ORIGINS='["http://localhost:5173"]'
+
+The first variable is for development only: never set it on a deployed engine.
+Without both, the socket is refused. `127.0.0.1` gets no live updates.
 
 ## Check
 
