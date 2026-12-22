@@ -3,6 +3,8 @@ import { fieldText } from './deliverables';
 
 export interface TaskInput {
   step: string;
+  /** The step's label, or its id if the definition sets none. */
+  name: string;
   field: string;
   value: string;
 }
@@ -14,6 +16,7 @@ export interface TaskInput {
 export function taskInputs(inputs: InputRef[], deliverables: Deliverables): TaskInput[] {
   return inputs.flatMap(({ step, field }) => {
     const value = deliverables.steps[step]?.[field];
-    return value === undefined || value === null ? [] : [{ step, field, value: fieldText(value) }];
+    if (value === undefined || value === null) return [];
+    return [{ step, name: deliverables.names[step] ?? step, field, value: fieldText(value) }];
   });
 }
