@@ -1,0 +1,20 @@
+/**
+ * The engine counts a password in code points (Python's `len`), not in UTF-16 units as
+ * `String.length` does. Spreading the string counts code points, so emoji count as one.
+ * The engine does not trim passwords, so neither does this check.
+ * A null minimum means the engine's value has not loaded yet. Then the UI does not block.
+ */
+export function passwordTooShort(value: string, minimum: number | null): boolean {
+  return minimum !== null && [...value].length < minimum;
+}
+
+/** The help text under a password field. Empty until the minimum has loaded. */
+export function passwordHint(minimum: number | null): string {
+  if (minimum === null) return '';
+  return `At least ${minimum} ${minimum === 1 ? 'character' : 'characters'}.`;
+}
+
+/** The message shown when a password is blocked for being too short. */
+export function passwordTooShortMessage(minimum: number): string {
+  return `The password is too short. ${passwordHint(minimum)}`;
+}

@@ -15,6 +15,8 @@
     setPassword
   } from '#lib/api/endpoints';
   import { AUTH_LOCAL } from '#lib/config';
+  import { loadPasswordMinimum, passwordPolicy } from '#lib/password-minimum.svelte';
+  import { passwordHint, passwordTooShort, passwordTooShortMessage } from '#lib/password-policy';
   import { attemptFor, type Attempt } from '#lib/api/idempotency';
   import ConfirmDialog, { type Pending } from '#lib/admin/ConfirmDialog.svelte';
   import PillPicker from '#lib/admin/PillPicker.svelte';
@@ -29,6 +31,9 @@
   /** The local user whose new password is being typed, if any. */
   let passwordFor = $state<UserView | null>(null);
   let newPassword = $state('');
+  /** Shown under the set-password field when the submit is blocked. */
+  let passwordError = $state('');
+  let addPasswordError = $state('');
   /** The local user whose display name is being edited, the name typed so far, and any refusal. */
   let renaming = $state<UserEntry | null>(null);
   let newName = $state('');
@@ -197,16 +202,21 @@
     passwordFor = user;
     newPassword = '';
     passwordAttempt = null;
+    passwordError = '';
   }
 
   function closePassword() {
     passwordFor = null;
     newPassword = '';
     passwordAttempt = null;
+    passwordError = '';
   }
 
   async function changePassword(event: SubmitEvent, user: UserView) {
     event.preventDefault();
+    const minimum = passwordPolicy.minLength;
+    passwordError = minimum !== null && passwordTooShort(newPassword, minimum) ? passwordTooShortMessage(minimum) : '';
+    if (passwordError) return;
     error = '';
     notice = '';
     busy = true;
@@ -246,6 +256,9 @@
 
   async function addUser(event: SubmitEvent) {
     event.preventDefault();
+    const minimum = passwordPolicy.minLength;
+    addPasswordError = minimum !== null && passwordTooShort(password, minimum) ? passwordTooShortMessage(minimum) : '';
+    if (addPasswordError) return;
     error = '';
     notice = '';
     const body = { username, password };
@@ -280,7 +293,10 @@
     }
   }
 
-  onMount(load);
+  onMount(() => {
+    load();
+    loadPasswordMinimum();
+  });
 </script>
 
 {#if notice}<p role="status" class="mb-4 text-sm">{notice}</p>{/if}
@@ -346,11 +362,12 @@
               {#if passwordFor?.id === u.id}
                 <form onsubmit={(e) => changePassword(e, u)} class="mt-3 grid gap-2 sm:grid-cols-[1fr_auto_auto] sm:items-end">
                   <label class="text-sm">New password for {u.display_name}
-                    <input type="password" bind:value={newPassword} required minlength="12" maxlength="4096" autocomplete="new-password" disabled={busy} aria-describedby={`password-help-${u.id}`} class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2" />
+                    <input type="password" bind:value={newPassword} required maxlength="4096" autocomplete="new-password" disabled={busy} aria-describedby={passwordError ? `password-help-${u.id} password-error-${u.id}` : `password-help-${u.id}`} class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2" />
                   </label>
                   <button disabled={busy} class="min-h-11 rounded-md bg-accent px-3 text-surface disabled:opacity-50">Save password</button>
                   <button type="button" disabled={busy} onclick={closePassword} class="min-h-11 rounded-md border border-border px-3 disabled:opacity-50">Cancel</button>
-                  <p id={`password-help-${u.id}`} class="text-xs text-muted sm:col-span-3">At least 12 characters.</p>
+                  <p id={`password-help-${u.id}`} class="text-xs text-muted sm:col-span-3">{passwordHint(passwordPolicy.minLength)}</p>
+                  {#if passwordError}<p id={`password-error-${u.id}`} role="alert" class="text-sm text-danger sm:col-span-3">{passwordError}</p>{/if}
                 </form>
               {/if}
             </div>
@@ -411,8 +428,10 @@
   </div>
   <form onsubmit={addUser} class="mt-6 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
     <label class="text-sm">Username<input bind:value={username} required autocomplete="off" class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2" /></label>
-    <label class="text-sm">Password<input type="password" bind:value={password} required autocomplete="new-password" class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2" /></label>
+    <label class="text-sm">Password<input type="password" bind:value={password} required autocomplete="new-password" aria-describedby={addPasswordError ? 'add-password-help add-password-error' : 'add-password-help'} class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2" /></label>
     <button class="h-8 self-end rounded-md bg-accent px-3 text-surface">Add user</button>
+    <p id="add-password-help" class="text-xs text-muted sm:col-span-3">{passwordHint(passwordPolicy.minLength)}</p>
+    {#if addPasswordError}<p id="add-password-error" role="alert" class="text-sm text-danger sm:col-span-3">{addPasswordError}</p>{/if}
   </form>
 </section>
 
