@@ -3,6 +3,7 @@ import { AuthRequiredError } from '#lib/api/client';
 import { getMe } from '#lib/api/endpoints';
 import { API_ORIGIN } from '#lib/config';
 import type { RunNotice } from '#lib/api/types';
+import { connection } from './connection.svelte';
 import { closeAction, parseNotice, reconnectDelay, socketUrl } from './updates';
 
 /**
@@ -38,6 +39,7 @@ export function startUpdates(): void {
 /** Closes the socket and stops reconnecting, for sign-out. */
 export function stopUpdates(): void {
   running = false;
+  connection.state = 'disconnected';
   if (timer !== null) clearTimeout(timer);
   timer = null;
   const ws = socket;
@@ -46,10 +48,12 @@ export function stopUpdates(): void {
 }
 
 function connect(): void {
+  connection.state = 'connecting';
   const ws = new WebSocket(socketUrl(API_ORIGIN || window.location.origin));
   socket = ws;
   ws.onopen = () => {
     attempt = 0;
+    connection.state = 'connected';
     for (const listener of listeners) listener.onConnect();
   };
   ws.onmessage = (event) => {
@@ -59,6 +63,7 @@ function connect(): void {
   ws.onclose = (event) => {
     if (socket !== ws) return;
     socket = null;
+    connection.state = 'disconnected';
     reconnect(closeAction(event.code) === 'probe');
   };
 }
