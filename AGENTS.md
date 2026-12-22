@@ -225,3 +225,10 @@ Missing capabilities, still open against `main`:
 6. **Run visibility for non-participants.** Checked (`contract/PROBE-2026-12-17-team.md`). `GET /runs` lists only runs the caller takes part in, and auditors see all runs. Non-participants get 403 for an existing run and 404 for an unknown one, so run ids can be probed. Requested: one rule for both (see the guest design, which prefers 404).
 7. **Team-wide awaited runs.** Not present. The dashboard shows runs the caller can see, not a team view.
 8. **Local configuration.** Deliverables need `PROZESSWERK_DATA_DATABASE_URL` and the `reader` role. Without them the endpoint returns 503. This is configuration, not a defect.
+
+Update, 2026-12-22 (engine `main`, f4a568b). Items 2, 3 and 5 are resolved:
+`GET /tasks?run=` exists, deliverables carry `head_seq`, and 403 and 503 are
+declared. Item 1 is resolved for step names and assignees, but step statuses are
+still missing. `TaskView` now has `inputs` and `candidates` (ADR-0092). Items 4
+and 7 are still open. Item 6 was not re-checked. `contract/openapi.json` was
+regenerated from the engine's `main`. The live engine has not been probed since.

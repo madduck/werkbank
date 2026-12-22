@@ -8,7 +8,8 @@ describe('toRows', () => {
         joe_task: { result: 'Joe’s contribution' },
         alice_task: null,
         draft: { amount: 12, approved: false }
-      }
+      },
+      head_seq: 3
     });
     expect(rows).toEqual([
       { step: 'joe_task', present: true, fields: [['result', 'Joe’s contribution']] },
@@ -25,6 +26,6 @@ describe('toRows', () => {
   });
 
   it('returns no rows when the user may see no steps', () => {
-    expect(toRows({ steps: {} })).toEqual([]);
+    expect(toRows({ steps: {}, head_seq: 3 })).toEqual([]);
   });
 });

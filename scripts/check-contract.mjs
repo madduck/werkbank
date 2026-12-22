@@ -22,6 +22,8 @@ const operations = [
   ['get', '/api/v1/runs/{id}/deliverables'],
   ['post', '/api/v1/runs'],
   ['get', '/api/v1/runs/{id}/tasks'],
+  ['post', '/api/v1/runs/{id}/cancel'],
+  ['post', '/api/v1/runs/{id}/archive'],
   ['get', '/api/v1/definitions'],
   ['get', '/api/v1/definitions/{id}'],
   ['get', '/api/v1/definitions/{id}/bundle'],
@@ -43,7 +45,7 @@ for (const [method, path] of operations) {
 }
 
 // Creation endpoints must take an Idempotency-Key header.
-for (const [method, path] of [['post', '/api/v1/users'], ['post', '/api/v1/groups'], ['post', '/api/v1/tasks/{id}/submissions'], ['post', '/api/v1/users/{user_id}/reactivate'], ['post', '/api/v1/users/{user_id}/display-name']]) {
+for (const [method, path] of [['post', '/api/v1/users'], ['post', '/api/v1/groups'], ['post', '/api/v1/tasks/{id}/submissions'], ['post', '/api/v1/users/{user_id}/reactivate'], ['post', '/api/v1/users/{user_id}/display-name'], ['post', '/api/v1/runs/{id}/cancel'], ['post', '/api/v1/runs/{id}/archive']]) {
   const header = spec.paths?.[path]?.[method]?.parameters?.some((p) => p.name === 'Idempotency-Key' && p.in === 'header');
   need(header, `${method.toUpperCase()} ${path} no longer declares Idempotency-Key`);
 }
@@ -58,7 +60,7 @@ need(
 // Fields that src/lib/api/types.ts relies on, and that the spec marks as required.
 const schemas = spec.components?.schemas ?? {};
 const expectRequired = {
-  TaskView: ['id', 'run_id', 'step_name', 'action_label', 'done_label', 'status', 'head_seq', 'form'],
+  TaskView: ['id', 'run_id', 'step_name', 'action_label', 'done_label', 'status', 'head_seq', 'form', 'inputs', 'candidates'],
   RunView: ['id', 'status', 'head_seq', 'active_steps'],
   TaskPage: ['items', 'next_cursor'],
   RunPage: ['items', 'next_cursor'],
@@ -67,7 +69,8 @@ const expectRequired = {
   DefinitionView: ['id', 'name', 'version', 'participants', 'start_form'],
   ActiveStep: ['id', 'name', 'waiting_on'],
   CurrentUser: ['id', 'display_name', 'email', 'groups', 'is_admin'],
-  Deliverables: ['steps'],
+  Deliverables: ['steps', 'head_seq'],
+  CancelRun: ['reason'],
   UserView: ['id', 'display_name', 'is_active', 'groups'],
   UserEntry: ['id', 'display_name', 'is_active', 'groups', 'local_login'],
   UserPage: ['items', 'next_cursor'],
