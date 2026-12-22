@@ -2,19 +2,32 @@
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import { AuthRequiredError, ApiError } from '#lib/api/client';
-  import { listRuns, listTasks } from '#lib/api/endpoints';
+  import { SvelteMap } from 'svelte/reactivity';
+  import { getDefinition, getRun, listRuns, listTasks } from '#lib/api/endpoints';
   import { redirectToLogin } from '#lib/api/auth';
   import type { RunView, TaskView } from '#lib/api/types';
   import { formatDeadline } from '#lib/deadline';
   import { coalesce } from '#lib/live/updates';
   import { subscribe } from '#lib/live/socket';
+  import { definitionNameByRun } from '#lib/run-names';
 
+  /** Definition name by run id. A run keeps its definition, so each run is read once. */
+  const processNames = new SvelteMap<string, string>();
   let tasks = $state<TaskView[]>([]);
   let tasksCursor = $state<string | null>(null);
   let runs = $state<RunView[]>([]);
   let loading = $state(true);
   let error = $state('');
   const done = $derived(page.url.searchParams.get('done'));
+
+  /** Reads the runs and definitions of tasks that are not named yet. */
+  async function nameRuns(items: TaskView[]) {
+    const missing = [...new Set(items.map((t) => t.run_id))].filter((id) => !processNames.has(id));
+    if (missing.length === 0) return;
+    const found = await Promise.all(missing.map((id) => getRun(id)));
+    const definitions = await Promise.all([...new Set(found.map((r) => r.definition_id))].map((id) => getDefinition(id)));
+    for (const [runId, name] of definitionNameByRun(found, definitions)) processNames.set(runId, name);
+  }
 
   function fail(e: unknown) {
     if (e instanceof AuthRequiredError) return redirectToLogin();
@@ -29,6 +42,7 @@
       tasks = t.items;
       tasksCursor = t.next_cursor;
       runs = r.items;
+      await nameRuns(t.items);
     } catch (e) {
       fail(e);
     } finally {
@@ -45,6 +59,7 @@
       const t = await listTasks(tasksCursor);
       tasks = [...tasks, ...t.items];
       tasksCursor = t.next_cursor;
+      await nameRuns(t.items);
     } catch (e) {
       fail(e);
     }
@@ -80,9 +95,10 @@
     <ul>
       {#each tasks as t (t.id)}
         {@const due = formatDeadline(t.deadline_at)}
+        {@const processName = processNames.get(t.run_id)}
         <li class="flex items-baseline justify-between gap-4 border-b border-border py-3">
           <a href="/tasks/{t.id}" class="font-medium underline underline-offset-2">{t.step_name ?? 'Task'}</a>
-          <span class="text-sm text-muted">{t.action_label ?? ''}{due ? ` · due ${due}` : ''}</span>
+          <span class="text-sm text-muted">{processName ? `${processName} · ` : ''}{t.action_label ?? ''}{due ? ` · due ${due}` : ''}</span>
         </li>
       {/each}
     </ul>
