@@ -6,6 +6,7 @@
   import { redirectToLogin } from '#lib/api/auth';
   import { getRun, getTask, submitTask } from '#lib/api/endpoints';
   import { attemptFor, type Attempt } from '#lib/api/idempotency';
+  import { formatDeadline } from '#lib/deadline';
   import FormRenderer from '#lib/forms/FormRenderer.svelte';
   import { buildData, parseForm, type ParsedForm } from '#lib/forms/schema';
   import type { RunView, TaskView } from '#lib/api/types';
@@ -74,8 +75,10 @@
 {:else if !task}
   <p class="text-muted">Loading…</p>
 {:else}
+  {@const due = formatDeadline(task.deadline_at)}
   <h1 class="text-xl font-semibold">{task.step_name ?? 'Task'}</h1>
   {#if run}<p class="mt-1 text-sm text-muted">Run {run.id.slice(0, 8)} · {run.status}</p>{/if}
+  {#if due}<p class="mt-1 text-sm text-muted">Due {due}</p>{/if}
 
   {#if task.status !== 'waiting'}
     <p class="mt-4 text-muted">This task is no longer waiting for you.</p>
