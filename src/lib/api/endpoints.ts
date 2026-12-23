@@ -3,6 +3,7 @@ import { createClient } from './client';
 import type {
   CancelRun,
   CurrentUser,
+  RenameRun,
   DefinitionPage,
   DefinitionView,
   Deliverables,
@@ -54,6 +55,10 @@ export const getRun = (id: string) => api.request<RunView>(`/runs/${q(id)}`);
 /** Stops a running run. Refused with 409 `run_not_running` for any other state (ADR-0087). */
 export const cancelRun = (runId: string, body: CancelRun, idempotencyKey: string) =>
   api.request<RunView>(`/runs/${q(runId)}/cancel`, { method: 'POST', body, idempotencyKey });
+
+/** Gives a run a new name. Only its starter may do so (ADR-0102). */
+export const renameRun = (runId: string, body: RenameRun, idempotencyKey: string) =>
+  api.request<RunView>(`/runs/${q(runId)}/name`, { method: 'POST', body, idempotencyKey });
 
 /** Hides a cancelled run from the default list. Refused with 409 for other states (ADR-0087). */
 export const archiveRun = (runId: string, idempotencyKey: string) =>

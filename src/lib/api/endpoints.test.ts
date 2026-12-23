@@ -7,6 +7,7 @@ import {
   listStartable,
   listWebhookBindings,
   reactivateUser,
+  renameRun,
   setDisplayName
 } from './endpoints';
 
@@ -34,6 +35,19 @@ describe('reactivateUser', () => {
     expect(headers.get('X-Prozesswerk-Request')).toBe('1');
     expect(headers.get('Idempotency-Key')).toBe('key-1');
     expect(headers.get('Content-Type')).toBeNull();
+  });
+});
+
+describe('renameRun', () => {
+  it('posts the new name as JSON, with the state-change headers', async () => {
+    const calls = stubFetch(200, '{}');
+    await renameRun('0b1f', { name: 'Q1 budget' }, 'key-5');
+    expect(calls[0].url).toBe('/api/v1/runs/0b1f/name');
+    expect(calls[0].init.method).toBe('POST');
+    expect(JSON.parse(String(calls[0].init.body))).toEqual({ name: 'Q1 budget' });
+    const headers = new Headers(calls[0].init.headers);
+    expect(headers.get('X-Prozesswerk-Request')).toBe('1');
+    expect(headers.get('Idempotency-Key')).toBe('key-5');
   });
 });
 

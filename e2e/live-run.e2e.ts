@@ -46,13 +46,15 @@ async function openTask(page: Page, runId: string) {
   await page.goto(`/tasks/${task.id}`);
 }
 
-test('live: a non-admin starts a run, and people see input values, step names and local times', async ({ page }) => {
+test('live: a non-admin names and renames a run, and people see input values, step names and local times', async ({ page }) => {
   test.skip(!PASSWORD_FILE, 'set PROZESSWERK_DEV_PASSWORD_FILE to run the live spec');
   const password = readFileSync(PASSWORD_FILE ?? '', 'utf8').trim();
   const summary = `Summary ${randomUUID()}`;
+  const name = `Live run ${randomUUID().slice(0, 8)}`;
 
   await signIn(page, 'jane', password);
   await page.getByRole('region', { name: 'Start a process' }).getByRole('link', { name: 'Team sign-off' }).click();
+  await page.getByLabel('Name (optional)', { exact: true }).fill(name);
   await page.getByRole('button', { name: 'Start run', exact: true }).click();
   await page.waitForURL(/\/runs\/[0-9a-f-]{36}$/);
   const run = await api(page, 'GET', `runs/${page.url().split('/').pop()}`);
@@ -66,10 +68,14 @@ test('live: a non-admin starts a run, and people see input values, step names an
     await page.goto(`/runs/${run.id}`);
     await expect(page.getByRole('heading', { name: 'Draft', exact: true })).toBeVisible();
     await expect(page.getByText(summary, { exact: true })).toBeVisible();
+    await expect(page.getByText(name, { exact: true })).toBeVisible();
+    const renamed = `${name}, renamed`;
+    await page.getByLabel('New name', { exact: true }).fill(renamed);
+    await page.getByRole('button', { name: 'Save name', exact: true }).click();
+    await expect(page.getByText(renamed, { exact: true })).toBeVisible();
     const started = page.locator(`time[datetime="${run.started_at}"]`);
     await expect(started).toHaveText(/^\d{2}\/\d{2}\/\d{4}, \d{2}:\d{2}:\d{2}$/);
 
-    const startedText = await started.textContent();
 
     await signIn(page, 'mary', password);
     // Mary acts in this process but may not start it, so the dashboard does not offer it.
@@ -77,7 +83,7 @@ test('live: a non-admin starts a run, and people see input values, step names an
     await page.goto('/');
     expect((await (await offered).json()).items).toEqual([]);
     await expect(page.getByRole('region', { name: 'Start a process' })).toHaveCount(0);
-    const title = `Team sign-off, started ${startedText}`;
+    const title = renamed;
     await expect(page.getByRole('region', { name: 'Waiting on you' })).toContainText(title);
     await expect(page.getByRole('region', { name: 'Runs you can see' }).getByRole('link', { name: title })).toHaveAttribute('href', `/runs/${run.id}`);
     await openTask(page, run.id);

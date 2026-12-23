@@ -72,6 +72,8 @@ export interface RunView {
   id: string;
   definition_id: string;
   starter_id: string;
+  /** The name the starter gave the run, or null (ADR-0102). */
+  name: string | null;
   status: RunStatus;
   head_seq: number;
   started_at: string;
@@ -137,6 +139,13 @@ export interface DefinitionPage {
 export interface StartRun {
   definition_id: string;
   kickoff: Record<string, unknown>;
+  /** Optional, 1 to 120 characters that are not blank (ADR-0102). */
+  name?: string;
+}
+
+/** Body of `POST /runs/{id}/name`. Only the starter may rename a run (ADR-0102). */
+export interface RenameRun {
+  name: string;
 }
 
 /**
