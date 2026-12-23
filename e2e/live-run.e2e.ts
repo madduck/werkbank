@@ -69,12 +69,17 @@ test('live: a non-admin starts a run, and people see input values, step names an
     const started = page.locator(`time[datetime="${run.started_at}"]`);
     await expect(started).toHaveText(/^\d{2}\/\d{2}\/\d{4}, \d{2}:\d{2}:\d{2}$/);
 
+    const startedText = await started.textContent();
+
     await signIn(page, 'mary', password);
     // Mary acts in this process but may not start it, so the dashboard does not offer it.
     const offered = page.waitForResponse((r) => r.url().includes('startable=true') && r.ok());
     await page.goto('/');
     expect((await (await offered).json()).items).toEqual([]);
     await expect(page.getByRole('region', { name: 'Start a process' })).toHaveCount(0);
+    const title = `Team sign-off, started ${startedText}`;
+    await expect(page.getByRole('region', { name: 'Waiting on you' })).toContainText(title);
+    await expect(page.getByRole('region', { name: 'Runs you can see' }).getByRole('link', { name: title })).toHaveAttribute('href', `/runs/${run.id}`);
     await openTask(page, run.id);
     await expect(page.getByText('summary from Draft', { exact: true })).toBeVisible();
     await expect(page.getByText(summary, { exact: true })).toBeVisible();

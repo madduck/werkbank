@@ -9,10 +9,12 @@
   import { formatDeadline } from '#lib/deadline';
   import { coalesce } from '#lib/live/updates';
   import { subscribe } from '#lib/live/socket';
-  import { definitionNameByRun } from '#lib/run-names';
+  import { runTitle } from '#lib/run-names';
 
-  /** Definition name by run id. A run keeps its definition, so each run is read once. */
+  /** Process name by definition id. A definition never changes, so each one is read once. */
   const processNames = new SvelteMap<string, string>();
+  /** Runs by id. A run keeps its definition and start time, so each run is read once. */
+  const knownRuns = new SvelteMap<string, RunView>();
   let tasks = $state<TaskView[]>([]);
   let tasksCursor = $state<string | null>(null);
   let runs = $state<RunView[]>([]);
@@ -22,13 +24,13 @@
   let error = $state('');
   const done = $derived(page.url.searchParams.get('done'));
 
-  /** Reads the runs and definitions of tasks that are not named yet. */
+  /** Reads what is still missing to name the runs of these tasks and the listed runs. */
   async function nameRuns(items: TaskView[]) {
-    const missing = [...new Set(items.map((t) => t.run_id))].filter((id) => !processNames.has(id));
-    if (missing.length === 0) return;
-    const found = await Promise.all(missing.map((id) => getRun(id)));
-    const definitions = await Promise.all([...new Set(found.map((r) => r.definition_id))].map((id) => getDefinition(id)));
-    for (const [runId, name] of definitionNameByRun(found, definitions)) processNames.set(runId, name);
+    for (const r of runs) knownRuns.set(r.id, r);
+    const missing = [...new Set(items.map((t) => t.run_id))].filter((id) => !knownRuns.has(id));
+    for (const r of await Promise.all(missing.map((id) => getRun(id)))) knownRuns.set(r.id, r);
+    const unnamed = [...new Set([...knownRuns.values()].map((r) => r.definition_id))].filter((id) => !processNames.has(id));
+    for (const d of await Promise.all(unnamed.map((id) => getDefinition(id)))) processNames.set(d.id, d.name);
   }
 
   function fail(e: unknown) {
@@ -109,10 +111,10 @@
     <ul>
       {#each tasks as t (t.id)}
         {@const due = formatDeadline(t.deadline_at)}
-        {@const processName = processNames.get(t.run_id)}
-        <li class="flex items-baseline justify-between gap-4 border-b border-border py-3">
+        {@const run = knownRuns.get(t.run_id)}
+        <li class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border py-3">
           <a href="/tasks/{t.id}" class="font-medium underline underline-offset-2">{t.step_name ?? 'Task'}</a>
-          <span class="text-sm text-muted">{processName ? `${processName} · ` : ''}{t.action_label ?? ''}{due ? ` · due ${due}` : ''}</span>
+          <span class="text-sm text-muted">{run ? `${runTitle(run, processNames.get(run.definition_id))} · ` : ''}{t.action_label ?? ''}{due ? ` · due ${due}` : ''}</span>
         </li>
       {/each}
     </ul>
@@ -145,8 +147,8 @@
   {:else}
     <ul>
       {#each runs as r (r.id)}
-        <li class="flex items-baseline justify-between gap-4 border-b border-border py-3">
-          <a href="/runs/{r.id}" class="font-mono text-sm underline underline-offset-2">{r.id.slice(0, 8)}</a>
+        <li class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border py-3">
+          <a href="/runs/{r.id}" class="underline underline-offset-2">{runTitle(r, processNames.get(r.definition_id))}</a>
           <span class="text-sm text-muted">{r.status}{r.active_steps.length ? ` · ${r.active_steps.map((s) => s.name ?? s.id).join(', ')}` : ''}</span>
         </li>
       {/each}

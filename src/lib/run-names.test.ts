@@ -1,28 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { definitionNameByRun } from './run-names';
-import type { DefinitionView, RunView } from './api/types';
+import { runTitle } from './run-names';
+import { formatTime } from './time';
+import type { RunView } from './api/types';
 
-const run = (id: string, definitionId: string) =>
-  ({ id, definition_id: definitionId }) as RunView;
-const definition = (id: string, name: string) => ({ id, name }) as DefinitionView;
+const run = (started_at: string) => ({ id: '0b1f2c3d-0000', started_at }) as RunView;
 
-describe('definitionNameByRun', () => {
-  it('gives each run the name of the definition it was started from', () => {
-    const names = definitionNameByRun(
-      [run('r1', 'd1'), run('r2', 'd2'), run('r3', 'd1')],
-      [definition('d1', 'Team sign-off'), definition('d2', 'Expense claim')]
-    );
-    expect(names).toEqual(
-      new Map([
-        ['r1', 'Team sign-off'],
-        ['r2', 'Expense claim'],
-        ['r3', 'Team sign-off']
-      ])
-    );
+describe('runTitle', () => {
+  it('tells two runs of one process apart by their start time', () => {
+    const first = runTitle(run('2026-12-22T08:00:00Z'), 'Team sign-off');
+    const second = runTitle(run('2026-12-22T09:30:00Z'), 'Team sign-off');
+    expect(first).toBe(`Team sign-off, started ${formatTime('2026-12-22T08:00:00Z')}`);
+    expect(second).not.toBe(first);
   });
 
-  it('leaves out a run whose definition was not given', () => {
-    const names = definitionNameByRun([run('r1', 'd9')], [definition('d1', 'Team sign-off')]);
-    expect(names.size).toBe(0);
+  it('falls back to the run id until the process name is known', () => {
+    expect(runTitle(run('2026-12-22T08:00:00Z'), undefined)).toMatch(/^0b1f2c3d, started /);
   });
 });

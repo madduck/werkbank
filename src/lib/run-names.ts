@@ -1,15 +1,10 @@
-import type { DefinitionView, RunView } from './api/types';
+import type { RunView } from './api/types';
+import { formatTime } from './time';
 
 /**
- * The definition name of each run, keyed by run id. The engine's task view does not name the
- * run, so the name comes from the run's definition. A run whose definition is not given is left out.
+ * The text that names a run: its process and when it started, because several runs of one process
+ * can be open at once. Without the process name, the start of the run id stands in for it.
  */
-export function definitionNameByRun(runs: RunView[], definitions: DefinitionView[]): Map<string, string> {
-  const names = new Map(definitions.map((d) => [d.id, d.name]));
-  return new Map(
-    runs.flatMap((r) => {
-      const name = names.get(r.definition_id);
-      return name === undefined ? [] : [[r.id, name] as const];
-    })
-  );
+export function runTitle(run: RunView, processName: string | undefined): string {
+  return `${processName ?? run.id.slice(0, 8)}, started ${formatTime(run.started_at) ?? run.started_at}`;
 }

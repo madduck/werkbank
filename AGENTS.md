@@ -362,7 +362,8 @@ Werkbank status:
 - **Administration** (`/admin`). Built, admins only: list and create users and
   groups, add or remove local memberships, reactivate deactivated accounts, and
   rename local accounts. Passwords are never echoed.
-- **Dashboard.** Reads again on every live notice. Run IDs link to the run page.
+- **Dashboard.** Reads again on every live notice. Runs show their process name
+  and start time, and link to the run page.
 
 Not built, by design:
 
