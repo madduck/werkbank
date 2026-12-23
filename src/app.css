@@ -8,7 +8,7 @@
   --color-accent: var(--accent);
   --color-border: var(--border);
   --color-danger: var(--danger);
-  /* The diagram canvas is light in every theme, because BPMN lines are dark. Black on white. */
+  /* The diagram canvas is white. The dark themes invert it (see .bpmn-canvas below). */
   --color-paper: #ffffff;
 }
 
@@ -44,6 +44,12 @@
   --accent: #1d4ed8;
   --border: #d4d4d4;
   --danger: #b91c1c;
+}
+
+/* bpmn-js has no dark theme and draws black on white. Invert the canvas in dark themes; hue-rotate keeps the colours roughly right. */
+[data-theme="dark"] .bpmn-canvas,
+[data-theme="midnight"] .bpmn-canvas {
+  filter: invert(1) hue-rotate(180deg);
 }
 
 @layer base {

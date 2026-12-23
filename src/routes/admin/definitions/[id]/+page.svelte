@@ -124,7 +124,7 @@
     <div
       bind:this={canvas}
       class:hidden={diagramError !== ''}
-      class="h-[28rem] w-full overflow-hidden rounded-md border border-border bg-paper"
+      class="bpmn-canvas h-[28rem] w-full overflow-hidden rounded-md border border-border bg-paper"
     ></div>
     {#if diagramError}
       <p role="alert" class="mt-3 text-sm text-danger">{diagramError}</p>
