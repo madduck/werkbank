@@ -3,9 +3,9 @@
   import { page } from '$app/state';
   import { AuthRequiredError, ApiError } from '#lib/api/client';
   import { SvelteMap } from 'svelte/reactivity';
-  import { getDefinition, getRun, listRuns, listTasks } from '#lib/api/endpoints';
+  import { getDefinition, getRun, listRuns, listStartable, listTasks } from '#lib/api/endpoints';
   import { redirectToLogin } from '#lib/api/auth';
-  import type { RunView, TaskView } from '#lib/api/types';
+  import type { DefinitionView, RunView, TaskView } from '#lib/api/types';
   import { formatDeadline } from '#lib/deadline';
   import { coalesce } from '#lib/live/updates';
   import { subscribe } from '#lib/live/socket';
@@ -16,6 +16,8 @@
   let tasks = $state<TaskView[]>([]);
   let tasksCursor = $state<string | null>(null);
   let runs = $state<RunView[]>([]);
+  let startable = $state<DefinitionView[]>([]);
+  let startableCursor = $state<string | null>(null);
   let loading = $state(true);
   let error = $state('');
   const done = $derived(page.url.searchParams.get('done'));
@@ -65,8 +67,20 @@
     }
   }
 
+  /** Adds the next page of processes. Run changes do not affect this list, so notices do not reload it. */
+  async function moreStartable() {
+    try {
+      const d = await listStartable(startableCursor);
+      startable = [...startable, ...d.items];
+      startableCursor = d.next_cursor;
+    } catch (e) {
+      fail(e);
+    }
+  }
+
   onMount(() => {
     reload();
+    moreStartable();
     return subscribe({ onConnect: reload, onNotice: reload });
   });
 </script>
@@ -107,6 +121,22 @@
     {/if}
   {/if}
 </section>
+
+{#if startable.length > 0}
+  <section class="mb-8" aria-labelledby="start-heading">
+    <h2 id="start-heading" class="mb-2 text-lg font-medium">Start a process</h2>
+    <ul>
+      {#each startable as d (d.id)}
+        <li class="border-b border-border">
+          <a href="/start/{d.id}" class="inline-flex min-h-11 items-center font-medium underline underline-offset-2">{d.name}</a>
+        </li>
+      {/each}
+    </ul>
+    {#if startableCursor}
+      <button type="button" onclick={moreStartable} class="mt-4 text-sm underline underline-offset-2">Load more</button>
+    {/if}
+  </section>
+{/if}
 
 <section aria-labelledby="runs-heading">
   <h2 id="runs-heading" class="mb-2 text-lg font-medium">Runs you can see</h2>

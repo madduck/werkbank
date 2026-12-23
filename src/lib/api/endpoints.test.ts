@@ -4,6 +4,7 @@ import {
   cancelRun,
   listRunTasks,
   listRuns,
+  listStartable,
   listWebhookBindings,
   reactivateUser,
   setDisplayName
@@ -75,6 +76,17 @@ describe('listRuns', () => {
     const calls = stubFetch(200, '{"items":[],"next_cursor":null}');
     await listRuns(true);
     expect(calls[0].url).toBe('/api/v1/runs?limit=50&archived=true');
+  });
+});
+
+describe('listStartable', () => {
+  it('asks only for processes the caller may start, page by page', async () => {
+    const calls = stubFetch(200, '{"items":[],"next_cursor":null}');
+    await listStartable();
+    expect(calls[0].url).toBe('/api/v1/definitions?limit=50&startable=true');
+    const next = stubFetch(200, '{"items":[],"next_cursor":null}');
+    await listStartable('c1');
+    expect(next[0].url).toBe('/api/v1/definitions?limit=50&startable=true&cursor=c1');
   });
 });
 

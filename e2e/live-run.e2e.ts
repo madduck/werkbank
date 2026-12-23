@@ -46,15 +46,16 @@ async function openTask(page: Page, runId: string) {
   await page.goto(`/tasks/${task.id}`);
 }
 
-test('live: people see input values, step names and local times', async ({ page }) => {
+test('live: a non-admin starts a run, and people see input values, step names and local times', async ({ page }) => {
   test.skip(!PASSWORD_FILE, 'set PROZESSWERK_DEV_PASSWORD_FILE to run the live spec');
   const password = readFileSync(PASSWORD_FILE ?? '', 'utf8').trim();
   const summary = `Summary ${randomUUID()}`;
 
   await signIn(page, 'jane', password);
-  const definitions = await api(page, 'GET', 'definitions');
-  const definition = definitions.items.find((d: { name: string }) => d.name === 'Team sign-off');
-  const run = await api(page, 'POST', 'runs', { definition_id: definition.id });
+  await page.getByRole('region', { name: 'Start a process' }).getByRole('link', { name: 'Team sign-off' }).click();
+  await page.getByRole('button', { name: 'Start run', exact: true }).click();
+  await page.waitForURL(/\/runs\/[0-9a-f-]{36}$/);
+  const run = await api(page, 'GET', `runs/${page.url().split('/').pop()}`);
 
   try {
     await openTask(page, run.id);
@@ -69,6 +70,11 @@ test('live: people see input values, step names and local times', async ({ page 
     await expect(started).toHaveText(/^\d{2}\/\d{2}\/\d{4}, \d{2}:\d{2}:\d{2}$/);
 
     await signIn(page, 'mary', password);
+    // Mary acts in this process but may not start it, so the dashboard does not offer it.
+    const offered = page.waitForResponse((r) => r.url().includes('startable=true') && r.ok());
+    await page.goto('/');
+    expect((await (await offered).json()).items).toEqual([]);
+    await expect(page.getByRole('region', { name: 'Start a process' })).toHaveCount(0);
     await openTask(page, run.id);
     await expect(page.getByText('summary from Draft', { exact: true })).toBeVisible();
     await expect(page.getByText(summary, { exact: true })).toBeVisible();

@@ -1,24 +1,15 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import { ApiError, AuthRequiredError } from '#lib/api/client';
   import { redirectToLogin } from '#lib/api/auth';
-  import { downloadBundle, getDefinition, getDefinitionXml, startRun } from '#lib/api/endpoints';
-  import { attemptFor, type Attempt } from '#lib/api/idempotency';
+  import { downloadBundle, getDefinition, getDefinitionXml } from '#lib/api/endpoints';
   import { diagramFailure } from '#lib/bpmn/errors';
-  import FormRenderer from '#lib/forms/FormRenderer.svelte';
-  import { buildData, parseForm, type ParsedForm } from '#lib/forms/schema';
+  import StartRunForm from '#lib/StartRunForm.svelte';
   import type { DefinitionView } from '#lib/api/types';
 
   let definition = $state<DefinitionView | null>(null);
-  let form = $state<ParsedForm | null>(null);
-  let values = $state<Record<string, unknown>>({});
-  let errors = $state<Record<string, string>>({});
-  let notice = $state('');
   let loadError = $state('');
-  let busy = $state(false);
-  let attempt: Attempt | null = null;
   let xml = $state<string | null>(null);
   let fileNotice = $state('');
   let canvas = $state<HTMLDivElement | null>(null);
@@ -81,9 +72,7 @@
 
   async function loadDefinition() {
     try {
-      const next = await getDefinition(page.params.id ?? '');
-      definition = next;
-      form = parseForm(next.start_form);
+      definition = await getDefinition(page.params.id ?? '');
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
       loadError =
@@ -102,38 +91,6 @@
       destroyDiagram?.();
     };
   });
-
-  async function start(event: SubmitEvent) {
-    event.preventDefault();
-    if (!definition || (form && !form.ok)) return;
-    const body = {
-      definition_id: definition.id,
-      kickoff: form?.ok ? buildData(form.fields, values) : {}
-    };
-    attempt = attemptFor(attempt, JSON.stringify(body));
-    busy = true;
-    errors = {};
-    notice = '';
-    try {
-      const run = await startRun(body, attempt.key);
-      attempt = null;
-      await goto(`/admin/runs/${run.id}`);
-    } catch (e) {
-      if (e instanceof AuthRequiredError) return redirectToLogin();
-      if (e instanceof ApiError && e.fields) {
-        errors = e.fields;
-        notice = 'Please fix the highlighted fields.';
-      } else if (e instanceof ApiError && e.status === 403) {
-        notice = 'You are not allowed to start this definition.';
-      } else if (e instanceof ApiError && e.status === 409) {
-        notice = 'This submission conflicts with an earlier one. Check the form and start again.';
-      } else {
-        notice = e instanceof ApiError ? e.message : 'Could not start the run. Try again.';
-      }
-    } finally {
-      busy = false;
-    }
-  }
 </script>
 
 {#if loadError}
@@ -194,18 +151,6 @@
 
   <section class="mt-8" aria-labelledby="start-heading">
     <h3 id="start-heading" class="mb-3 font-medium">Start a run</h3>
-    <form onsubmit={start} class="space-y-6">
-      {#if form && !form.ok}
-        <p role="alert" class="text-danger">{form.reason} Start this definition with the CLI.</p>
-      {:else if form?.ok}
-        <FormRenderer fields={form.fields} bind:values {errors} disabled={busy} />
-      {/if}
-      {#if notice}<p role="alert" class="text-sm text-danger">{notice}</p>{/if}
-      {#if !form || form.ok}
-        <button type="submit" disabled={busy} class="min-h-11 rounded-md bg-accent px-4 font-medium text-surface disabled:opacity-50">
-          {busy ? 'Starting…' : 'Start run'}
-        </button>
-      {/if}
-    </form>
+    <StartRunForm {definition} runsPath="/admin/runs" />
   </section>
 {/if}

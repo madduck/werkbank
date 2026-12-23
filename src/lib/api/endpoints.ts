@@ -74,6 +74,10 @@ export const startRun = (body: StartRun, idempotencyKey: string) =>
 /** Every deployed version, newest first. Administrators see all of them. */
 export const listDefinitions = () => api.request<DefinitionPage>('/definitions?limit=50');
 
+/** The latest version of each process the caller may start, newest first. */
+export const listStartable = (cursor?: string | null) =>
+  api.request<DefinitionPage>(`/definitions?limit=50&startable=true${cursor ? `&cursor=${q(cursor)}` : ''}`);
+
 export const getDefinition = (id: string) => api.request<DefinitionView>(`/definitions/${q(id)}`);
 
 /** Authorised reference data for the caller. 403 when not visible to them. */
