@@ -79,9 +79,8 @@ test('live: a non-admin names and renames a run, and people see input values, st
 
     await signIn(page, 'mary', password);
     // Mary acts in this process but may not start it, so the dashboard does not offer it.
-    const offered = page.waitForResponse((r) => r.url().includes('startable=true') && r.ok());
+    expect((await api(page, 'GET', 'definitions?limit=50&startable=true')).items).toEqual([]);
     await page.goto('/');
-    expect((await (await offered).json()).items).toEqual([]);
     await expect(page.getByRole('region', { name: 'Start a process' })).toHaveCount(0);
     const title = renamed;
     await expect(page.getByRole('region', { name: 'Waiting on you' })).toContainText(title);
