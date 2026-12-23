@@ -1,17 +1,32 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loginUrl, safeNext, signInPath } from './auth';
 import { localLoginResult } from './local-login';
 
 describe('loginUrl, same origin', () => {
   const opts = { apiOrigin: '', uiOrigin: '' };
+  const callback = encodeURIComponent('http://localhost:5174/api/v1/auth/callback');
 
-  it('returns to a same-origin path', () => {
-    expect(loginUrl('/tasks/abc', opts)).toBe('/api/v1/auth/login?return_to=%2Ftasks%2Fabc');
+  beforeEach(() => {
+    vi.stubGlobal('window', { location: { origin: 'http://localhost:5174' } });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('returns to a same-origin path and names the callback on the page origin', () => {
+    expect(loginUrl('/tasks/abc', opts)).toBe(
+      `/api/v1/auth/login?return_to=%2Ftasks%2Fabc&callback=${callback}`
+    );
   });
 
   it('refuses protocol-relative and absolute targets', () => {
-    expect(loginUrl('//evil.example', opts)).toBe('/api/v1/auth/login?return_to=%2F');
-    expect(loginUrl('https://evil.example', opts)).toBe('/api/v1/auth/login?return_to=%2F');
+    expect(loginUrl('//evil.example', opts)).toBe(
+      `/api/v1/auth/login?return_to=%2F&callback=${callback}`
+    );
+    expect(loginUrl('https://evil.example', opts)).toBe(
+      `/api/v1/auth/login?return_to=%2F&callback=${callback}`
+    );
   });
 });
 
@@ -22,7 +37,7 @@ describe('loginUrl, sibling origin', () => {
       uiOrigin: 'https://ui.example.org'
     });
     expect(url).toBe(
-      'https://api.example.org/api/v1/auth/login?return_to=https%3A%2F%2Fui.example.org%2Ftasks%2Fabc'
+      'https://api.example.org/api/v1/auth/login?return_to=https%3A%2F%2Fui.example.org%2Ftasks%2Fabc&callback=https%3A%2F%2Fapi.example.org%2Fapi%2Fv1%2Fauth%2Fcallback'
     );
   });
 });
