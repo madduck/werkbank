@@ -86,17 +86,16 @@
     }
   }
 
-  // A finished action redirects here with ?done=<text>. Show it as a toast, then drop the parameter
-  // so a reload does not show it again.
-  $effect(() => {
-    if (!done) return;
-    showToast(done);
-    const url = new URL(page.url.href);
-    url.searchParams.delete('done');
-    replaceState(url, page.state);
-  });
-
   onMount(() => {
+    // A finished action redirects here with ?done=<text>. Show it once, then drop the parameter so
+    // a reload does not show it again. This runs once on mount: as an effect, the toast it adds
+    // would re-run it before the URL changed, and it would loop.
+    if (done) {
+      showToast(done);
+      const url = new URL(page.url.href);
+      url.searchParams.delete('done');
+      replaceState(url, page.state);
+    }
     reload();
     moreStartable();
     return subscribe({ onConnect: reload, onNotice: reload });

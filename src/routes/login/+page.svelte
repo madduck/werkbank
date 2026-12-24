@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { page } from '$app/state';
   import { replaceState } from '$app/navigation';
   import { loginUrl, safeNext } from '#lib/api/auth';
@@ -34,8 +35,8 @@
     }
   }
 
-  // Shown once. The parameter is dropped so a reload does not repeat the message.
-  $effect(() => {
+  // Shown once, on mount. As an effect it would loop, for the same reason as the dashboard.
+  onMount(() => {
     if (!signedOut) return;
     showToast('You have signed out.');
     const url = new URL(page.url.href);
