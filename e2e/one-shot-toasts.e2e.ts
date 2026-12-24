@@ -8,11 +8,17 @@ const ME = { id: 'u1', display_name: 'Jane', email: null, groups: [], is_admin: 
 async function stubEngine(page: Page) {
   await page.route('**/api/v1/**', async (route: Route) => {
     const { pathname } = new URL(route.request().url());
-    const json = (body: unknown) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    const json = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
     if (pathname === '/api/v1/auth/me') return json(ME);
-    if (pathname === '/api/v1/tasks' || pathname === '/api/v1/runs') return json({ items: [], next_cursor: null });
+    if (pathname === '/api/v1/tasks' || pathname === '/api/v1/runs')
+      return json({ items: [], next_cursor: null });
     if (pathname === '/api/v1/definitions') return json({ items: [], next_cursor: null });
-    return route.fulfill({ status: 404, contentType: 'application/problem+json', body: '{"type":"about:blank"}' });
+    return route.fulfill({
+      status: 404,
+      contentType: 'application/problem+json',
+      body: '{"type":"about:blank"}'
+    });
   });
 }
 
