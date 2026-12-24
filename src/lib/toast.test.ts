@@ -1,14 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { dismissToast, showToast, toasts } from './toast.svelte';
+import { dismissToast, pauseToast, resumeToast, showToast, toastSettings, toasts } from './toast.svelte';
 
 describe('toasts', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     toasts.length = 0;
+    toastSettings.set(5);
   });
   afterEach(() => vi.useRealTimers());
 
-  it('shows a message and removes it after the configured time', () => {
+  it('removes a message after the chosen time', () => {
     showToast('Done');
     expect(toasts.map((t) => t.message)).toEqual(['Done']);
     vi.advanceTimersByTime(4_999);
@@ -17,15 +18,36 @@ describe('toasts', () => {
     expect(toasts).toHaveLength(0);
   });
 
-  it('keeps each toast until its own time is up', () => {
-    showToast('First');
-    vi.advanceTimersByTime(3_000);
-    showToast('Second');
-    vi.advanceTimersByTime(2_000);
-    expect(toasts.map((t) => t.message)).toEqual(['Second']);
+  it('uses the duration the user chose', () => {
+    toastSettings.set(10);
+    showToast('Done');
+    vi.advanceTimersByTime(9_999);
+    expect(toasts).toHaveLength(1);
+    vi.advanceTimersByTime(1);
+    expect(toasts).toHaveLength(0);
   });
 
-  it('removes a dismissed toast and ignores its later timer', () => {
+  it('keeps the kind of each message', () => {
+    showToast('Saved');
+    showToast('Careful', 'warning');
+    showToast('Failed', 'error');
+    expect(toasts.map((t) => t.kind)).toEqual(['status', 'warning', 'error']);
+  });
+
+  it('does not count down while paused, and resumes with the time left', () => {
+    showToast('Done');
+    vi.advanceTimersByTime(2_000);
+    pauseToast(toasts[0].id);
+    vi.advanceTimersByTime(60_000);
+    expect(toasts).toHaveLength(1);
+    resumeToast(toasts[0].id);
+    vi.advanceTimersByTime(2_999);
+    expect(toasts).toHaveLength(1);
+    vi.advanceTimersByTime(1);
+    expect(toasts).toHaveLength(0);
+  });
+
+  it('removes a dismissed message and ignores its timer', () => {
     showToast('Done');
     const id = toasts[0].id;
     dismissToast(id);

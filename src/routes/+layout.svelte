@@ -10,6 +10,7 @@
   import { connection } from '#lib/live/connection.svelte';
   import { startUpdates, stopUpdates } from '#lib/live/socket';
   import ThemeSwitcher from '#lib/theme/ThemeSwitcher.svelte';
+  import ToastDuration from '#lib/ToastDuration.svelte';
   import Toaster from '#lib/Toaster.svelte';
 
   let { children }: { children: Snippet } = $props();
@@ -44,6 +45,7 @@
   </a>
   <div class="flex flex-wrap items-center gap-3">
     <ThemeSwitcher />
+    <ToastDuration />
     {#if me}
       {#if me.is_admin}<a href="/admin" class="text-sm underline underline-offset-2">Admin</a>{/if}
       <span class="text-sm text-muted">Live updates: {connectionLabel(connection.state)}</span>

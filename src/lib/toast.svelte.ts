@@ -1,24 +1,79 @@
-import { TOAST_SECONDS } from './config';
+const KEY = 'werkbank-toast-seconds';
+
+/** The durations the user can choose, in seconds. */
+export const TOAST_CHOICES = [3, 5, 10, 20] as const;
+
+/** `error` is announced as an alert. `warning` and `status` are polite. */
+export type ToastKind = 'status' | 'warning' | 'error';
 
 export interface Toast {
   id: number;
   message: string;
+  kind: ToastKind;
 }
+
+class ToastSettings {
+  seconds = $state(5);
+
+  constructor() {
+    if (typeof localStorage !== 'undefined') {
+      const saved = Number(localStorage.getItem(KEY));
+      if ((TOAST_CHOICES as readonly number[]).includes(saved)) this.seconds = saved;
+    }
+  }
+
+  set(seconds: number) {
+    this.seconds = seconds;
+    if (typeof localStorage !== 'undefined') localStorage.setItem(KEY, String(seconds));
+  }
+}
+
+/** How long a toast stays on screen. Saved in this browser. */
+export const toastSettings = new ToastSettings();
 
 /** The toasts on screen, oldest first. Shown by Toaster.svelte. */
 export const toasts: Toast[] = $state([]);
 
-let nextId = 0;
-
-/** Shows a message, and removes it after TOAST_SECONDS. */
-export function showToast(message: string) {
-  const id = ++nextId;
-  toasts.push({ id, message });
-  setTimeout(() => dismissToast(id), TOAST_SECONDS * 1000);
+interface Timer {
+  handle?: ReturnType<typeof setTimeout>;
+  /** Milliseconds left when the timer last started. */
+  left: number;
+  startedAt: number;
 }
 
-/** Removes a toast. Does nothing if it has already gone, for example after its timer ran out. */
+const timers = new Map<number, Timer>();
+let nextId = 0;
+
+/** Shows a message, and removes it after the time chosen in toastSettings. */
+export function showToast(message: string, kind: ToastKind = 'status') {
+  const id = ++nextId;
+  toasts.push({ id, message, kind });
+  timers.set(id, { left: toastSettings.seconds * 1000, startedAt: 0 });
+  resumeToast(id);
+}
+
+/** Stops the countdown while the pointer or keyboard focus is on the toast. */
+export function pauseToast(id: number) {
+  const t = timers.get(id);
+  if (!t || t.handle === undefined) return;
+  clearTimeout(t.handle);
+  t.handle = undefined;
+  t.left -= Date.now() - t.startedAt;
+}
+
+/** Starts the countdown again with the time that was left. */
+export function resumeToast(id: number) {
+  const t = timers.get(id);
+  if (!t || t.handle !== undefined) return;
+  t.startedAt = Date.now();
+  t.handle = setTimeout(() => dismissToast(id), t.left);
+}
+
+/** Removes a toast. Does nothing if it has already gone. */
 export function dismissToast(id: number) {
-  const i = toasts.findIndex((t) => t.id === id);
+  const t = timers.get(id);
+  if (t?.handle !== undefined) clearTimeout(t.handle);
+  timers.delete(id);
+  const i = toasts.findIndex((x) => x.id === id);
   if (i !== -1) toasts.splice(i, 1);
 }
