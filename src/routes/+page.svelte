@@ -23,6 +23,9 @@
   let loading = $state(true);
   let error = $state('');
   const done = $derived(page.url.searchParams.get('done'));
+  /** `?runs=completed` lists completed runs. The default tab lists the others. */
+  const completedTab = $derived(page.url.searchParams.get('runs') === 'completed');
+  const shownRuns = $derived(runs.filter((r) => (r.status === 'completed') === completedTab));
 
   /** Reads what is still missing to name the runs of these tasks and the listed runs. */
   async function nameRuns(items: TaskView[]) {
@@ -142,11 +145,27 @@
 
 <section aria-labelledby="runs-heading">
   <h2 id="runs-heading" class="mb-2 text-lg font-medium">Runs you can see</h2>
-  {#if runs.length === 0 && !loading}
-    <p class="text-muted">No runs.</p>
+  <nav aria-label="Run lists" class="mb-4 flex gap-x-6 border-b border-border text-sm">
+    <a
+      href="/"
+      aria-current={completedTab ? undefined : 'page'}
+      class="-mb-px inline-flex min-h-11 items-center border-b-2 px-1 {completedTab ? 'border-transparent text-muted' : 'border-accent font-medium'}"
+    >
+      Current
+    </a>
+    <a
+      href="/?runs=completed"
+      aria-current={completedTab ? 'page' : undefined}
+      class="-mb-px inline-flex min-h-11 items-center border-b-2 px-1 {completedTab ? 'border-accent font-medium' : 'border-transparent text-muted'}"
+    >
+      Completed
+    </a>
+  </nav>
+  {#if shownRuns.length === 0 && !loading}
+    <p class="text-muted">{completedTab ? 'No completed runs.' : 'No current runs.'}</p>
   {:else}
     <ul>
-      {#each runs as r (r.id)}
+      {#each shownRuns as r (r.id)}
         <li class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border py-3">
           <a href="/runs/{r.id}" class="underline underline-offset-2">{runTitle(r, processNames.get(r.definition_id))}</a>
           <span class="text-sm text-muted">{r.status}{r.active_steps.length ? ` · ${r.active_steps.map((s) => s.name ?? s.id).join(', ')}` : ''}</span>
