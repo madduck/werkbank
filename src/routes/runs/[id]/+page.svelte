@@ -3,16 +3,18 @@
   import { page } from '$app/state';
   import { ApiError, AuthRequiredError } from '#lib/api/client';
   import { redirectToLogin } from '#lib/api/auth';
-  import { getDeliverables, getMe, getRun, renameRun } from '#lib/api/endpoints';
+  import { getDeliverables, getMe, getRun, listWaitingInRun, renameRun } from '#lib/api/endpoints';
   import { attemptFor, type Attempt } from '#lib/api/idempotency';
   import { toRows, type DeliverableRow } from '#lib/deliverables';
   import { formatTime } from '#lib/time';
   import { mustClear } from '#lib/session-scope';
   import { subscribe } from '#lib/live/socket';
   import { coalesce, shouldReadRun } from '#lib/live/updates';
-  import type { CurrentUser, RunView } from '#lib/api/types';
+  import type { CurrentUser, RunView, TaskView } from '#lib/api/types';
 
   let run = $state<RunView | null>(null);
+  /** The caller's waiting tasks in this run, by step. Each open step links to its task. */
+  let myTasks = $state<TaskView[]>([]);
   let me = $state<CurrentUser | null>(null);
   let newName = $state('');
   let renameError = $state('');
@@ -45,6 +47,7 @@
       }
       loadedFor = who.id;
       run = await getRun(page.params.id ?? '');
+      myTasks = (await listWaitingInRun(page.params.id ?? '')).items;
       await loadDeliverables();
     } catch (e) {
       fail(e);
@@ -132,11 +135,38 @@
           {formatTime(run.completed_at) ?? run.completed_at}
         </time>
       </dd>{/if}
-    <dt class="text-muted">Active steps</dt>
-    <dd>
-      {run.active_steps.length ? run.active_steps.map((s) => s.name ?? s.id).join(', ') : 'None'}
-    </dd>
   </dl>
+
+  <section aria-labelledby="steps-heading" class="mb-8">
+    <h2 id="steps-heading" class="mb-2 text-lg font-medium">Open steps</h2>
+    {#if run.active_steps.length === 0}
+      <p class="text-muted">No open steps.</p>
+    {:else}
+      <ul class="space-y-3">
+        {#each run.active_steps as step (step.id)}
+          {@const mine = myTasks.find((t) => t.step_id === step.id)}
+          <li class="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+            <div>
+              <p class="font-medium">{step.name ?? step.id}</p>
+              {#if step.waiting_on.length}
+                <p class="text-sm text-muted">
+                  Waiting on {step.waiting_on.map((p) => p.display_name).join(', ')}
+                </p>
+              {/if}
+            </div>
+            {#if mine}
+              <a
+                href={`/tasks/${mine.id}`}
+                class="inline-flex min-h-11 items-center rounded-md bg-accent px-4 font-medium text-surface"
+              >
+                {mine.action_label ?? 'Complete'}
+              </a>
+            {/if}
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  </section>
 
   {#if me && run.starter_id === me.id}
     <form onsubmit={rename} class="mb-8 space-y-2">

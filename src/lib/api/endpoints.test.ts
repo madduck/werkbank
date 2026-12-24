@@ -4,6 +4,7 @@ import {
   cancelRun,
   listRunTasks,
   listRuns,
+  listWaitingInRun,
   listStartable,
   listWebhookBindings,
   reactivateUser,
@@ -35,6 +36,14 @@ describe('reactivateUser', () => {
     expect(headers.get('X-Prozesswerk-Request')).toBe('1');
     expect(headers.get('Idempotency-Key')).toBe('key-1');
     expect(headers.get('Content-Type')).toBeNull();
+  });
+});
+
+describe('listWaitingInRun', () => {
+  it('filters the caller’s waiting tasks by run', async () => {
+    const calls = stubFetch(200, '{"items":[],"next_cursor":null}');
+    await listWaitingInRun('0b1f');
+    expect(calls[0].url).toBe('/api/v1/tasks?limit=50&run=0b1f');
   });
 });
 

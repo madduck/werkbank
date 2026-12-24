@@ -40,6 +40,11 @@ export const listTasks = (cursor?: string | null) =>
 
 export const getTask = (id: string) => api.request<TaskView>(`/tasks/${q(id)}`);
 
+/** The caller's waiting tasks in one run, so an open step can link to its task.
+ * shortcut: reads only the first 50 tasks of the run, upgrade by paging like listTasks if a run exceeds that. */
+export const listWaitingInRun = (runId: string) =>
+  api.request<TaskPage>(`/tasks?limit=50&run=${q(runId)}`);
+
 export const submitTask = (id: string, body: Submission, idempotencyKey: string) =>
   api.request<RunView>(`/tasks/${q(id)}/submissions`, { method: 'POST', body, idempotencyKey });
 
