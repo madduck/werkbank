@@ -14,6 +14,7 @@
   import { subscribe } from '#lib/live/socket';
   import { coalesce, shouldReadRun } from '#lib/live/updates';
   import type { RunTaskView, RunView } from '#lib/api/types';
+  import { showToast } from '#lib/toast.svelte';
 
   let run = $state<RunView | null>(null);
   let tasks = $state<RunTaskView[]>([]);
@@ -21,8 +22,7 @@
   let moreBusy = $state(false);
   /** Bumped when the first page is replaced, so a Load more that was in flight is dropped. */
   let listVersion = 0;
-  let loadError = $state('');
-  let notice = $state('');
+  let failed = $state(false);
 
   /** The open proxy panel, if any. Only one task is recorded at a time. */
   let openTask = $state<RunTaskView | null>(null);
@@ -46,10 +46,11 @@
       listVersion += 1;
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
-      loadError =
-        e instanceof ApiError && e.status === 404
-          ? 'This run was not found, or you cannot see it.'
-          : 'Could not load this run.';
+      failed = true;
+      showToast(
+        e instanceof ApiError && e.status === 404 ? 'This run was not found, or you cannot see it.' : 'Could not load this run.',
+        'error'
+      );
     }
   }
 
@@ -66,7 +67,7 @@
       tasksCursor = next.next_cursor;
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
-      notice = 'Could not load more tasks. Try again.';
+      showToast('Could not load more tasks. Try again.', 'error');
     } finally {
       moreBusy = false;
     }
@@ -78,7 +79,6 @@
     values = {};
     reason = '';
     errors = {};
-    notice = '';
   }
 
   /**
@@ -97,27 +97,28 @@
     attempt = attemptFor(attempt, JSON.stringify({ task: task.id, ...body }));
     busy = true;
     errors = {};
-    notice = '';
     try {
       await submitTask(task.id, body, attempt.key);
       attempt = null;
       openTask = null;
-      notice = `Recorded for ${task.actor.display_name}.`;
+      showToast(`Recorded for ${task.actor.display_name}.`);
       await load();
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
       if (e instanceof ApiError && e.fields) {
         errors = e.fields;
-        notice = 'Please fix the highlighted fields.';
+        showToast('Please fix the highlighted fields.', 'error');
       } else if (e instanceof ApiError && e.status === 409) {
-        notice =
-          'The run changed, or this record conflicts with an earlier one. It has been reloaded; check it and record again.';
+        showToast(
+          'The run changed, or this record conflicts with an earlier one. It has been reloaded; check it and record again.',
+          'error'
+        );
         openTask = null;
         await load();
       } else if (e instanceof ApiError && e.status === 403) {
-        notice = 'This step does not allow a proxy record, or you are not an administrator.';
+        showToast('This step does not allow a proxy record, or you are not an administrator.', 'error');
       } else {
-        notice = e instanceof ApiError ? e.message : 'Could not record the step. Try again.';
+        showToast(e instanceof ApiError ? e.message : 'Could not record the step. Try again.', 'error');
       }
     } finally {
       busy = false;
@@ -160,18 +161,17 @@
     };
   }
 
-  /** Sends a cancel or archive command, then reads the run again. The outcome shows as a notice. */
+  /** Sends a cancel or archive command, then reads the run again. The outcome shows as a toast. */
   async function command(send: () => Promise<RunView>, done: string): Promise<boolean> {
-    notice = '';
     try {
       await send();
-      notice = done;
+      showToast(done);
     } catch (e) {
       if (e instanceof AuthRequiredError) {
         redirectToLogin();
         return true;
       }
-      notice = failure(e);
+      showToast(failure(e), 'error');
     }
     await load();
     return true;
@@ -210,17 +210,13 @@
   });
 </script>
 
-{#if loadError}
-  <p role="alert" class="text-danger">{loadError}</p>
-{:else if !run}
-  <p class="text-muted">Loading…</p>
+{#if !run}
+  {#if !failed}<p class="text-muted">Loading…</p>{/if}
 {:else}
   <h2 class="font-mono text-lg font-medium">Run {run.id.slice(0, 8)}</h2>
   <p class="mt-1 text-sm text-muted">
     {run.status} · revision {run.head_seq} · started {new Date(run.started_at).toLocaleString()}
   </p>
-
-  {#if notice}<p role="status" class="mt-4 text-sm">{notice}</p>{/if}
 
   {#if runAction(run.status) === 'cancel'}
     <button

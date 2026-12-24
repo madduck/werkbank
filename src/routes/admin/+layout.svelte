@@ -4,10 +4,10 @@
   import { AuthRequiredError } from '#lib/api/client';
   import { redirectToLogin } from '#lib/api/auth';
   import { getMe } from '#lib/api/endpoints';
+  import { showToast } from '#lib/toast.svelte';
 
   let { children }: { children: Snippet } = $props();
   let isAdmin = $state<boolean | null>(null);
-  let checkFailed = $state(false);
 
   const tabs = [
     { href: '/admin/users', label: 'Users & Groups' },
@@ -20,16 +20,14 @@
       isAdmin = (await getMe()).is_admin;
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
-      checkFailed = true;
+      showToast('Could not check your access. Try again shortly.', 'error');
     }
   });
 </script>
 
 <h1 class="mb-6 text-xl font-semibold">Administration</h1>
 
-{#if checkFailed}
-  <p role="alert" class="text-danger">Could not check your access. Try again shortly.</p>
-{:else if isAdmin === false}
+{#if isAdmin === false}
   <p class="text-muted">Administrators only.</p>
 {:else if isAdmin === true}
   <nav aria-label="Administration" class="mb-6 flex flex-wrap gap-x-6 border-b border-border">

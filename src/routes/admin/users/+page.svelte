@@ -21,11 +21,10 @@
   import ConfirmDialog, { type Pending } from '#lib/admin/ConfirmDialog.svelte';
   import PillPicker from '#lib/admin/PillPicker.svelte';
   import type { GroupView, UserEntry, UserView } from '#lib/api/types';
+  import { showToast } from '#lib/toast.svelte';
 
   let users = $state<UserEntry[]>([]);
   let groups = $state<GroupView[]>([]);
-  let notice = $state('');
-  let error = $state('');
   let busy = $state(false);
   let pending = $state<Pending | null>(null);
   /** The local user whose new password is being typed, if any. */
@@ -68,8 +67,10 @@
 
   function fail(e: unknown): void {
     if (e instanceof AuthRequiredError) return redirectToLogin();
-    error =
-      e instanceof ApiError ? (REASONS[e.problem ?? ''] ?? e.message) : 'Something went wrong.';
+    showToast(
+      e instanceof ApiError ? (REASONS[e.problem ?? ''] ?? e.message) : 'Something went wrong.',
+      'error'
+    );
   }
 
   async function load() {
@@ -90,16 +91,10 @@
 
   /** Runs one membership change and reloads. Returns whether it went through. */
   async function change(userId: string, group: string, add: boolean): Promise<boolean> {
-    error = '';
-    notice = '';
     busy = true;
     try {
       const result = await setMembership(userId, group, add);
-      notice = result.changed
-        ? add
-          ? `Added to ${group}.`
-          : `Removed from ${group}.`
-        : 'No change.';
+      showToast(result.changed ? (add ? `Added to ${group}.` : `Removed from ${group}.`) : 'No change.');
       await load();
       return true;
     } catch (e) {
@@ -127,8 +122,6 @@
       confirmLabel: 'Deactivate',
       reasonLabel: 'Reason, kept with the account',
       run: async (reason) => {
-        error = '';
-        notice = '';
         deactivateAttempt = attemptFor(
           deactivateAttempt,
           JSON.stringify({ user: user.id, reason })
@@ -136,7 +129,7 @@
         try {
           await deactivateUser(user.id, reason, deactivateAttempt.key);
           deactivateAttempt = null;
-          notice = `Deactivated ${user.display_name}.`;
+          showToast(`Deactivated ${user.display_name}.`);
           await load();
           return true;
         } catch (e) {
@@ -148,14 +141,12 @@
   }
 
   async function reactivate(user: UserEntry) {
-    error = '';
-    notice = '';
     busy = true;
     reactivateAttempt = attemptFor(reactivateAttempt, user.id);
     try {
       await reactivateUser(user.id, reactivateAttempt.key);
       reactivateAttempt = null;
-      notice = `Reactivated ${user.display_name}.`;
+      showToast(`Reactivated ${user.display_name}.`);
       await load();
     } catch (e) {
       fail(e);
@@ -184,8 +175,6 @@
 
   async function saveName(event: SubmitEvent, user: UserEntry) {
     event.preventDefault();
-    error = '';
-    notice = '';
     renameError = '';
     // Only the empty check trims. The engine trims the stored value and is the authority.
     if (!newName.trim()) {
@@ -201,7 +190,7 @@
       await setDisplayName(user.id, newName, renameAttempt.key);
       renameAttempt = null;
       closeRename();
-      notice = 'Changed the display name.';
+      showToast('Changed the display name.');
       await load();
     } catch (e) {
       if (e instanceof ApiError && e.status === 422) renameError = NAME_RULE;
@@ -234,8 +223,6 @@
         ? passwordTooShortMessage(minimum)
         : '';
     if (passwordError) return;
-    error = '';
-    notice = '';
     busy = true;
     // Same fingerprint scheme as createUser: the password is kept only in memory, never echoed.
     passwordAttempt = attemptFor(
@@ -245,7 +232,7 @@
     try {
       await setPassword(user.id, newPassword, passwordAttempt.key);
       closePassword();
-      notice = `Changed the password of ${user.display_name}.`;
+      showToast(`Changed the password of ${user.display_name}.`);
     } catch (e) {
       fail(e);
     } finally {
@@ -259,11 +246,9 @@
       message: `This removes the group and its ${group.members.length} membership${group.members.length === 1 ? '' : 's'}. It cannot be undone.`,
       confirmLabel: 'Delete group',
       run: async () => {
-        error = '';
-        notice = '';
         try {
           await deleteGroup(group.name);
-          notice = `Deleted ${group.name}.`;
+          showToast(`Deleted ${group.name}.`);
           await load();
           return true;
         } catch (e) {
@@ -282,14 +267,12 @@
         ? passwordTooShortMessage(minimum)
         : '';
     if (addPasswordError) return;
-    error = '';
-    notice = '';
     const body = { username, password };
     userAttempt = attemptFor(userAttempt, JSON.stringify(body));
     try {
       await createUser(body, userAttempt.key);
       userAttempt = null;
-      notice = `Created ${username}.`;
+      showToast(`Created ${username}.`);
       username = '';
       password = '';
       await load();
@@ -301,14 +284,12 @@
 
   async function addGroup(event: SubmitEvent) {
     event.preventDefault();
-    error = '';
-    notice = '';
     const body = { name: groupName };
     groupAttempt = attemptFor(groupAttempt, JSON.stringify(body));
     try {
       await createGroup(groupName, groupAttempt.key);
       groupAttempt = null;
-      notice = `Created group ${groupName}.`;
+      showToast(`Created group ${groupName}.`);
       groupName = '';
       await load();
     } catch (e) {
@@ -322,8 +303,6 @@
   });
 </script>
 
-{#if notice}<p role="status" class="mb-4 text-sm">{notice}</p>{/if}
-{#if error}<p role="alert" class="mb-4 text-sm text-danger">{error}</p>{/if}
 
 <section class="mb-10" aria-labelledby="users-heading">
   <h2 id="users-heading" class="mb-3 text-lg font-medium">Users</h2>

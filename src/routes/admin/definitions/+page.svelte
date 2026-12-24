@@ -4,23 +4,21 @@
   import { redirectToLogin } from '#lib/api/auth';
   import { listDefinitions } from '#lib/api/endpoints';
   import type { DefinitionView } from '#lib/api/types';
+  import { showToast } from '#lib/toast.svelte';
 
   let definitions = $state<DefinitionView[]>([]);
-  let error = $state('');
 
   onMount(async () => {
     try {
       definitions = (await listDefinitions()).items;
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
-      error = e instanceof ApiError ? e.message : 'Could not load definitions.';
+      showToast(e instanceof ApiError ? e.message : 'Could not load definitions.', 'error');
     }
   });
 </script>
 
-{#if error}<p role="alert" class="text-danger">{error}</p>{/if}
-
-{#if definitions.length === 0 && !error}
+{#if definitions.length === 0}
   <p class="text-muted">No definitions are deployed yet.</p>
 {:else}
   <ul class="space-y-2">

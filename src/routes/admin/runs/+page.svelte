@@ -7,9 +7,9 @@
   import type { RunView } from '#lib/api/types';
   import { subscribe } from '#lib/live/socket';
   import { coalesce } from '#lib/live/updates';
+  import { showToast } from '#lib/toast.svelte';
 
   let runs = $state<RunView[]>([]);
-  let error = $state('');
   /** `?archived=true` lists archived runs only. The default list leaves them out (ADR-0087). */
   const archived = $derived(page.url.searchParams.get('archived') === 'true');
 
@@ -19,10 +19,9 @@
       // and cancelled runs, and hides completed ones as this page always has.
       const items = (await listRuns(archived)).items;
       runs = archived ? items : items.filter((r) => r.status !== 'completed');
-      error = '';
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
-      error = e instanceof ApiError ? e.message : 'Could not load runs.';
+      showToast(e instanceof ApiError ? e.message : 'Could not load runs.', 'error');
     }
   }
 
@@ -37,8 +36,6 @@
 
   onMount(() => subscribe({ onConnect: reload, onNotice: reload }));
 </script>
-
-{#if error}<p role="alert" class="text-danger">{error}</p>{/if}
 
 <nav aria-label="Run lists" class="mb-4 flex gap-x-6 border-b border-border text-sm">
   <a
@@ -61,7 +58,7 @@
   </a>
 </nav>
 
-{#if runs.length === 0 && !error}
+{#if runs.length === 0}
   <p class="text-muted">{archived ? 'No archived runs.' : 'No current runs.'}</p>
 {:else}
   <ul class="space-y-3">

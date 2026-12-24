@@ -7,26 +7,27 @@
   import { diagramFailure } from '#lib/bpmn/errors';
   import StartRunForm from '#lib/StartRunForm.svelte';
   import type { DefinitionView } from '#lib/api/types';
+  import { showToast } from '#lib/toast.svelte';
 
   let definition = $state<DefinitionView | null>(null);
-  let loadError = $state('');
+  let failed = $state(false);
   let xml = $state<string | null>(null);
-  let fileNotice = $state('');
   let canvas = $state<HTMLDivElement | null>(null);
   let diagramReady = $state(false);
-  let diagramError = $state('');
+  let diagramFailed = $state(false);
   let destroyDiagram: (() => void) | null = null;
   let unmounted = false;
 
   /** Draws the stored BPMN read-only. A failure shows here and leaves the rest of the page working. */
   async function showDiagram(el: HTMLDivElement) {
-    diagramError = '';
+    diagramFailed = false;
     let source: string;
     try {
       source = await getDefinitionXml(page.params.id ?? '');
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
-      diagramError = diagramFailure('load', e);
+      diagramFailed = true;
+      showToast(diagramFailure('load', e), 'error');
       return;
     }
     try {
@@ -38,17 +39,17 @@
       destroyDiagram = destroy;
       diagramReady = true;
     } catch (e) {
-      diagramError = diagramFailure('draw', e);
+      diagramFailed = true;
+      showToast(diagramFailure('draw', e), 'error');
     }
   }
 
   function fileFailure(e: unknown): void {
     if (e instanceof AuthRequiredError) return redirectToLogin();
-    fileNotice = e instanceof ApiError ? e.message : 'Could not load the file.';
+    showToast(e instanceof ApiError ? e.message : 'Could not load the file.', 'error');
   }
 
   async function showXml() {
-    fileNotice = '';
     try {
       xml = await getDefinitionXml(page.params.id ?? '');
     } catch (e) {
@@ -57,7 +58,6 @@
   }
 
   async function saveBundle() {
-    fileNotice = '';
     try {
       const blob = await downloadBundle(page.params.id ?? '');
       const link = document.createElement('a');
@@ -75,10 +75,11 @@
       definition = await getDefinition(page.params.id ?? '');
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
-      loadError =
-        e instanceof ApiError && e.status === 404
-          ? 'This definition was not found.'
-          : 'Could not load this definition.';
+      failed = true;
+      showToast(
+        e instanceof ApiError && e.status === 404 ? 'This definition was not found.' : 'Could not load this definition.',
+        'error'
+      );
       return;
     }
     // The canvas exists only once the definition is on screen.
@@ -95,10 +96,8 @@
   });
 </script>
 
-{#if loadError}
-  <p role="alert" class="text-danger">{loadError}</p>
-{:else if !definition}
-  <p class="text-muted">Loading…</p>
+{#if !definition}
+  {#if !failed}<p class="text-muted">Loading…</p>{/if}
 {:else}
   <h2 class="text-lg font-medium">{definition.name} · version {definition.version}</h2>
   <dl class="mt-3 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
@@ -125,12 +124,10 @@
     <p class="mb-3 text-sm text-muted">Read only. The BPMN text is under Stored files.</p>
     <div
       bind:this={canvas}
-      class:hidden={diagramError !== ''}
+      class:hidden={diagramFailed}
       class="bpmn-canvas h-[28rem] w-full overflow-hidden rounded-md border border-border bg-paper"
     ></div>
-    {#if diagramError}
-      <p role="alert" class="mt-3 text-sm text-danger">{diagramError}</p>
-    {:else if !diagramReady}
+    {#if !diagramReady && !diagramFailed}
       <p class="mt-3 text-sm text-muted">Loading diagram…</p>
     {/if}
   </section>
@@ -149,7 +146,6 @@
         Show BPMN
       </button>
     </div>
-    {#if fileNotice}<p role="alert" class="mt-3 text-sm text-danger">{fileNotice}</p>{/if}
     {#if xml !== null}
       <pre
         class="mt-4 max-h-[32rem] overflow-auto whitespace-pre-wrap break-words rounded-md border border-border bg-surface p-3 font-mono text-xs">{xml}</pre>
