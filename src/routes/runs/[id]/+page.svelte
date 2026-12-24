@@ -145,22 +145,21 @@
       <ul class="space-y-3">
         {#each run.active_steps as step (step.id)}
           {@const mine = myTasks.find((t) => t.step_id === step.id)}
-          <li class="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-            <div>
-              <p class="font-medium">{step.name ?? step.id}</p>
-              {#if step.waiting_on.length}
-                <p class="text-sm text-muted">
-                  Waiting on {step.waiting_on.map((p) => p.display_name).join(', ')}
-                </p>
-              {/if}
-            </div>
+          <li class="border-b border-border pb-3">
             {#if mine}
               <a
                 href={`/tasks/${mine.id}`}
-                class="inline-flex min-h-11 items-center rounded-md bg-accent px-4 font-medium text-surface"
+                class="inline-flex min-h-11 items-center font-medium underline"
               >
-                {mine.action_label ?? 'Complete'}
+                {step.name ?? step.id}
               </a>
+            {:else}
+              <p class="font-medium">{step.name ?? step.id}</p>
+            {/if}
+            {#if step.waiting_on.length}
+              <p class="text-sm text-muted">
+                Waiting on {step.waiting_on.map((p) => p.display_name).join(', ')}
+              </p>
             {/if}
           </li>
         {/each}
