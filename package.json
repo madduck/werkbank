@@ -9,6 +9,8 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run",
     "check:contract": "node scripts/check-contract.mjs",
+    "format": "prettier --write \"src/**/*.svelte\"",
+    "format:check": "prettier --check \"src/**/*.svelte\"",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
@@ -18,6 +20,8 @@
     "@sveltejs/vite-plugin-svelte": "7.3.3",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "26.6.12",
+    "prettier": "3.10.3",
+    "prettier-plugin-svelte": "4.2.0",
     "svelte": "5.61.1",
     "svelte-check": "4.8.1",
     "tailwindcss": "4.3.5",
