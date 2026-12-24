@@ -1,0 +1,12 @@
+# Generated or installed output
+node_modules
+.svelte-kit
+build
+test-results
+playwright-report
+.worktrees
+package-lock.json
+contract/openapi.json
+
+# Markdown follows the LazyVim formatter (--prose-wrap always), not this one
+**/*.md

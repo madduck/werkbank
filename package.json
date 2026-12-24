@@ -9,8 +9,8 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run",
     "check:contract": "node scripts/check-contract.mjs",
-    "format": "prettier --write \"src/**/*.svelte\"",
-    "format:check": "prettier --check \"src/**/*.svelte\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
