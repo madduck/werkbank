@@ -66,7 +66,7 @@ export interface ActiveStep {
 }
 
 /** Stored run states. `archived` is a cancelled run that is hidden from the default list (ADR-0087). */
-export type RunStatus = 'running' | 'completed' | 'cancelled' | 'archived';
+export type RunStatus = "running" | "completed" | "cancelled" | "archived";
 
 export interface RunView {
   id: string;
@@ -116,7 +116,7 @@ export interface RunTaskList {
 }
 
 /** Who may start a run from a version. */
-export type StartKind = 'any_authenticated' | 'group' | 'person';
+export type StartKind = "any_authenticated" | "group" | "person";
 
 export interface DefinitionView {
   id: string;
@@ -160,7 +160,7 @@ export interface Deliverables {
 }
 
 /** Where a membership came from. Only local memberships can be changed here (ADR-0003). */
-export type MembershipSource = 'local' | 'oidc';
+export type MembershipSource = "local" | "oidc";
 
 export interface MembershipRef {
   group_id: string;
@@ -203,7 +203,7 @@ export interface WebhookBindingView {
   process: string;
   name: string;
   events: string[];
-  status: 'bound' | 'unbound';
+  status: "bound" | "unbound";
   url: string | null;
 }
 

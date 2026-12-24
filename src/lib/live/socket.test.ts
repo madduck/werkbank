@@ -1,8 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { connection } from './connection.svelte';
-import { startUpdates, stopUpdates, subscribe } from './socket';
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { connection } from "./connection.svelte";
+import { startUpdates, stopUpdates, subscribe } from "./socket";
 
-const RUN = '0b6f2c1e-3d4a-4b5c-8d6e-7f8091a2b3c4';
+const RUN = "0b6f2c1e-3d4a-4b5c-8d6e-7f8091a2b3c4";
 
 /** A stand-in for the browser WebSocket: the test drives its events by hand. */
 class FakeSocket {
@@ -29,8 +29,10 @@ let unsubscribe: Array<() => void> = [];
 beforeEach(() => {
   FakeSocket.instances = [];
   unsubscribe = [];
-  vi.stubGlobal('WebSocket', FakeSocket);
-  vi.stubGlobal('window', { location: { origin: 'https://werkbank.example.org' } });
+  vi.stubGlobal("WebSocket", FakeSocket);
+  vi.stubGlobal("window", {
+    location: { origin: "https://werkbank.example.org" },
+  });
 });
 
 afterEach(() => {
@@ -40,8 +42,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('live socket dispatch', () => {
-  it('passes each notice to every page on screen, whatever the caller is', () => {
+describe("live socket dispatch", () => {
+  it("passes each notice to every page on screen, whatever the caller is", () => {
     // The socket carries no role: an administrator's notice for any run reaches the same pages.
     const dashboard = listener();
     const adminRuns = listener();
@@ -51,11 +53,17 @@ describe('live socket dispatch', () => {
     ws.onopen?.();
     ws.onmessage?.({ data: JSON.stringify({ run_id: RUN, head_seq: 3 }) });
 
-    expect(dashboard.onNotice).toHaveBeenCalledWith({ run_id: RUN, head_seq: 3 });
-    expect(adminRuns.onNotice).toHaveBeenCalledWith({ run_id: RUN, head_seq: 3 });
+    expect(dashboard.onNotice).toHaveBeenCalledWith({
+      run_id: RUN,
+      head_seq: 3,
+    });
+    expect(adminRuns.onNotice).toHaveBeenCalledWith({
+      run_id: RUN,
+      head_seq: 3,
+    });
   });
 
-  it('does not read anything on a timer once the socket is open', () => {
+  it("does not read anything on a timer once the socket is open", () => {
     vi.useFakeTimers();
     const page = listener();
     unsubscribe.push(subscribe(page));
@@ -67,27 +75,27 @@ describe('live socket dispatch', () => {
     expect(page.onNotice).not.toHaveBeenCalled();
   });
 
-  it('shows connecting until the socket opens, then connected', () => {
+  it("shows connecting until the socket opens, then connected", () => {
     startUpdates();
-    expect(connection.state).toBe('connecting');
+    expect(connection.state).toBe("connecting");
     FakeSocket.instances[0].onopen?.();
-    expect(connection.state).toBe('connected');
+    expect(connection.state).toBe("connected");
   });
 
-  it('shows disconnected after the socket closes, and stopping leaves it disconnected', () => {
+  it("shows disconnected after the socket closes, and stopping leaves it disconnected", () => {
     startUpdates();
     FakeSocket.instances[0].onopen?.();
     FakeSocket.instances[0].onclose?.({ code: 1012 });
-    expect(connection.state).toBe('disconnected');
+    expect(connection.state).toBe("disconnected");
     stopUpdates();
-    expect(connection.state).toBe('disconnected');
+    expect(connection.state).toBe("disconnected");
   });
 
-  it('drops a message that is not a notice', () => {
+  it("drops a message that is not a notice", () => {
     const page = listener();
     unsubscribe.push(subscribe(page));
     startUpdates();
-    FakeSocket.instances[0].onmessage?.({ data: 'not json' });
+    FakeSocket.instances[0].onmessage?.({ data: "not json" });
 
     expect(page.onNotice).not.toHaveBeenCalled();
   });

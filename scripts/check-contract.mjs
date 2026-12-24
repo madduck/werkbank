@@ -1,8 +1,10 @@
 // Checks that the operations and fields Werkbank relies on exist in the engine's OpenAPI document.
 // Run after refreshing contract/openapi.json from the engine's /openapi.json.
-import { readFileSync } from 'node:fs';
+import { readFileSync } from "node:fs";
 
-const spec = JSON.parse(readFileSync(new URL('../contract/openapi.json', import.meta.url), 'utf8'));
+const spec = JSON.parse(
+  readFileSync(new URL("../contract/openapi.json", import.meta.url), "utf8"),
+);
 const failures = [];
 
 function need(condition, message) {
@@ -11,78 +13,109 @@ function need(condition, message) {
 
 // Operations used by src/lib/api/endpoints.ts and the auth helpers.
 const operations = [
-  ['get', '/api/v1/auth/me'],
-  ['post', '/api/v1/auth/logout'],
-  ['post', '/api/v1/auth/refresh'],
-  ['get', '/api/v1/tasks'],
-  ['get', '/api/v1/tasks/{id}'],
-  ['post', '/api/v1/tasks/{id}/submissions'],
-  ['get', '/api/v1/runs'],
-  ['get', '/api/v1/runs/{id}'],
-  ['get', '/api/v1/runs/{id}/deliverables'],
-  ['post', '/api/v1/runs'],
-  ['get', '/api/v1/runs/{id}/tasks'],
-  ['get', '/api/v1/webhook-bindings'],
-  ['post', '/api/v1/runs/{id}/name'],
-  ['post', '/api/v1/runs/{id}/cancel'],
-  ['post', '/api/v1/runs/{id}/archive'],
-  ['get', '/api/v1/definitions'],
-  ['get', '/api/v1/definitions/{id}'],
-  ['get', '/api/v1/definitions/{id}/bundle'],
-  ['get', '/api/v1/definitions/{id}/xml'],
-  ['delete', '/api/v1/groups/{group}'],
-  ['post', '/api/v1/users/{user_id}/deactivate'],
-  ['post', '/api/v1/users/{user_id}/reactivate'],
-  ['post', '/api/v1/users/{user_id}/display-name'],
-  ['post', '/api/v1/users/{user_id}/password'],
-  ['get', '/api/v1/users'],
-  ['post', '/api/v1/users'],
-  ['get', '/api/v1/groups'],
-  ['post', '/api/v1/groups'],
-  ['put', '/api/v1/users/{user_id}/local-groups/{group}'],
-  ['delete', '/api/v1/users/{user_id}/local-groups/{group}']
+  ["get", "/api/v1/auth/me"],
+  ["post", "/api/v1/auth/logout"],
+  ["post", "/api/v1/auth/refresh"],
+  ["get", "/api/v1/tasks"],
+  ["get", "/api/v1/tasks/{id}"],
+  ["post", "/api/v1/tasks/{id}/submissions"],
+  ["get", "/api/v1/runs"],
+  ["get", "/api/v1/runs/{id}"],
+  ["get", "/api/v1/runs/{id}/deliverables"],
+  ["post", "/api/v1/runs"],
+  ["get", "/api/v1/runs/{id}/tasks"],
+  ["get", "/api/v1/webhook-bindings"],
+  ["post", "/api/v1/runs/{id}/name"],
+  ["post", "/api/v1/runs/{id}/cancel"],
+  ["post", "/api/v1/runs/{id}/archive"],
+  ["get", "/api/v1/definitions"],
+  ["get", "/api/v1/definitions/{id}"],
+  ["get", "/api/v1/definitions/{id}/bundle"],
+  ["get", "/api/v1/definitions/{id}/xml"],
+  ["delete", "/api/v1/groups/{group}"],
+  ["post", "/api/v1/users/{user_id}/deactivate"],
+  ["post", "/api/v1/users/{user_id}/reactivate"],
+  ["post", "/api/v1/users/{user_id}/display-name"],
+  ["post", "/api/v1/users/{user_id}/password"],
+  ["get", "/api/v1/users"],
+  ["post", "/api/v1/users"],
+  ["get", "/api/v1/groups"],
+  ["post", "/api/v1/groups"],
+  ["put", "/api/v1/users/{user_id}/local-groups/{group}"],
+  ["delete", "/api/v1/users/{user_id}/local-groups/{group}"],
 ];
 for (const [method, path] of operations) {
-  need(spec.paths?.[path]?.[method], `missing operation ${method.toUpperCase()} ${path}`);
+  need(
+    spec.paths?.[path]?.[method],
+    `missing operation ${method.toUpperCase()} ${path}`,
+  );
 }
 
 // Creation endpoints must take an Idempotency-Key header.
-for (const [method, path] of [['post', '/api/v1/users'], ['post', '/api/v1/groups'], ['post', '/api/v1/tasks/{id}/submissions'], ['post', '/api/v1/users/{user_id}/reactivate'], ['post', '/api/v1/users/{user_id}/display-name'], ['post', '/api/v1/runs/{id}/name'], ['post', '/api/v1/runs/{id}/cancel'], ['post', '/api/v1/runs/{id}/archive']]) {
-  const header = spec.paths?.[path]?.[method]?.parameters?.some((p) => p.name === 'Idempotency-Key' && p.in === 'header');
-  need(header, `${method.toUpperCase()} ${path} no longer declares Idempotency-Key`);
+for (const [method, path] of [
+  ["post", "/api/v1/users"],
+  ["post", "/api/v1/groups"],
+  ["post", "/api/v1/tasks/{id}/submissions"],
+  ["post", "/api/v1/users/{user_id}/reactivate"],
+  ["post", "/api/v1/users/{user_id}/display-name"],
+  ["post", "/api/v1/runs/{id}/name"],
+  ["post", "/api/v1/runs/{id}/cancel"],
+  ["post", "/api/v1/runs/{id}/archive"],
+]) {
+  const header = spec.paths?.[path]?.[method]?.parameters?.some(
+    (p) => p.name === "Idempotency-Key" && p.in === "header",
+  );
+  need(
+    header,
+    `${method.toUpperCase()} ${path} no longer declares Idempotency-Key`,
+  );
 }
 
 // Submissions must carry an Idempotency-Key header parameter.
-const submit = spec.paths?.['/api/v1/tasks/{id}/submissions']?.post;
+const submit = spec.paths?.["/api/v1/tasks/{id}/submissions"]?.post;
 need(
-  submit?.parameters?.some((p) => p.name === 'Idempotency-Key' && p.in === 'header'),
-  'submissions no longer declare the Idempotency-Key header'
+  submit?.parameters?.some(
+    (p) => p.name === "Idempotency-Key" && p.in === "header",
+  ),
+  "submissions no longer declare the Idempotency-Key header",
 );
 
 // Fields that src/lib/api/types.ts relies on, and that the spec marks as required.
 const schemas = spec.components?.schemas ?? {};
 const expectRequired = {
-  TaskView: ['id', 'run_id', 'step_name', 'action_label', 'done_label', 'status', 'head_seq', 'deadline_at', 'form', 'inputs', 'candidates'],
-  RunView: ['id', 'name', 'status', 'head_seq', 'active_steps'],
-  TaskPage: ['items', 'next_cursor'],
-  RunPage: ['items', 'next_cursor'],
-  Submission: ['head_seq', 'data', 'reason'],
-  RunTaskList: ['items', 'next_cursor'],
-  WebhookBindingList: ['items', 'next_cursor'],
-  WebhookBindingView: ['process', 'name', 'events', 'status', 'url'],
-  DefinitionView: ['id', 'name', 'version', 'participants', 'start_form'],
-  ActiveStep: ['id', 'name', 'waiting_on'],
-  CurrentUser: ['id', 'display_name', 'email', 'groups', 'is_admin'],
-  Deliverables: ['steps', 'names', 'head_seq'],
-  CancelRun: ['reason'],
-  RenameRun: ['name'],
-  UserView: ['id', 'display_name', 'is_active', 'groups'],
-  UserEntry: ['id', 'display_name', 'is_active', 'groups', 'local_login'],
-  UserPage: ['items', 'next_cursor'],
-  GroupView: ['id', 'name', 'members'],
-  GroupPage: ['items', 'next_cursor'],
-  MembershipResult: ['changed'],
-  LocalCredentials: ['username', 'password']
+  TaskView: [
+    "id",
+    "run_id",
+    "step_name",
+    "action_label",
+    "done_label",
+    "status",
+    "head_seq",
+    "deadline_at",
+    "form",
+    "inputs",
+    "candidates",
+  ],
+  RunView: ["id", "name", "status", "head_seq", "active_steps"],
+  TaskPage: ["items", "next_cursor"],
+  RunPage: ["items", "next_cursor"],
+  Submission: ["head_seq", "data", "reason"],
+  RunTaskList: ["items", "next_cursor"],
+  WebhookBindingList: ["items", "next_cursor"],
+  WebhookBindingView: ["process", "name", "events", "status", "url"],
+  DefinitionView: ["id", "name", "version", "participants", "start_form"],
+  ActiveStep: ["id", "name", "waiting_on"],
+  CurrentUser: ["id", "display_name", "email", "groups", "is_admin"],
+  Deliverables: ["steps", "names", "head_seq"],
+  CancelRun: ["reason"],
+  RenameRun: ["name"],
+  UserView: ["id", "display_name", "is_active", "groups"],
+  UserEntry: ["id", "display_name", "is_active", "groups", "local_login"],
+  UserPage: ["items", "next_cursor"],
+  GroupView: ["id", "name", "members"],
+  GroupPage: ["items", "next_cursor"],
+  MembershipResult: ["changed"],
+  LocalCredentials: ["username", "password"],
 };
 for (const [name, fields] of Object.entries(expectRequired)) {
   const schema = schemas[name];
@@ -95,27 +128,43 @@ for (const [name, fields] of Object.entries(expectRequired)) {
 
 // Shapes the client depends on.
 need(
-  schemas.RunView?.properties?.active_steps?.items?.$ref?.endsWith('/ActiveStep'),
-  'RunView.active_steps no longer lists ActiveStep objects'
+  schemas.RunView?.properties?.active_steps?.items?.$ref?.endsWith(
+    "/ActiveStep",
+  ),
+  "RunView.active_steps no longer lists ActiveStep objects",
 );
-need(schemas.TaskPage?.properties?.items?.type === 'array', 'TaskPage.items is no longer an array');
+need(
+  schemas.TaskPage?.properties?.items?.type === "array",
+  "TaskPage.items is no longer an array",
+);
 
 // Paged list routes take `limit` and `cursor`, so the client can read every page.
 // The cursor is an opaque string: the client sends it back unchanged, so it must not be a UUID.
-for (const path of ['/api/v1/tasks', '/api/v1/runs/{id}/tasks', '/api/v1/webhook-bindings']) {
+for (const path of [
+  "/api/v1/tasks",
+  "/api/v1/runs/{id}/tasks",
+  "/api/v1/webhook-bindings",
+]) {
   const parameters = spec.paths?.[path]?.get?.parameters ?? [];
-  const query = parameters.filter((p) => p.in === 'query').map((p) => p.name);
-  need(query.includes('limit') && query.includes('cursor'), `GET ${path} no longer takes limit and cursor`);
-  const kinds = parameters.find((p) => p.name === 'cursor')?.schema?.anyOf ?? [];
+  const query = parameters.filter((p) => p.in === "query").map((p) => p.name);
   need(
-    kinds.some((s) => s.type === 'string') && !kinds.some((s) => s.format === 'uuid'),
-    `GET ${path} cursor is no longer an opaque string`
+    query.includes("limit") && query.includes("cursor"),
+    `GET ${path} no longer takes limit and cursor`,
+  );
+  const kinds =
+    parameters.find((p) => p.name === "cursor")?.schema?.anyOf ?? [];
+  need(
+    kinds.some((s) => s.type === "string") &&
+      !kinds.some((s) => s.format === "uuid"),
+    `GET ${path} cursor is no longer an opaque string`,
   );
 }
 
 if (failures.length) {
-  console.error('Contract check failed:');
+  console.error("Contract check failed:");
   for (const f of failures) console.error(`  - ${f}`);
   process.exit(1);
 }
-console.log(`Contract check passed: ${operations.length} operations, ${Object.keys(expectRequired).length} schemas.`);
+console.log(
+  `Contract check passed: ${operations.length} operations, ${Object.keys(expectRequired).length} schemas.`,
+);

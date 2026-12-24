@@ -11,7 +11,7 @@ export interface Attempt {
 export function attemptFor(
   previous: Attempt | null,
   fingerprint: string,
-  newKey: () => string = () => crypto.randomUUID()
+  newKey: () => string = () => crypto.randomUUID(),
 ): Attempt {
   if (previous && previous.fingerprint === fingerprint) return previous;
   return { key: newKey(), fingerprint };

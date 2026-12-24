@@ -1,4 +1,4 @@
-import type { Deliverables } from './api/types';
+import type { Deliverables } from "./api/types";
 
 export interface DeliverableRow {
   step: string;
@@ -11,7 +11,7 @@ export interface DeliverableRow {
 
 /** A submitted value as text: strings as they are, other values as JSON. */
 export function fieldText(value: unknown): string {
-  return typeof value === 'string' ? value : JSON.stringify(value);
+  return typeof value === "string" ? value : JSON.stringify(value);
 }
 
 /**
@@ -26,6 +26,6 @@ export function toRows(deliverables: Deliverables): DeliverableRow[] {
     fields:
       value === null
         ? []
-        : Object.entries(value).map(([k, v]) => [k, fieldText(v)])
+        : Object.entries(value).map(([k, v]) => [k, fieldText(v)]),
   }));
 }

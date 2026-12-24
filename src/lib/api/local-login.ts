@@ -1,17 +1,22 @@
-import { API_ORIGIN } from '#lib/config';
-import { API_PATH, REQUEST_HEADER, SESSION_HEADER, type FetchLike } from './client';
+import { API_ORIGIN } from "#lib/config";
+import {
+  API_PATH,
+  REQUEST_HEADER,
+  SESSION_HEADER,
+  type FetchLike,
+} from "./client";
 
-export type LocalLoginResult = 'ok' | 'invalid' | 'rate_limited' | 'failed';
+export type LocalLoginResult = "ok" | "invalid" | "rate_limited" | "failed";
 
 /**
  * Maps the engine's answer to a message category. Wrong passwords and unknown users both return
  * 401, so the UI cannot reveal which usernames exist. Other statuses are shown as a generic failure.
  */
 export function localLoginResult(status: number): LocalLoginResult {
-  if (status === 204) return 'ok';
-  if (status === 401) return 'invalid';
-  if (status === 429) return 'rate_limited';
-  return 'failed';
+  if (status === 204) return "ok";
+  if (status === 401) return "invalid";
+  if (status === 429) return "rate_limited";
+  return "failed";
 }
 
 /**
@@ -23,21 +28,21 @@ export async function localLogin(
   username: string,
   password: string,
   fetchImpl: FetchLike = (input, init) => fetch(input, init),
-  origin = API_ORIGIN
+  origin = API_ORIGIN,
 ): Promise<LocalLoginResult> {
   try {
     const res = await fetchImpl(`${origin}${API_PATH}/auth/local/login`, {
-      method: 'POST',
-      credentials: 'include',
+      method: "POST",
+      credentials: "include",
       headers: {
-        'Content-Type': 'application/json',
-        [REQUEST_HEADER]: '1',
-        [SESSION_HEADER]: 'cookie'
+        "Content-Type": "application/json",
+        [REQUEST_HEADER]: "1",
+        [SESSION_HEADER]: "cookie",
       },
-      body: JSON.stringify({ username, password })
+      body: JSON.stringify({ username, password }),
     });
     return localLoginResult(res.status);
   } catch {
-    return 'failed';
+    return "failed";
   }
 }

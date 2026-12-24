@@ -1,7 +1,9 @@
-import { getSignInMethods } from './api/endpoints';
+import { getSignInMethods } from "./api/endpoints";
 
 /** The engine's password minimum, or null until it has loaded. Shared by every password form. */
-export const passwordPolicy = $state<{ minLength: number | null }>({ minLength: null });
+export const passwordPolicy = $state<{ minLength: number | null }>({
+  minLength: null,
+});
 
 let loading: Promise<void> | null = null;
 
@@ -16,7 +18,7 @@ export function loadPasswordMinimum(): Promise<void> {
     },
     () => {
       loading = null;
-    }
+    },
   );
   return loading;
 }

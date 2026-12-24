@@ -1,4 +1,4 @@
-import { formatTime } from './time';
+import { formatTime } from "./time";
 
 /**
  * The text that shows a task deadline, or null when there is nothing to show. The engine sends

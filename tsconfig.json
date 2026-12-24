@@ -11,14 +11,8 @@
     "strict": true,
     "moduleResolution": "bundler",
     "paths": {
-      "#lib/*": [
-        "./src/lib/*"
-      ]
+      "#lib/*": ["./src/lib/*"]
     }
   },
-  "include": [
-    "src",
-    "static",
-    "*.ts"
-  ]
+  "include": ["src", "static", "*.ts"]
 }

@@ -1,18 +1,18 @@
-const KEY = 'werkbank-theme';
+const KEY = "werkbank-theme";
 
 export const THEMES = [
-  { id: 'dark', label: 'Dark gray' },
-  { id: 'light', label: 'Black on white' },
-  { id: 'midnight', label: 'White on black' }
+  { id: "dark", label: "Dark gray" },
+  { id: "light", label: "Black on white" },
+  { id: "midnight", label: "White on black" },
 ] as const;
 
-export type ThemeId = (typeof THEMES)[number]['id'];
+export type ThemeId = (typeof THEMES)[number]["id"];
 
 class ThemeState {
-  current = $state<ThemeId>('dark');
+  current = $state<ThemeId>("dark");
 
   constructor() {
-    if (typeof localStorage !== 'undefined') {
+    if (typeof localStorage !== "undefined") {
       const saved = localStorage.getItem(KEY) as ThemeId | null;
       if (saved && THEMES.some((t) => t.id === saved)) this.current = saved;
     }

@@ -1,9 +1,15 @@
-import type { ProblemDetails } from './types';
-import { browserLock, markRefreshed, refreshedRecently, REFRESH_LOCK, type Lock } from './tab-sync';
+import type { ProblemDetails } from "./types";
+import {
+  browserLock,
+  markRefreshed,
+  refreshedRecently,
+  REFRESH_LOCK,
+  type Lock,
+} from "./tab-sync";
 
-export const API_PATH = '/api/v1';
-export const REQUEST_HEADER = 'X-Prozesswerk-Request';
-export const SESSION_HEADER = 'X-Prozesswerk-Session';
+export const API_PATH = "/api/v1";
+export const REQUEST_HEADER = "X-Prozesswerk-Request";
+export const SESSION_HEADER = "X-Prozesswerk-Session";
 
 /**
  * A non-2xx response from the engine. `problem` is the slug from the problem type URL, or null.
@@ -14,25 +20,28 @@ export class ApiError extends Error {
     readonly status: number,
     readonly problem: string | null,
     readonly fields: Record<string, string> | null,
-    message: string
+    message: string,
   ) {
     super(message);
-    this.name = 'ApiError';
+    this.name = "ApiError";
   }
 }
 
 /** The session is gone and cannot be refreshed. The caller should send the user to sign in. */
 export class AuthRequiredError extends Error {
   constructor() {
-    super('Sign-in required');
-    this.name = 'AuthRequiredError';
+    super("Sign-in required");
+    this.name = "AuthRequiredError";
   }
 }
 
-export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
+export type FetchLike = (
+  input: string,
+  init?: RequestInit,
+) => Promise<Response>;
 
 export interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  method?: "GET" | "POST" | "PUT" | "DELETE";
   body?: unknown;
   /** Required by the engine on submissions. Retries of the same request must reuse it. */
   idempotencyKey?: string;
@@ -58,24 +67,27 @@ export interface ClientOptions {
  * and a tab skips the refresh if another tab completed one moments ago.
  */
 export function createClient(options: ClientOptions = {}) {
-  const fetchImpl: FetchLike = options.fetchImpl ?? ((input, init) => fetch(input, init));
-  const origin = options.origin ?? '';
+  const fetchImpl: FetchLike =
+    options.fetchImpl ?? ((input, init) => fetch(input, init));
+  const origin = options.origin ?? "";
   const lock = options.lock ?? browserLock;
   const recently = options.refreshedRecently ?? refreshedRecently;
   const mark = options.markRefreshed ?? markRefreshed;
   let refreshing: Promise<boolean> | null = null;
 
   function send(path: string, opts: RequestOptions): Promise<Response> {
-    const method = opts.method ?? 'GET';
-    const headers = new Headers({ Accept: 'application/json' });
-    if (method !== 'GET') headers.set(REQUEST_HEADER, '1');
-    if (opts.body !== undefined) headers.set('Content-Type', 'application/json');
-    if (opts.idempotencyKey) headers.set('Idempotency-Key', opts.idempotencyKey);
+    const method = opts.method ?? "GET";
+    const headers = new Headers({ Accept: "application/json" });
+    if (method !== "GET") headers.set(REQUEST_HEADER, "1");
+    if (opts.body !== undefined)
+      headers.set("Content-Type", "application/json");
+    if (opts.idempotencyKey)
+      headers.set("Idempotency-Key", opts.idempotencyKey);
     return fetchImpl(`${origin}${API_PATH}${path}`, {
       method,
       headers,
-      credentials: 'include',
-      body: opts.body === undefined ? undefined : JSON.stringify(opts.body)
+      credentials: "include",
+      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
     });
   }
 
@@ -84,9 +96,9 @@ export function createClient(options: ClientOptions = {}) {
       refreshing = lock(REFRESH_LOCK, async () => {
         if (recent()) return true;
         const res = await fetchImpl(`${origin}${API_PATH}/auth/refresh`, {
-          method: 'POST',
-          headers: { [REQUEST_HEADER]: '1', [SESSION_HEADER]: 'cookie' },
-          credentials: 'include'
+          method: "POST",
+          headers: { [REQUEST_HEADER]: "1", [SESSION_HEADER]: "cookie" },
+          credentials: "include",
         });
         const ok = res.status === 204;
         if (ok) mark();
@@ -105,7 +117,10 @@ export function createClient(options: ClientOptions = {}) {
   }
 
   /** Sends a request, refreshing the session once on 401, and returns a successful response. */
-  async function succeed(path: string, opts: RequestOptions): Promise<Response> {
+  async function succeed(
+    path: string,
+    opts: RequestOptions,
+  ): Promise<Response> {
     let res = await send(path, opts);
     if (res.status === 401) {
       if (!(await refresh())) throw new AuthRequiredError();
@@ -116,7 +131,10 @@ export function createClient(options: ClientOptions = {}) {
     return res;
   }
 
-  async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+  async function request<T>(
+    path: string,
+    opts: RequestOptions = {},
+  ): Promise<T> {
     const res = await succeed(path, opts);
     if (res.status === 204) return undefined as T;
     return (await res.json()) as T;
@@ -145,10 +163,16 @@ function recentlyRefreshedSafe(check: () => boolean): boolean {
 
 async function toApiError(res: Response): Promise<ApiError> {
   const body = (await res.json().catch(() => null)) as ProblemDetails | null;
-  const type = typeof body?.type === 'string' ? body.type : '';
-  const problem = type && type !== 'about:blank' ? (type.split('/').pop() ?? null) : null;
+  const type = typeof body?.type === "string" ? body.type : "";
+  const problem =
+    type && type !== "about:blank" ? (type.split("/").pop() ?? null) : null;
   const fields =
-    body?.fields && typeof body.fields === 'object' ? (body.fields as Record<string, string>) : null;
-  const message = typeof body?.title === 'string' ? body.title : `Request failed (${res.status})`;
+    body?.fields && typeof body.fields === "object"
+      ? (body.fields as Record<string, string>)
+      : null;
+  const message =
+    typeof body?.title === "string"
+      ? body.title
+      : `Request failed (${res.status})`;
   return new ApiError(res.status, problem, fields, message);
 }

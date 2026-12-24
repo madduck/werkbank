@@ -1,5 +1,5 @@
-import { API_ORIGIN } from '#lib/config';
-import { createClient } from './client';
+import { API_ORIGIN } from "#lib/config";
+import { createClient } from "./client";
 import type {
   CancelRun,
   CurrentUser,
@@ -21,22 +21,26 @@ import type {
   TaskView,
   UserPage,
   UserView,
-  WebhookBindingPage
-} from './types';
+  WebhookBindingPage,
+} from "./types";
 
 const api = createClient({ origin: API_ORIGIN });
 const q = encodeURIComponent;
 
-export const getMe = () => api.request<CurrentUser>('/auth/me');
+export const getMe = () => api.request<CurrentUser>("/auth/me");
 
-export const logout = () => api.request<void>('/auth/logout', { method: 'POST' });
+export const logout = () =>
+  api.request<void>("/auth/logout", { method: "POST" });
 
 /** Enabled sign-in methods and the password minimum. Needs no sign-in. */
-export const getSignInMethods = () => api.request<SignInMethods>('/auth/methods');
+export const getSignInMethods = () =>
+  api.request<SignInMethods>("/auth/methods");
 
 /** Waiting tasks for the caller, soonest deadline first (nulls last), then start time, then ID. */
 export const listTasks = (cursor?: string | null) =>
-  api.request<TaskPage>(`/tasks?limit=50${cursor ? `&cursor=${q(cursor)}` : ''}`);
+  api.request<TaskPage>(
+    `/tasks?limit=50${cursor ? `&cursor=${q(cursor)}` : ""}`,
+  );
 
 export const getTask = (id: string) => api.request<TaskView>(`/tasks/${q(id)}`);
 
@@ -45,97 +49,155 @@ export const getTask = (id: string) => api.request<TaskView>(`/tasks/${q(id)}`);
 export const listWaitingInRun = (runId: string) =>
   api.request<TaskPage>(`/tasks?limit=50&run=${q(runId)}`);
 
-export const submitTask = (id: string, body: Submission, idempotencyKey: string) =>
-  api.request<RunView>(`/tasks/${q(id)}/submissions`, { method: 'POST', body, idempotencyKey });
+export const submitTask = (
+  id: string,
+  body: Submission,
+  idempotencyKey: string,
+) =>
+  api.request<RunView>(`/tasks/${q(id)}/submissions`, {
+    method: "POST",
+    body,
+    idempotencyKey,
+  });
 
 /**
  * Runs the caller can see: runs they started or act in. Archived runs only when `archived` is set,
  * and then only those (ADR-0087).
  */
 export const listRuns = (archived = false) =>
-  api.request<RunPage>(`/runs?limit=50${archived ? '&archived=true' : ''}`);
+  api.request<RunPage>(`/runs?limit=50${archived ? "&archived=true" : ""}`);
 
 export const getRun = (id: string) => api.request<RunView>(`/runs/${q(id)}`);
 
 /** Stops a running run. Refused with 409 `run_not_running` for any other state (ADR-0087). */
-export const cancelRun = (runId: string, body: CancelRun, idempotencyKey: string) =>
-  api.request<RunView>(`/runs/${q(runId)}/cancel`, { method: 'POST', body, idempotencyKey });
+export const cancelRun = (
+  runId: string,
+  body: CancelRun,
+  idempotencyKey: string,
+) =>
+  api.request<RunView>(`/runs/${q(runId)}/cancel`, {
+    method: "POST",
+    body,
+    idempotencyKey,
+  });
 
 /** Gives a run a new name. Only its starter may do so (ADR-0102). */
-export const renameRun = (runId: string, body: RenameRun, idempotencyKey: string) =>
-  api.request<RunView>(`/runs/${q(runId)}/name`, { method: 'POST', body, idempotencyKey });
+export const renameRun = (
+  runId: string,
+  body: RenameRun,
+  idempotencyKey: string,
+) =>
+  api.request<RunView>(`/runs/${q(runId)}/name`, {
+    method: "POST",
+    body,
+    idempotencyKey,
+  });
 
 /** Hides a cancelled run from the default list. Refused with 409 for other states (ADR-0087). */
 export const archiveRun = (runId: string, idempotencyKey: string) =>
-  api.request<RunView>(`/runs/${q(runId)}/archive`, { method: 'POST', idempotencyKey });
+  api.request<RunView>(`/runs/${q(runId)}/archive`, {
+    method: "POST",
+    idempotencyKey,
+  });
 
 /** One page of open tasks in a run with their assignees. Administrators and auditors only. */
 export const listRunTasks = (runId: string, cursor?: string | null) =>
-  api.request<RunTaskList>(`/runs/${q(runId)}/tasks?limit=50${cursor ? `&cursor=${q(cursor)}` : ''}`);
+  api.request<RunTaskList>(
+    `/runs/${q(runId)}/tasks?limit=50${cursor ? `&cursor=${q(cursor)}` : ""}`,
+  );
 
 /** One page of declared webhooks and their bindings. Administrators only. Secrets are never listed. */
 export const listWebhookBindings = (cursor?: string | null) =>
-  api.request<WebhookBindingPage>(`/webhook-bindings?limit=50${cursor ? `&cursor=${q(cursor)}` : ''}`);
+  api.request<WebhookBindingPage>(
+    `/webhook-bindings?limit=50${cursor ? `&cursor=${q(cursor)}` : ""}`,
+  );
 
 /** Start a run from a deployed version, with optional kickoff data. */
 export const startRun = (body: StartRun, idempotencyKey: string) =>
-  api.request<RunView>('/runs', { method: 'POST', body, idempotencyKey });
+  api.request<RunView>("/runs", { method: "POST", body, idempotencyKey });
 
 /** Every deployed version, newest first. Administrators see all of them. */
-export const listDefinitions = () => api.request<DefinitionPage>('/definitions?limit=50');
+export const listDefinitions = () =>
+  api.request<DefinitionPage>("/definitions?limit=50");
 
 /** The latest version of each process the caller may start, newest first. */
 export const listStartable = (cursor?: string | null) =>
-  api.request<DefinitionPage>(`/definitions?limit=50&startable=true${cursor ? `&cursor=${q(cursor)}` : ''}`);
+  api.request<DefinitionPage>(
+    `/definitions?limit=50&startable=true${cursor ? `&cursor=${q(cursor)}` : ""}`,
+  );
 
-export const getDefinition = (id: string) => api.request<DefinitionView>(`/definitions/${q(id)}`);
+export const getDefinition = (id: string) =>
+  api.request<DefinitionView>(`/definitions/${q(id)}`);
 
 /** Authorised reference data for the caller. 403 when not visible to them. */
 export const getDeliverables = (runId: string) =>
   api.request<Deliverables>(`/runs/${q(runId)}/deliverables`);
 
 export const listUsers = (cursor?: string | null) =>
-  api.request<UserPage>(`/users?limit=50${cursor ? `&cursor=${q(cursor)}` : ''}`);
+  api.request<UserPage>(
+    `/users?limit=50${cursor ? `&cursor=${q(cursor)}` : ""}`,
+  );
 
 export const createUser = (body: LocalCredentials, idempotencyKey: string) =>
-  api.request<UserView>('/users', { method: 'POST', body, idempotencyKey });
+  api.request<UserView>("/users", { method: "POST", body, idempotencyKey });
 
 export const listGroups = (cursor?: string | null) =>
-  api.request<GroupPage>(`/groups?limit=50${cursor ? `&cursor=${q(cursor)}` : ''}`);
+  api.request<GroupPage>(
+    `/groups?limit=50${cursor ? `&cursor=${q(cursor)}` : ""}`,
+  );
 
 export const createGroup = (name: string, idempotencyKey: string) =>
-  api.request<GroupView>('/groups', { method: 'POST', body: { name }, idempotencyKey });
+  api.request<GroupView>("/groups", {
+    method: "POST",
+    body: { name },
+    idempotencyKey,
+  });
 
 /** Deletes a group no definition names. Refused for Administrators (409 `group_protected`). */
 export const deleteGroup = (name: string) =>
-  api.request<MembershipResult>(`/groups/${q(name)}`, { method: 'DELETE' });
+  api.request<MembershipResult>(`/groups/${q(name)}`, { method: "DELETE" });
 
 /** Ends an account and its sessions. The reason is kept with the account's history. */
-export const deactivateUser = (userId: string, reason: string, idempotencyKey: string) =>
+export const deactivateUser = (
+  userId: string,
+  reason: string,
+  idempotencyKey: string,
+) =>
   api.request<MembershipResult>(`/users/${q(userId)}/deactivate`, {
-    method: 'POST',
+    method: "POST",
     body: { reason },
-    idempotencyKey
+    idempotencyKey,
   });
 
 /** Sets an ended account active again. Its sessions stay ended, so the person signs in again. */
 export const reactivateUser = (userId: string, idempotencyKey: string) =>
-  api.request<void>(`/users/${q(userId)}/reactivate`, { method: 'POST', idempotencyKey });
+  api.request<void>(`/users/${q(userId)}/reactivate`, {
+    method: "POST",
+    idempotencyKey,
+  });
 
 /** Changes a local account's display name. Holders rename themselves; administrators rename any local account. */
-export const setDisplayName = (userId: string, displayName: string, idempotencyKey: string) =>
+export const setDisplayName = (
+  userId: string,
+  displayName: string,
+  idempotencyKey: string,
+) =>
   api.request<void>(`/users/${q(userId)}/display-name`, {
-    method: 'POST',
+    method: "POST",
     body: { display_name: displayName },
-    idempotencyKey
+    idempotencyKey,
   });
 
 /** Sets a local account's password. Administrators need not give the current one. */
-export const setPassword = (userId: string, password: string, idempotencyKey: string) =>
+export const setPassword = (
+  userId: string,
+  password: string,
+  idempotencyKey: string,
+) =>
   api.request<void>(`/users/${q(userId)}/password`, {
-    method: 'POST',
+    method: "POST",
     body: { password },
-    idempotencyKey
+    idempotencyKey,
   });
 
 /** The stored bundle of a deployed version, as a ZIP. Administrators only. */
@@ -148,6 +210,9 @@ export const getDefinitionXml = (definitionId: string) =>
 
 /** Adds or removes a local group membership. The engine reports whether anything changed. */
 export const setMembership = (userId: string, group: string, add: boolean) =>
-  api.request<MembershipResult>(`/users/${q(userId)}/local-groups/${q(group)}`, {
-    method: add ? 'PUT' : 'DELETE'
-  });
+  api.request<MembershipResult>(
+    `/users/${q(userId)}/local-groups/${q(group)}`,
+    {
+      method: add ? "PUT" : "DELETE",
+    },
+  );

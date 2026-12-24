@@ -1,5 +1,5 @@
-import { API_PATH } from '#lib/api/client';
-import type { RunNotice } from '#lib/api/types';
+import { API_PATH } from "#lib/api/client";
+import type { RunNotice } from "#lib/api/types";
 
 /**
  * The pure core of the live-update socket (ADR-0072). It has no browser calls, so it runs under
@@ -12,22 +12,27 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The socket URL for an engine origin: `https` becomes `wss`, `http` becomes `ws`. */
 export function socketUrl(origin: string): string {
-  return `${origin.replace(/^http/, 'ws')}${API_PATH}/updates`;
+  return `${origin.replace(/^http/, "ws")}${API_PATH}/updates`;
 }
 
 /** Parses one message. Anything that is not a well-formed notice returns null. */
 export function parseNotice(data: unknown): RunNotice | null {
-  if (typeof data !== 'string') return null;
+  if (typeof data !== "string") return null;
   let value: unknown;
   try {
     value = JSON.parse(data);
   } catch {
     return null;
   }
-  if (typeof value !== 'object' || value === null) return null;
+  if (typeof value !== "object" || value === null) return null;
   const { run_id, head_seq } = value as Record<string, unknown>;
-  if (typeof run_id !== 'string' || !UUID.test(run_id)) return null;
-  if (typeof head_seq !== 'number' || !Number.isSafeInteger(head_seq) || head_seq < 0) return null;
+  if (typeof run_id !== "string" || !UUID.test(run_id)) return null;
+  if (
+    typeof head_seq !== "number" ||
+    !Number.isSafeInteger(head_seq) ||
+    head_seq < 0
+  )
+    return null;
   return { run_id, head_seq };
 }
 
@@ -41,8 +46,8 @@ export function reconnectDelay(attempt: number): number {
  * again. Any other close, including 4401 (token expired) and 1006 (a refused handshake, which
  * browsers report as 1006), first checks the session, so an expired sign-in is noticed.
  */
-export function closeAction(code: number): 'reconnect' | 'probe' {
-  return code === 1012 ? 'reconnect' : 'probe';
+export function closeAction(code: number): "reconnect" | "probe" {
+  return code === 1012 ? "reconnect" : "probe";
 }
 
 export interface OpenRun {
@@ -51,8 +56,15 @@ export interface OpenRun {
 }
 
 /** Read a run again only when the notice is for it and is newer than what the page shows. */
-export function shouldReadRun(notice: RunNotice, open: OpenRun | null): boolean {
-  return open !== null && open.runId === notice.run_id && notice.head_seq > open.headSeq;
+export function shouldReadRun(
+  notice: RunNotice,
+  open: OpenRun | null,
+): boolean {
+  return (
+    open !== null &&
+    open.runId === notice.run_id &&
+    notice.head_seq > open.headSeq
+  );
 }
 
 /**

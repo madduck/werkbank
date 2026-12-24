@@ -1,10 +1,10 @@
-const KEY = 'werkbank-toast-seconds';
+const KEY = "werkbank-toast-seconds";
 
 /** The durations the user can choose, in seconds. */
 export const TOAST_CHOICES = [3, 5, 10, 20] as const;
 
 /** `error` is announced as an alert. `warning` and `status` are polite. */
-export type ToastKind = 'status' | 'warning' | 'error';
+export type ToastKind = "status" | "warning" | "error";
 
 export interface Toast {
   id: number;
@@ -16,15 +16,17 @@ class ToastSettings {
   seconds = $state(5);
 
   constructor() {
-    if (typeof localStorage !== 'undefined') {
+    if (typeof localStorage !== "undefined") {
       const saved = Number(localStorage.getItem(KEY));
-      if ((TOAST_CHOICES as readonly number[]).includes(saved)) this.seconds = saved;
+      if ((TOAST_CHOICES as readonly number[]).includes(saved))
+        this.seconds = saved;
     }
   }
 
   set(seconds: number) {
     this.seconds = seconds;
-    if (typeof localStorage !== 'undefined') localStorage.setItem(KEY, String(seconds));
+    if (typeof localStorage !== "undefined")
+      localStorage.setItem(KEY, String(seconds));
   }
 }
 
@@ -45,10 +47,10 @@ const timers = new Map<number, Timer>();
 let nextId = 0;
 
 /** Shows a message. A status or warning is removed after the time chosen in toastSettings; an error stays until dismissed. */
-export function showToast(message: string, kind: ToastKind = 'status') {
+export function showToast(message: string, kind: ToastKind = "status") {
   const id = ++nextId;
   toasts.push({ id, message, kind });
-  if (kind === 'error') return;
+  if (kind === "error") return;
   timers.set(id, { left: toastSettings.seconds * 1000, startedAt: 0 });
   resumeToast(id);
 }

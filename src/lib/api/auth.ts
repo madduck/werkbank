@@ -1,16 +1,22 @@
-import { API_ORIGIN, IS_SIBLING } from '#lib/config';
-import { API_PATH } from './client';
+import { API_ORIGIN, IS_SIBLING } from "#lib/config";
+import { API_PATH } from "./client";
 
-export const SIGN_IN_PATH = '/login';
+export const SIGN_IN_PATH = "/login";
 
 /**
  * Keeps a return path on this application: one leading slash, not `//`, no backslash, no control
  * characters. Anything else becomes `/`. The engine repeats these checks, so this is for the UI.
  */
 export function safeNext(raw: string | null | undefined): string {
-  if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.includes('\\')) return '/';
-  if ([...raw].some((c) => c.charCodeAt(0) < 32)) return '/';
-  if (raw === SIGN_IN_PATH || raw.startsWith(`${SIGN_IN_PATH}?`)) return '/';
+  if (
+    !raw ||
+    !raw.startsWith("/") ||
+    raw.startsWith("//") ||
+    raw.includes("\\")
+  )
+    return "/";
+  if ([...raw].some((c) => c.charCodeAt(0) < 32)) return "/";
+  if (raw === SIGN_IN_PATH || raw.startsWith(`${SIGN_IN_PATH}?`)) return "/";
   return raw;
 }
 
@@ -37,9 +43,13 @@ export interface LoginOptions {
 export function loginUrl(returnTo: string, options: LoginOptions = {}): string {
   const path = safeNext(returnTo);
   const apiOrigin = options.apiOrigin ?? API_ORIGIN;
-  const uiOrigin = options.uiOrigin ?? (IS_SIBLING ? window.location.origin : '');
+  const uiOrigin =
+    options.uiOrigin ?? (IS_SIBLING ? window.location.origin : "");
   const callback = `${apiOrigin || window.location.origin}${API_PATH}/auth/callback`;
-  const params = new URLSearchParams({ return_to: `${uiOrigin}${path}`, callback });
+  const params = new URLSearchParams({
+    return_to: `${uiOrigin}${path}`,
+    callback,
+  });
   return `${apiOrigin}${API_PATH}/auth/login?${params.toString()}`;
 }
 
@@ -49,5 +59,7 @@ export function loginUrl(returnTo: string, options: LoginOptions = {}): string {
  */
 export function redirectToLogin(): void {
   if (window.location.pathname === SIGN_IN_PATH) return;
-  window.location.assign(signInPath(window.location.pathname + window.location.search));
+  window.location.assign(
+    signInPath(window.location.pathname + window.location.search),
+  );
 }

@@ -1,129 +1,173 @@
-import { describe, expect, it } from 'vitest';
-import { buildData, describeFieldError, parseForm, personOptions } from './schema';
+import { describe, expect, it } from "vitest";
+import {
+  buildData,
+  describeFieldError,
+  parseForm,
+  personOptions,
+} from "./schema";
 
 const pooled = {
-  type: 'object',
+  type: "object",
   properties: {
     people: {
-      type: 'array',
+      type: "array",
       minItems: 1,
       maxItems: 10,
-      items: { type: 'string', maxLength: 36 },
-      'x-pw-people': 'finance'
+      items: { type: "string", maxLength: 36 },
+      "x-pw-people": "finance",
     },
-    lead: { type: 'string', maxLength: 36, 'x-pw-person': 'people' }
-  }
+    lead: { type: "string", maxLength: 36, "x-pw-person": "people" },
+  },
 };
 
 const people = [
-  { id: 'u-1', display_name: 'Ada' },
-  { id: 'u-2', display_name: 'Grace' }
+  { id: "u-1", display_name: "Ada" },
+  { id: "u-2", display_name: "Grace" },
 ];
 
 const schema = {
-  type: 'object',
-  required: ['summary'],
+  type: "object",
+  required: ["summary"],
   properties: {
-    summary: { type: 'string', maxLength: 4096, title: 'Summary' },
-    kind: { type: 'string', enum: ['a', 'b'] },
-    due: { type: 'string', format: 'date' },
-    amount: { type: 'number', minimum: 0 },
-    approved: { type: 'boolean' }
-  }
+    summary: { type: "string", maxLength: 4096, title: "Summary" },
+    kind: { type: "string", enum: ["a", "b"] },
+    due: { type: "string", format: "date" },
+    amount: { type: "number", minimum: 0 },
+    approved: { type: "boolean" },
+  },
 };
 
-describe('parseForm', () => {
-  it('treats a missing form as having no fields', () => {
+describe("parseForm", () => {
+  it("treats a missing form as having no fields", () => {
     expect(parseForm(null)).toEqual({ ok: true, fields: [] });
   });
 
-  it('maps each supported property to an input kind', () => {
+  it("maps each supported property to an input kind", () => {
     const parsed = parseForm(schema);
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
     const byName = Object.fromEntries(parsed.fields.map((f) => [f.name, f]));
-    expect(byName.summary).toMatchObject({ kind: 'textarea', label: 'Summary', required: true });
-    expect(byName.kind).toMatchObject({ kind: 'select', options: [{ value: 'a', label: 'a' }, { value: 'b', label: 'b' }] });
-    expect(byName.due.kind).toBe('date');
-    expect(byName.amount).toMatchObject({ kind: 'number', numeric: true, minimum: 0 });
-    expect(byName.approved.kind).toBe('checkbox');
+    expect(byName.summary).toMatchObject({
+      kind: "textarea",
+      label: "Summary",
+      required: true,
+    });
+    expect(byName.kind).toMatchObject({
+      kind: "select",
+      options: [
+        { value: "a", label: "a" },
+        { value: "b", label: "b" },
+      ],
+    });
+    expect(byName.due.kind).toBe("date");
+    expect(byName.amount).toMatchObject({
+      kind: "number",
+      numeric: true,
+      minimum: 0,
+    });
+    expect(byName.approved.kind).toBe("checkbox");
   });
 
-  it('refuses a string with no maxLength', () => {
-    expect(parseForm({ type: 'object', properties: { x: { type: 'string' } } }).ok).toBe(false);
+  it("refuses a string with no maxLength", () => {
+    expect(
+      parseForm({ type: "object", properties: { x: { type: "string" } } }).ok,
+    ).toBe(false);
   });
 
-  it('reports unsupported types rather than guessing', () => {
-    const parsed = parseForm({ type: 'object', properties: { items: { type: 'array' } } });
+  it("reports unsupported types rather than guessing", () => {
+    const parsed = parseForm({
+      type: "object",
+      properties: { items: { type: "array" } },
+    });
     expect(parsed.ok).toBe(false);
   });
 });
 
-describe('buildData', () => {
-  it('omits blank values and keeps a false checkbox', () => {
+describe("buildData", () => {
+  it("omits blank values and keeps a false checkbox", () => {
     const parsed = parseForm(schema);
-    if (!parsed.ok) throw new Error('fixture should parse');
-    const data = buildData(parsed.fields, { summary: '', kind: '', amount: '12.5', approved: false });
+    if (!parsed.ok) throw new Error("fixture should parse");
+    const data = buildData(parsed.fields, {
+      summary: "",
+      kind: "",
+      amount: "12.5",
+      approved: false,
+    });
     expect(data).toEqual({ amount: 12.5, approved: false });
   });
 
-  it('keeps an unparseable number as sent, so the engine can reject it', () => {
+  it("keeps an unparseable number as sent, so the engine can reject it", () => {
     const parsed = parseForm(schema);
-    if (!parsed.ok) throw new Error('fixture should parse');
-    expect(buildData(parsed.fields, { amount: 'abc' })).toEqual({ amount: 'abc', approved: false });
+    if (!parsed.ok) throw new Error("fixture should parse");
+    expect(buildData(parsed.fields, { amount: "abc" })).toEqual({
+      amount: "abc",
+      approved: false,
+    });
   });
 });
 
-describe('people keywords', () => {
-  it('reads a pool as people and a lead as a person of that pool', () => {
+describe("people keywords", () => {
+  it("reads a pool as people and a lead as a person of that pool", () => {
     const parsed = parseForm(pooled);
-    if (!parsed.ok) throw new Error('fixture should parse');
+    if (!parsed.ok) throw new Error("fixture should parse");
     const byName = Object.fromEntries(parsed.fields.map((f) => [f.name, f]));
-    expect(byName.people).toMatchObject({ kind: 'people', required: false });
-    expect(byName.lead).toMatchObject({ kind: 'person', of: 'people' });
+    expect(byName.people).toMatchObject({ kind: "people", required: false });
+    expect(byName.lead).toMatchObject({ kind: "person", of: "people" });
   });
 
-  it('refuses a pool whose items are not strings', () => {
+  it("refuses a pool whose items are not strings", () => {
     const schema = {
-      type: 'object',
-      properties: { people: { type: 'array', items: { type: 'integer' }, 'x-pw-people': 'f' } }
+      type: "object",
+      properties: {
+        people: {
+          type: "array",
+          items: { type: "integer" },
+          "x-pw-people": "f",
+        },
+      },
     };
     expect(parseForm(schema).ok).toBe(false);
   });
 
-  it('keeps a pool of people and drops an empty pool', () => {
+  it("keeps a pool of people and drops an empty pool", () => {
     const parsed = parseForm(pooled);
-    if (!parsed.ok) throw new Error('fixture should parse');
-    expect(buildData(parsed.fields, { people: ['u-1'], lead: 'u-1' })).toEqual({
-      people: ['u-1'],
-      lead: 'u-1'
+    if (!parsed.ok) throw new Error("fixture should parse");
+    expect(buildData(parsed.fields, { people: ["u-1"], lead: "u-1" })).toEqual({
+      people: ["u-1"],
+      lead: "u-1",
     });
-    expect(buildData(parsed.fields, { people: [], lead: '' })).toEqual({});
+    expect(buildData(parsed.fields, { people: [], lead: "" })).toEqual({});
   });
 
-  it('drops a lead who is not among the chosen people', () => {
+  it("drops a lead who is not among the chosen people", () => {
     const parsed = parseForm(pooled);
-    if (!parsed.ok) throw new Error('fixture should parse');
-    expect(buildData(parsed.fields, { people: ['u-1'], lead: 'u-2' })).toEqual({ people: ['u-1'] });
+    if (!parsed.ok) throw new Error("fixture should parse");
+    expect(buildData(parsed.fields, { people: ["u-1"], lead: "u-2" })).toEqual({
+      people: ["u-1"],
+    });
   });
 });
 
-describe('personOptions', () => {
-  it('maps each person to a value and label', () => {
+describe("personOptions", () => {
+  it("maps each person to a value and label", () => {
     expect(personOptions(people)).toEqual([
-      { value: 'u-1', label: 'Ada' },
-      { value: 'u-2', label: 'Grace' }
+      { value: "u-1", label: "Ada" },
+      { value: "u-2", label: "Grace" },
     ]);
   });
 
-  it('keeps only the chosen people when a list is given', () => {
-    expect(personOptions(people, ['u-2'])).toEqual([{ value: 'u-2', label: 'Grace' }]);
+  it("keeps only the chosen people when a list is given", () => {
+    expect(personOptions(people, ["u-2"])).toEqual([
+      { value: "u-2", label: "Grace" },
+    ]);
   });
 });
 
-describe('describeFieldError', () => {
-  it('translates known codes and falls back for others', () => {
-    expect(describeFieldError('required')).toBe('This field is required.');
-    expect(describeFieldError('something_new')).toBe('This value is not valid.');
+describe("describeFieldError", () => {
+  it("translates known codes and falls back for others", () => {
+    expect(describeFieldError("required")).toBe("This field is required.");
+    expect(describeFieldError("something_new")).toBe(
+      "This value is not valid.",
+    );
   });
 });
