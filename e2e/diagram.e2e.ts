@@ -35,6 +35,7 @@ test("live: a process without diagram positions is drawn with a generated layout
   await expect(page.locator(".djs-element").first()).toBeAttached({
     timeout: 20_000,
   });
+  await expect(page.locator(".djs-connection").first()).toBeAttached();
   await expect(page.getByText("The diagram could not be shown")).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Download bundle (.zip)" }),

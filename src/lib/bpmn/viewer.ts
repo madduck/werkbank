@@ -1,8 +1,7 @@
 import "bpmn-js/dist/assets/diagram-js.css";
 import "bpmn-js/dist/assets/bpmn-font/css/bpmn-embedded.css";
 import NavigatedViewer from "bpmn-js/lib/NavigatedViewer";
-import { layoutProcess } from "bpmn-auto-layout";
-import { hasDiagram } from "./layout";
+import { withPositions } from "./layout";
 
 /**
  * Draws a deployed process read-only. This is the first step toward the designer (ADR-0033);
@@ -16,7 +15,7 @@ export async function drawDiagram(
 ): Promise<() => void> {
   const viewer = new NavigatedViewer({ container });
   try {
-    await viewer.importXML(hasDiagram(xml) ? xml : await layoutProcess(xml));
+    await viewer.importXML(await withPositions(xml));
   } catch (e) {
     viewer.destroy();
     throw e;
