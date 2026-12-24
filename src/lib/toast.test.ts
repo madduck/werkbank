@@ -27,6 +27,14 @@ describe('toasts', () => {
     expect(toasts).toHaveLength(0);
   });
 
+  it('keeps an error until it is dismissed', () => {
+    showToast('Failed', 'error');
+    vi.advanceTimersByTime(60_000);
+    expect(toasts.map((t) => t.message)).toEqual(['Failed']);
+    dismissToast(toasts[0].id);
+    expect(toasts).toHaveLength(0);
+  });
+
   it('keeps the kind of each message', () => {
     showToast('Saved');
     showToast('Careful', 'warning');

@@ -44,10 +44,11 @@ interface Timer {
 const timers = new Map<number, Timer>();
 let nextId = 0;
 
-/** Shows a message, and removes it after the time chosen in toastSettings. */
+/** Shows a message. A status or warning is removed after the time chosen in toastSettings; an error stays until dismissed. */
 export function showToast(message: string, kind: ToastKind = 'status') {
   const id = ++nextId;
   toasts.push({ id, message, kind });
+  if (kind === 'error') return;
   timers.set(id, { left: toastSettings.seconds * 1000, startedAt: 0 });
   resumeToast(id);
 }
