@@ -70,3 +70,10 @@ must match the engine:
     PUBLIC_AUTH_LOCAL=true   # set when local accounts are enabled on the engine
 
 The engine's chooser is not used by Werkbank. See AGENTS.md section 2.
+
+## Toast duration
+
+Messages such as "Done" after a submission show as toasts. They disappear after
+`PUBLIC_TOAST_SECONDS` seconds (default 5). Set it at build time:
+
+    PUBLIC_TOAST_SECONDS=8 npm run build

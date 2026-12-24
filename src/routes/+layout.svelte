@@ -10,6 +10,7 @@
   import { connection } from '#lib/live/connection.svelte';
   import { startUpdates, stopUpdates } from '#lib/live/socket';
   import ThemeSwitcher from '#lib/theme/ThemeSwitcher.svelte';
+  import Toaster from '#lib/Toaster.svelte';
 
   let { children }: { children: Snippet } = $props();
   let me = $state<CurrentUser | null>(null);
@@ -57,3 +58,5 @@
 <main class="mx-auto max-w-3xl p-4">
   {@render children()}
 </main>
+
+<Toaster />

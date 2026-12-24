@@ -14,3 +14,10 @@ export const IS_SIBLING = API_ORIGIN !== '';
  */
 export const AUTH_SSO = (import.meta.env.PUBLIC_AUTH_SSO ?? 'true') !== 'false';
 export const AUTH_LOCAL = import.meta.env.PUBLIC_AUTH_LOCAL === 'true';
+
+/**
+ * How long a toast stays on screen, in seconds. Set at build time with PUBLIC_TOAST_SECONDS.
+ * A value that is not a positive number falls back to 5.
+ */
+const toastSeconds = Number(import.meta.env.PUBLIC_TOAST_SECONDS);
+export const TOAST_SECONDS = Number.isFinite(toastSeconds) && toastSeconds > 0 ? toastSeconds : 5;

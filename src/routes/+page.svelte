@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { page } from '$app/state';
+  import { replaceState } from '$app/navigation';
   import { AuthRequiredError, ApiError } from '#lib/api/client';
   import { SvelteMap } from 'svelte/reactivity';
   import { getDefinition, getRun, listRuns, listStartable, listTasks } from '#lib/api/endpoints';
@@ -10,6 +11,7 @@
   import { coalesce } from '#lib/live/updates';
   import { subscribe } from '#lib/live/socket';
   import { runTitle } from '#lib/run-names';
+  import { showToast } from '#lib/toast.svelte';
 
   /** Process name by definition id. A definition never changes, so each one is read once. */
   const processNames = new SvelteMap<string, string>();
@@ -86,6 +88,16 @@
     }
   }
 
+  // A finished action redirects here with ?done=<text>. Show it as a toast, then drop the parameter
+  // so a reload does not show it again.
+  $effect(() => {
+    if (!done) return;
+    showToast(done);
+    const url = new URL(page.url.href);
+    url.searchParams.delete('done');
+    replaceState(url, page.state);
+  });
+
   onMount(() => {
     reload();
     moreStartable();
@@ -94,10 +106,6 @@
 </script>
 
 <h1 class="mb-6 text-xl font-semibold">Dashboard</h1>
-
-{#if done}
-  <p role="status" class="mb-6 rounded-md border border-border px-3 py-2">{done}</p>
-{/if}
 
 {#if error}
   <p role="alert" class="mb-6 text-danger">{error}</p>
