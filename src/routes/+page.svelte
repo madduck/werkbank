@@ -32,8 +32,11 @@
     for (const r of runs) knownRuns.set(r.id, r);
     const missing = [...new Set(items.map((t) => t.run_id))].filter((id) => !knownRuns.has(id));
     for (const r of await Promise.all(missing.map((id) => getRun(id)))) knownRuns.set(r.id, r);
-    const unnamed = [...new Set([...knownRuns.values()].map((r) => r.definition_id))].filter((id) => !processNames.has(id));
-    for (const d of await Promise.all(unnamed.map((id) => getDefinition(id)))) processNames.set(d.id, d.name);
+    const unnamed = [...new Set([...knownRuns.values()].map((r) => r.definition_id))].filter(
+      (id) => !processNames.has(id)
+    );
+    for (const d of await Promise.all(unnamed.map((id) => getDefinition(id))))
+      processNames.set(d.id, d.name);
   }
 
   function fail(e: unknown) {
@@ -103,7 +106,14 @@
 <section class="mb-8" aria-labelledby="waiting-heading">
   <div class="mb-2 flex items-baseline justify-between">
     <h2 id="waiting-heading" class="text-lg font-medium">Waiting on you</h2>
-    <button type="button" onclick={reload} class="text-sm underline underline-offset-2" disabled={loading}>Refresh</button>
+    <button
+      type="button"
+      onclick={reload}
+      class="text-sm underline underline-offset-2"
+      disabled={loading}
+    >
+      Refresh
+    </button>
   </div>
 
   {#if loading && tasks.length === 0}
@@ -115,14 +125,24 @@
       {#each tasks as t (t.id)}
         {@const due = formatDeadline(t.deadline_at)}
         {@const run = knownRuns.get(t.run_id)}
-        <li class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border py-3">
-          <a href="/tasks/{t.id}" class="font-medium underline underline-offset-2">{t.step_name ?? 'Task'}</a>
-          <span class="text-sm text-muted">{run ? `${runTitle(run, processNames.get(run.definition_id))} · ` : ''}{t.action_label ?? ''}{due ? ` · due ${due}` : ''}</span>
+        <li
+          class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border py-3"
+        >
+          <a href="/tasks/{t.id}" class="font-medium underline underline-offset-2">
+            {t.step_name ?? 'Task'}
+          </a>
+          <span class="text-sm text-muted">
+            {run
+              ? `${runTitle(run, processNames.get(run.definition_id))} · `
+              : ''}{t.action_label ?? ''}{due ? ` · due ${due}` : ''}
+          </span>
         </li>
       {/each}
     </ul>
     {#if tasksCursor}
-      <button type="button" onclick={more} class="mt-4 text-sm underline underline-offset-2">Load more</button>
+      <button type="button" onclick={more} class="mt-4 text-sm underline underline-offset-2">
+        Load more
+      </button>
     {/if}
   {/if}
 </section>
@@ -133,12 +153,23 @@
     <ul>
       {#each startable as d (d.id)}
         <li class="border-b border-border">
-          <a href="/start/{d.id}" class="inline-flex min-h-11 items-center font-medium underline underline-offset-2">{d.name}</a>
+          <a
+            href="/start/{d.id}"
+            class="inline-flex min-h-11 items-center font-medium underline underline-offset-2"
+          >
+            {d.name}
+          </a>
         </li>
       {/each}
     </ul>
     {#if startableCursor}
-      <button type="button" onclick={moreStartable} class="mt-4 text-sm underline underline-offset-2">Load more</button>
+      <button
+        type="button"
+        onclick={moreStartable}
+        class="mt-4 text-sm underline underline-offset-2"
+      >
+        Load more
+      </button>
     {/if}
   </section>
 {/if}
@@ -149,14 +180,18 @@
     <a
       href="/"
       aria-current={completedTab ? undefined : 'page'}
-      class="-mb-px inline-flex min-h-11 items-center border-b-2 px-1 {completedTab ? 'border-transparent text-muted' : 'border-accent font-medium'}"
+      class="-mb-px inline-flex min-h-11 items-center border-b-2 px-1 {completedTab
+        ? 'border-transparent text-muted'
+        : 'border-accent font-medium'}"
     >
       Current
     </a>
     <a
       href="/?runs=completed"
       aria-current={completedTab ? 'page' : undefined}
-      class="-mb-px inline-flex min-h-11 items-center border-b-2 px-1 {completedTab ? 'border-accent font-medium' : 'border-transparent text-muted'}"
+      class="-mb-px inline-flex min-h-11 items-center border-b-2 px-1 {completedTab
+        ? 'border-accent font-medium'
+        : 'border-transparent text-muted'}"
     >
       Completed
     </a>
@@ -166,9 +201,17 @@
   {:else}
     <ul>
       {#each shownRuns as r (r.id)}
-        <li class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border py-3">
-          <a href="/runs/{r.id}" class="underline underline-offset-2">{runTitle(r, processNames.get(r.definition_id))}</a>
-          <span class="text-sm text-muted">{r.status}{r.active_steps.length ? ` · ${r.active_steps.map((s) => s.name ?? s.id).join(', ')}` : ''}</span>
+        <li
+          class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border py-3"
+        >
+          <a href="/runs/{r.id}" class="underline underline-offset-2">
+            {runTitle(r, processNames.get(r.definition_id))}
+          </a>
+          <span class="text-sm text-muted">
+            {r.status}{r.active_steps.length
+              ? ` · ${r.active_steps.map((s) => s.name ?? s.id).join(', ')}`
+              : ''}
+          </span>
         </li>
       {/each}
     </ul>

@@ -76,7 +76,9 @@
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
       loadError =
-        e instanceof ApiError && e.status === 404 ? 'This definition was not found.' : 'Could not load this definition.';
+        e instanceof ApiError && e.status === 404
+          ? 'This definition was not found.'
+          : 'Could not load this definition.';
       return;
     }
     // The canvas exists only once the definition is on screen.
@@ -136,7 +138,11 @@
   <section class="mt-8" aria-labelledby="files-heading">
     <h3 id="files-heading" class="mb-3 font-medium">Stored files</h3>
     <div class="flex flex-wrap gap-3">
-      <button type="button" onclick={saveBundle} class="min-h-11 rounded-md border border-border px-4">
+      <button
+        type="button"
+        onclick={saveBundle}
+        class="min-h-11 rounded-md border border-border px-4"
+      >
         Download bundle (.zip)
       </button>
       <button type="button" onclick={showXml} class="min-h-11 rounded-md border border-border px-4">
@@ -145,7 +151,8 @@
     </div>
     {#if fileNotice}<p role="alert" class="mt-3 text-sm text-danger">{fileNotice}</p>{/if}
     {#if xml !== null}
-      <pre class="mt-4 max-h-[32rem] overflow-auto whitespace-pre-wrap break-words rounded-md border border-border bg-surface p-3 font-mono text-xs">{xml}</pre>
+      <pre
+        class="mt-4 max-h-[32rem] overflow-auto whitespace-pre-wrap break-words rounded-md border border-border bg-surface p-3 font-mono text-xs">{xml}</pre>
     {/if}
   </section>
 

@@ -47,7 +47,9 @@
       {#if me.is_admin}<a href="/admin" class="text-sm underline underline-offset-2">Admin</a>{/if}
       <span class="text-sm text-muted">Live updates: {connectionLabel(connection.state)}</span>
       <span class="text-sm text-muted">{me.display_name}</span>
-      <button type="button" onclick={signOut} class="text-sm underline underline-offset-2">Sign out</button>
+      <button type="button" onclick={signOut} class="text-sm underline underline-offset-2">
+        Sign out
+      </button>
     {/if}
   </div>
 </header>

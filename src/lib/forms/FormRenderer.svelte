@@ -17,9 +17,12 @@
     candidates?: Record<string, Person[]>;
   } = $props();
 
-  const chosen = (name: string): string[] => (Array.isArray(values[name]) ? (values[name] as string[]) : []);
+  const chosen = (name: string): string[] =>
+    Array.isArray(values[name]) ? (values[name] as string[]) : [];
   const toggle = (name: string, id: string, on: boolean) => {
-    values[name] = on ? [...chosen(name).filter((x) => x !== id), id] : chosen(name).filter((x) => x !== id);
+    values[name] = on
+      ? [...chosen(name).filter((x) => x !== id), id]
+      : chosen(name).filter((x) => x !== id);
   };
 
   const control =
@@ -46,7 +49,9 @@
           aria-describedby={described || undefined}
           onchange={(e) => (values[f.name] = (e.currentTarget as HTMLInputElement).checked)}
         />
-        <span class="text-sm font-medium">{f.label}{#if f.required}<span class="text-danger" aria-hidden="true"> *</span>{/if}</span>
+        <span class="text-sm font-medium">
+          {f.label}{#if f.required}<span class="text-danger" aria-hidden="true"> *</span>{/if}
+        </span>
       </label>
     {:else if f.kind === 'people'}
       <fieldset class="space-y-1" aria-describedby={described || undefined}>
@@ -61,7 +66,8 @@
               value={o.value}
               checked={chosen(f.name).includes(o.value)}
               {disabled}
-              onchange={(e) => toggle(f.name, o.value, (e.currentTarget as HTMLInputElement).checked)}
+              onchange={(e) =>
+                toggle(f.name, o.value, (e.currentTarget as HTMLInputElement).checked)}
             />
             <span class="text-sm">{o.label}</span>
           </label>
@@ -119,7 +125,9 @@
 
     {#if f.description}<p id={helpFor(f.name)} class="text-sm text-muted">{f.description}</p>{/if}
     {#if errors[f.name]}
-      <p id={errorFor(f.name)} class="text-sm text-danger" role="alert">{describeFieldError(errors[f.name])}</p>
+      <p id={errorFor(f.name)} class="text-sm text-danger" role="alert">
+        {describeFieldError(errors[f.name])}
+      </p>
     {/if}
   </div>
 {/each}

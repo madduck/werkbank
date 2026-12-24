@@ -82,7 +82,8 @@
   /** Closes the list when focus leaves the widget, not when it moves inside it. */
   function onfocusout(event: FocusEvent) {
     const next = event.relatedTarget;
-    if (!(next instanceof Node) || !(event.currentTarget as HTMLElement).contains(next)) open = false;
+    if (!(next instanceof Node) || !(event.currentTarget as HTMLElement).contains(next))
+      open = false;
   }
 </script>
 
@@ -103,7 +104,13 @@
       {/each}
     </div>
     {#if clipped}
-      <span class="shrink-0 px-1 text-muted" aria-hidden="true" title={items.map((i) => i.label).join(', ')}>…</span>
+      <span
+        class="shrink-0 px-1 text-muted"
+        aria-hidden="true"
+        title={items.map((i) => i.label).join(', ')}
+      >
+        …
+      </span>
     {/if}
     {#if options.length}
       <input

@@ -30,7 +30,12 @@
           <span class="font-medium">{d.name}</span>
           <span class="text-muted"> · version {d.version}</span>
         </span>
-        <a href={`/admin/definitions/${d.id}`} class="inline-flex min-h-11 items-center underline underline-offset-2">Inspect or start</a>
+        <a
+          href={`/admin/definitions/${d.id}`}
+          class="inline-flex min-h-11 items-center underline underline-offset-2"
+        >
+          Inspect or start
+        </a>
       </li>
     {/each}
   </ul>

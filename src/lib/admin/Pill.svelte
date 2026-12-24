@@ -14,7 +14,9 @@
   } = $props();
 </script>
 
-<span class={`inline-flex h-6 items-center gap-1 rounded-full border pl-2.5 text-xs ${onRemove ? 'border-accent bg-accent/15 pr-1' : 'border-border bg-surface pr-2.5'}`}>
+<span
+  class={`inline-flex h-6 items-center gap-1 rounded-full border pl-2.5 text-xs ${onRemove ? 'border-accent bg-accent/15 pr-1' : 'border-border bg-surface pr-2.5'}`}
+>
   <span>{label}</span>
   {#if note}<span class="text-muted">({note})</span>{/if}
   {#if onRemove}
@@ -26,7 +28,16 @@
       {disabled}
       onclick={onRemove}
     >
-      <svg aria-hidden="true" viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        class="size-3"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
         <path d="M18 6 6 18" />
         <path d="m6 6 12 12" />
       </svg>

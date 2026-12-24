@@ -47,7 +47,9 @@
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
       loadError =
-        e instanceof ApiError && e.status === 404 ? 'This run was not found, or you cannot see it.' : 'Could not load this run.';
+        e instanceof ApiError && e.status === 404
+          ? 'This run was not found, or you cannot see it.'
+          : 'Could not load this run.';
     }
   }
 
@@ -108,7 +110,8 @@
         errors = e.fields;
         notice = 'Please fix the highlighted fields.';
       } else if (e instanceof ApiError && e.status === 409) {
-        notice = 'The run changed, or this record conflicts with an earlier one. It has been reloaded; check it and record again.';
+        notice =
+          'The run changed, or this record conflicts with an earlier one. It has been reloaded; check it and record again.';
         openTask = null;
         await load();
       } else if (e instanceof ApiError && e.status === 403) {
@@ -146,7 +149,8 @@
     if (!current) return;
     pending = {
       title: 'Archive this run?',
-      message: 'The run leaves the default list. Its events are kept, and it shows under Archived on the runs page.',
+      message:
+        'The run leaves the default list. Its events are kept, and it shows under Archived on the runs page.',
       confirmLabel: 'Archive run',
       run: () => {
         const attempt = attemptFor(archiveAttempt, current.id);
@@ -176,9 +180,12 @@
   function failure(e: unknown): string {
     if (!(e instanceof ApiError)) return 'Could not change this run. Try again.';
     if (e.status === 409) {
-      if (e.problem === 'run_not_running') return 'This run is no longer running, so it cannot be cancelled. It has been reloaded.';
-      if (e.problem === 'run_not_cancelled') return 'Only a cancelled run can be archived. This run is not cancelled. It has been reloaded.';
-      if (e.problem === 'run_already_archived') return 'This run is already archived. It has been reloaded.';
+      if (e.problem === 'run_not_running')
+        return 'This run is no longer running, so it cannot be cancelled. It has been reloaded.';
+      if (e.problem === 'run_not_cancelled')
+        return 'Only a cancelled run can be archived. This run is not cancelled. It has been reloaded.';
+      if (e.problem === 'run_already_archived')
+        return 'This run is already archived. It has been reloaded.';
       return 'The run changed, or this request conflicts with an earlier one. It has been reloaded. Check it and try again.';
     }
     if (e.status === 403) return 'Only administrators can cancel or archive a run.';
@@ -196,7 +203,8 @@
     return subscribe({
       onConnect: reload,
       onNotice: (notice) => {
-        if (shouldReadRun(notice, { runId: page.params.id ?? '', headSeq: run?.head_seq ?? -1 })) reload();
+        if (shouldReadRun(notice, { runId: page.params.id ?? '', headSeq: run?.head_seq ?? -1 }))
+          reload();
       }
     });
   });
@@ -208,16 +216,26 @@
   <p class="text-muted">Loading…</p>
 {:else}
   <h2 class="font-mono text-lg font-medium">Run {run.id.slice(0, 8)}</h2>
-  <p class="mt-1 text-sm text-muted">{run.status} · revision {run.head_seq} · started {new Date(run.started_at).toLocaleString()}</p>
+  <p class="mt-1 text-sm text-muted">
+    {run.status} · revision {run.head_seq} · started {new Date(run.started_at).toLocaleString()}
+  </p>
 
   {#if notice}<p role="status" class="mt-4 text-sm">{notice}</p>{/if}
 
   {#if runAction(run.status) === 'cancel'}
-    <button type="button" onclick={confirmCancel} class="mt-4 min-h-11 rounded-md border border-border px-4 text-danger">
+    <button
+      type="button"
+      onclick={confirmCancel}
+      class="mt-4 min-h-11 rounded-md border border-border px-4 text-danger"
+    >
       Cancel run
     </button>
   {:else if runAction(run.status) === 'archive'}
-    <button type="button" onclick={confirmArchive} class="mt-4 min-h-11 rounded-md border border-border px-4">
+    <button
+      type="button"
+      onclick={confirmArchive}
+      class="mt-4 min-h-11 rounded-md border border-border px-4"
+    >
       Archive run
     </button>
   {/if}
@@ -234,7 +252,9 @@
             <div class="flex items-center justify-between gap-3">
               <span>
                 <span class="font-medium">{t.step_name ?? t.step_id}</span>
-                <span class="text-muted"> · {t.actor.display_name}{due ? ` · due ${due}` : ''}</span>
+                <span class="text-muted">
+                  · {t.actor.display_name}{due ? ` · due ${due}` : ''}
+                </span>
               </span>
               {#if openTask?.id !== t.id}
                 <button
@@ -250,8 +270,8 @@
             {#if openTask?.id === t.id}
               <form onsubmit={record} class="mt-3 space-y-4">
                 <p class="text-muted">
-                  This records the step as done by you for {t.actor.display_name}. {t.actor.display_name} does not sign in
-                  or receive a token for it.
+                  This records the step as done by you for {t.actor.display_name}. {t.actor
+                    .display_name} does not sign in or receive a token for it.
                 </p>
                 {#if form && !form.ok}
                   <p role="alert" class="text-danger">{form.reason} Use the CLI for this step.</p>
@@ -270,7 +290,9 @@
                     class="w-full rounded-md border border-border bg-surface px-3 py-2 text-fg"
                   />
                   {#if errors.reason}
-                    <p id="proxy-reason-error" role="alert" class="text-danger">{describeFieldError(errors.reason)}</p>
+                    <p id="proxy-reason-error" role="alert" class="text-danger">
+                      {describeFieldError(errors.reason)}
+                    </p>
                   {/if}
                 </div>
                 <div class="flex gap-3">
@@ -281,7 +303,12 @@
                   >
                     {busy ? 'Recording…' : `Record for ${t.actor.display_name}`}
                   </button>
-                  <button type="button" disabled={busy} onclick={() => (openTask = null)} class="min-h-11 rounded-md border border-border px-4">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onclick={() => (openTask = null)}
+                    class="min-h-11 rounded-md border border-border px-4"
+                  >
                     Cancel
                   </button>
                 </div>

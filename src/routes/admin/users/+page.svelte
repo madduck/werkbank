@@ -63,11 +63,13 @@
   /** Copy for the display-name form on this screen. */
   const NAME_RULE =
     'The name must be 1 to 255 characters and cannot contain control or invisible characters.';
-  const NO_LOCAL_LOGIN = 'This account has no local login, so its name comes from the identity provider.';
+  const NO_LOCAL_LOGIN =
+    'This account has no local login, so its name comes from the identity provider.';
 
   function fail(e: unknown): void {
     if (e instanceof AuthRequiredError) return redirectToLogin();
-    error = e instanceof ApiError ? (REASONS[e.problem ?? ''] ?? e.message) : 'Something went wrong.';
+    error =
+      e instanceof ApiError ? (REASONS[e.problem ?? ''] ?? e.message) : 'Something went wrong.';
   }
 
   async function load() {
@@ -81,8 +83,10 @@
   }
 
   /** Groups the user is not in, from any source, so the add control offers only new ones. */
-  const addableGroups = (user: UserView) => groups.filter((g) => !user.groups.some((m) => m.name === g.name));
-  const addableUsers = (group: GroupView) => users.filter((u) => !group.members.some((m) => m.user_id === u.id));
+  const addableGroups = (user: UserView) =>
+    groups.filter((g) => !user.groups.some((m) => m.name === g.name));
+  const addableUsers = (group: GroupView) =>
+    users.filter((u) => !group.members.some((m) => m.user_id === u.id));
 
   /** Runs one membership change and reloads. Returns whether it went through. */
   async function change(userId: string, group: string, add: boolean): Promise<boolean> {
@@ -91,7 +95,11 @@
     busy = true;
     try {
       const result = await setMembership(userId, group, add);
-      notice = result.changed ? (add ? `Added to ${group}.` : `Removed from ${group}.`) : 'No change.';
+      notice = result.changed
+        ? add
+          ? `Added to ${group}.`
+          : `Removed from ${group}.`
+        : 'No change.';
       await load();
       return true;
     } catch (e) {
@@ -121,7 +129,10 @@
       run: async (reason) => {
         error = '';
         notice = '';
-        deactivateAttempt = attemptFor(deactivateAttempt, JSON.stringify({ user: user.id, reason }));
+        deactivateAttempt = attemptFor(
+          deactivateAttempt,
+          JSON.stringify({ user: user.id, reason })
+        );
         try {
           await deactivateUser(user.id, reason, deactivateAttempt.key);
           deactivateAttempt = null;
@@ -182,7 +193,10 @@
       return;
     }
     busy = true;
-    renameAttempt = attemptFor(renameAttempt, JSON.stringify({ user: user.id, display_name: newName }));
+    renameAttempt = attemptFor(
+      renameAttempt,
+      JSON.stringify({ user: user.id, display_name: newName })
+    );
     try {
       await setDisplayName(user.id, newName, renameAttempt.key);
       renameAttempt = null;
@@ -215,13 +229,19 @@
   async function changePassword(event: SubmitEvent, user: UserView) {
     event.preventDefault();
     const minimum = passwordPolicy.minLength;
-    passwordError = minimum !== null && passwordTooShort(newPassword, minimum) ? passwordTooShortMessage(minimum) : '';
+    passwordError =
+      minimum !== null && passwordTooShort(newPassword, minimum)
+        ? passwordTooShortMessage(minimum)
+        : '';
     if (passwordError) return;
     error = '';
     notice = '';
     busy = true;
     // Same fingerprint scheme as createUser: the password is kept only in memory, never echoed.
-    passwordAttempt = attemptFor(passwordAttempt, JSON.stringify({ user: user.id, password: newPassword }));
+    passwordAttempt = attemptFor(
+      passwordAttempt,
+      JSON.stringify({ user: user.id, password: newPassword })
+    );
     try {
       await setPassword(user.id, newPassword, passwordAttempt.key);
       closePassword();
@@ -257,7 +277,10 @@
   async function addUser(event: SubmitEvent) {
     event.preventDefault();
     const minimum = passwordPolicy.minLength;
-    addPasswordError = minimum !== null && passwordTooShort(password, minimum) ? passwordTooShortMessage(minimum) : '';
+    addPasswordError =
+      minimum !== null && passwordTooShort(password, minimum)
+        ? passwordTooShortMessage(minimum)
+        : '';
     if (addPasswordError) return;
     error = '';
     notice = '';
@@ -311,127 +334,243 @@
       <span role="columnheader" class="w-36 shrink-0 font-medium">Account</span>
     </div>
     <div role="rowgroup">
-        {#each users as u (u.id)}
-          <div role="row" class="flex flex-col gap-2 border-b border-border py-3 sm:flex-row sm:items-start sm:gap-4">
-            <div role="cell" class="min-w-0 sm:w-48 sm:shrink-0">
-              {#if renaming?.id === u.id}
-                <form onsubmit={(e) => saveName(e, u)} class="grid gap-1">
-                  <input
-                    bind:this={renameInput}
-                    bind:value={newName}
-                    required
-                    maxlength="255"
-                    autocomplete="off"
-                    disabled={busy}
-                    aria-label={`Display name of ${u.display_name}`}
-                    aria-describedby={renameError ? `name-help-${u.id} name-error-${u.id}` : `name-help-${u.id}`}
-                    class="min-h-11 w-full rounded-md border border-border bg-surface px-2 font-medium"
-                  />
-                  <p id={`name-help-${u.id}`} class="text-xs text-muted">Enter saves. Escape cancels. 1 to 255 characters, no control or invisible characters.</p>
-                  {#if renameError}<p id={`name-error-${u.id}`} role="alert" class="text-sm text-danger">{renameError}</p>{/if}
-                  <div>
-                    <button type="button" disabled={busy} onclick={closeRename} class="min-h-11 rounded-md border border-border px-3 disabled:opacity-50">Cancel</button>
-                  </div>
-                </form>
-              {:else if u.local_login}
-                <button
-                  type="button"
-                  id={`rename-${u.id}`}
+      {#each users as u (u.id)}
+        <div
+          role="row"
+          class="flex flex-col gap-2 border-b border-border py-3 sm:flex-row sm:items-start sm:gap-4"
+        >
+          <div role="cell" class="min-w-0 sm:w-48 sm:shrink-0">
+            {#if renaming?.id === u.id}
+              <form onsubmit={(e) => saveName(e, u)} class="grid gap-1">
+                <input
+                  bind:this={renameInput}
+                  bind:value={newName}
+                  required
+                  maxlength="255"
+                  autocomplete="off"
                   disabled={busy}
-                  onclick={() => openRename(u)}
-                  title="Click to rename"
-                  class="-my-2.5 block w-fit max-w-full break-words rounded-md py-2.5 text-left font-medium underline-offset-4 hover:underline disabled:opacity-50"
-                >{u.display_name}</button>
-              {:else}
-                <div class="break-words font-medium">{u.display_name}</div>
-              {/if}
-              <div class="font-mono text-xs text-muted" title={u.id}>({u.id.slice(0, 8)})</div>
-            </div>
-            <div role="cell" class="min-w-0 sm:flex-1">
-              <PillPicker
-                label={`Groups of ${u.display_name}`}
-                items={u.groups.map((m) => ({
-                  key: `${m.name}:${m.source}`,
-                  label: m.name,
-                  onRemove: m.source === 'local' ? () => confirmRemove(u.id, u.display_name, m.name) : undefined
-                }))}
-                options={u.is_active ? addableGroups(u).map((g) => ({ key: g.name, label: g.name })) : []}
-                disabled={busy}
-                onAdd={(group) => change(u.id, group, true)}
-              />
-              {#if passwordFor?.id === u.id}
-                <form onsubmit={(e) => changePassword(e, u)} class="mt-3 grid gap-2 sm:grid-cols-[1fr_auto_auto] sm:items-end">
-                  <label class="text-sm">New password for {u.display_name}
-                    <input type="password" bind:value={newPassword} required maxlength="4096" autocomplete="new-password" disabled={busy} aria-describedby={passwordError ? `password-help-${u.id} password-error-${u.id}` : `password-help-${u.id}`} class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2" />
-                  </label>
-                  <button disabled={busy} class="min-h-11 rounded-md bg-accent px-3 text-surface disabled:opacity-50">Save password</button>
-                  <button type="button" disabled={busy} onclick={closePassword} class="min-h-11 rounded-md border border-border px-3 disabled:opacity-50">Cancel</button>
-                  <p id={`password-help-${u.id}`} class="text-xs text-muted sm:col-span-3">{passwordHint(passwordPolicy.minLength)}</p>
-                  {#if passwordError}<p id={`password-error-${u.id}`} role="alert" class="text-sm text-danger sm:col-span-3">{passwordError}</p>{/if}
-                </form>
-              {/if}
-            </div>
-            <div role="cell" class="flex flex-wrap items-center gap-2 sm:w-36 sm:shrink-0">
-              {#if u.is_active}
-                {#if AUTH_LOCAL}
+                  aria-label={`Display name of ${u.display_name}`}
+                  aria-describedby={renameError
+                    ? `name-help-${u.id} name-error-${u.id}`
+                    : `name-help-${u.id}`}
+                  class="min-h-11 w-full rounded-md border border-border bg-surface px-2 font-medium"
+                />
+                <p id={`name-help-${u.id}`} class="text-xs text-muted">
+                  Enter saves. Escape cancels. 1 to 255 characters, no control or invisible
+                  characters.
+                </p>
+                {#if renameError}<p
+                    id={`name-error-${u.id}`}
+                    role="alert"
+                    class="text-sm text-danger"
+                  >
+                    {renameError}
+                  </p>{/if}
+                <div>
                   <button
                     type="button"
                     disabled={busy}
-                    onclick={() => openPassword(u)}
-                    aria-label={`Change password of ${u.display_name}`}
-                    title={`Change password of ${u.display_name}`}
-                    class="grid h-8 w-8 place-items-center rounded-md border border-border disabled:opacity-50"
+                    onclick={closeRename}
+                    class="min-h-11 rounded-md border border-border px-3 disabled:opacity-50"
                   >
-                    <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4" />
-                      <path d="m21 2-9.6 9.6" />
-                      <circle cx="7.5" cy="15.5" r="5.5" />
-                    </svg>
+                    Cancel
                   </button>
-                {/if}
+                </div>
+              </form>
+            {:else if u.local_login}
+              <button
+                type="button"
+                id={`rename-${u.id}`}
+                disabled={busy}
+                onclick={() => openRename(u)}
+                title="Click to rename"
+                class="-my-2.5 block w-fit max-w-full break-words rounded-md py-2.5 text-left font-medium underline-offset-4 hover:underline disabled:opacity-50"
+              >
+                {u.display_name}
+              </button>
+            {:else}
+              <div class="break-words font-medium">{u.display_name}</div>
+            {/if}
+            <div class="font-mono text-xs text-muted" title={u.id}>{u.id.slice(0, 8)}</div>
+          </div>
+          <div role="cell" class="min-w-0 sm:flex-1">
+            <PillPicker
+              label={`Groups of ${u.display_name}`}
+              items={u.groups.map((m) => ({
+                key: `${m.name}:${m.source}`,
+                label: m.name,
+                onRemove:
+                  m.source === 'local'
+                    ? () => confirmRemove(u.id, u.display_name, m.name)
+                    : undefined
+              }))}
+              options={u.is_active
+                ? addableGroups(u).map((g) => ({ key: g.name, label: g.name }))
+                : []}
+              disabled={busy}
+              onAdd={(group) => change(u.id, group, true)}
+            />
+            {#if passwordFor?.id === u.id}
+              <form
+                onsubmit={(e) => changePassword(e, u)}
+                class="mt-3 grid gap-2 sm:grid-cols-[1fr_auto_auto] sm:items-end"
+              >
+                <label class="text-sm">
+                  New password for {u.display_name}
+                  <input
+                    type="password"
+                    bind:value={newPassword}
+                    required
+                    maxlength="4096"
+                    autocomplete="new-password"
+                    disabled={busy}
+                    aria-describedby={passwordError
+                      ? `password-help-${u.id} password-error-${u.id}`
+                      : `password-help-${u.id}`}
+                    class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2"
+                  />
+                </label>
+                <button
+                  disabled={busy}
+                  class="min-h-11 rounded-md bg-accent px-3 text-surface disabled:opacity-50"
+                >
+                  Save password
+                </button>
                 <button
                   type="button"
                   disabled={busy}
-                  onclick={() => confirmDeactivate(u)}
-                  aria-label={`Deactivate ${u.display_name}`}
-                  title={`Deactivate ${u.display_name}`}
+                  onclick={closePassword}
+                  class="min-h-11 rounded-md border border-border px-3 disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <p id={`password-help-${u.id}`} class="text-xs text-muted sm:col-span-3">
+                  {passwordHint(passwordPolicy.minLength)}
+                </p>
+                {#if passwordError}<p
+                    id={`password-error-${u.id}`}
+                    role="alert"
+                    class="text-sm text-danger sm:col-span-3"
+                  >
+                    {passwordError}
+                  </p>{/if}
+              </form>
+            {/if}
+          </div>
+          <div role="cell" class="flex flex-wrap items-center gap-2 sm:w-36 sm:shrink-0">
+            {#if u.is_active}
+              {#if AUTH_LOCAL}
+                <button
+                  type="button"
+                  disabled={busy}
+                  onclick={() => openPassword(u)}
+                  aria-label={`Change password of ${u.display_name}`}
+                  title={`Change password of ${u.display_name}`}
                   class="grid h-8 w-8 place-items-center rounded-md border border-border disabled:opacity-50"
                 >
-                  <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                    <circle cx="9" cy="7" r="4" />
-                    <line x1="17" x2="22" y1="8" y2="13" />
-                    <line x1="22" x2="17" y1="8" y2="13" />
-                  </svg>
-                </button>
-              {:else}
-                <span class="text-muted">Deactivated</span>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onclick={() => reactivate(u)}
-                  aria-label={`Reactivate ${u.display_name}`}
-                  title={`Reactivate ${u.display_name}`}
-                  class="grid min-h-11 min-w-11 place-items-center rounded-md border border-border disabled:opacity-50"
-                >
-                  <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                    <circle cx="9" cy="7" r="4" />
-                    <polyline points="16 11 18 13 22 9" />
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    class="size-5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4" />
+                    <path d="m21 2-9.6 9.6" />
+                    <circle cx="7.5" cy="15.5" r="5.5" />
                   </svg>
                 </button>
               {/if}
-            </div>
+              <button
+                type="button"
+                disabled={busy}
+                onclick={() => confirmDeactivate(u)}
+                aria-label={`Deactivate ${u.display_name}`}
+                title={`Deactivate ${u.display_name}`}
+                class="grid h-8 w-8 place-items-center rounded-md border border-border disabled:opacity-50"
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  class="size-5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <line x1="17" x2="22" y1="8" y2="13" />
+                  <line x1="22" x2="17" y1="8" y2="13" />
+                </svg>
+              </button>
+            {:else}
+              <span class="text-muted">Deactivated</span>
+              <button
+                type="button"
+                disabled={busy}
+                onclick={() => reactivate(u)}
+                aria-label={`Reactivate ${u.display_name}`}
+                title={`Reactivate ${u.display_name}`}
+                class="grid min-h-11 min-w-11 place-items-center rounded-md border border-border disabled:opacity-50"
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  class="size-5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <polyline points="16 11 18 13 22 9" />
+                </svg>
+              </button>
+            {/if}
           </div>
-        {/each}
+        </div>
+      {/each}
     </div>
   </div>
   <form onsubmit={addUser} class="mt-6 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-    <label class="text-sm">Username<input bind:value={username} required autocomplete="off" class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2" /></label>
-    <label class="text-sm">Password<input type="password" bind:value={password} required autocomplete="new-password" aria-describedby={addPasswordError ? 'add-password-help add-password-error' : 'add-password-help'} class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2" /></label>
+    <label class="text-sm">
+      Username<input
+        bind:value={username}
+        required
+        autocomplete="off"
+        class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2"
+      />
+    </label>
+    <label class="text-sm">
+      Password<input
+        type="password"
+        bind:value={password}
+        required
+        autocomplete="new-password"
+        aria-describedby={addPasswordError
+          ? 'add-password-help add-password-error'
+          : 'add-password-help'}
+        class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2"
+      />
+    </label>
     <button class="h-8 self-end rounded-md bg-accent px-3 text-surface">Add user</button>
-    <p id="add-password-help" class="text-xs text-muted sm:col-span-3">{passwordHint(passwordPolicy.minLength)}</p>
-    {#if addPasswordError}<p id="add-password-error" role="alert" class="text-sm text-danger sm:col-span-3">{addPasswordError}</p>{/if}
+    <p id="add-password-help" class="text-xs text-muted sm:col-span-3">
+      {passwordHint(passwordPolicy.minLength)}
+    </p>
+    {#if addPasswordError}<p
+        id="add-password-error"
+        role="alert"
+        class="text-sm text-danger sm:col-span-3"
+      >
+        {addPasswordError}
+      </p>{/if}
   </form>
 </section>
 
@@ -444,55 +583,81 @@
       <span role="columnheader" class="w-28 shrink-0 font-medium">Group</span>
     </div>
     <div role="rowgroup">
-        {#each groups as g (g.id)}
-          <div role="row" class="flex flex-col gap-2 border-b border-border py-3 sm:flex-row sm:items-start sm:gap-4">
-            <div role="cell" class="min-w-0 sm:w-48 sm:shrink-0">
-              <div class="break-words font-medium">{g.name}</div>
-              <div class="font-mono text-xs text-muted" title={g.id}>{g.id.slice(0, 8)}</div>
-            </div>
-            <div role="cell" class="min-w-0 sm:flex-1">
-              <PillPicker
-                label={`Members of ${g.name}`}
-                items={g.members.map((m) => ({
-                  key: `${m.user_id}:${m.source}`,
-                  label: m.display_name,
-                  note: m.is_active ? undefined : 'deactivated',
-                  onRemove:
-                    m.source === 'local' ? () => confirmRemove(m.user_id, m.display_name, g.name) : undefined
-                }))}
-                options={addableUsers(g).map((u) => ({ key: u.id, label: u.display_name }))}
-                disabled={busy}
-                onAdd={(userId) => change(userId, g.name, true)}
-              />
-            </div>
-            <div role="cell" class="sm:w-28 sm:shrink-0">
-              <button
-                type="button"
-                disabled={busy || g.name === 'Administrators'}
-                aria-label={`Delete ${g.name}`}
-                title={g.name === 'Administrators' ? 'The Administrators group cannot be deleted.' : `Delete ${g.name}`}
-                onclick={() => confirmDeleteGroup(g)}
-                class="grid h-8 w-8 place-items-center rounded-md border border-border disabled:opacity-50"
-              >
-                <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M3 6h18" />
-                  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                  <line x1="10" x2="10" y1="11" y2="17" />
-                  <line x1="14" x2="14" y1="11" y2="17" />
-                </svg>
-              </button>
-            </div>
+      {#each groups as g (g.id)}
+        <div
+          role="row"
+          class="flex flex-col gap-2 border-b border-border py-3 sm:flex-row sm:items-start sm:gap-4"
+        >
+          <div role="cell" class="min-w-0 sm:w-48 sm:shrink-0">
+            <div class="break-words font-medium">{g.name}</div>
+            <div class="font-mono text-xs text-muted" title={g.id}>{g.id.slice(0, 8)}</div>
           </div>
-        {/each}
+          <div role="cell" class="min-w-0 sm:flex-1">
+            <PillPicker
+              label={`Members of ${g.name}`}
+              items={g.members.map((m) => ({
+                key: `${m.user_id}:${m.source}`,
+                label: m.display_name,
+                note: m.is_active ? undefined : 'deactivated',
+                onRemove:
+                  m.source === 'local'
+                    ? () => confirmRemove(m.user_id, m.display_name, g.name)
+                    : undefined
+              }))}
+              options={addableUsers(g).map((u) => ({ key: u.id, label: u.display_name }))}
+              disabled={busy}
+              onAdd={(userId) => change(userId, g.name, true)}
+            />
+          </div>
+          <div role="cell" class="sm:w-28 sm:shrink-0">
+            <button
+              type="button"
+              disabled={busy || g.name === 'Administrators'}
+              aria-label={`Delete ${g.name}`}
+              title={g.name === 'Administrators'
+                ? 'The Administrators group cannot be deleted.'
+                : `Delete ${g.name}`}
+              onclick={() => confirmDeleteGroup(g)}
+              class="grid h-8 w-8 place-items-center rounded-md border border-border disabled:opacity-50"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                class="size-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 6h18" />
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                <line x1="10" x2="10" y1="11" y2="17" />
+                <line x1="14" x2="14" y1="11" y2="17" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      {/each}
     </div>
   </div>
   <form onsubmit={addGroup} class="mt-6 flex gap-2">
-    <label class="flex-1 text-sm">Group name<input bind:value={groupName} required class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2" /></label>
+    <label class="flex-1 text-sm">
+      Group name<input
+        bind:value={groupName}
+        required
+        class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2"
+      />
+    </label>
     <button class="h-8 self-end rounded-md bg-accent px-3 text-surface">Add group</button>
   </form>
 </section>
 
-<svelte:window onkeydown={(e) => { if (renaming && e.key === 'Escape') closeRename(); }} />
+<svelte:window
+  onkeydown={(e) => {
+    if (renaming && e.key === 'Escape') closeRename();
+  }}
+/>
 
 <ConfirmDialog bind:pending />

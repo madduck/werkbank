@@ -44,14 +44,18 @@
   <a
     href="/admin/runs"
     aria-current={archived ? undefined : 'page'}
-    class="-mb-px inline-flex min-h-11 items-center border-b-2 px-1 {archived ? 'border-transparent text-muted' : 'border-accent font-medium'}"
+    class="-mb-px inline-flex min-h-11 items-center border-b-2 px-1 {archived
+      ? 'border-transparent text-muted'
+      : 'border-accent font-medium'}"
   >
     Current
   </a>
   <a
     href="/admin/runs?archived=true"
     aria-current={archived ? 'page' : undefined}
-    class="-mb-px inline-flex min-h-11 items-center border-b-2 px-1 {archived ? 'border-accent font-medium' : 'border-transparent text-muted'}"
+    class="-mb-px inline-flex min-h-11 items-center border-b-2 px-1 {archived
+      ? 'border-accent font-medium'
+      : 'border-transparent text-muted'}"
   >
     Archived
   </a>
@@ -64,14 +68,20 @@
     {#each runs as r (r.id)}
       <li class="border-b border-border pb-3 text-sm">
         <div class="flex justify-between gap-3">
-          <a href={`/admin/runs/${r.id}`} class="font-mono underline underline-offset-2">{r.id.slice(0, 8)}</a>
-          <span class="text-muted">{r.status} · started {new Date(r.started_at).toLocaleString()}</span>
+          <a href={`/admin/runs/${r.id}`} class="font-mono underline underline-offset-2">
+            {r.id.slice(0, 8)}
+          </a>
+          <span class="text-muted">
+            {r.status} · started {new Date(r.started_at).toLocaleString()}
+          </span>
         </div>
         <ul class="mt-1 space-y-0.5">
           {#each r.active_steps as s (s.id)}
             <li>
               {s.name ?? s.id}
-              <span class="text-muted">· waiting on {s.waiting_on.map((p) => p.display_name).join(', ') || 'nobody'}</span>
+              <span class="text-muted">
+                · waiting on {s.waiting_on.map((p) => p.display_name).join(', ') || 'nobody'}
+              </span>
             </li>
           {:else}
             <li class="text-muted">No open steps</li>

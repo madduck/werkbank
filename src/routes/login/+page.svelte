@@ -39,7 +39,9 @@
   <h1 class="text-xl font-semibold">Sign in</h1>
 
   {#if signedOut}
-    <p role="status" class="rounded-md border border-border px-3 py-2 text-sm">You have signed out.</p>
+    <p role="status" class="rounded-md border border-border px-3 py-2 text-sm">
+      You have signed out.
+    </p>
   {/if}
 
   {#if AUTH_SSO}

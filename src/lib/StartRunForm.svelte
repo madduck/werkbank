@@ -9,7 +9,8 @@
   import { buildData, describeFieldError, parseForm } from '#lib/forms/schema';
 
   /** `runsPath` is where the started run opens, such as `/runs`. */
-  let { definition, runsPath }: { definition: DefinitionView; runsPath: '/runs' | '/admin/runs' } = $props();
+  let { definition, runsPath }: { definition: DefinitionView; runsPath: '/runs' | '/admin/runs' } =
+    $props();
 
   const form = $derived(parseForm(definition.start_form));
   let name = $state('');
@@ -67,7 +68,9 @@
       class="w-full rounded-md border border-border bg-surface px-3 py-2 text-fg disabled:opacity-60"
     />
     {#if errors.name}
-      <p id="start-name-error" role="alert" class="text-sm text-danger">{describeFieldError(errors.name)}</p>
+      <p id="start-name-error" role="alert" class="text-sm text-danger">
+        {describeFieldError(errors.name)}
+      </p>
     {/if}
   </div>
   {#if form && !form.ok}
@@ -77,7 +80,11 @@
   {/if}
   {#if notice}<p role="alert" class="text-sm text-danger">{notice}</p>{/if}
   {#if !form || form.ok}
-    <button type="submit" disabled={busy} class="min-h-11 rounded-md bg-accent px-4 font-medium text-surface disabled:opacity-50">
+    <button
+      type="submit"
+      disabled={busy}
+      class="min-h-11 rounded-md bg-accent px-4 font-medium text-surface disabled:opacity-50"
+    >
       {busy ? 'Starting…' : 'Start run'}
     </button>
   {/if}

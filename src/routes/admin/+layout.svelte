@@ -38,7 +38,9 @@
       <a
         href={tab.href}
         aria-current={current ? 'page' : undefined}
-        class="-mb-px inline-flex min-h-11 items-center border-b-2 px-1 text-sm {current ? 'border-accent font-medium' : 'border-transparent text-muted'}"
+        class="-mb-px inline-flex min-h-11 items-center border-b-2 px-1 text-sm {current
+          ? 'border-accent font-medium'
+          : 'border-transparent text-muted'}"
       >
         {tab.label}
       </a>

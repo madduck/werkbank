@@ -27,7 +27,10 @@
 
   function fail(e: unknown): void {
     if (e instanceof AuthRequiredError) return redirectToLogin();
-    runError = e instanceof ApiError && e.status === 404 ? 'This run was not found, or you cannot see it.' : 'Could not load this run.';
+    runError =
+      e instanceof ApiError && e.status === 404
+        ? 'This run was not found, or you cannot see it.'
+        : 'Could not load this run.';
   }
 
   async function load() {
@@ -81,8 +84,10 @@
       newName = '';
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
-      if (e instanceof ApiError && e.status === 422) renameError = 'Enter 1 to 120 characters that are not blank.';
-      else if (e instanceof ApiError && e.status === 403) renameError = 'Only the starter can rename this run.';
+      if (e instanceof ApiError && e.status === 422)
+        renameError = 'Enter 1 to 120 characters that are not blank.';
+      else if (e instanceof ApiError && e.status === 403)
+        renameError = 'Only the starter can rename this run.';
       else renameError = 'Could not rename the run. Try again.';
     } finally {
       renaming = false;
@@ -96,7 +101,8 @@
     return subscribe({
       onConnect: reload,
       onNotice: (notice) => {
-        if (shouldReadRun(notice, { runId: page.params.id ?? '', headSeq: run?.head_seq ?? -1 })) reload();
+        if (shouldReadRun(notice, { runId: page.params.id ?? '', headSeq: run?.head_seq ?? -1 }))
+          reload();
       }
     });
   });
@@ -110,12 +116,26 @@
   <p role="alert" class="text-danger">{runError}</p>
 {:else if run}
   <dl class="mb-8 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
-    <dt class="text-muted">Name</dt><dd>{run.name ?? 'None'}</dd>
-    <dt class="text-muted">Status</dt><dd>{run.status}</dd>
-    <dt class="text-muted">Started</dt><dd><time datetime={run.started_at} title={run.started_at}>{formatTime(run.started_at) ?? run.started_at}</time></dd>
-    {#if run.completed_at}<dt class="text-muted">Completed</dt><dd><time datetime={run.completed_at} title={run.completed_at}>{formatTime(run.completed_at) ?? run.completed_at}</time></dd>{/if}
+    <dt class="text-muted">Name</dt>
+    <dd>{run.name ?? 'None'}</dd>
+    <dt class="text-muted">Status</dt>
+    <dd>{run.status}</dd>
+    <dt class="text-muted">Started</dt>
+    <dd>
+      <time datetime={run.started_at} title={run.started_at}>
+        {formatTime(run.started_at) ?? run.started_at}
+      </time>
+    </dd>
+    {#if run.completed_at}<dt class="text-muted">Completed</dt>
+      <dd>
+        <time datetime={run.completed_at} title={run.completed_at}>
+          {formatTime(run.completed_at) ?? run.completed_at}
+        </time>
+      </dd>{/if}
     <dt class="text-muted">Active steps</dt>
-    <dd>{run.active_steps.length ? run.active_steps.map((s) => s.name ?? s.id).join(', ') : 'None'}</dd>
+    <dd>
+      {run.active_steps.length ? run.active_steps.map((s) => s.name ?? s.id).join(', ') : 'None'}
+    </dd>
   </dl>
 
   {#if me && run.starter_id === me.id}
@@ -141,7 +161,9 @@
           {renaming ? 'Saving…' : 'Save name'}
         </button>
       </div>
-      {#if renameError}<p id="run-name-error" role="alert" class="text-sm text-danger">{renameError}</p>{/if}
+      {#if renameError}<p id="run-name-error" role="alert" class="text-sm text-danger">
+          {renameError}
+        </p>{/if}
     </form>
   {/if}
 

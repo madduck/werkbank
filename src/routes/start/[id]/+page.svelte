@@ -15,7 +15,10 @@
       definition = await getDefinition(page.params.id ?? '');
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
-      error = e instanceof ApiError && e.status === 404 ? 'This process was not found.' : 'Could not load this process.';
+      error =
+        e instanceof ApiError && e.status === 404
+          ? 'This process was not found.'
+          : 'Could not load this process.';
     }
   });
 </script>

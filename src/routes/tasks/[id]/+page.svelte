@@ -50,7 +50,9 @@
     } catch (e) {
       if (!(e instanceof ApiError)) throw e;
       inputsNotice =
-        e.status === 503 ? 'The inputs are temporarily unavailable. Try again shortly.' : 'Could not load the inputs for this task.';
+        e.status === 503
+          ? 'The inputs are temporarily unavailable. Try again shortly.'
+          : 'Could not load the inputs for this task.';
       return [];
     }
   }
@@ -73,7 +75,8 @@
         errors = e.fields;
         notice = 'Please fix the highlighted fields.';
       } else if (e instanceof ApiError && e.status === 409) {
-        notice = 'The task changed, or this submission conflicts with an earlier one. It has been reloaded; check it and submit again.';
+        notice =
+          'The task changed, or this submission conflicts with an earlier one. It has been reloaded; check it and submit again.';
         await load();
       } else if (e instanceof ApiError && e.status === 403) {
         notice = 'You are not an actor on this task.';
@@ -101,7 +104,9 @@
   {#if inputs.length > 0 || inputsNotice}
     <section class="mt-6" aria-labelledby="inputs-heading">
       <h2 id="inputs-heading" class="text-lg font-medium">Inputs</h2>
-      <p class="mt-1 text-sm text-muted">Earlier answers, for reading only. They are not filled into the form.</p>
+      <p class="mt-1 text-sm text-muted">
+        Earlier answers, for reading only. They are not filled into the form.
+      </p>
       {#if inputsNotice}
         <p role="status" class="mt-2 text-muted">{inputsNotice}</p>
       {:else}
