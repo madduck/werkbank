@@ -23,7 +23,6 @@
   let startable = $state<DefinitionView[]>([]);
   let startableCursor = $state<string | null>(null);
   let loading = $state(true);
-  let error = $state('');
   const done = $derived(page.url.searchParams.get('done'));
   /** `?runs=completed` lists completed runs. The default tab lists the others. */
   const completedTab = $derived(page.url.searchParams.get('runs') === 'completed');
@@ -43,12 +42,11 @@
 
   function fail(e: unknown) {
     if (e instanceof AuthRequiredError) return redirectToLogin();
-    error = e instanceof ApiError ? e.message : 'Could not load your dashboard.';
+    showToast(e instanceof ApiError ? e.message : 'Could not load your dashboard.', 'error');
   }
 
   async function load() {
     loading = true;
-    error = '';
     try {
       const [t, r] = await Promise.all([listTasks(), listRuns()]);
       tasks = t.items;
@@ -106,10 +104,6 @@
 </script>
 
 <h1 class="mb-6 text-xl font-semibold">Dashboard</h1>
-
-{#if error}
-  <p role="alert" class="mb-6 text-danger">{error}</p>
-{/if}
 
 <section class="mb-8" aria-labelledby="waiting-heading">
   <div class="mb-2 flex items-baseline justify-between">

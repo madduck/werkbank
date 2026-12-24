@@ -6,28 +6,28 @@
   import { getDefinition } from '#lib/api/endpoints';
   import type { DefinitionView } from '#lib/api/types';
   import StartRunForm from '#lib/StartRunForm.svelte';
+  import { showToast } from '#lib/toast.svelte';
 
   let definition = $state<DefinitionView | null>(null);
-  let error = $state('');
+  let failed = $state(false);
 
   onMount(async () => {
     try {
       definition = await getDefinition(page.params.id ?? '');
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
-      error =
-        e instanceof ApiError && e.status === 404
-          ? 'This process was not found.'
-          : 'Could not load this process.';
+      failed = true;
+      showToast(
+        e instanceof ApiError && e.status === 404 ? 'This process was not found.' : 'Could not load this process.',
+        'error'
+      );
     }
   });
 </script>
 
-{#if error}
-  <p role="alert" class="text-danger">{error}</p>
-{:else if !definition}
-  <p class="text-muted">Loading…</p>
-{:else}
+{#if definition}
   <h1 class="mb-6 text-xl font-semibold">Start {definition.name}</h1>
   <StartRunForm {definition} runsPath="/runs" />
+{:else if !failed}
+  <p class="text-muted">Loading…</p>
 {/if}

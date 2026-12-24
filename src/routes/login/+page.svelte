@@ -1,8 +1,10 @@
 <script lang="ts">
   import { page } from '$app/state';
+  import { replaceState } from '$app/navigation';
   import { loginUrl, safeNext } from '#lib/api/auth';
   import { localLogin, type LocalLoginResult } from '#lib/api/local-login';
   import { AUTH_LOCAL, AUTH_SSO } from '#lib/config';
+  import { showToast } from '#lib/toast.svelte';
 
   const next = $derived(safeNext(page.url.searchParams.get('next')));
   const signedOut = $derived(page.url.searchParams.has('signed_out'));
@@ -10,7 +12,6 @@
   let username = $state('');
   let password = $state('');
   let busy = $state(false);
-  let error = $state('');
 
   const messages: Record<Exclude<LocalLoginResult, 'ok'>, string> = {
     invalid: 'The username or password is not correct.',
@@ -21,7 +22,6 @@
   async function submit(event: SubmitEvent) {
     event.preventDefault();
     busy = true;
-    error = '';
     const result = await localLogin(username, password);
     // The password is not kept once it has been sent.
     password = '';
@@ -30,19 +30,22 @@
       // A full load, so the application reads the new session from scratch.
       window.location.assign(next);
     } else {
-      error = messages[result];
+      showToast(messages[result], 'error');
     }
   }
+
+  // Shown once. The parameter is dropped so a reload does not repeat the message.
+  $effect(() => {
+    if (!signedOut) return;
+    showToast('You have signed out.');
+    const url = new URL(page.url.href);
+    url.searchParams.delete('signed_out');
+    replaceState(url, page.state);
+  });
 </script>
 
 <div class="mx-auto max-w-sm space-y-6">
   <h1 class="text-xl font-semibold">Sign in</h1>
-
-  {#if signedOut}
-    <p role="status" class="rounded-md border border-border px-3 py-2 text-sm">
-      You have signed out.
-    </p>
-  {/if}
 
   {#if AUTH_SSO}
     <a
@@ -54,7 +57,7 @@
   {/if}
 
   {#if AUTH_LOCAL}
-    <form onsubmit={submit} class="space-y-4" aria-describedby={error ? 'login-error' : undefined}>
+    <form onsubmit={submit} class="space-y-4">
       <label class="block text-sm font-medium">
         Username
         <input
@@ -78,9 +81,6 @@
           class="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-fg"
         />
       </label>
-      {#if error}
-        <p id="login-error" role="alert" class="text-sm text-danger">{error}</p>
-      {/if}
       <button
         type="submit"
         disabled={busy}

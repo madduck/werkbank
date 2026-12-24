@@ -9,6 +9,7 @@
   import { formatTime } from '#lib/time';
   import { mustClear } from '#lib/session-scope';
   import { subscribe } from '#lib/live/socket';
+  import { showToast } from '#lib/toast.svelte';
   import { coalesce, shouldReadRun } from '#lib/live/updates';
   import type { CurrentUser, RunView, TaskView } from '#lib/api/types';
 
@@ -23,27 +24,23 @@
   let rows = $state<DeliverableRow[]>([]);
   /** The user whose reference data is on screen. Changing user clears it. */
   let loadedFor = $state<string | null>(null);
-  let runError = $state('');
-  let deliverableNotice = $state('');
   let loading = $state(true);
 
   function fail(e: unknown): void {
     if (e instanceof AuthRequiredError) return redirectToLogin();
-    runError =
-      e instanceof ApiError && e.status === 404
-        ? 'This run was not found, or you cannot see it.'
-        : 'Could not load this run.';
+    showToast(
+      e instanceof ApiError && e.status === 404 ? 'This run was not found, or you cannot see it.' : 'Could not load this run.',
+      'error'
+    );
   }
 
   async function load() {
     loading = true;
-    runError = '';
     try {
       const who = await getMe();
       me = who;
       if (mustClear(loadedFor, who.id)) {
         rows = [];
-        deliverableNotice = '';
       }
       loadedFor = who.id;
       run = await getRun(page.params.id ?? '');
@@ -57,18 +54,17 @@
   }
 
   async function loadDeliverables() {
-    deliverableNotice = '';
     try {
       rows = toRows(await getDeliverables(page.params.id ?? ''));
     } catch (e) {
       rows = [];
       if (e instanceof AuthRequiredError) return redirectToLogin();
       if (e instanceof ApiError && e.status === 403) {
-        deliverableNotice = 'You cannot see the reference data for this run.';
+        showToast('You cannot see the reference data for this run.', 'error');
       } else if (e instanceof ApiError && e.status === 503) {
-        deliverableNotice = 'Reference data is temporarily unavailable. Try again shortly.';
+        showToast('Reference data is temporarily unavailable. Try again shortly.', 'error');
       } else {
-        deliverableNotice = 'Could not load reference data.';
+        showToast('Could not load reference data.', 'error');
       }
     }
   }
@@ -115,8 +111,6 @@
 
 {#if loading && !run}
   <p class="text-muted">Loading…</p>
-{:else if runError}
-  <p role="alert" class="text-danger">{runError}</p>
 {:else if run}
   <dl class="mb-8 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
     <dt class="text-muted">Name</dt>
@@ -200,9 +194,7 @@
     <h2 id="ref-heading" class="mb-1 text-lg font-medium">Reference data</h2>
     <p class="mb-4 text-sm text-muted">For reading only. Values are not filled into any form.</p>
 
-    {#if deliverableNotice}
-      <p role="status" class="text-muted">{deliverableNotice}</p>
-    {:else if rows.length === 0}
+    {#if rows.length === 0}
       <p class="text-muted">Nothing to show.</p>
     {:else}
       {#each rows as row (row.step)}

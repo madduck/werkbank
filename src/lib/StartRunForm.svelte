@@ -7,6 +7,7 @@
   import type { DefinitionView } from '#lib/api/types';
   import FormRenderer from '#lib/forms/FormRenderer.svelte';
   import { buildData, describeFieldError, parseForm } from '#lib/forms/schema';
+  import { showToast } from '#lib/toast.svelte';
 
   /** `runsPath` is where the started run opens, such as `/runs`. */
   let { definition, runsPath }: { definition: DefinitionView; runsPath: '/runs' | '/admin/runs' } =
@@ -16,7 +17,6 @@
   let name = $state('');
   let values = $state<Record<string, unknown>>({});
   let errors = $state<Record<string, string>>({});
-  let notice = $state('');
   let busy = $state(false);
   let attempt: Attempt | null = null;
 
@@ -32,7 +32,6 @@
     attempt = attemptFor(attempt, JSON.stringify(body));
     busy = true;
     errors = {};
-    notice = '';
     try {
       const run = await startRun(body, attempt.key);
       attempt = null;
@@ -41,13 +40,13 @@
       if (e instanceof AuthRequiredError) return redirectToLogin();
       if (e instanceof ApiError && e.fields) {
         errors = e.fields;
-        notice = 'Please fix the highlighted fields.';
+        showToast('Please fix the highlighted fields.', 'error');
       } else if (e instanceof ApiError && e.status === 403) {
-        notice = 'You are not allowed to start this definition.';
+        showToast('You are not allowed to start this definition.', 'error');
       } else if (e instanceof ApiError && e.status === 409) {
-        notice = 'This submission conflicts with an earlier one. Check the form and start again.';
+        showToast('This submission conflicts with an earlier one. Check the form and start again.', 'error');
       } else {
-        notice = e instanceof ApiError ? e.message : 'Could not start the run. Try again.';
+        showToast(e instanceof ApiError ? e.message : 'Could not start the run. Try again.', 'error');
       }
     } finally {
       busy = false;
@@ -78,7 +77,6 @@
   {:else if form?.ok}
     <FormRenderer fields={form.fields} bind:values {errors} disabled={busy} />
   {/if}
-  {#if notice}<p role="alert" class="text-sm text-danger">{notice}</p>{/if}
   {#if !form || form.ok}
     <button
       type="submit"
