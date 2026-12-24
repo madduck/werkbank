@@ -1,17 +1,23 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { page } from '$app/state';
-  import { replaceState } from '$app/navigation';
-  import { AuthRequiredError, ApiError } from '#lib/api/client';
-  import { SvelteMap } from 'svelte/reactivity';
-  import { getDefinition, getRun, listRuns, listStartable, listTasks } from '#lib/api/endpoints';
-  import { redirectToLogin } from '#lib/api/auth';
-  import type { DefinitionView, RunView, TaskView } from '#lib/api/types';
-  import { formatDeadline } from '#lib/deadline';
-  import { coalesce } from '#lib/live/updates';
-  import { subscribe } from '#lib/live/socket';
-  import { runTitle } from '#lib/run-names';
-  import { showToast } from '#lib/toast.svelte';
+  import { onMount } from "svelte";
+  import { page } from "$app/state";
+  import { replaceState } from "$app/navigation";
+  import { AuthRequiredError, ApiError } from "#lib/api/client";
+  import { SvelteMap } from "svelte/reactivity";
+  import {
+    getDefinition,
+    getRun,
+    listRuns,
+    listStartable,
+    listTasks,
+  } from "#lib/api/endpoints";
+  import { redirectToLogin } from "#lib/api/auth";
+  import type { DefinitionView, RunView, TaskView } from "#lib/api/types";
+  import { formatDeadline } from "#lib/deadline";
+  import { coalesce } from "#lib/live/updates";
+  import { subscribe } from "#lib/live/socket";
+  import { runTitle } from "#lib/run-names";
+  import { showToast } from "#lib/toast.svelte";
 
   /** Process name by definition id. A definition never changes, so each one is read once. */
   const processNames = new SvelteMap<string, string>();
@@ -23,26 +29,36 @@
   let startable = $state<DefinitionView[]>([]);
   let startableCursor = $state<string | null>(null);
   let loading = $state(true);
-  const done = $derived(page.url.searchParams.get('done'));
+  const done = $derived(page.url.searchParams.get("done"));
   /** `?runs=completed` lists completed runs. The default tab lists the others. */
-  const completedTab = $derived(page.url.searchParams.get('runs') === 'completed');
-  const shownRuns = $derived(runs.filter((r) => (r.status === 'completed') === completedTab));
+  const completedTab = $derived(
+    page.url.searchParams.get("runs") === "completed",
+  );
+  const shownRuns = $derived(
+    runs.filter((r) => (r.status === "completed") === completedTab),
+  );
 
   /** Reads what is still missing to name the runs of these tasks and the listed runs. */
   async function nameRuns(items: TaskView[]) {
     for (const r of runs) knownRuns.set(r.id, r);
-    const missing = [...new Set(items.map((t) => t.run_id))].filter((id) => !knownRuns.has(id));
-    for (const r of await Promise.all(missing.map((id) => getRun(id)))) knownRuns.set(r.id, r);
-    const unnamed = [...new Set([...knownRuns.values()].map((r) => r.definition_id))].filter(
-      (id) => !processNames.has(id)
+    const missing = [...new Set(items.map((t) => t.run_id))].filter(
+      (id) => !knownRuns.has(id),
     );
+    for (const r of await Promise.all(missing.map((id) => getRun(id))))
+      knownRuns.set(r.id, r);
+    const unnamed = [
+      ...new Set([...knownRuns.values()].map((r) => r.definition_id)),
+    ].filter((id) => !processNames.has(id));
     for (const d of await Promise.all(unnamed.map((id) => getDefinition(id))))
       processNames.set(d.id, d.name);
   }
 
   function fail(e: unknown) {
     if (e instanceof AuthRequiredError) return redirectToLogin();
-    showToast(e instanceof ApiError ? e.message : 'Could not load your dashboard.', 'error');
+    showToast(
+      e instanceof ApiError ? e.message : "Could not load your dashboard.",
+      "error",
+    );
   }
 
   async function load() {
@@ -93,7 +109,7 @@
     if (done) {
       showToast(done);
       const url = new URL(page.url.href);
-      url.searchParams.delete('done');
+      url.searchParams.delete("done");
       replaceState(url, page.state);
     }
     reload();
@@ -129,19 +145,26 @@
         <li
           class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border py-3"
         >
-          <a href="/tasks/{t.id}" class="font-medium underline underline-offset-2">
-            {t.step_name ?? 'Task'}
+          <a
+            href="/tasks/{t.id}"
+            class="font-medium underline underline-offset-2"
+          >
+            {t.step_name ?? "Task"}
           </a>
           <span class="text-sm text-muted">
             {run
               ? `${runTitle(run, processNames.get(run.definition_id))} · `
-              : ''}{t.action_label ?? ''}{due ? ` · due ${due}` : ''}
+              : ""}{t.action_label ?? ""}{due ? ` · due ${due}` : ""}
           </span>
         </li>
       {/each}
     </ul>
     {#if tasksCursor}
-      <button type="button" onclick={more} class="mt-4 text-sm underline underline-offset-2">
+      <button
+        type="button"
+        onclick={more}
+        class="mt-4 text-sm underline underline-offset-2"
+      >
         Load more
       </button>
     {/if}
@@ -177,10 +200,13 @@
 
 <section aria-labelledby="runs-heading">
   <h2 id="runs-heading" class="mb-2 text-lg font-medium">Runs you can see</h2>
-  <nav aria-label="Run lists" class="mb-4 flex gap-x-6 border-b border-border text-sm">
+  <nav
+    aria-label="Run lists"
+    class="mb-4 flex gap-x-6 border-b border-border text-sm"
+  >
     <a
       href="/"
-      aria-current={completedTab ? undefined : 'page'}
+      aria-current={completedTab ? undefined : "page"}
       class="-mb-px inline-flex min-h-11 items-center border-b-2 px-1 {completedTab
         ? 'border-transparent text-muted'
         : 'border-accent font-medium'}"
@@ -189,7 +215,7 @@
     </a>
     <a
       href="/?runs=completed"
-      aria-current={completedTab ? 'page' : undefined}
+      aria-current={completedTab ? "page" : undefined}
       class="-mb-px inline-flex min-h-11 items-center border-b-2 px-1 {completedTab
         ? 'border-accent font-medium'
         : 'border-transparent text-muted'}"
@@ -198,7 +224,9 @@
     </a>
   </nav>
   {#if shownRuns.length === 0 && !loading}
-    <p class="text-muted">{completedTab ? 'No completed runs.' : 'No current runs.'}</p>
+    <p class="text-muted">
+      {completedTab ? "No completed runs." : "No current runs."}
+    </p>
   {:else}
     <ul>
       {#each shownRuns as r (r.id)}
@@ -210,8 +238,8 @@
           </a>
           <span class="text-sm text-muted">
             {r.status}{r.active_steps.length
-              ? ` · ${r.active_steps.map((s) => s.name ?? s.id).join(', ')}`
-              : ''}
+              ? ` · ${r.active_steps.map((s) => s.name ?? s.id).join(", ")}`
+              : ""}
           </span>
         </li>
       {/each}

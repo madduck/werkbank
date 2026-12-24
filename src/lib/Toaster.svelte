@@ -1,16 +1,23 @@
 <script lang="ts">
-  import { dismissToast, pauseToast, resumeToast, toasts, type Toast } from './toast.svelte';
+  import {
+    dismissToast,
+    pauseToast,
+    resumeToast,
+    toasts,
+    type Toast,
+  } from "./toast.svelte";
 
   /** Resumes only when neither the pointer nor the focus is still on the toast. */
   function resume(e: Event, t: Toast) {
     const el = e.currentTarget as HTMLElement;
-    if (!el.matches(':hover') && !el.contains(document.activeElement)) resumeToast(t.id);
+    if (!el.matches(":hover") && !el.contains(document.activeElement))
+      resumeToast(t.id);
   }
 
   const border = {
-    status: 'border-border',
-    warning: 'border-accent',
-    error: 'border-danger'
+    status: "border-border",
+    warning: "border-accent",
+    error: "border-danger",
   } as const;
 </script>
 
@@ -19,7 +26,7 @@
 >
   {#each toasts as t (t.id)}
     <div
-      role={t.kind === 'error' ? 'alert' : 'status'}
+      role={t.kind === "error" ? "alert" : "status"}
       onpointerenter={() => pauseToast(t.id)}
       onpointerleave={(e) => resume(e, t)}
       onfocusin={() => pauseToast(t.id)}

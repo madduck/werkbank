@@ -1,17 +1,17 @@
 <script lang="ts">
-  import '../app.css';
-  import { onMount, type Snippet } from 'svelte';
-  import { AuthRequiredError } from '#lib/api/client';
-  import { getMe, logout } from '#lib/api/endpoints';
-  import { asset } from '$app/paths';
-  import { redirectToLogin, SIGN_IN_PATH } from '#lib/api/auth';
-  import type { CurrentUser } from '#lib/api/types';
-  import { connectionLabel } from '#lib/live/connection';
-  import { connection } from '#lib/live/connection.svelte';
-  import { startUpdates, stopUpdates } from '#lib/live/socket';
-  import ThemeSwitcher from '#lib/theme/ThemeSwitcher.svelte';
-  import ToastDuration from '#lib/ToastDuration.svelte';
-  import Toaster from '#lib/Toaster.svelte';
+  import "../app.css";
+  import { onMount, type Snippet } from "svelte";
+  import { AuthRequiredError } from "#lib/api/client";
+  import { getMe, logout } from "#lib/api/endpoints";
+  import { asset } from "$app/paths";
+  import { redirectToLogin, SIGN_IN_PATH } from "#lib/api/auth";
+  import type { CurrentUser } from "#lib/api/types";
+  import { connectionLabel } from "#lib/live/connection";
+  import { connection } from "#lib/live/connection.svelte";
+  import { startUpdates, stopUpdates } from "#lib/live/socket";
+  import ThemeSwitcher from "#lib/theme/ThemeSwitcher.svelte";
+  import ToastDuration from "#lib/ToastDuration.svelte";
+  import Toaster from "#lib/Toaster.svelte";
 
   let { children }: { children: Snippet } = $props();
   let me = $state<CurrentUser | null>(null);
@@ -38,19 +38,32 @@
   }
 </script>
 
-<header class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
+<header
+  class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3"
+>
   <a href="/" class="flex items-center gap-2 font-semibold">
-    <img src={asset('logo.svg')} alt="" class="size-7" />
+    <img src={asset("logo.svg")} alt="" class="size-7" />
     Werkbank
   </a>
   <div class="flex flex-wrap items-center gap-3">
     <ThemeSwitcher />
     <ToastDuration />
     {#if me}
-      {#if me.is_admin}<a href="/admin" class="text-sm underline underline-offset-2">Admin</a>{/if}
-      <span class="text-sm text-muted">Live updates: {connectionLabel(connection.state)}</span>
+      {#if me.is_admin}<a
+          href="/admin"
+          class="text-sm underline underline-offset-2"
+        >
+          Admin
+        </a>{/if}
+      <span class="text-sm text-muted">
+        Live updates: {connectionLabel(connection.state)}
+      </span>
       <span class="text-sm text-muted">{me.display_name}</span>
-      <button type="button" onclick={signOut} class="text-sm underline underline-offset-2">
+      <button
+        type="button"
+        onclick={signOut}
+        class="text-sm underline underline-offset-2"
+      >
         Sign out
       </button>
     {/if}

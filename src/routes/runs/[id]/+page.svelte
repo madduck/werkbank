@@ -1,24 +1,30 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { page } from '$app/state';
-  import { ApiError, AuthRequiredError } from '#lib/api/client';
-  import { redirectToLogin } from '#lib/api/auth';
-  import { getDeliverables, getMe, getRun, listWaitingInRun, renameRun } from '#lib/api/endpoints';
-  import { attemptFor, type Attempt } from '#lib/api/idempotency';
-  import { toRows, type DeliverableRow } from '#lib/deliverables';
-  import { formatTime } from '#lib/time';
-  import { mustClear } from '#lib/session-scope';
-  import { subscribe } from '#lib/live/socket';
-  import { showToast } from '#lib/toast.svelte';
-  import { coalesce, shouldReadRun } from '#lib/live/updates';
-  import type { CurrentUser, RunView, TaskView } from '#lib/api/types';
+  import { onMount } from "svelte";
+  import { page } from "$app/state";
+  import { ApiError, AuthRequiredError } from "#lib/api/client";
+  import { redirectToLogin } from "#lib/api/auth";
+  import {
+    getDeliverables,
+    getMe,
+    getRun,
+    listWaitingInRun,
+    renameRun,
+  } from "#lib/api/endpoints";
+  import { attemptFor, type Attempt } from "#lib/api/idempotency";
+  import { toRows, type DeliverableRow } from "#lib/deliverables";
+  import { formatTime } from "#lib/time";
+  import { mustClear } from "#lib/session-scope";
+  import { subscribe } from "#lib/live/socket";
+  import { showToast } from "#lib/toast.svelte";
+  import { coalesce, shouldReadRun } from "#lib/live/updates";
+  import type { CurrentUser, RunView, TaskView } from "#lib/api/types";
 
   let run = $state<RunView | null>(null);
   /** The caller's waiting tasks in this run, by step. Each open step links to its task. */
   let myTasks = $state<TaskView[]>([]);
   let me = $state<CurrentUser | null>(null);
-  let newName = $state('');
-  let renameError = $state('');
+  let newName = $state("");
+  let renameError = $state("");
   let renaming = $state(false);
   let attempt: Attempt | null = null;
   let rows = $state<DeliverableRow[]>([]);
@@ -30,9 +36,9 @@
     if (e instanceof AuthRequiredError) return redirectToLogin();
     showToast(
       e instanceof ApiError && e.status === 404
-        ? 'This run was not found, or you cannot see it.'
-        : 'Could not load this run.',
-      'error'
+        ? "This run was not found, or you cannot see it."
+        : "Could not load this run.",
+      "error",
     );
   }
 
@@ -45,8 +51,8 @@
         rows = [];
       }
       loadedFor = who.id;
-      run = await getRun(page.params.id ?? '');
-      myTasks = (await listWaitingInRun(page.params.id ?? '')).items;
+      run = await getRun(page.params.id ?? "");
+      myTasks = (await listWaitingInRun(page.params.id ?? "")).items;
       await loadDeliverables();
     } catch (e) {
       fail(e);
@@ -57,16 +63,19 @@
 
   async function loadDeliverables() {
     try {
-      rows = toRows(await getDeliverables(page.params.id ?? ''));
+      rows = toRows(await getDeliverables(page.params.id ?? ""));
     } catch (e) {
       rows = [];
       if (e instanceof AuthRequiredError) return redirectToLogin();
       if (e instanceof ApiError && e.status === 403) {
-        showToast('You cannot see the reference data for this run.', 'error');
+        showToast("You cannot see the reference data for this run.", "error");
       } else if (e instanceof ApiError && e.status === 503) {
-        showToast('Reference data is temporarily unavailable. Try again shortly.', 'error');
+        showToast(
+          "Reference data is temporarily unavailable. Try again shortly.",
+          "error",
+        );
       } else {
-        showToast('Could not load reference data.', 'error');
+        showToast("Could not load reference data.", "error");
       }
     }
   }
@@ -78,18 +87,18 @@
     const body = { name: newName.trim() };
     attempt = attemptFor(attempt, JSON.stringify(body));
     renaming = true;
-    renameError = '';
+    renameError = "";
     try {
       run = await renameRun(run.id, body, attempt.key);
       attempt = null;
-      newName = '';
+      newName = "";
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
       if (e instanceof ApiError && e.status === 422)
-        renameError = 'Enter 1 to 120 characters that are not blank.';
+        renameError = "Enter 1 to 120 characters that are not blank.";
       else if (e instanceof ApiError && e.status === 403)
-        renameError = 'Only the starter can rename this run.';
-      else renameError = 'Could not rename the run. Try again.';
+        renameError = "Only the starter can rename this run.";
+      else renameError = "Could not rename the run. Try again.";
     } finally {
       renaming = false;
     }
@@ -102,9 +111,14 @@
     return subscribe({
       onConnect: reload,
       onNotice: (notice) => {
-        if (shouldReadRun(notice, { runId: page.params.id ?? '', headSeq: run?.head_seq ?? -1 }))
+        if (
+          shouldReadRun(notice, {
+            runId: page.params.id ?? "",
+            headSeq: run?.head_seq ?? -1,
+          })
+        )
           reload();
-      }
+      },
     });
   });
 </script>
@@ -116,7 +130,7 @@
 {:else if run}
   <dl class="mb-8 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
     <dt class="text-muted">Name</dt>
-    <dd>{run.name ?? 'None'}</dd>
+    <dd>{run.name ?? "None"}</dd>
     <dt class="text-muted">Status</dt>
     <dd>{run.status}</dd>
     <dt class="text-muted">Started</dt>
@@ -154,7 +168,9 @@
             {/if}
             {#if step.waiting_on.length}
               <p class="text-sm text-muted">
-                Waiting on {step.waiting_on.map((p) => p.display_name).join(', ')}
+                Waiting on {step.waiting_on
+                  .map((p) => p.display_name)
+                  .join(", ")}
               </p>
             {/if}
           </li>
@@ -174,19 +190,23 @@
             maxlength="120"
             bind:value={newName}
             disabled={renaming}
-            aria-describedby={renameError ? 'run-name-error' : undefined}
+            aria-describedby={renameError ? "run-name-error" : undefined}
             class="rounded-md border border-border bg-surface px-3 py-2 text-fg disabled:opacity-60"
           />
         </div>
         <button
           type="submit"
-          disabled={renaming || newName.trim() === ''}
+          disabled={renaming || newName.trim() === ""}
           class="min-h-11 rounded-md border border-border px-4 disabled:opacity-50"
         >
-          {renaming ? 'Saving…' : 'Save name'}
+          {renaming ? "Saving…" : "Save name"}
         </button>
       </div>
-      {#if renameError}<p id="run-name-error" role="alert" class="text-sm text-danger">
+      {#if renameError}<p
+          id="run-name-error"
+          role="alert"
+          class="text-sm text-danger"
+        >
           {renameError}
         </p>{/if}
     </form>
@@ -194,7 +214,9 @@
 
   <section aria-labelledby="ref-heading">
     <h2 id="ref-heading" class="mb-1 text-lg font-medium">Reference data</h2>
-    <p class="mb-4 text-sm text-muted">For reading only. Values are not filled into any form.</p>
+    <p class="mb-4 text-sm text-muted">
+      For reading only. Values are not filled into any form.
+    </p>
 
     {#if rows.length === 0}
       <p class="text-muted">Nothing to show.</p>
@@ -205,7 +227,9 @@
           {#if !row.present}
             <p class="text-sm text-muted">No record for this step.</p>
           {:else}
-            <dl class="mt-1 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+            <dl
+              class="mt-1 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm"
+            >
               {#each row.fields as [key, value] (key)}
                 <dt class="text-muted">{key}</dt>
                 <dd class="whitespace-pre-wrap break-words">{value}</dd>

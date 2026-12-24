@@ -3,7 +3,7 @@
     label,
     note,
     onRemove,
-    disabled = false
+    disabled = false,
   }: {
     label: string;
     /** Shown after the label, for example "from sign-in". */
@@ -15,7 +15,7 @@
 </script>
 
 <span
-  class={`inline-flex h-6 items-center gap-1 rounded-full border pl-2.5 text-xs ${onRemove ? 'border-accent bg-accent/15 pr-1' : 'border-border bg-surface pr-2.5'}`}
+  class={`inline-flex h-6 items-center gap-1 rounded-full border pl-2.5 text-xs ${onRemove ? "border-accent bg-accent/15 pr-1" : "border-border bg-surface pr-2.5"}`}
 >
   <span>{label}</span>
   {#if note}<span class="text-muted">({note})</span>{/if}

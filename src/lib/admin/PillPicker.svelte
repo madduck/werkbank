@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Pill from '#lib/admin/Pill.svelte';
+  import Pill from "#lib/admin/Pill.svelte";
 
   export interface PickItem {
     key: string;
@@ -20,7 +20,7 @@
     items,
     options,
     onAdd,
-    disabled = false
+    disabled = false,
   }: {
     /** Accessible name of the input and the list. */
     label: string;
@@ -32,7 +32,7 @@
   } = $props();
 
   const listId = $props.id();
-  let query = $state('');
+  let query = $state("");
   let open = $state(false);
   let active = $state(0);
   let input = $state<HTMLInputElement | null>(null);
@@ -41,7 +41,9 @@
   let clipped = $state(false);
 
   const matches = $derived(
-    options.filter((o) => o.label.toLowerCase().includes(query.trim().toLowerCase()))
+    options.filter((o) =>
+      o.label.toLowerCase().includes(query.trim().toLowerCase()),
+    ),
   );
   const showList = $derived(open && matches.length > 0);
 
@@ -59,7 +61,7 @@
   function pick(option: PickOption) {
     // Disabling the input would blur it and close the list, so the guard lives here.
     if (disabled) return;
-    query = '';
+    query = "";
     active = 0;
     onAdd(option.key);
     input?.focus();
@@ -67,14 +69,14 @@
 
   function onkeydown(event: KeyboardEvent) {
     const n = matches.length;
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       open = true;
-      if (n) active = (active + (event.key === 'ArrowDown' ? 1 : n - 1)) % n;
-    } else if (event.key === 'Enter' && showList) {
+      if (n) active = (active + (event.key === "ArrowDown" ? 1 : n - 1)) % n;
+    } else if (event.key === "Enter" && showList) {
       event.preventDefault();
       pick(matches[active]);
-    } else if (event.key === 'Escape') {
+    } else if (event.key === "Escape") {
       open = false;
     }
   }
@@ -82,7 +84,10 @@
   /** Closes the list when focus leaves the widget, not when it moves inside it. */
   function onfocusout(event: FocusEvent) {
     const next = event.relatedTarget;
-    if (!(next instanceof Node) || !(event.currentTarget as HTMLElement).contains(next))
+    if (
+      !(next instanceof Node) ||
+      !(event.currentTarget as HTMLElement).contains(next)
+    )
       open = false;
   }
 </script>
@@ -93,13 +98,22 @@
     role="presentation"
     class="flex h-8 items-center gap-1 rounded-md border border-border bg-fg/5 px-2 focus-within:ring-2 focus-within:ring-accent"
     onclick={(event) => {
-      if (!(event.target instanceof Element && event.target.closest('button'))) input?.focus();
+      if (!(event.target instanceof Element && event.target.closest("button")))
+        input?.focus();
     }}
   >
-    <div bind:this={pills} class="flex h-full min-w-0 items-center gap-2 overflow-hidden">
+    <div
+      bind:this={pills}
+      class="flex h-full min-w-0 items-center gap-2 overflow-hidden"
+    >
       {#each items as item (item.key)}
         <span class="flex shrink-0">
-          <Pill label={item.label} note={item.note} {disabled} onRemove={item.onRemove} />
+          <Pill
+            label={item.label}
+            note={item.note}
+            {disabled}
+            onRemove={item.onRemove}
+          />
         </span>
       {/each}
     </div>
@@ -107,7 +121,7 @@
       <span
         class="shrink-0 px-1 text-muted"
         aria-hidden="true"
-        title={items.map((i) => i.label).join(', ')}
+        title={items.map((i) => i.label).join(", ")}
       >
         …
       </span>
@@ -148,7 +162,7 @@
             role="option"
             tabindex="-1"
             aria-selected={i === active}
-            class={`block min-h-11 w-full px-3 py-2 text-left text-sm ${i === active ? 'bg-accent text-surface' : ''}`}
+            class={`block min-h-11 w-full px-3 py-2 text-left text-sm ${i === active ? "bg-accent text-surface" : ""}`}
             onmousedown={(event) => event.preventDefault()}
             onclick={() => pick(option)}
           >

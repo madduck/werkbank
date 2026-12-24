@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { ApiError, AuthRequiredError } from '#lib/api/client';
-  import { redirectToLogin } from '#lib/api/auth';
-  import { listDefinitions } from '#lib/api/endpoints';
-  import type { DefinitionView } from '#lib/api/types';
-  import { showToast } from '#lib/toast.svelte';
+  import { onMount } from "svelte";
+  import { ApiError, AuthRequiredError } from "#lib/api/client";
+  import { redirectToLogin } from "#lib/api/auth";
+  import { listDefinitions } from "#lib/api/endpoints";
+  import type { DefinitionView } from "#lib/api/types";
+  import { showToast } from "#lib/toast.svelte";
 
   let definitions = $state<DefinitionView[]>([]);
 
@@ -13,7 +13,10 @@
       definitions = (await listDefinitions()).items;
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
-      showToast(e instanceof ApiError ? e.message : 'Could not load definitions.', 'error');
+      showToast(
+        e instanceof ApiError ? e.message : "Could not load definitions.",
+        "error",
+      );
     }
   });
 </script>
@@ -23,7 +26,9 @@
 {:else}
   <ul class="space-y-2">
     {#each definitions as d (d.id)}
-      <li class="flex items-center justify-between gap-3 border-b border-border py-2 text-sm">
+      <li
+        class="flex items-center justify-between gap-3 border-b border-border py-2 text-sm"
+      >
         <span>
           <span class="font-medium">{d.name}</span>
           <span class="text-muted"> · version {d.version}</span>

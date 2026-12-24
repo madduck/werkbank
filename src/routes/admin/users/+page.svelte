@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { onMount, tick } from 'svelte';
-  import { ApiError, AuthRequiredError } from '#lib/api/client';
-  import { redirectToLogin } from '#lib/api/auth';
+  import { onMount, tick } from "svelte";
+  import { ApiError, AuthRequiredError } from "#lib/api/client";
+  import { redirectToLogin } from "#lib/api/auth";
   import {
     createGroup,
     createUser,
@@ -12,16 +12,23 @@
     reactivateUser,
     setDisplayName,
     setMembership,
-    setPassword
-  } from '#lib/api/endpoints';
-  import { AUTH_LOCAL } from '#lib/config';
-  import { loadPasswordMinimum, passwordPolicy } from '#lib/password-minimum.svelte';
-  import { passwordHint, passwordTooShort, passwordTooShortMessage } from '#lib/password-policy';
-  import { attemptFor, type Attempt } from '#lib/api/idempotency';
-  import ConfirmDialog, { type Pending } from '#lib/admin/ConfirmDialog.svelte';
-  import PillPicker from '#lib/admin/PillPicker.svelte';
-  import type { GroupView, UserEntry, UserView } from '#lib/api/types';
-  import { showToast } from '#lib/toast.svelte';
+    setPassword,
+  } from "#lib/api/endpoints";
+  import { AUTH_LOCAL } from "#lib/config";
+  import {
+    loadPasswordMinimum,
+    passwordPolicy,
+  } from "#lib/password-minimum.svelte";
+  import {
+    passwordHint,
+    passwordTooShort,
+    passwordTooShortMessage,
+  } from "#lib/password-policy";
+  import { attemptFor, type Attempt } from "#lib/api/idempotency";
+  import ConfirmDialog, { type Pending } from "#lib/admin/ConfirmDialog.svelte";
+  import PillPicker from "#lib/admin/PillPicker.svelte";
+  import type { GroupView, UserEntry, UserView } from "#lib/api/types";
+  import { showToast } from "#lib/toast.svelte";
 
   let users = $state<UserEntry[]>([]);
   let groups = $state<GroupView[]>([]);
@@ -29,19 +36,19 @@
   let pending = $state<Pending | null>(null);
   /** The local user whose new password is being typed, if any. */
   let passwordFor = $state<UserView | null>(null);
-  let newPassword = $state('');
+  let newPassword = $state("");
   /** Shown under the set-password field when the submit is blocked. */
-  let passwordError = $state('');
-  let addPasswordError = $state('');
+  let passwordError = $state("");
+  let addPasswordError = $state("");
   /** The local user whose display name is being edited, the name typed so far, and any refusal. */
   let renaming = $state<UserEntry | null>(null);
-  let newName = $state('');
-  let renameError = $state('');
+  let newName = $state("");
+  let renameError = $state("");
   let renameInput = $state<HTMLInputElement>();
 
-  let username = $state('');
-  let password = $state('');
-  let groupName = $state('');
+  let username = $state("");
+  let password = $state("");
+  let groupName = $state("");
 
   /** Keys for retries of the same request. A changed body gets a new key. */
   let userAttempt: Attempt | null = null;
@@ -53,23 +60,27 @@
 
   /** The engine's problem slug, in words a person can act on. */
   const REASONS: Record<string, string> = {
-    group_in_use: 'A deployed definition names this group, so it cannot be deleted.',
-    group_protected: 'The Administrators group cannot be deleted.',
-    user_has_waiting_tasks: 'This person still has waiting tasks. Finish or reassign them first.',
-    last_active_administrator: 'This is the last active administrator.'
+    group_in_use:
+      "A deployed definition names this group, so it cannot be deleted.",
+    group_protected: "The Administrators group cannot be deleted.",
+    user_has_waiting_tasks:
+      "This person still has waiting tasks. Finish or reassign them first.",
+    last_active_administrator: "This is the last active administrator.",
   };
 
   /** Copy for the display-name form on this screen. */
   const NAME_RULE =
-    'The name must be 1 to 255 characters and cannot contain control or invisible characters.';
+    "The name must be 1 to 255 characters and cannot contain control or invisible characters.";
   const NO_LOCAL_LOGIN =
-    'This account has no local login, so its name comes from the identity provider.';
+    "This account has no local login, so its name comes from the identity provider.";
 
   function fail(e: unknown): void {
     if (e instanceof AuthRequiredError) return redirectToLogin();
     showToast(
-      e instanceof ApiError ? (REASONS[e.problem ?? ''] ?? e.message) : 'Something went wrong.',
-      'error'
+      e instanceof ApiError
+        ? (REASONS[e.problem ?? ""] ?? e.message)
+        : "Something went wrong.",
+      "error",
     );
   }
 
@@ -90,12 +101,20 @@
     users.filter((u) => !group.members.some((m) => m.user_id === u.id));
 
   /** Runs one membership change and reloads. Returns whether it went through. */
-  async function change(userId: string, group: string, add: boolean): Promise<boolean> {
+  async function change(
+    userId: string,
+    group: string,
+    add: boolean,
+  ): Promise<boolean> {
     busy = true;
     try {
       const result = await setMembership(userId, group, add);
       showToast(
-        result.changed ? (add ? `Added to ${group}.` : `Removed from ${group}.`) : 'No change.'
+        result.changed
+          ? add
+            ? `Added to ${group}.`
+            : `Removed from ${group}.`
+          : "No change.",
       );
       await load();
       return true;
@@ -111,8 +130,8 @@
     pending = {
       title: `Remove ${userName} from ${group}?`,
       message: `${userName} loses the access that ${group} gives. Tasks already assigned stay as they are.`,
-      confirmLabel: 'Remove',
-      run: () => change(userId, group, false)
+      confirmLabel: "Remove",
+      run: () => change(userId, group, false),
     };
   }
 
@@ -120,13 +139,13 @@
     pending = {
       title: `Deactivate ${user.display_name}?`,
       message:
-        'Their sessions end, and they cannot sign in again. Their history stays in every run. The account cannot be deleted, because its history must stay.',
-      confirmLabel: 'Deactivate',
-      reasonLabel: 'Reason, kept with the account',
+        "Their sessions end, and they cannot sign in again. Their history stays in every run. The account cannot be deleted, because its history must stay.",
+      confirmLabel: "Deactivate",
+      reasonLabel: "Reason, kept with the account",
       run: async (reason) => {
         deactivateAttempt = attemptFor(
           deactivateAttempt,
-          JSON.stringify({ user: user.id, reason })
+          JSON.stringify({ user: user.id, reason }),
         );
         try {
           await deactivateUser(user.id, reason, deactivateAttempt.key);
@@ -138,7 +157,7 @@
           fail(e);
           return false;
         }
-      }
+      },
     };
   }
 
@@ -160,7 +179,7 @@
   function openRename(user: UserEntry) {
     renaming = user;
     newName = user.display_name;
-    renameError = '';
+    renameError = "";
     renameAttempt = null;
     tick().then(() => renameInput?.focus());
   }
@@ -169,15 +188,15 @@
   function closeRename() {
     const id = renaming?.id;
     renaming = null;
-    newName = '';
-    renameError = '';
+    newName = "";
+    renameError = "";
     renameAttempt = null;
     tick().then(() => id && document.getElementById(`rename-${id}`)?.focus());
   }
 
   async function saveName(event: SubmitEvent, user: UserEntry) {
     event.preventDefault();
-    renameError = '';
+    renameError = "";
     // Only the empty check trims. The engine trims the stored value and is the authority.
     if (!newName.trim()) {
       renameError = NAME_RULE;
@@ -186,17 +205,18 @@
     busy = true;
     renameAttempt = attemptFor(
       renameAttempt,
-      JSON.stringify({ user: user.id, display_name: newName })
+      JSON.stringify({ user: user.id, display_name: newName }),
     );
     try {
       await setDisplayName(user.id, newName, renameAttempt.key);
       renameAttempt = null;
       closeRename();
-      showToast('Changed the display name.');
+      showToast("Changed the display name.");
       await load();
     } catch (e) {
       if (e instanceof ApiError && e.status === 422) renameError = NAME_RULE;
-      else if (e instanceof ApiError && e.status === 404) renameError = NO_LOCAL_LOGIN;
+      else if (e instanceof ApiError && e.status === 404)
+        renameError = NO_LOCAL_LOGIN;
       else fail(e);
     } finally {
       busy = false;
@@ -205,16 +225,16 @@
 
   function openPassword(user: UserView) {
     passwordFor = user;
-    newPassword = '';
+    newPassword = "";
     passwordAttempt = null;
-    passwordError = '';
+    passwordError = "";
   }
 
   function closePassword() {
     passwordFor = null;
-    newPassword = '';
+    newPassword = "";
     passwordAttempt = null;
-    passwordError = '';
+    passwordError = "";
   }
 
   async function changePassword(event: SubmitEvent, user: UserView) {
@@ -223,13 +243,13 @@
     passwordError =
       minimum !== null && passwordTooShort(newPassword, minimum)
         ? passwordTooShortMessage(minimum)
-        : '';
+        : "";
     if (passwordError) return;
     busy = true;
     // Same fingerprint scheme as createUser: the password is kept only in memory, never echoed.
     passwordAttempt = attemptFor(
       passwordAttempt,
-      JSON.stringify({ user: user.id, password: newPassword })
+      JSON.stringify({ user: user.id, password: newPassword }),
     );
     try {
       await setPassword(user.id, newPassword, passwordAttempt.key);
@@ -245,8 +265,8 @@
   function confirmDeleteGroup(group: GroupView) {
     pending = {
       title: `Delete ${group.name}?`,
-      message: `This removes the group and its ${group.members.length} membership${group.members.length === 1 ? '' : 's'}. It cannot be undone.`,
-      confirmLabel: 'Delete group',
+      message: `This removes the group and its ${group.members.length} membership${group.members.length === 1 ? "" : "s"}. It cannot be undone.`,
+      confirmLabel: "Delete group",
       run: async () => {
         try {
           await deleteGroup(group.name);
@@ -257,7 +277,7 @@
           fail(e);
           return false;
         }
-      }
+      },
     };
   }
 
@@ -267,7 +287,7 @@
     addPasswordError =
       minimum !== null && passwordTooShort(password, minimum)
         ? passwordTooShortMessage(minimum)
-        : '';
+        : "";
     if (addPasswordError) return;
     const body = { username, password };
     userAttempt = attemptFor(userAttempt, JSON.stringify(body));
@@ -275,8 +295,8 @@
       await createUser(body, userAttempt.key);
       userAttempt = null;
       showToast(`Created ${username}.`);
-      username = '';
-      password = '';
+      username = "";
+      password = "";
       await load();
     } catch (e) {
       // Never echo the password. Show only the engine's message.
@@ -292,7 +312,7 @@
       await createGroup(groupName, groupAttempt.key);
       groupAttempt = null;
       showToast(`Created group ${groupName}.`);
-      groupName = '';
+      groupName = "";
       await load();
     } catch (e) {
       fail(e);
@@ -307,8 +327,15 @@
 
 <section class="mb-10" aria-labelledby="users-heading">
   <h2 id="users-heading" class="mb-3 text-lg font-medium">Users</h2>
-  <div role="table" aria-label="Users and their groups" class="w-full text-left text-sm">
-    <div role="row" class="hidden gap-4 border-b border-border py-2 text-muted sm:flex">
+  <div
+    role="table"
+    aria-label="Users and their groups"
+    class="w-full text-left text-sm"
+  >
+    <div
+      role="row"
+      class="hidden gap-4 border-b border-border py-2 text-muted sm:flex"
+    >
       <span role="columnheader" class="w-48 shrink-0 font-medium">Name</span>
       <span role="columnheader" class="min-w-0 flex-1 font-medium">Groups</span>
       <span role="columnheader" class="w-36 shrink-0 font-medium">Account</span>
@@ -336,8 +363,8 @@
                   class="min-h-11 w-full rounded-md border border-border bg-surface px-2 font-medium"
                 />
                 <p id={`name-help-${u.id}`} class="text-xs text-muted">
-                  Enter saves. Escape cancels. 1 to 255 characters, no control or invisible
-                  characters.
+                  Enter saves. Escape cancels. 1 to 255 characters, no control
+                  or invisible characters.
                 </p>
                 {#if renameError}<p
                     id={`name-error-${u.id}`}
@@ -371,7 +398,9 @@
             {:else}
               <div class="break-words font-medium">{u.display_name}</div>
             {/if}
-            <div class="font-mono text-xs text-muted" title={u.id}>{u.id.slice(0, 8)}</div>
+            <div class="font-mono text-xs text-muted" title={u.id}>
+              {u.id.slice(0, 8)}
+            </div>
           </div>
           <div role="cell" class="min-w-0 sm:flex-1">
             <PillPicker
@@ -380,9 +409,9 @@
                 key: `${m.name}:${m.source}`,
                 label: m.name,
                 onRemove:
-                  m.source === 'local'
+                  m.source === "local"
                     ? () => confirmRemove(u.id, u.display_name, m.name)
-                    : undefined
+                    : undefined,
               }))}
               options={u.is_active
                 ? addableGroups(u).map((g) => ({ key: g.name, label: g.name }))
@@ -424,7 +453,10 @@
                 >
                   Cancel
                 </button>
-                <p id={`password-help-${u.id}`} class="text-xs text-muted sm:col-span-3">
+                <p
+                  id={`password-help-${u.id}`}
+                  class="text-xs text-muted sm:col-span-3"
+                >
                   {passwordHint(passwordPolicy.minLength)}
                 </p>
                 {#if passwordError}<p
@@ -437,7 +469,10 @@
               </form>
             {/if}
           </div>
-          <div role="cell" class="flex flex-wrap items-center gap-2 sm:w-36 sm:shrink-0">
+          <div
+            role="cell"
+            class="flex flex-wrap items-center gap-2 sm:w-36 sm:shrink-0"
+          >
             {#if u.is_active}
               {#if AUTH_LOCAL}
                 <button
@@ -458,7 +493,9 @@
                     stroke-linecap="round"
                     stroke-linejoin="round"
                   >
-                    <path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4" />
+                    <path
+                      d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"
+                    />
                     <path d="m21 2-9.6 9.6" />
                     <circle cx="7.5" cy="15.5" r="5.5" />
                   </svg>
@@ -535,12 +572,14 @@
         required
         autocomplete="new-password"
         aria-describedby={addPasswordError
-          ? 'add-password-help add-password-error'
-          : 'add-password-help'}
+          ? "add-password-help add-password-error"
+          : "add-password-help"}
         class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2"
       />
     </label>
-    <button class="h-8 self-end rounded-md bg-accent px-3 text-surface">Add user</button>
+    <button class="h-8 self-end rounded-md bg-accent px-3 text-surface">
+      Add user
+    </button>
     <p id="add-password-help" class="text-xs text-muted sm:col-span-3">
       {passwordHint(passwordPolicy.minLength)}
     </p>
@@ -556,10 +595,19 @@
 
 <section aria-labelledby="groups-heading">
   <h2 id="groups-heading" class="mb-3 text-lg font-medium">Groups</h2>
-  <div role="table" aria-label="Groups and their members" class="w-full text-left text-sm">
-    <div role="row" class="hidden gap-4 border-b border-border py-2 text-muted sm:flex">
+  <div
+    role="table"
+    aria-label="Groups and their members"
+    class="w-full text-left text-sm"
+  >
+    <div
+      role="row"
+      class="hidden gap-4 border-b border-border py-2 text-muted sm:flex"
+    >
       <span role="columnheader" class="w-48 shrink-0 font-medium">Name</span>
-      <span role="columnheader" class="min-w-0 flex-1 font-medium">Members</span>
+      <span role="columnheader" class="min-w-0 flex-1 font-medium">
+        Members
+      </span>
       <span role="columnheader" class="w-28 shrink-0 font-medium">Group</span>
     </div>
     <div role="rowgroup">
@@ -570,7 +618,9 @@
         >
           <div role="cell" class="min-w-0 sm:w-48 sm:shrink-0">
             <div class="break-words font-medium">{g.name}</div>
-            <div class="font-mono text-xs text-muted" title={g.id}>{g.id.slice(0, 8)}</div>
+            <div class="font-mono text-xs text-muted" title={g.id}>
+              {g.id.slice(0, 8)}
+            </div>
           </div>
           <div role="cell" class="min-w-0 sm:flex-1">
             <PillPicker
@@ -578,13 +628,16 @@
               items={g.members.map((m) => ({
                 key: `${m.user_id}:${m.source}`,
                 label: m.display_name,
-                note: m.is_active ? undefined : 'deactivated',
+                note: m.is_active ? undefined : "deactivated",
                 onRemove:
-                  m.source === 'local'
+                  m.source === "local"
                     ? () => confirmRemove(m.user_id, m.display_name, g.name)
-                    : undefined
+                    : undefined,
               }))}
-              options={addableUsers(g).map((u) => ({ key: u.id, label: u.display_name }))}
+              options={addableUsers(g).map((u) => ({
+                key: u.id,
+                label: u.display_name,
+              }))}
               disabled={busy}
               onAdd={(userId) => change(userId, g.name, true)}
             />
@@ -592,10 +645,10 @@
           <div role="cell" class="sm:w-28 sm:shrink-0">
             <button
               type="button"
-              disabled={busy || g.name === 'Administrators'}
+              disabled={busy || g.name === "Administrators"}
               aria-label={`Delete ${g.name}`}
-              title={g.name === 'Administrators'
-                ? 'The Administrators group cannot be deleted.'
+              title={g.name === "Administrators"
+                ? "The Administrators group cannot be deleted."
                 : `Delete ${g.name}`}
               onclick={() => confirmDeleteGroup(g)}
               class="grid h-8 w-8 place-items-center rounded-md border border-border disabled:opacity-50"
@@ -630,13 +683,15 @@
         class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2"
       />
     </label>
-    <button class="h-8 self-end rounded-md bg-accent px-3 text-surface">Add group</button>
+    <button class="h-8 self-end rounded-md bg-accent px-3 text-surface">
+      Add group
+    </button>
   </form>
 </section>
 
 <svelte:window
   onkeydown={(e) => {
-    if (renaming && e.key === 'Escape') closeRename();
+    if (renaming && e.key === "Escape") closeRename();
   }}
 />
 

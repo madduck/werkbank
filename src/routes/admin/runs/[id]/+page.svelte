@@ -1,20 +1,31 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { page } from '$app/state';
-  import { ApiError, AuthRequiredError } from '#lib/api/client';
-  import { redirectToLogin } from '#lib/api/auth';
-  import { archiveRun, cancelRun, getRun, listRunTasks, submitTask } from '#lib/api/endpoints';
-  import { attemptFor, type Attempt } from '#lib/api/idempotency';
-  import { appendPage, hasMore } from '#lib/api/paging';
-  import ConfirmDialog, { type Pending } from '#lib/admin/ConfirmDialog.svelte';
-  import { checkReason, runAction } from '#lib/admin/run-actions';
-  import { formatDeadline } from '#lib/deadline';
-  import FormRenderer from '#lib/forms/FormRenderer.svelte';
-  import { buildData, describeFieldError, parseForm, type ParsedForm } from '#lib/forms/schema';
-  import { subscribe } from '#lib/live/socket';
-  import { coalesce, shouldReadRun } from '#lib/live/updates';
-  import type { RunTaskView, RunView } from '#lib/api/types';
-  import { showToast } from '#lib/toast.svelte';
+  import { onMount } from "svelte";
+  import { page } from "$app/state";
+  import { ApiError, AuthRequiredError } from "#lib/api/client";
+  import { redirectToLogin } from "#lib/api/auth";
+  import {
+    archiveRun,
+    cancelRun,
+    getRun,
+    listRunTasks,
+    submitTask,
+  } from "#lib/api/endpoints";
+  import { attemptFor, type Attempt } from "#lib/api/idempotency";
+  import { appendPage, hasMore } from "#lib/api/paging";
+  import ConfirmDialog, { type Pending } from "#lib/admin/ConfirmDialog.svelte";
+  import { checkReason, runAction } from "#lib/admin/run-actions";
+  import { formatDeadline } from "#lib/deadline";
+  import FormRenderer from "#lib/forms/FormRenderer.svelte";
+  import {
+    buildData,
+    describeFieldError,
+    parseForm,
+    type ParsedForm,
+  } from "#lib/forms/schema";
+  import { subscribe } from "#lib/live/socket";
+  import { coalesce, shouldReadRun } from "#lib/live/updates";
+  import type { RunTaskView, RunView } from "#lib/api/types";
+  import { showToast } from "#lib/toast.svelte";
 
   let run = $state<RunView | null>(null);
   let tasks = $state<RunTaskView[]>([]);
@@ -28,7 +39,7 @@
   let openTask = $state<RunTaskView | null>(null);
   let form = $state<ParsedForm | null>(null);
   let values = $state<Record<string, unknown>>({});
-  let reason = $state('');
+  let reason = $state("");
   let errors = $state<Record<string, string>>({});
   let busy = $state(false);
   let attempt: Attempt | null = null;
@@ -38,7 +49,7 @@
 
   async function load() {
     try {
-      const id = page.params.id ?? '';
+      const id = page.params.id ?? "";
       const [r, t] = await Promise.all([getRun(id), listRunTasks(id)]);
       run = r;
       tasks = t.items;
@@ -49,16 +60,16 @@
       failed = true;
       showToast(
         e instanceof ApiError && e.status === 404
-          ? 'This run was not found, or you cannot see it.'
-          : 'Could not load this run.',
-        'error'
+          ? "This run was not found, or you cannot see it."
+          : "Could not load this run.",
+        "error",
       );
     }
   }
 
   /** Reads the next page of open tasks and shows it below the rows already listed. */
   async function more() {
-    const id = page.params.id ?? '';
+    const id = page.params.id ?? "";
     const version = listVersion;
     moreBusy = true;
     try {
@@ -69,7 +80,7 @@
       tasksCursor = next.next_cursor;
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
-      showToast('Could not load more tasks. Try again.', 'error');
+      showToast("Could not load more tasks. Try again.", "error");
     } finally {
       moreBusy = false;
     }
@@ -79,7 +90,7 @@
     openTask = task;
     form = parseForm(task.form);
     values = {};
-    reason = '';
+    reason = "";
     errors = {};
   }
 
@@ -94,7 +105,7 @@
     const body = {
       head_seq: task.head_seq,
       data: buildData(form.fields, values),
-      reason: reason.trim()
+      reason: reason.trim(),
     };
     attempt = attemptFor(attempt, JSON.stringify({ task: task.id, ...body }));
     busy = true;
@@ -109,23 +120,25 @@
       if (e instanceof AuthRequiredError) return redirectToLogin();
       if (e instanceof ApiError && e.fields) {
         errors = e.fields;
-        showToast('Please fix the highlighted fields.', 'error');
+        showToast("Please fix the highlighted fields.", "error");
       } else if (e instanceof ApiError && e.status === 409) {
         showToast(
-          'The run changed, or this record conflicts with an earlier one. It has been reloaded; check it and record again.',
-          'error'
+          "The run changed, or this record conflicts with an earlier one. It has been reloaded; check it and record again.",
+          "error",
         );
         openTask = null;
         await load();
       } else if (e instanceof ApiError && e.status === 403) {
         showToast(
-          'This step does not allow a proxy record, or you are not an administrator.',
-          'error'
+          "This step does not allow a proxy record, or you are not an administrator.",
+          "error",
         );
       } else {
         showToast(
-          e instanceof ApiError ? e.message : 'Could not record the step. Try again.',
-          'error'
+          e instanceof ApiError
+            ? e.message
+            : "Could not record the step. Try again.",
+          "error",
         );
       }
     } finally {
@@ -138,17 +151,23 @@
     const current = run;
     if (!current) return;
     pending = {
-      title: 'Cancel this run?',
+      title: "Cancel this run?",
       message:
-        'The run stops, and its waiting tasks close. Nobody can record a step in it after this. Cancelling cannot be undone.',
-      confirmLabel: 'Cancel run',
-      reasonLabel: 'Reason, kept in the run history',
+        "The run stops, and its waiting tasks close. Nobody can record a step in it after this. Cancelling cannot be undone.",
+      confirmLabel: "Cancel run",
+      reasonLabel: "Reason, kept in the run history",
       checkReason,
       run: (reason) => {
-        const attempt = attemptFor(cancelAttempt, JSON.stringify({ run: current.id, reason }));
+        const attempt = attemptFor(
+          cancelAttempt,
+          JSON.stringify({ run: current.id, reason }),
+        );
         cancelAttempt = attempt;
-        return command(() => cancelRun(current.id, { reason }, attempt.key), 'Run cancelled.');
-      }
+        return command(
+          () => cancelRun(current.id, { reason }, attempt.key),
+          "Run cancelled.",
+        );
+      },
     };
   }
 
@@ -157,20 +176,26 @@
     const current = run;
     if (!current) return;
     pending = {
-      title: 'Archive this run?',
+      title: "Archive this run?",
       message:
-        'The run leaves the default list. Its events are kept, and it shows under Archived on the runs page.',
-      confirmLabel: 'Archive run',
+        "The run leaves the default list. Its events are kept, and it shows under Archived on the runs page.",
+      confirmLabel: "Archive run",
       run: () => {
         const attempt = attemptFor(archiveAttempt, current.id);
         archiveAttempt = attempt;
-        return command(() => archiveRun(current.id, attempt.key), 'Run archived.');
-      }
+        return command(
+          () => archiveRun(current.id, attempt.key),
+          "Run archived.",
+        );
+      },
     };
   }
 
   /** Sends a cancel or archive command, then reads the run again. The outcome shows as a toast. */
-  async function command(send: () => Promise<RunView>, done: string): Promise<boolean> {
+  async function command(
+    send: () => Promise<RunView>,
+    done: string,
+  ): Promise<boolean> {
     try {
       await send();
       showToast(done);
@@ -179,26 +204,29 @@
         redirectToLogin();
         return true;
       }
-      showToast(failure(e), 'error');
+      showToast(failure(e), "error");
     }
     await load();
     return true;
   }
 
   function failure(e: unknown): string {
-    if (!(e instanceof ApiError)) return 'Could not change this run. Try again.';
+    if (!(e instanceof ApiError))
+      return "Could not change this run. Try again.";
     if (e.status === 409) {
-      if (e.problem === 'run_not_running')
-        return 'This run is no longer running, so it cannot be cancelled. It has been reloaded.';
-      if (e.problem === 'run_not_cancelled')
-        return 'Only a cancelled run can be archived. This run is not cancelled. It has been reloaded.';
-      if (e.problem === 'run_already_archived')
-        return 'This run is already archived. It has been reloaded.';
-      return 'The run changed, or this request conflicts with an earlier one. It has been reloaded. Check it and try again.';
+      if (e.problem === "run_not_running")
+        return "This run is no longer running, so it cannot be cancelled. It has been reloaded.";
+      if (e.problem === "run_not_cancelled")
+        return "Only a cancelled run can be archived. This run is not cancelled. It has been reloaded.";
+      if (e.problem === "run_already_archived")
+        return "This run is already archived. It has been reloaded.";
+      return "The run changed, or this request conflicts with an earlier one. It has been reloaded. Check it and try again.";
     }
-    if (e.status === 403) return 'Only administrators can cancel or archive a run.';
-    if (e.status === 404) return 'This run was not found.';
-    if (e.status === 422) return 'The engine rejected the reason. Check it and try again.';
+    if (e.status === 403)
+      return "Only administrators can cancel or archive a run.";
+    if (e.status === 404) return "This run was not found.";
+    if (e.status === 422)
+      return "The engine rejected the reason. Check it and try again.";
     return e.message;
   }
 
@@ -211,9 +239,14 @@
     return subscribe({
       onConnect: reload,
       onNotice: (notice) => {
-        if (shouldReadRun(notice, { runId: page.params.id ?? '', headSeq: run?.head_seq ?? -1 }))
+        if (
+          shouldReadRun(notice, {
+            runId: page.params.id ?? "",
+            headSeq: run?.head_seq ?? -1,
+          })
+        )
           reload();
-      }
+      },
     });
   });
 </script>
@@ -223,10 +256,12 @@
 {:else}
   <h2 class="font-mono text-lg font-medium">Run {run.id.slice(0, 8)}</h2>
   <p class="mt-1 text-sm text-muted">
-    {run.status} · revision {run.head_seq} · started {new Date(run.started_at).toLocaleString()}
+    {run.status} · revision {run.head_seq} · started {new Date(
+      run.started_at,
+    ).toLocaleString()}
   </p>
 
-  {#if runAction(run.status) === 'cancel'}
+  {#if runAction(run.status) === "cancel"}
     <button
       type="button"
       onclick={confirmCancel}
@@ -234,7 +269,7 @@
     >
       Cancel run
     </button>
-  {:else if runAction(run.status) === 'archive'}
+  {:else if runAction(run.status) === "archive"}
     <button
       type="button"
       onclick={confirmArchive}
@@ -257,7 +292,7 @@
               <span>
                 <span class="font-medium">{t.step_name ?? t.step_id}</span>
                 <span class="text-muted">
-                  · {t.actor.display_name}{due ? ` · due ${due}` : ''}
+                  · {t.actor.display_name}{due ? ` · due ${due}` : ""}
                 </span>
               </span>
               {#if openTask?.id !== t.id}
@@ -274,23 +309,35 @@
             {#if openTask?.id === t.id}
               <form onsubmit={record} class="mt-3 space-y-4">
                 <p class="text-muted">
-                  This records the step as done by you for {t.actor.display_name}. {t.actor
-                    .display_name} does not sign in or receive a token for it.
+                  This records the step as done by you for {t.actor
+                    .display_name}. {t.actor.display_name} does not sign in or receive
+                  a token for it.
                 </p>
                 {#if form && !form.ok}
-                  <p role="alert" class="text-danger">{form.reason} Use the CLI for this step.</p>
+                  <p role="alert" class="text-danger">
+                    {form.reason} Use the CLI for this step.
+                  </p>
                 {:else if form?.ok}
-                  <FormRenderer fields={form.fields} bind:values {errors} disabled={busy} />
+                  <FormRenderer
+                    fields={form.fields}
+                    bind:values
+                    {errors}
+                    disabled={busy}
+                  />
                 {/if}
                 <div class="space-y-1">
-                  <label for="proxy-reason" class="block font-medium">Reason (required)</label>
+                  <label for="proxy-reason" class="block font-medium">
+                    Reason (required)
+                  </label>
                   <input
                     id="proxy-reason"
                     bind:value={reason}
                     required
                     maxlength="1024"
                     disabled={busy}
-                    aria-describedby={errors.reason ? 'proxy-reason-error' : undefined}
+                    aria-describedby={errors.reason
+                      ? "proxy-reason-error"
+                      : undefined}
                     class="w-full rounded-md border border-border bg-surface px-3 py-2 text-fg"
                   />
                   {#if errors.reason}
@@ -305,7 +352,7 @@
                     disabled={busy || !form?.ok || !reason.trim()}
                     class="min-h-11 rounded-md bg-accent px-4 font-medium text-surface disabled:opacity-50"
                   >
-                    {busy ? 'Recording…' : `Record for ${t.actor.display_name}`}
+                    {busy ? "Recording…" : `Record for ${t.actor.display_name}`}
                   </button>
                   <button
                     type="button"
@@ -328,7 +375,7 @@
           disabled={moreBusy}
           class="mt-4 min-h-11 rounded-md border border-border px-4 disabled:opacity-50"
         >
-          {moreBusy ? 'Loading…' : 'Load more'}
+          {moreBusy ? "Loading…" : "Load more"}
         </button>
       {/if}
     {/if}

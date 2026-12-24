@@ -14,16 +14,16 @@
   let { pending = $bindable(null) }: { pending: Pending | null } = $props();
 
   let dialog = $state<HTMLDialogElement | null>(null);
-  let reason = $state('');
+  let reason = $state("");
   let busy = $state(false);
   let problem = $derived(
-    pending?.checkReason && reason ? pending.checkReason(reason.trim()) : null
+    pending?.checkReason && reason ? pending.checkReason(reason.trim()) : null,
   );
 
   $effect(() => {
     if (!dialog) return;
     if (pending && !dialog.open) {
-      reason = '';
+      reason = "";
       dialog.showModal();
     } else if (!pending && dialog.open) {
       dialog.close();
@@ -61,11 +61,14 @@
             maxlength="1024"
             rows="3"
             disabled={busy}
-            aria-describedby={problem ? 'confirm-reason-error' : undefined}
-            class="w-full rounded-md border border-border bg-surface px-3 py-2 text-fg"></textarea>
+            aria-describedby={problem ? "confirm-reason-error" : undefined}
+            class="w-full rounded-md border border-border bg-surface px-3 py-2 text-fg"
+          ></textarea>
         </label>
         {#if problem}
-          <p id="confirm-reason-error" role="alert" class="text-sm text-danger">{problem}</p>
+          <p id="confirm-reason-error" role="alert" class="text-sm text-danger">
+            {problem}
+          </p>
         {/if}
       {/if}
       <div class="flex justify-end gap-3">
@@ -79,10 +82,12 @@
         </button>
         <button
           type="submit"
-          disabled={busy || !!problem || (!!pending.reasonLabel && !reason.trim())}
+          disabled={busy ||
+            !!problem ||
+            (!!pending.reasonLabel && !reason.trim())}
           class="min-h-11 rounded-md bg-accent px-4 font-medium text-surface disabled:opacity-50"
         >
-          {busy ? 'Working…' : pending.confirmLabel}
+          {busy ? "Working…" : pending.confirmLabel}
         </button>
       </div>
     </form>
