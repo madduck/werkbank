@@ -27,6 +27,10 @@ There are two kinds of spec:
   pages. It writes to the development database. It cancels and archives its run
   at the end, and a run left by a crash does not affect the next one.
 
+- **The editor spec** (`e2e/definition-editor.e2e.ts`) stubs the engine, except
+  for its last test. That one has the engine check a real edit and deploys
+  nothing.
+
 ## Chromium
 
 - Set `CHROMIUM_PATH=/usr/lib/chromium/chromium`. This is the real binary, so

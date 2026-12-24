@@ -1,0 +1,71 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { AuthRequiredError } from "#lib/api/client";
+  import { redirectToLogin } from "#lib/api/auth";
+  import { listDefinitions } from "#lib/api/endpoints";
+  import { appendPage, hasMore } from "#lib/api/paging";
+  import type { DefinitionView } from "#lib/api/types";
+  import { latestVersions } from "#lib/definitions";
+  import { showToast } from "#lib/toast.svelte";
+
+  let definitions = $state<DefinitionView[]>([]);
+  let cursor = $state<string | null>(null);
+  let loaded = $state(false);
+  const latest = $derived(latestVersions(definitions));
+
+  async function loadMore() {
+    try {
+      const page = await listDefinitions(cursor);
+      definitions = appendPage(definitions, page);
+      cursor = page.next_cursor;
+      loaded = true;
+    } catch (e) {
+      if (e instanceof AuthRequiredError) return redirectToLogin();
+      showToast("Could not load the processes.", "error");
+    }
+  }
+
+  onMount(loadMore);
+</script>
+
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-xl font-semibold">Processes</h1>
+  <a
+    href="/definitions/new"
+    class="inline-flex min-h-11 items-center rounded-md border border-border px-4"
+  >
+    New process
+  </a>
+</div>
+
+{#if loaded && latest.length === 0}
+  <p class="text-muted">No processes are deployed yet.</p>
+{/if}
+<ul class="space-y-2">
+  {#each latest as d (d.id)}
+    <li
+      class="flex items-center justify-between gap-3 border-b border-border py-2 text-sm"
+    >
+      <span>
+        <span class="font-medium">{d.name}</span>
+        <span class="text-muted"> · version {d.version}</span>
+      </span>
+      <a
+        href={`/definitions/${d.id}/edit`}
+        aria-label={`Edit ${d.name}`}
+        class="inline-flex min-h-11 items-center underline underline-offset-2"
+      >
+        Edit
+      </a>
+    </li>
+  {/each}
+</ul>
+{#if hasMore(cursor)}
+  <button
+    type="button"
+    onclick={loadMore}
+    class="mt-4 min-h-11 rounded-md border border-border px-4"
+  >
+    Show more
+  </button>
+{/if}

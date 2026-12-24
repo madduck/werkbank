@@ -1,0 +1,277 @@
+import { readFileSync } from "node:fs";
+import { expect, test, type Page, type Route } from "@playwright/test";
+
+// The process editor. Most tests stub the engine. The live test has the real engine check what the
+// real modeler writes, and deploys nothing.
+const PASSWORD_FILE = process.env.PROZESSWERK_DEV_PASSWORD_FILE;
+test.use({ trace: "off", viewport: { width: 1400, height: 1000 } });
+
+const VERSION = {
+  id: "d1",
+  name: "Draft",
+  version: 1,
+  bundle_hash: "a".repeat(64),
+  start_kind: "group",
+  start_ref: "team",
+  participants: { team: "group" },
+  start_form: null,
+};
+const XML = `<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:pw="https://prozesswerk.example/ns">
+  <process id="draft" name="Draft">
+    <extensionElements>
+      <pw:participants><pw:participant name="team" group="Finance"/></pw:participants>
+      <pw:startRule kind="group" ref="team"/>
+    </extensionElements>
+    <startEvent id="start"/>
+    <sequenceFlow id="a" sourceRef="start" targetRef="write"/>
+    <userTask id="write" name="Write">
+      <extensionElements>
+        <pw:actor source="participant" ref="team"/>
+        <pw:proxy/>
+      </extensionElements>
+    </userTask>
+    <sequenceFlow id="b" sourceRef="write" targetRef="end"/>
+    <endEvent id="end"/>
+  </process>
+</definitions>`;
+
+interface Upload {
+  base: string | null;
+  key: string | null;
+  xml: string;
+}
+interface Refusal {
+  status: number;
+  problem: string;
+  element_id?: string;
+}
+
+/** Answers as the engine, with one stored process. `refusal` makes it refuse every upload. */
+async function stubEngine(page: Page, groups = ["Designers"]) {
+  const engine = {
+    deployed: [] as Upload[],
+    refusal: null as Refusal | null,
+  };
+  await page.route("**/api/v1/**", async (route: Route) => {
+    const request = route.request();
+    const { pathname, searchParams } = new URL(request.url());
+    const path = pathname.replace("/api/v1", "");
+    const json = (body: unknown, status = 200) =>
+      route.fulfill({
+        status,
+        contentType: "application/json",
+        body: JSON.stringify(body),
+      });
+    if (path === "/auth/me")
+      return json({
+        id: "u1",
+        display_name: "Dee",
+        email: null,
+        groups,
+        is_admin: false,
+      });
+    if (request.method() === "POST" && path.startsWith("/definitions")) {
+      if (engine.refusal) {
+        const { status, problem, ...rest } = engine.refusal;
+        const type = `https://prozesswerk.example/problems/${problem}`;
+        return json({ type, ...rest }, status);
+      }
+      if (path.endsWith("/validate")) return route.fulfill({ status: 204 });
+      engine.deployed.push({
+        base: searchParams.get("base"),
+        key: request.headers()["idempotency-key"] ?? null,
+        xml: request.postData() ?? "",
+      });
+      return json({ ...VERSION, version: 2 });
+    }
+    if (path === "/definitions")
+      return json({ items: [VERSION], next_cursor: null });
+    if (path === "/definitions/d1") return json(VERSION);
+    if (path === "/definitions/d1/xml")
+      return route.fulfill({ contentType: "application/xml", body: XML });
+    return json({ type: "about:blank" }, 404);
+  });
+  return engine;
+}
+
+const step = (page: Page, id: string) =>
+  page.locator(`.djs-shape[data-element-id="${id}"]`);
+const ready = (page: Page) =>
+  expect(page.getByText("This definition can be deployed.")).toBeVisible({
+    timeout: 20_000,
+  });
+
+/** Types a value and leaves the field, which is when the editor takes it over. */
+async function enter(page: Page, label: string, value: string) {
+  const field = page.getByLabel(label, { exact: true });
+  await field.fill(value);
+  await field.blur();
+}
+
+test("a new process is filled in, drawn and deployed", async ({ page }) => {
+  const engine = await stubEngine(page);
+  await page.goto("/definitions/new");
+  await ready(page);
+  await expect(page.locator(".djs-connection")).toHaveCount(2);
+
+  await enter(page, "Name", "Purchase");
+  await page.getByRole("button", { name: "Add participant" }).click();
+  await enter(page, "Name of participant 1", "team");
+  await enter(page, "Group or username of participant 1", "Finance");
+  await page.getByLabel("Who may start it").selectOption("team");
+
+  await step(page, "first_step").click();
+  await page
+    .getByLabel("Who does it")
+    .selectOption({ label: "Participant team" });
+  await page.getByLabel("When it is finished").selectOption("Quorum:all");
+  await enter(
+    page,
+    "Form",
+    '{"type":"object","properties":{"note":{"type":"string","maxLength":9}}}',
+  );
+  await page.getByRole("button", { name: "Add deliverable" }).click();
+  await page.getByLabel("Field of deliverable 1").selectOption("note");
+  await page.getByLabel("Recipient of deliverable 1").selectOption("starter");
+  await page.getByRole("button", { name: "Deploy" }).click();
+
+  await expect(page).toHaveURL(/\/definitions$/);
+  expect(engine.deployed).toHaveLength(1);
+  const { base, key, xml } = engine.deployed[0];
+  expect(base).toBe("none");
+  expect(key).toBeTruthy();
+  for (const part of [
+    'name="Purchase"',
+    '<pw:participant name="team" group="Finance" />',
+    '<pw:startRule kind="group" ref="team" />',
+    '<pw:actor source="participant" ref="team" />',
+    '<pw:quorum expr="all" />',
+    '<pw:deliverable field="note" recipient="starter" />',
+    "maxLength",
+    "BPMNEdge",
+  ])
+    expect(xml).toContain(part);
+});
+
+test("an edit keeps what it does not touch and can be undone", async ({
+  page,
+}) => {
+  const engine = await stubEngine(page);
+  await page.goto("/definitions");
+  await page.getByRole("link", { name: "Edit Draft" }).click();
+  await ready(page);
+  await expect(page.getByLabel("Name", { exact: true })).toBeDisabled();
+
+  await step(page, "write").click();
+  await enter(page, "Button text", "Send");
+  await enter(page, "Button text", "Submit");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByLabel("Button text")).toHaveValue("Send");
+  await page.getByRole("button", { name: "Deploy" }).click();
+
+  await expect(page).toHaveURL(/\/definitions$/);
+  const { base, xml } = engine.deployed[0];
+  expect(base).toBe("d1");
+  expect(xml).toContain('<pw:label action="Send" />');
+  expect(xml).toContain("<pw:proxy />");
+  expect(xml).toContain('<pw:participant name="team" group="Finance" />');
+});
+
+test("only elements that the engine accepts are offered", async ({ page }) => {
+  await stubEngine(page);
+  await page.goto("/definitions/d1/edit");
+  await ready(page);
+  const actions = (selector: string) =>
+    page
+      .locator(`${selector} .entry[data-action*="."]`)
+      .evaluateAll((all) => all.map((e) => e.getAttribute("data-action")));
+  expect((await actions(".djs-palette")).sort()).toEqual([
+    "create.end-event",
+    "create.parallel-gateway",
+    "create.start-event",
+    "create.user-task",
+  ]);
+  await step(page, "write").click();
+  expect((await actions(".djs-context-pad")).sort()).toEqual([
+    "append.end-event",
+    "append.parallel-gateway",
+    "append.user-task",
+  ]);
+});
+
+test("a refused step is explained, marked and shown", async ({ page }) => {
+  const engine = await stubEngine(page);
+  engine.refusal = { status: 422, problem: "actor_count", element_id: "write" };
+  await page.goto("/definitions/d1/edit");
+  await expect(page.getByText("Choose who does this step.")).toBeVisible({
+    timeout: 20_000,
+  });
+  await expect(step(page, "write")).toHaveClass(/faulty/);
+  await page.getByRole("button", { name: "Show where" }).click();
+  await expect(page.getByLabel("Who does it")).toBeVisible();
+
+  engine.refusal = null;
+  await enter(page, "Button text", "Send");
+  await ready(page);
+  await expect(step(page, "write")).not.toHaveClass(/faulty/);
+});
+
+test("an outdated edit is refused and the work is kept", async ({ page }) => {
+  const engine = await stubEngine(page);
+  await page.goto("/definitions/d1/edit");
+  await ready(page);
+  await step(page, "write").click();
+  await enter(page, "Button text", "Send");
+  engine.refusal = { status: 409, problem: "base_superseded" };
+  await page.getByRole("button", { name: "Deploy" }).click();
+  await expect(
+    page.getByText("Someone deployed a newer version."),
+  ).toBeVisible();
+
+  let question = "";
+  page.once("dialog", (dialog) => {
+    question = dialog.message();
+    return dialog.dismiss();
+  });
+  await page.getByRole("link", { name: "Werkbank" }).click();
+  await expect.poll(() => question).toBe("Leave and lose your changes?");
+  await expect(page.getByLabel("Button text")).toHaveValue("Send");
+
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download" }).click();
+  const file = await (await download).path();
+  expect(readFileSync(file, "utf8")).toContain('action="Send"');
+});
+
+test("other people cannot open the editor", async ({ page }) => {
+  await stubEngine(page, ["Finance"]);
+  await page.goto("/definitions/new");
+  await expect(
+    page.getByText("Designers and administrators only."),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Processes" })).toHaveCount(0);
+});
+
+test("live: the engine accepts what the modeler writes", async ({ page }) => {
+  test.skip(
+    !PASSWORD_FILE,
+    "set PROZESSWERK_DEV_PASSWORD_FILE to run the live spec",
+  );
+  await page.goto("/login");
+  await page.getByLabel("Username", { exact: true }).fill("jane");
+  await page
+    .getByLabel("Password", { exact: true })
+    .fill(readFileSync(PASSWORD_FILE ?? "", "utf8").trim());
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("link", { name: "Processes" }).click();
+  await page.getByRole("link", { name: "Edit Team sign-off" }).click();
+  await ready(page);
+
+  await step(page, "finalise").click();
+  await page.locator('[data-action="append.end-event"]').click();
+  await expect(
+    page.getByText("A step can have only one connection in and one out."),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await ready(page);
+});

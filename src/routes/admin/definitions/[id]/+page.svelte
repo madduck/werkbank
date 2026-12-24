@@ -137,7 +137,13 @@
   <section class="mt-8" aria-labelledby="diagram-heading">
     <h3 id="diagram-heading" class="mb-3 font-medium">Process diagram</h3>
     <p class="mb-3 text-sm text-muted">
-      Read only. The BPMN text is under Stored files.
+      Read only. The BPMN text is under Stored files. To change it,
+      <a
+        href={`/definitions/${definition.id}/edit`}
+        class="underline underline-offset-2"
+      >
+        edit this process
+      </a>.
     </p>
     <div
       bind:this={canvas}

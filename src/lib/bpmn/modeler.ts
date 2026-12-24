@@ -1,0 +1,317 @@
+import "bpmn-js/dist/assets/diagram-js.css";
+import "bpmn-js/dist/assets/bpmn-js.css";
+import "bpmn-js/dist/assets/bpmn-font/css/bpmn-embedded.css";
+import Modeler from "bpmn-js/lib/Modeler";
+import type { Element, Shape } from "bpmn-js/lib/model/Types";
+import type Modeling from "bpmn-js/lib/features/modeling/Modeling";
+import type AutoPlace from "diagram-js/lib/features/auto-place/AutoPlace";
+import type ContextPad from "diagram-js/lib/features/context-pad/ContextPad";
+import type { ContextPadEntries } from "diagram-js/lib/features/context-pad/ContextPadProvider";
+import type Create from "diagram-js/lib/features/create/Create";
+import type Palette from "diagram-js/lib/features/palette/Palette";
+import type { PaletteEntries } from "diagram-js/lib/features/palette/PaletteProvider";
+import type ElementFactory from "bpmn-js/lib/features/modeling/ElementFactory";
+import type Canvas from "diagram-js/lib/core/Canvas";
+import type ElementRegistry from "diagram-js/lib/core/ElementRegistry";
+import type Selection from "diagram-js/lib/features/selection/Selection";
+import { PROZESSWERK, type ExtensionType, type Values } from "./extensions";
+import { withPositions } from "./layout";
+
+/** The elements the engine accepts, and that bpmn-js does not offer directly. */
+const STEPS = [
+  {
+    id: "user-task",
+    type: "bpmn:UserTask",
+    group: "activity",
+    icon: "bpmn-icon-user-task",
+    label: "task",
+  },
+  {
+    id: "parallel-gateway",
+    type: "bpmn:ParallelGateway",
+    group: "gateway",
+    icon: "bpmn-icon-gateway-parallel",
+    label: "parallel gateway",
+  },
+];
+
+const PALETTE = [
+  "hand-tool",
+  "lasso-tool",
+  "space-tool",
+  "global-connect-tool",
+  "tool-separator",
+  "create.start-event",
+  "create.end-event",
+];
+/** The palette and its margin, in pixels. */
+const PALETTE_WIDTH = 80;
+const CONTEXT_PAD = ["append.end-event", "connect", "delete"];
+
+function keep<T>(entries: Record<string, T>, ids: string[]): Record<string, T> {
+  return Object.fromEntries(
+    Object.entries(entries).filter(([id]) => ids.includes(id)),
+  );
+}
+
+/** Offers only the elements the engine accepts. Runs after the bpmn-js providers. */
+class SupportedElements {
+  static $inject = [
+    "palette",
+    "contextPad",
+    "create",
+    "elementFactory",
+    "autoPlace",
+  ];
+
+  constructor(
+    palette: Palette,
+    contextPad: ContextPad,
+    create: Create,
+    elementFactory: ElementFactory,
+    autoPlace: AutoPlace,
+  ) {
+    const LATE = 500;
+    palette.registerProvider(LATE, {
+      getPaletteEntries: () => (entries: PaletteEntries) => {
+        const kept = keep(entries, PALETTE);
+        for (const { id, type, group, icon, label } of STEPS) {
+          const start = (event: Event) =>
+            create.start(event, elementFactory.createShape({ type }));
+          kept[`create.${id}`] = {
+            group,
+            className: icon,
+            title: `Create ${label}`,
+            action: { dragstart: start, click: start },
+          };
+        }
+        return kept;
+      },
+    });
+    contextPad.registerProvider(LATE, {
+      getContextPadEntries: (element) => {
+        return (entries: ContextPadEntries) => {
+          const kept = keep(entries, CONTEXT_PAD);
+          // bpmn-js offers this for every element that may have a next step.
+          if (!("append.end-event" in entries)) return kept;
+          for (const { id, type, icon, label } of STEPS) {
+            kept[`append.${id}`] = {
+              group: "model",
+              className: icon,
+              title: `Append ${label}`,
+              action: {
+                click: () =>
+                  autoPlace.append(
+                    element as Shape,
+                    elementFactory.createShape({ type }),
+                    {},
+                  ),
+                dragstart: (event: Event) =>
+                  create.start(event, elementFactory.createShape({ type }), {
+                    source: element,
+                  }),
+              },
+            };
+          }
+          return kept;
+        };
+      },
+    });
+  }
+}
+
+export interface EditorEvents {
+  /** The definition changed, through any edit, undo or redo. */
+  onChange: () => void;
+  /** One step is selected, or none. */
+  onSelect: (elementId: string | null) => void;
+}
+
+/** A step, or the process itself. */
+export interface Item {
+  id: string;
+  /** The BPMN type, such as `bpmn:UserTask`. */
+  type: string;
+  name: string;
+  /** The extensions of one type, in file order. */
+  extensions: (type: ExtensionType) => Values[];
+}
+
+interface Moddle {
+  $type: string;
+  get(name: string): unknown;
+}
+interface ModdleFactory {
+  create(type: string, values: object): Moddle;
+}
+
+const extensionValues = (owner: Moddle): Moddle[] =>
+  ((owner.get("extensionElements") as Moddle | undefined)?.get("values") as
+    Moddle[] | undefined) ?? [];
+
+/** Reads the attributes and text that the descriptor declares for an extension. */
+function plain(type: ExtensionType, value: Moddle): Values {
+  const declared = PROZESSWERK.types.find((t) => t.name === type);
+  const entries = (declared?.properties as { name: string }[]).map(
+    ({ name }) => [name, value.get(name)] as const,
+  );
+  return Object.fromEntries(
+    entries.filter((entry): entry is [string, string] => entry[1] != null),
+  );
+}
+
+/** One open definition. `load` replaces it. */
+export interface Editor {
+  /** Opens a definition. Returns warnings about content that could not be read. */
+  load: (xml: string) => Promise<string[]>;
+  xml: () => Promise<string>;
+  /** Marks the faulty step on the canvas, or none. */
+  mark: (elementId: string | null) => void;
+  /** Selects a step and brings it into view. */
+  reveal: (elementId: string) => void;
+  /** Reads a step, or the process if `elementId` is null. */
+  read: (elementId: string | null) => Item | null;
+  /** Reads every user task. */
+  tasks: () => Item[];
+  rename: (elementId: string | null, name: string) => void;
+  /** Replaces all extensions of one type. Undo restores them in one step. */
+  setExtensions: (
+    elementId: string | null,
+    type: ExtensionType,
+    items: Values[],
+  ) => void;
+  undo: () => void;
+  redo: () => void;
+  destroy: () => void;
+}
+
+/** Opens a bpmn-js modeler. Pages load this module on demand, because it is large. */
+export function createEditor(
+  container: HTMLElement,
+  events: EditorEvents,
+): Editor {
+  const modeler = new Modeler({
+    container,
+    // A copy, because bpmn-moddle adds the prefix to every property name in place.
+    moddleExtensions: { pw: structuredClone(PROZESSWERK) },
+    additionalModules: [
+      {
+        __init__: ["supportedElements"],
+        supportedElements: ["type", SupportedElements],
+      },
+    ],
+  });
+  const canvas = modeler.get<Canvas>("canvas");
+  const registry = modeler.get<ElementRegistry>("elementRegistry");
+  let marked: string | null = null;
+
+  modeler.on("commandStack.changed", (event: { trigger?: string }) => {
+    // Loading a file clears the history. That is not an edit.
+    if (event.trigger !== "clear") events.onChange();
+  });
+
+  modeler.on(
+    "selection.changed",
+    ({ newSelection }: { newSelection: { id: string }[] }) =>
+      // A label has its own ID, `<step>_label`. It stands for its step.
+      events.onSelect(
+        newSelection.length === 1
+          ? newSelection[0].id.replace(/_label$/, "")
+          : null,
+      ),
+  );
+
+  const modeling = modeler.get<Modeling>("modeling");
+  const moddle = modeler.get<ModdleFactory>("moddle");
+  const find = (elementId: string | null) =>
+    (elementId === null ? canvas.getRootElement() : registry.get(elementId)) as
+      Element | undefined;
+
+  function item(element: Element): Item {
+    const owner = element.businessObject as Moddle & { id: string };
+    return {
+      id: owner.id,
+      type: owner.$type,
+      name: (owner.get("name") as string | undefined) ?? "",
+      extensions(type) {
+        const values = extensionValues(owner);
+        const found =
+          type === "Participant"
+            ? values
+                .filter((v) => v.$type === "pw:Participants")
+                .flatMap((v) => v.get("items") as Moddle[])
+            : values.filter((v) => v.$type === `pw:${type}`);
+        return found.map((value) => plain(type, value));
+      },
+    };
+  }
+
+  return {
+    read(elementId) {
+      const element = find(elementId);
+      return element ? item(element) : null;
+    },
+    tasks: () =>
+      registry
+        .filter((e) => (e as Element).type === "bpmn:UserTask")
+        .map((e) => item(e as Element)),
+    rename(elementId, name) {
+      const element = find(elementId);
+      if (element)
+        modeling.updateProperties(element, { name: name.trim() || undefined });
+    },
+    setExtensions(elementId, type, items) {
+      const element = find(elementId);
+      if (!element) return;
+      const container =
+        type === "Participant" ? "pw:Participants" : `pw:${type}`;
+      const created = items.map((values) =>
+        moddle.create(`pw:${type}`, values),
+      );
+      const kept = extensionValues(element.businessObject).filter(
+        (v) => v.$type !== container,
+      );
+      const values = [
+        ...kept,
+        ...(type === "Participant" && created.length > 0
+          ? [moddle.create(container, { items: created })]
+          : created),
+      ];
+      modeling.updateProperties(element, {
+        extensionElements: values.length
+          ? moddle.create("bpmn:ExtensionElements", { values })
+          : undefined,
+      });
+    },
+    async load(xml) {
+      marked = null;
+      const { warnings } = await modeler.importXML(await withPositions(xml));
+      // Centre the diagram, then shrink it so that the palette does not cover its first step.
+      const { width, height } = canvas.getSize();
+      const middle = { x: width / 2, y: height / 2 };
+      const fitted = canvas.zoom("fit-viewport", middle);
+      canvas.zoom(fitted * (1 - (2 * PALETTE_WIDTH) / width), middle);
+      return warnings;
+    },
+    async xml() {
+      const { xml, error } = await modeler.saveXML({ format: true });
+      if (xml === undefined)
+        throw error ?? new Error("saveXML returned no XML");
+      return xml;
+    },
+    mark(elementId) {
+      if (marked && registry.get(marked)) canvas.removeMarker(marked, "faulty");
+      marked = elementId && registry.get(elementId) ? elementId : null;
+      if (marked) canvas.addMarker(marked, "faulty");
+    },
+    reveal(elementId) {
+      const element = registry.get(elementId);
+      if (!element) return;
+      modeler.get<Selection>("selection").select(element);
+      canvas.scrollToElement(elementId);
+    },
+    undo: () => modeler.get<{ undo(): void }>("commandStack").undo(),
+    redo: () => modeler.get<{ redo(): void }>("commandStack").redo(),
+    destroy: () => modeler.destroy(),
+  };
+}

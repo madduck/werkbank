@@ -58,6 +58,17 @@
   filter: invert(1) hue-rotate(180deg);
 }
 
+/* Black on white before the inversion, whatever the page's own text colour is. */
+.bpmn-canvas {
+  color: #111111;
+}
+
+/* The step that the engine refuses. bpmn-js sets its own stroke inline. */
+.bpmn-canvas .faulty .djs-visual > :first-child {
+  stroke: #b91c1c !important;
+  stroke-width: 4px !important;
+}
+
 @layer base {
   :focus-visible {
     outline: 2px solid var(--accent);

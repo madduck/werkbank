@@ -4,6 +4,8 @@
   import { AuthRequiredError } from "#lib/api/client";
   import { getMe, logout } from "#lib/api/endpoints";
   import { asset } from "$app/paths";
+  import { page } from "$app/state";
+  import { canEditDefinitions } from "#lib/definitions";
   import { redirectToLogin, SIGN_IN_PATH } from "#lib/api/auth";
   import type { CurrentUser } from "#lib/api/types";
   import { connectionLabel } from "#lib/live/connection";
@@ -15,6 +17,8 @@
 
   let { children }: { children: Snippet } = $props();
   let me = $state<CurrentUser | null>(null);
+  /** The editor needs the whole width. */
+  const wide = $derived(page.route.id?.startsWith("/definitions/") ?? false);
 
   onMount(async () => {
     // The sign-in page is public, and must not call `me` and redirect to itself.
@@ -49,6 +53,12 @@
     <ThemeSwitcher />
     <ToastDuration />
     {#if me}
+      {#if canEditDefinitions(me)}<a
+          href="/definitions"
+          class="text-sm underline underline-offset-2"
+        >
+          Processes
+        </a>{/if}
       {#if me.is_admin}<a
           href="/admin"
           class="text-sm underline underline-offset-2"
@@ -70,7 +80,7 @@
   </div>
 </header>
 
-<main class="mx-auto max-w-3xl p-4">
+<main class="mx-auto p-4 {wide ? '' : 'max-w-3xl'}">
   {@render children()}
 </main>
 
