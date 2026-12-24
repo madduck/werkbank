@@ -18,7 +18,9 @@
       if (e instanceof AuthRequiredError) return redirectToLogin();
       failed = true;
       showToast(
-        e instanceof ApiError && e.status === 404 ? 'This process was not found.' : 'Could not load this process.',
+        e instanceof ApiError && e.status === 404
+          ? 'This process was not found.'
+          : 'Could not load this process.',
         'error'
       );
     }

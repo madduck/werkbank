@@ -94,7 +94,9 @@
     busy = true;
     try {
       const result = await setMembership(userId, group, add);
-      showToast(result.changed ? (add ? `Added to ${group}.` : `Removed from ${group}.`) : 'No change.');
+      showToast(
+        result.changed ? (add ? `Added to ${group}.` : `Removed from ${group}.`) : 'No change.'
+      );
       await load();
       return true;
     } catch (e) {
@@ -302,7 +304,6 @@
     loadPasswordMinimum();
   });
 </script>
-
 
 <section class="mb-10" aria-labelledby="users-heading">
   <h2 id="users-heading" class="mb-3 text-lg font-medium">Users</h2>

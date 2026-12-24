@@ -48,7 +48,9 @@
       if (e instanceof AuthRequiredError) return redirectToLogin();
       failed = true;
       showToast(
-        e instanceof ApiError && e.status === 404 ? 'This run was not found, or you cannot see it.' : 'Could not load this run.',
+        e instanceof ApiError && e.status === 404
+          ? 'This run was not found, or you cannot see it.'
+          : 'Could not load this run.',
         'error'
       );
     }
@@ -116,9 +118,15 @@
         openTask = null;
         await load();
       } else if (e instanceof ApiError && e.status === 403) {
-        showToast('This step does not allow a proxy record, or you are not an administrator.', 'error');
+        showToast(
+          'This step does not allow a proxy record, or you are not an administrator.',
+          'error'
+        );
       } else {
-        showToast(e instanceof ApiError ? e.message : 'Could not record the step. Try again.', 'error');
+        showToast(
+          e instanceof ApiError ? e.message : 'Could not record the step. Try again.',
+          'error'
+        );
       }
     } finally {
       busy = false;

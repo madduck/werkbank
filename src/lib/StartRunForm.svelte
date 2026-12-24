@@ -44,9 +44,15 @@
       } else if (e instanceof ApiError && e.status === 403) {
         showToast('You are not allowed to start this definition.', 'error');
       } else if (e instanceof ApiError && e.status === 409) {
-        showToast('This submission conflicts with an earlier one. Check the form and start again.', 'error');
+        showToast(
+          'This submission conflicts with an earlier one. Check the form and start again.',
+          'error'
+        );
       } else {
-        showToast(e instanceof ApiError ? e.message : 'Could not start the run. Try again.', 'error');
+        showToast(
+          e instanceof ApiError ? e.message : 'Could not start the run. Try again.',
+          'error'
+        );
       }
     } finally {
       busy = false;

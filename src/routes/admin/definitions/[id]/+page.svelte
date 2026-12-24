@@ -77,7 +77,9 @@
       if (e instanceof AuthRequiredError) return redirectToLogin();
       failed = true;
       showToast(
-        e instanceof ApiError && e.status === 404 ? 'This definition was not found.' : 'Could not load this definition.',
+        e instanceof ApiError && e.status === 404
+          ? 'This definition was not found.'
+          : 'Could not load this definition.',
         'error'
       );
       return;

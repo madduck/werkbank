@@ -29,7 +29,9 @@
   function fail(e: unknown): void {
     if (e instanceof AuthRequiredError) return redirectToLogin();
     showToast(
-      e instanceof ApiError && e.status === 404 ? 'This run was not found, or you cannot see it.' : 'Could not load this run.',
+      e instanceof ApiError && e.status === 404
+        ? 'This run was not found, or you cannot see it.'
+        : 'Could not load this run.',
       'error'
     );
   }

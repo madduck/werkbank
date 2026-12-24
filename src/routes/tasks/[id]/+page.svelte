@@ -35,7 +35,9 @@
       if (e instanceof AuthRequiredError) return redirectToLogin();
       failed = true;
       showToast(
-        e instanceof ApiError && e.status === 404 ? 'This task was not found, or you cannot see it.' : 'Could not load this task.',
+        e instanceof ApiError && e.status === 404
+          ? 'This task was not found, or you cannot see it.'
+          : 'Could not load this task.',
         'error'
       );
     }
@@ -49,7 +51,9 @@
     } catch (e) {
       if (!(e instanceof ApiError)) throw e;
       showToast(
-        e.status === 503 ? 'The inputs are temporarily unavailable. Try again shortly.' : 'Could not load the inputs for this task.',
+        e.status === 503
+          ? 'The inputs are temporarily unavailable. Try again shortly.'
+          : 'Could not load the inputs for this task.',
         'error'
       );
       return [];
