@@ -116,9 +116,37 @@ export const listWebhookBindings = (cursor?: string | null) =>
 export const startRun = (body: StartRun, idempotencyKey: string) =>
   api.request<RunView>("/runs", { method: "POST", body, idempotencyKey });
 
-/** Every deployed version, newest first. Administrators see all of them. */
-export const listDefinitions = () =>
-  api.request<DefinitionPage>("/definitions?limit=50");
+/** One page of deployed versions, newest first. */
+export const listDefinitions = (cursor?: string | null) =>
+  api.request<DefinitionPage>(
+    `/definitions?limit=50${cursor ? `&cursor=${q(cursor)}` : ""}`,
+  );
+
+const BPMN = "application/bpmn+xml";
+
+/** The version an edit started from, or `none` for a new process (engine ADR-0108). */
+export type DefinitionBase = string;
+
+/** Deploys edited BPMN as the next version. The engine keeps the other files of `base`. */
+export const deployDefinition = (
+  xml: string,
+  base: DefinitionBase,
+  idempotencyKey: string,
+) =>
+  api.request<DefinitionView>(`/definitions?base=${q(base)}`, {
+    method: "POST",
+    body: xml,
+    contentType: BPMN,
+    idempotencyKey,
+  });
+
+/** Checks BPMN as a deployment does, and stores nothing. Throws an ApiError for the first fault. */
+export const validateDefinition = (xml: string, base: DefinitionBase) =>
+  api.request<void>(`/definitions/validate?base=${q(base)}`, {
+    method: "POST",
+    body: xml,
+    contentType: BPMN,
+  });
 
 /** The latest version of each process the caller may start, newest first. */
 export const listStartable = (cursor?: string | null) =>
@@ -200,11 +228,11 @@ export const setPassword = (
     idempotencyKey,
   });
 
-/** The stored bundle of a deployed version, as a ZIP. Administrators only. */
+/** The stored bundle of a deployed version, as a ZIP. Designers and administrators only. */
 export const downloadBundle = (definitionId: string) =>
   api.download(`/definitions/${q(definitionId)}/bundle`);
 
-/** The deployed BPMN of a version, as XML text. Administrators only. */
+/** The deployed BPMN of a version, as XML text. Designers and administrators only. */
 export const getDefinitionXml = (definitionId: string) =>
   api.text(`/definitions/${q(definitionId)}/xml`);
 

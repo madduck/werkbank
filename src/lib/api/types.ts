@@ -8,6 +8,12 @@ export interface ProblemDetails {
   status?: number;
   detail?: string;
   fields?: Record<string, string>;
+  /** Set when a definition is refused: the ID of the faulty step, or of the element around the fault. */
+  element_id?: string | null;
+  /** Set when a definition is refused: the file in the bundle. */
+  path?: string | null;
+  /** Set when a declared participant names an unknown person or group. */
+  participant?: string;
 }
 
 export interface CurrentUser {

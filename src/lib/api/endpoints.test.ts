@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   archiveRun,
   cancelRun,
+  deployDefinition,
   listRunTasks,
   listRuns,
   listWaitingInRun,
@@ -10,6 +11,7 @@ import {
   reactivateUser,
   renameRun,
   setDisplayName,
+  validateDefinition,
 } from "./endpoints";
 
 /** Records each request the client sends, through the global fetch that the client uses. */
@@ -158,5 +160,31 @@ describe("listWebhookBindings", () => {
     expect(calls[0].url).toBe(
       "/api/v1/webhook-bindings?limit=50&cursor=billing%2Finvoice%20paid",
     );
+  });
+});
+
+describe("definition uploads", () => {
+  it("deploys the XML unchanged, from its base version", async () => {
+    const calls = stubFetch(200, "{}");
+    await deployDefinition("<definitions/>", "0b1f", "key-9");
+    expect(calls[0].url).toBe("/api/v1/definitions?base=0b1f");
+    expect(calls[0].init.body).toBe("<definitions/>");
+    const headers = new Headers(calls[0].init.headers);
+    expect(headers.get("Content-Type")).toBe("application/bpmn+xml");
+    expect(headers.get("Idempotency-Key")).toBe("key-9");
+    expect(headers.get("X-Prozesswerk-Request")).toBe("1");
+  });
+
+  it("reports the step that the engine names", async () => {
+    stubFetch(
+      422,
+      '{"type":"https://prozesswerk.example/problems/actor_count","element_id":"draft"}',
+    );
+    await expect(
+      validateDefinition("<definitions/>", "none"),
+    ).rejects.toMatchObject({
+      problem: "actor_count",
+      details: { element_id: "draft" },
+    });
   });
 });

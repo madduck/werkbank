@@ -21,6 +21,8 @@ export class ApiError extends Error {
     readonly problem: string | null,
     readonly fields: Record<string, string> | null,
     message: string,
+    /** The whole problem, for members that only some problems have. */
+    readonly details: ProblemDetails = {},
   ) {
     super(message);
     this.name = "ApiError";
@@ -42,7 +44,10 @@ export type FetchLike = (
 
 export interface RequestOptions {
   method?: "GET" | "POST" | "PUT" | "DELETE";
+  /** Sent as JSON, unless `contentType` is set. */
   body?: unknown;
+  /** The media type of a string `body`, which is then sent unchanged. */
+  contentType?: string;
   /** Required by the engine on submissions. Retries of the same request must reuse it. */
   idempotencyKey?: string;
 }
@@ -80,14 +85,19 @@ export function createClient(options: ClientOptions = {}) {
     const headers = new Headers({ Accept: "application/json" });
     if (method !== "GET") headers.set(REQUEST_HEADER, "1");
     if (opts.body !== undefined)
-      headers.set("Content-Type", "application/json");
+      headers.set("Content-Type", opts.contentType ?? "application/json");
     if (opts.idempotencyKey)
       headers.set("Idempotency-Key", opts.idempotencyKey);
     return fetchImpl(`${origin}${API_PATH}${path}`, {
       method,
       headers,
       credentials: "include",
-      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+      body:
+        opts.body === undefined
+          ? undefined
+          : opts.contentType
+            ? String(opts.body)
+            : JSON.stringify(opts.body),
     });
   }
 
@@ -174,5 +184,5 @@ async function toApiError(res: Response): Promise<ApiError> {
     typeof body?.title === "string"
       ? body.title
       : `Request failed (${res.status})`;
-  return new ApiError(res.status, problem, fields, message);
+  return new ApiError(res.status, problem, fields, message, body ?? {});
 }

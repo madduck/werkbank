@@ -30,6 +30,8 @@ const operations = [
   ["post", "/api/v1/runs/{id}/archive"],
   ["get", "/api/v1/definitions"],
   ["get", "/api/v1/definitions/{id}"],
+  ["post", "/api/v1/definitions"],
+  ["post", "/api/v1/definitions/validate"],
   ["get", "/api/v1/definitions/{id}/bundle"],
   ["get", "/api/v1/definitions/{id}/xml"],
   ["delete", "/api/v1/groups/{group}"],
@@ -55,6 +57,7 @@ for (const [method, path] of operations) {
 for (const [method, path] of [
   ["post", "/api/v1/users"],
   ["post", "/api/v1/groups"],
+  ["post", "/api/v1/definitions"],
   ["post", "/api/v1/tasks/{id}/submissions"],
   ["post", "/api/v1/users/{user_id}/reactivate"],
   ["post", "/api/v1/users/{user_id}/display-name"],
@@ -157,6 +160,16 @@ for (const path of [
     kinds.some((s) => s.type === "string") &&
       !kinds.some((s) => s.format === "uuid"),
     `GET ${path} cursor is no longer an opaque string`,
+  );
+}
+
+// The editor names the version it started from, so an outdated edit is refused.
+for (const path of ["/api/v1/definitions", "/api/v1/definitions/validate"]) {
+  need(
+    spec.paths?.[path]?.post?.parameters?.some(
+      (p) => p.name === "base" && p.in === "query",
+    ),
+    `POST ${path} no longer takes base`,
   );
 }
 
