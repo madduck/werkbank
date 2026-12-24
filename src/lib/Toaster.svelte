@@ -15,7 +15,7 @@
 </script>
 
 <div
-  class="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-stretch gap-2 sm:inset-x-auto sm:right-4 sm:max-w-sm"
+  class="pointer-events-none fixed inset-x-4 top-16 z-50 flex flex-col items-stretch gap-2 sm:inset-x-auto sm:right-4 sm:max-w-sm"
 >
   {#each toasts as t (t.id)}
     <div
@@ -24,7 +24,7 @@
       onpointerleave={(e) => resume(e, t)}
       onfocusin={() => pauseToast(t.id)}
       onfocusout={(e) => resume(e, t)}
-      class="pointer-events-auto flex items-start justify-between gap-3 rounded-md border-2 bg-surface px-3 py-2 text-fg shadow-lg {border[
+      class="pointer-events-auto flex items-start justify-between gap-3 rounded-md border-2 bg-toast px-3 py-2 text-fg shadow-lg {border[
         t.kind
       ]}"
     >
@@ -33,7 +33,7 @@
         type="button"
         onclick={() => dismissToast(t.id)}
         aria-label="Dismiss"
-        class="min-h-11 min-w-11 text-lg leading-none text-muted"
+        class="min-h-11 min-w-11 text-lg leading-none text-fg"
       >
         ×
       </button>

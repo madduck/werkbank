@@ -8,6 +8,7 @@
   --color-accent: var(--accent);
   --color-border: var(--border);
   --color-danger: var(--danger);
+  --color-toast: var(--toast);
   /* The diagram canvas is white. The dark themes invert it (see .bpmn-canvas below). */
   --color-paper: #ffffff;
 }
@@ -22,6 +23,8 @@
   --accent: #8ab4ff;
   --border: #3a3b40;
   --danger: #f38b8b;
+  /* Lighter than the page, so a toast stands out. */
+  --toast: #34363c;
 }
 
 /* White on black, pure black background. */
@@ -33,6 +36,7 @@
   --accent: #8ab4ff;
   --border: #2a2a2a;
   --danger: #ff8a8a;
+  --toast: #1c1c1f;
 }
 
 /* Black on white. */
@@ -44,6 +48,8 @@
   --accent: #1d4ed8;
   --border: #d4d4d4;
   --danger: #b91c1c;
+  /* Darker than the page, so a toast stands out. */
+  --toast: #e6e6e9;
 }
 
 /* bpmn-js has no dark theme and draws black on white. Invert the canvas in dark themes; hue-rotate keeps the colours roughly right. */
