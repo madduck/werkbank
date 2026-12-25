@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuses a commit whose generated i18n catalogues are out of date.
+exec node scripts/i18n.mjs --check
