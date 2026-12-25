@@ -14,6 +14,10 @@ in [TODO.md](./TODO.md).
 
 ## Parked
 
+- **Screen reader.** Nobody has listened to Werkbank with a screen reader such
+  as NVDA or Orca. `e2e/keyboard.e2e.ts` checks the keyboard, the focus, and the
+  names and descriptions on the task page. Trigger: someone who has a screen
+  reader. Fill in every kind of field, then have a submission refused.
 - **Local helper.** A helper on `127.0.0.1` would hold the token and talk to a
   hosted engine (engine ADR-0063, reserved). `redirectToLogin()` would then need
   a mode that shows the helper's device-code page. Do not add a workaround for

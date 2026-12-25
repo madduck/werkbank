@@ -4,16 +4,12 @@ Open work on Werkbank. Remove an item in the commit that finishes it. Questions
 that need a decision first are in
 [notes-to-future-self.md](./notes-to-future-self.md).
 
-## Tests and checks
-
-- Listen to the task page with a real screen reader, such as NVDA or Orca: fill
-  in every kind of field, then have a submission refused. `e2e/keyboard.e2e.ts`
-  checks the keyboard, the focus, and the names and descriptions.
-- Try a sibling host (engine ADR-0064).
-- Try single sign-on end to end. No test environment had an identity provider.
-
 ## Waiting for the engine
 
+- **Failed single sign-on.** If someone cancels at the identity provider, or the
+  provider fails, the engine answers with JSON, and that is all the person sees.
+  The engine needs a way to send them back to `/login`, which then says what
+  happened. Add the case to `e2e/live-sso.e2e.ts`.
 - **Progress of a run.** `RunView.active_steps` has names and people, but no
   completed steps and no step status. The engine plans
   `GET /runs/{id}/activations`.

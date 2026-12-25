@@ -36,6 +36,11 @@ The specs are stubbed or live:
   cannot be deleted, so it uses one account, `live-admin-check`, and leaves it
   inactive.
 
+- **The live sign-on spec** (`e2e/live-sso.e2e.ts`) uses single sign-on with a
+  mock identity provider. Start the engine with `python -m scripts.sso` (see the
+  start of that file in the engine), then set `PROZESSWERK_MOCK_SSO=1` and
+  `PROZESSWERK_URL=http://127.0.0.1:8003`. Without the first it is skipped.
+
 - **The editor spec** (`e2e/definition-editor.e2e.ts`) stubs the engine, except
   for its last test. That one has the engine check a real edit and deploys
   nothing.
