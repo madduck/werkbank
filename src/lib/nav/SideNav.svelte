@@ -87,6 +87,7 @@
   {#if item.href}
     <a
       href={item.href}
+      title={t(item.labelKey)}
       onclick={() => (open = false)}
       aria-current={isCurrent(item.href, page.url.pathname)
         ? "page"
@@ -152,6 +153,7 @@
     <div class="flex h-12 shrink-0 items-center gap-2 px-2 font-semibold">
       <a
         href="/"
+        title="Werkbank"
         class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap"
       >
         <span class="relative shrink-0">
@@ -210,6 +212,7 @@
           {#each starts as d (d.id)}
             <a
               href="/start/{d.id}"
+              title={d.name}
               onclick={() => (open = false)}
               aria-current={isCurrent(`/start/${d.id}`, page.url.pathname)
                 ? "page"
