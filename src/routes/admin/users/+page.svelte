@@ -129,15 +129,6 @@
     }
   }
 
-  function confirmRemove(userId: string, userName: string, group: string) {
-    pending = {
-      title: `Remove ${userName} from ${group}?`,
-      message: `${userName} loses the access that ${group} gives. Tasks already assigned stay as they are.`,
-      confirmLabel: "Remove",
-      run: () => change(userId, group, false),
-    };
-  }
-
   function confirmDeactivate(user: UserView) {
     pending = {
       title: `Deactivate ${user.display_name}?`,
@@ -406,7 +397,7 @@
             </div>
           </div>
           <div role="cell" class="min-w-0 sm:flex-1">
-            <div class="flex flex-wrap gap-2">
+            <div class="flex flex-wrap">
               {#each u.groups.filter((m) => m.source !== "local") as m (m.name)}
                 <Pill label={m.name} note="from sign-in" />
               {/each}
@@ -631,7 +622,7 @@
             </div>
           </div>
           <div role="cell" class="min-w-0 sm:flex-1">
-            <div class="flex flex-wrap gap-2">
+            <div class="flex flex-wrap">
               {#each g.members.filter((m) => m.source !== "local") as m (m.user_id)}
                 <Pill
                   label={m.display_name}
