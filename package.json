@@ -11,6 +11,7 @@
     "check:contract": "node scripts/check-contract.mjs",
     "i18n": "node scripts/i18n.mjs",
     "i18n:check": "node scripts/i18n.mjs --check",
+    "postinstall": "node scripts/relink-precommit.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:e2e": "playwright test"
