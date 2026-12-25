@@ -14,6 +14,7 @@ describe("canEditDefinitions", () => {
       email: null,
       groups,
       is_admin,
+      has_local_password: false,
     };
     expect(canEditDefinitions(user)).toBe(allowed);
   });

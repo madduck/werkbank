@@ -255,15 +255,19 @@ export const setDisplayName = (
     idempotencyKey,
   });
 
-/** Sets a local account's password. Administrators need not give the current one. */
+/**
+ * Sets a local account's password. Administrators need not give the current one. Holders must give
+ * it to change their own, and an undefined value is left out of the body.
+ */
 export const setPassword = (
   userId: string,
   password: string,
   idempotencyKey: string,
+  currentPassword?: string,
 ) =>
   api.request<void>(`/users/${q(userId)}/password`, {
     method: "POST",
-    body: { password },
+    body: { password, current_password: currentPassword },
     idempotencyKey,
   });
 

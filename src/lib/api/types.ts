@@ -22,6 +22,8 @@ export interface CurrentUser {
   email: string | null;
   groups: string[];
   is_admin: boolean;
+  /** True when local login is enabled and the account has a password to change. */
+  has_local_password: boolean;
 }
 
 /** An earlier step's field that a waiting task may read. */

@@ -28,6 +28,14 @@ export function navItems(user: CurrentUser): NavItem[] {
     ...(user.is_admin
       ? [{ labelKey: "nav.admin", href: "/admin" } satisfies NavItem]
       : []),
+    ...(user.has_local_password
+      ? [
+          {
+            labelKey: "nav.password",
+            href: "/account/password",
+          } satisfies NavItem,
+        ]
+      : []),
   ];
 }
 

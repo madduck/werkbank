@@ -22,6 +22,7 @@ export const de: Record<MessageKey, string> = {
   "nav.processes": "Prozesse",
   "nav.webhooks": "Webhooks",
   "nav.admin": "Verwaltung",
+  "nav.password": "Passwort ändern",
   "nav.signOut": "Abmelden",
   "nav.liveUpdates": "Live-Aktualisierung: {state}",
   "nav.runs": "Läufe",
@@ -173,6 +174,18 @@ export const de: Record<MessageKey, string> = {
   "password.hint": "Mindestens {count} Zeichen.",
   "password.hintOne": "Mindestens 1 Zeichen.",
   "password.tooShort": "Das Passwort ist zu kurz. {hint}",
+  "account.password.title": "Passwort ändern",
+  "account.password.current": "Aktuelles Passwort",
+  "account.password.new": "Neues Passwort",
+  "account.password.repeat": "Neues Passwort wiederholen",
+  "account.password.save": "Passwort ändern",
+  "account.password.mismatch":
+    "Die beiden neuen Passwörter stimmen nicht überein.",
+  "account.password.currentWrong": "Das aktuelle Passwort ist nicht korrekt.",
+  "account.password.saved":
+    "Passwort geändert. Deine anderen Sitzungen wurden beendet.",
+  "account.password.unavailable":
+    "Für dieses Konto gibt es kein lokales Passwort. Es lässt sich hier nicht ändern.",
 
   "admin.title": "Verwaltung",
   "admin.onlyAdmins": "Nur für Administratoren.",
