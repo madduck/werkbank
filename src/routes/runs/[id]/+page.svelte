@@ -69,7 +69,7 @@
     } catch (e) {
       rows = [];
       if (e instanceof AuthRequiredError) return redirectToLogin();
-      // The engine answers 404 when the caller has no grant yet, such as the starter before the step completes.
+      // The engine answers 404 for a run the caller cannot see (ADR-0074). Show no reference data.
       if (e instanceof ApiError && e.status === 404) return;
       if (e instanceof ApiError && e.status === 403) {
         showToast(t("run.refForbidden"), "error");
