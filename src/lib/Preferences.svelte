@@ -18,7 +18,6 @@
 <svelte:window onpointerdown={closeIfOutside} />
 
 <details bind:this={menu} class="relative">
-| null } = $props();
   <summary
     class="inline-flex min-h-11 cursor-pointer items-center text-sm underline underline-offset-2"
   >
