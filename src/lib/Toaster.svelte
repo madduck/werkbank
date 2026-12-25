@@ -55,10 +55,11 @@
     return {
       duration: pace(700),
       // Outros run t from 1 to 0, so p runs 0 to 1. The toast tilts first, then falls with gravity.
+      // translateY comes first: a later rotate would tilt the fall path too.
       css: (s) => {
         const p = 1 - s;
         const f = Math.max(0, (p - 0.3) / 0.7);
-        return `top: ${top}px; transform: rotate(${tilt * Math.min(1, p / 0.3)}deg) translateY(${f * f * 120}vh)`;
+        return `top: ${top}px; transform: translateY(${f * f * 120}vh) rotate(${tilt * Math.min(1, p / 0.3)}deg)`;
       },
     };
   }
