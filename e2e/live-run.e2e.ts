@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { ignoreStoredLanguage } from "./live-account";
 
 // Live spec: no stubs. It starts a run of the seeded "Team sign-off" process on the real engine and
 // checks what people see. Tasks are found by run id, so runs left by a crash do not matter.
@@ -62,6 +63,7 @@ test("live: a non-admin names and renames a run, and people see input values, st
   const summary = `Summary ${randomUUID()}`;
   const name = `Live run ${randomUUID().slice(0, 8)}`;
 
+  await ignoreStoredLanguage(page);
   await signIn(page, "jane", password);
   await page
     .getByRole("region", { name: "Start a process" })

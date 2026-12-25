@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { ignoreStoredLanguage } from "./live-account";
 
 // Live smoke test: no stubs. It signs in as a seeded local account on the real engine
 // (127.0.0.1:8002, see README) and checks the signed-in dashboard and the update socket.
@@ -8,7 +9,7 @@ import { expect, test } from "@playwright/test";
 const PASSWORD_FILE = process.env.PROZESSWERK_DEV_PASSWORD_FILE;
 
 // A trace would record the typed password, so tracing stays off for this spec.
-test.use({ trace: "off" });
+test.use({ trace: "off", locale: "en-GB" });
 
 test("live: jane signs in on the real engine and the update socket stays open", async ({
   page,
@@ -31,6 +32,7 @@ test("live: jane signs in on the real engine and the update socket stays open", 
     ws.on("close", () => problems.push("socket closed"));
   });
 
+  await ignoreStoredLanguage(page);
   await page.goto("/");
   await expect(page).toHaveURL(/\/login\?next=/);
   await page.getByLabel("Username", { exact: true }).fill("jane");
