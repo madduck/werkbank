@@ -6,6 +6,7 @@
   import {
     getDeliverables,
     getMe,
+    getProgress,
     getRun,
     listWaitingInRun,
     renameRun,
@@ -20,10 +21,17 @@
   import { subscribe } from "#lib/live/socket";
   import { showToast } from "#lib/toast.svelte";
   import { coalesce, shouldReadRun } from "#lib/live/updates";
-  import type { CurrentUser, RunView, TaskView } from "#lib/api/types";
+  import RunSteps from "#lib/RunSteps.svelte";
+  import type {
+    CurrentUser,
+    RunProgress,
+    RunView,
+    TaskView,
+  } from "#lib/api/types";
 
   let run = $state<RunView | null>(null);
-  /** The caller's waiting tasks in this run, by step. Each open step links to its task. */
+  let progress = $state<RunProgress | null>(null);
+  /** The caller's waiting tasks in this run. Each open step links to its task. */
   let myTasks = $state<TaskView[]>([]);
   let me = $state<CurrentUser | null>(null);
   let newName = $state("");
@@ -54,8 +62,12 @@
         rows = [];
       }
       loadedFor = who.id;
-      run = await getRun(page.params.id ?? "");
-      myTasks = await listWaitingInRun(page.params.id ?? "");
+      const id = page.params.id ?? "";
+      [run, progress, myTasks] = await Promise.all([
+        getRun(id),
+        getProgress(id),
+        listWaitingInRun(id),
+      ]);
       await loadDeliverables();
     } catch (e) {
       fail(e);
@@ -155,36 +167,9 @@
 
   <section aria-labelledby="steps-heading" class="mb-8">
     <h2 id="steps-heading" class="mb-2 text-lg font-medium">
-      {t("run.openSteps")}
+      {t("run.steps")}
     </h2>
-    {#if run.active_steps.length === 0}
-      <p class="text-muted">{t("run.noOpenSteps")}</p>
-    {:else}
-      <ul class="space-y-3">
-        {#each run.active_steps as step (step.id)}
-          {let mine = $derived(myTasks.find((t) => t.step_id === step.id))}
-          <li class="border-b border-border pb-3">
-            {#if mine}
-              <a
-                href={`/tasks/${mine.id}`}
-                class="inline-flex min-h-11 items-center font-medium underline"
-              >
-                {step.name ?? step.id}
-              </a>
-            {:else}
-              <p class="font-medium">{step.name ?? step.id}</p>
-            {/if}
-            {#if step.waiting_on.length}
-              <p class="text-sm text-muted">
-                {t("run.waitingOn", {
-                  names: step.waiting_on.map((p) => p.display_name).join(", "),
-                })}
-              </p>
-            {/if}
-          </li>
-        {/each}
-      </ul>
-    {/if}
+    {#if progress}<RunSteps {progress} tasks={myTasks} />{/if}
   </section>
 
   {#if me && run.starter_id === me.id}

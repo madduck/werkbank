@@ -44,6 +44,12 @@ test("live: a non-admin names and renames a run, and people see input values, st
     ).toBeVisible();
     await expect(page.getByText(summary, { exact: true })).toBeVisible();
     await expect(page.getByText(name, { exact: true })).toBeVisible();
+    const steps = page
+      .getByRole("region", { name: "Steps" })
+      .getByRole("listitem");
+    await expect(steps.first()).toHaveText(/Draft\s+Done .*Done by jane/s);
+    await expect(steps.nth(1)).toContainText("Open since");
+    await expect(steps.last()).toContainText("Not started");
     const renamed = `${name}, renamed`;
     await page.getByLabel("New name", { exact: true }).fill(renamed);
     await page.getByRole("button", { name: "Save name", exact: true }).click();

@@ -6,9 +6,6 @@ that need a decision first are in
 
 ## Waiting for the engine
 
-- **Progress of a run.** `RunView.active_steps` has names and people, but no
-  completed steps and no step status. The engine plans
-  `GET /runs/{id}/activations`.
 - **Reverting a run.** Planned as `POST /runs/{id}/revert` (engine ADR-0038).
 - **Voting.** On a `pw:quorum` step, the engine counts each submission as a vote
   for the proposal. Other choices, manual close and vote totals are not built

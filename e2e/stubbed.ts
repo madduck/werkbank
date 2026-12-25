@@ -1,6 +1,11 @@
 import { test as base } from "@playwright/test";
 
-export { expect, type Page, type Route } from "@playwright/test";
+export {
+  expect,
+  type Page,
+  type Route,
+  type WebSocketRoute,
+} from "@playwright/test";
 
 /**
  * The test function for specs that stub the engine. It also stubs the update socket, which opens and

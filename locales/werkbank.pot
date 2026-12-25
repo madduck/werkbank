@@ -526,12 +526,32 @@ msgctxt "run.completed"
 msgid "Completed"
 msgstr ""
 
-msgctxt "run.openSteps"
-msgid "Open steps"
+msgctxt "run.steps"
+msgid "Steps"
 msgstr ""
 
-msgctxt "run.noOpenSteps"
-msgid "No open steps."
+msgctxt "run.step.open"
+msgid "Open since"
+msgstr ""
+
+msgctxt "run.step.done"
+msgid "Done"
+msgstr ""
+
+msgctxt "run.step.stopped"
+msgid "Stopped"
+msgstr ""
+
+msgctxt "run.step.upcoming"
+msgid "Not started"
+msgstr ""
+
+msgctxt "run.step.doneBy"
+msgid "Done by {names}"
+msgstr ""
+
+msgctxt "run.step.proxy"
+msgid "{name} (recorded by an administrator)"
 msgstr ""
 
 msgctxt "run.waitingOn"

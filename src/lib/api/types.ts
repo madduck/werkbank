@@ -80,6 +80,27 @@ export interface ActiveStep {
   waiting_on: Person[];
 }
 
+/** One opening of a step (ADR-0123). `stopped`: the run was cancelled while the step was open. */
+export interface ActivationView {
+  id: string;
+  step_id: string;
+  step_name: string | null;
+  status: "open" | "done" | "stopped";
+  activated_at: string;
+  closed_at: string | null;
+  deadline_at: string | null;
+  waiting_on: Person[];
+  /** `proxy`: an administrator recorded it for this person (ADR-0083). */
+  done_by: (Person & { proxy: boolean })[];
+}
+
+/** Every step of a run that has opened, oldest first, and those that have not. */
+export interface RunProgress {
+  items: ActivationView[];
+  upcoming: { id: string; name: string | null }[];
+  head_seq: number;
+}
+
 /** Stored run states. `archived` is a cancelled run that is hidden from the default list (ADR-0087). */
 export type RunStatus = "running" | "completed" | "cancelled" | "archived";
 

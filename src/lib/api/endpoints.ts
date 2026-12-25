@@ -13,6 +13,7 @@ import type {
   LocalCredentials,
   MembershipResult,
   RunPage,
+  RunProgress,
   RunTaskList,
   RunView,
   SignInMethods,
@@ -99,6 +100,10 @@ const RUN_LISTS = {
 };
 
 export const getRun = (id: string) => api.request<RunView>(`/runs/${q(id)}`);
+
+/** The finished, open and coming steps of a run, for everyone who can see it (ADR-0123). */
+export const getProgress = (runId: string) =>
+  api.request<RunProgress>(`/runs/${q(runId)}/activations`);
 
 /** Stops a running run. Refused with 409 `run_not_running` for any other state (ADR-0087). */
 export const cancelRun = (
