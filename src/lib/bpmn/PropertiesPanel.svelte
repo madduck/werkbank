@@ -260,7 +260,9 @@
     start={type === "StartForm"}
     zone={process?.timeZone}
     source={first(type).text ?? ""}
-    participants={participants.map((p) => p.name).filter(Boolean)}
+    participants={participants
+      .map((p) => p.name)
+      .filter((n): n is string => Boolean(n))}
     references={[
       ...steps.flatMap((step) =>
         [...step.extensions("Actor"), ...step.extensions("Input")]
