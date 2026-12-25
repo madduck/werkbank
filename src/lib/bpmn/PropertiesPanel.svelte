@@ -1,7 +1,7 @@
 <script lang="ts">
   // shortcut: covers only the elements and fields the engine accepts, switch to
   // bpmn-js-properties-panel when standard BPMN fields are needed.
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { getDirectory } from "#lib/api/endpoints";
   import type { Directory } from "#lib/api/types";
   import { MultiSelect } from "svelte-widgets";
@@ -65,6 +65,8 @@
   let invalid = $state<number | null>(null);
   /** The group that the next "Add everyone in group" adds. Shared by the rows. */
   let groupName = $state("");
+  /** One record per participant row, in the same order. A blank row has no attribute to keep its kind, so the record does. */
+  let rows = $state<Row[]>([]);
   const choices = $derived(directory ? choicesFor(directory) : []);
   const people = $derived(choices.filter((c) => c.kind === "person"));
   const memberOptions = $derived(
@@ -73,7 +75,10 @@
   const labelOf = (member: Values) =>
     people.find((c) => memberKey(refOf(c)) === memberKey(member))?.label ??
     member.person;
-  const isPeople = (p: Participant) => kindOf(p) === "people";
+  /** A people list with no members is a row whose kind the user chose, because the XML cannot tell it from a blank row. */
+  const isPeople = (p: Participant, i: number) =>
+    kindOf(p) === "people" &&
+    (p.members.length > 0 || rows[i]?.kind === "people");
   /** A typed choice that the list does not have. */
   const problemOf = (p: Participant, i: number) =>
     directory !== null &&
@@ -109,15 +114,13 @@
   }
 
   /** Switches a row between a person or group and a people list, which starts with no members. */
-  function setKind(i: number, kind: string) {
+  function setKind(i: number, kind: Row["kind"]) {
     invalid = null;
+    rows = rows.map((row, n) => (n === i ? { kind } : row));
     const { name } = participants[i];
     const named = name ? { name } : {};
     const all = [...participants];
-    all[i] =
-      kind === "people"
-        ? { ...named, members: [] }
-        : { ...named, group: "", members: [] };
+    all[i] = { ...named, members: [] };
     setParticipants(all);
   }
 
@@ -141,6 +144,15 @@
       addMembers(participants[i].members, group.members.map(memberOf)),
     );
   }
+
+  // This panel's edits keep the rows in step. Undo, redo and a load that changes the row count start them again.
+  $effect.pre(() => {
+    const count = participants.length;
+    untrack(() => {
+      if (rows.length !== count)
+        rows = participants.map((): Row => ({ kind: "choice" }));
+    });
+  });
 
   function title(id: string): string {
     const step = steps.find((s) => s.id === id);
@@ -242,6 +254,8 @@
     set("Input", on ? [...rest, choice] : rest);
   }
 
+  type Row = { kind: "choice" | "people" };
+
   const control =
     "min-h-11 w-full rounded-md border border-border bg-surface px-3 text-fg disabled:opacity-60";
   const small = "min-h-11 rounded-md border border-border px-3";
@@ -340,14 +354,14 @@
             </span>
             <select
               class={control}
-              value={isPeople(p) ? "people" : "choice"}
-              onchange={(e) => setKind(i, e.currentTarget.value)}
+              value={isPeople(p, i) ? "people" : "choice"}
+              onchange={(e) => setKind(i, e.currentTarget.value as Row["kind"])}
             >
               <option value="choice">Person or group</option>
               <option value="people">People list</option>
             </select>
           </label>
-          {#if isPeople(p)}
+          {#if isPeople(p, i)}
             <span class="mb-1 block font-medium">
               Members of participant {i + 1}
             </span>
@@ -431,6 +445,7 @@
             aria-label={`Remove participant ${p.name ?? i + 1}`}
             onclick={() => {
               invalid = null;
+              rows = rows.filter((_, n) => n !== i);
               setParticipants(participants.filter((_, n) => n !== i));
             }}
           >
@@ -441,8 +456,10 @@
       <button
         type="button"
         class={small}
-        onclick={() =>
-          setParticipants([...participants, { group: "", members: [] }])}
+        onclick={() => {
+          rows = [...rows, { kind: "choice" }];
+          setParticipants([...participants, { members: [] }]);
+        }}
       >
         Add participant
       </button>

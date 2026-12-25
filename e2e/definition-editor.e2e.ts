@@ -347,6 +347,44 @@ test("a participant is picked from the directory, and other text is refused", as
   expect(xml).not.toContain("provider=");
 });
 
+test("a new participant is written without a group attribute until it is picked", async ({
+  page,
+}) => {
+  const engine = await stubEngine(page);
+  await page.goto("/definitions/new");
+  await ready(page);
+  await enter(page, "Name", "Purchase");
+  await page.getByRole("button", { name: "Add participant" }).click();
+  await enter(page, "Name of participant 1", "buyer");
+  await page.getByLabel("Who may start it").selectOption("buyer");
+  await page.getByRole("button", { name: "Deploy" }).click();
+
+  await expect(page).toHaveURL(/\/definitions$/);
+  const { xml } = engine.deployed[0];
+  expect(xml).toContain('<pw:participant name="buyer" />');
+  expect(xml).not.toContain("group=");
+});
+
+test("a row keeps its kind when an earlier row is removed", async ({
+  page,
+}) => {
+  await stubEngine(page);
+  await page.goto("/definitions/new");
+  await ready(page);
+  await enter(page, "Name", "Purchase");
+  await page.getByRole("button", { name: "Add participant" }).click();
+  await enter(page, "Name of participant 1", "first");
+  await page.getByRole("button", { name: "Add participant" }).click();
+  await enter(page, "Name of participant 2", "second");
+  await page.getByLabel("Kind of participant 2").selectOption("people");
+  await page.getByRole("button", { name: "Remove participant first" }).click();
+
+  await expect(page.getByLabel("Kind of participant 1")).toHaveValue("people");
+  await expect(
+    page.getByLabel("Name of participant 1", { exact: true }),
+  ).toHaveValue("second");
+});
+
 test("a people list with no members is the start rule, and says so", async ({
   page,
 }) => {
