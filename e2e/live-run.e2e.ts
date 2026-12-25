@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
-import { ignoreStoredLanguage } from "./live-account";
+import { expect, test } from "@playwright/test";
+import { api, ignoreStoredLanguage, openTask, signIn } from "./live-account";
 
 // Live spec: no stubs. It starts a run of the seeded "Team sign-off" process on the real engine and
 // checks what people see. Tasks are found by run id, so runs left by a crash do not matter.
@@ -9,48 +9,6 @@ const PASSWORD_FILE = process.env.PROZESSWERK_DEV_PASSWORD_FILE;
 
 // A trace would record the typed password, so tracing stays off for this spec.
 test.use({ trace: "off", locale: "en-GB", timezoneId: "Europe/Berlin" });
-
-async function signIn(page: Page, username: string, password: string) {
-  await page.context().clearCookies();
-  await page.goto("/login");
-  await page.getByLabel("Username", { exact: true }).fill(username);
-  await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page.locator("#side-panel")).toBeVisible();
-}
-
-// Calls the engine from the page, with the browser's own session.
-async function api(
-  page: Page,
-  method: "GET" | "POST",
-  path: string,
-  body?: object,
-) {
-  const result = await page.evaluate(
-    async ({ method, path, body, key }) => {
-      const response = await fetch(`/api/v1/${path}`, {
-        method,
-        headers: {
-          "Content-Type": "application/json",
-          "X-Prozesswerk-Request": "1",
-          "Idempotency-Key": key,
-        },
-        body: body && JSON.stringify(body),
-      });
-      return { status: response.status, json: await response.json() };
-    },
-    { method, path, body, key: randomUUID() },
-  );
-  expect(result.status, `${method} ${path}`).toBe(200);
-  return result.json;
-}
-
-async function openTask(page: Page, runId: string) {
-  const { items } = await api(page, "GET", "tasks?limit=200");
-  const task = items.find((item: { run_id: string }) => item.run_id === runId);
-  expect(task, "the task of this run").toBeDefined();
-  await page.goto(`/tasks/${task.id}`);
-}
 
 test("live: a non-admin names and renames a run, and people see input values, step names and local times", async ({
   page,

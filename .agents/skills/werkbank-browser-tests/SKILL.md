@@ -15,7 +15,7 @@ The browser specs live in `e2e/` and are named `*.e2e.ts`. The unit tests
 config is `playwright.config.ts`. It starts the Vite dev server on
 `http://localhost:5173`.
 
-There are two kinds of spec:
+The specs are stubbed or live:
 
 - **Stubbed specs** (for example `e2e/rename.e2e.ts`) replace `/api/v1` with
   `page.route`. They need only the dev server. They do not need the engine.
@@ -26,6 +26,10 @@ There are two kinds of spec:
   sign-off" process, works through its first step, and checks the task and run
   pages. It writes to the development database. It cancels and archives its run
   at the end, and a run left by a crash does not affect the next one.
+
+- **The live conflict spec** (`e2e/live-conflict.e2e.ts`) has a submission
+  refused as outdated, sends it again, and signs out. It cleans up its run in
+  the same way.
 
 - **The editor spec** (`e2e/definition-editor.e2e.ts`) stubs the engine, except
   for its last test. That one has the engine check a real edit and deploys

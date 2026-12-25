@@ -1,4 +1,5 @@
-import type { Page } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+import { expect, type Page } from "@playwright/test";
 
 /**
  * Shows the interface in the browser's language, whatever language the account stores. The live
@@ -15,4 +16,47 @@ export async function ignoreStoredLanguage(page: Page) {
       return Response.json({ ...(await response.json()), locale: null });
     };
   });
+}
+
+export async function signIn(page: Page, username: string, password: string) {
+  await page.context().clearCookies();
+  await page.goto("/login");
+  await page.getByLabel("Username", { exact: true }).fill(username);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.locator("#side-panel")).toBeVisible();
+}
+
+/** Calls the engine from the page, with the browser's own session. */
+export async function api(
+  page: Page,
+  method: "GET" | "POST",
+  path: string,
+  body?: object,
+) {
+  const result = await page.evaluate(
+    async ({ method, path, body, key }) => {
+      const response = await fetch(`/api/v1/${path}`, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          "X-Prozesswerk-Request": "1",
+          "Idempotency-Key": key,
+        },
+        body: body && JSON.stringify(body),
+      });
+      return { status: response.status, json: await response.json() };
+    },
+    { method, path, body, key: randomUUID() },
+  );
+  expect(result.status, `${method} ${path}`).toBe(200);
+  return result.json;
+}
+
+/** Opens the signed-in user's task in a run. */
+export async function openTask(page: Page, runId: string) {
+  const { items } = await api(page, "GET", "tasks?limit=200");
+  const task = items.find((item: { run_id: string }) => item.run_id === runId);
+  expect(task, "the task of this run").toBeDefined();
+  await page.goto(`/tasks/${task.id}`);
 }

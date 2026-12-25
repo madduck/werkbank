@@ -14,7 +14,6 @@ that need a decision first are in
 
 ## Tests and checks
 
-- Add live browser specs for a 409 and for sign-out.
 - Do a keyboard and screen-reader pass on the task page, for every field kind.
 - Try the administration pages (users, definitions, runs) on a live engine. The
   live specs use other pages.
