@@ -6,8 +6,7 @@ that need a decision first are in
 
 ## Ready
 
-- **Page the run lists.** `/runs`, `/admin/runs` and the dashboard read only the
-  first 50 runs. `/runs` also splits them into current and completed in the
+- **Page the run lists.** `/runs` and `/admin/runs` read only the first 50 runs. `/runs` also splits them into current and completed in the
   browser, so either tab can look emptier than it is. `listWaitingInRun` reads
   only the first 50 tasks of a run.
 - **Read the sign-in methods from the engine.** `GET /auth/methods` reports them
@@ -37,8 +36,7 @@ that need a decision first are in
 - Do a keyboard and screen-reader pass on the task page, for every field kind.
 - Try the administration pages (users, definitions, runs) on a live engine. The
   live specs use other pages.
-- Try a sibling host. ADR-0064 lists the methods that the engine allows across
-  origins, and `PATCH` is not among them. Saving the theme uses `PATCH`.
+- Try a sibling host (engine ADR-0064).
 - Try single sign-on end to end. No test environment had an identity provider.
 
 ## Waiting for the engine
