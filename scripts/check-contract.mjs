@@ -133,6 +133,7 @@ const expectRequired = {
     "version",
     "participants",
     "start_form",
+    "icon",
     "candidates",
     "unbound_webhooks",
   ],

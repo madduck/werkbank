@@ -144,6 +144,8 @@ export interface DefinitionView {
   participants: Record<string, string>;
   /** JSON Schema 2020-12 for the kickoff data, or null when the run starts without a form. */
   start_form: Record<string, unknown> | null;
+  /** The Lucide icon name the process declares, or null (engine ADR-0121). */
+  icon: string | null;
   /**
    * People the starter may pick, keyed by start form field. Empty unless the caller may start this
    * version (ADR-0110).

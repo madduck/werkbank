@@ -15,6 +15,7 @@
   import type { DefinitionView, RunView, TaskView } from "#lib/api/types";
   import { formatDeadline } from "#lib/deadline";
   import { t } from "#lib/i18n/i18n.svelte";
+  import ProcessIcon from "#lib/ProcessIcon.svelte";
   import { coalesce } from "#lib/live/updates";
   import { subscribe } from "#lib/live/socket";
   import { runTitle } from "#lib/run-names";
@@ -180,8 +181,9 @@
         <li class="border-b border-border">
           <a
             href="/start/{d.id}"
-            class="inline-flex min-h-11 items-center font-medium underline underline-offset-2"
+            class="inline-flex min-h-11 items-center gap-2 font-medium underline underline-offset-2"
           >
+            <ProcessIcon name={d.icon} />
             {d.name}
           </a>
         </li>

@@ -9,6 +9,7 @@
   import { t } from "#lib/i18n/i18n.svelte";
   import { connectionLabel, type ConnectionState } from "#lib/live/connection";
   import NavIcon from "./NavIcon.svelte";
+  import ProcessIcon from "#lib/ProcessIcon.svelte";
   import { startableNav } from "./startable-nav.svelte";
   import { isCurrent, navItems, type NavItem } from "./nav-items";
   import {
@@ -220,7 +221,7 @@
                 ? 'bg-accent/15 font-medium text-fg'
                 : 'text-muted hover:text-fg'}"
             >
-              <NavIcon name="play" />
+              <ProcessIcon name={d.icon} />
               <span>{d.name}</span>
             </a>
           {/each}
