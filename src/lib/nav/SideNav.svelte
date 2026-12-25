@@ -265,7 +265,7 @@
             mode,
             sidePanel.mode,
             pinned,
-          )} {sidePanel.mode === mode && mode !== 'collapsed'
+          )} {sidePanel.mode === mode && (mode !== 'collapsed' || pinned)
             ? 'bg-accent/15 text-fg'
             : 'text-muted hover:text-fg'}"
         >

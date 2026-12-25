@@ -88,13 +88,16 @@ test("collapsed shows the collapsed icon and no highlight", async ({
   await page.waitForTimeout(300);
   await expect(modeLabel(page, "Collapsed")).not.toHaveClass(/bg-accent/);
   expect(await panelWidth(page)).toBeLessThan(60);
-  // Clicking the collapsed icon opens the pane and offers the other modes.
+  // Clicking the collapsed icon opens the pane and offers the other modes. The icon is highlighted
+  // only while the pane is open.
   await modeLabel(page, "Collapsed").click();
   await expect.poll(() => panelWidth(page)).toBeGreaterThan(200);
+  await expect(modeLabel(page, "Collapsed")).toHaveClass(/bg-accent/);
   await expect(modeLabel(page, "Expand on hover")).toBeVisible();
   // The pane is open only while the mouse is on it.
   await page.mouse.move(600, 400);
   await expect.poll(() => panelWidth(page)).toBeLessThan(60);
+  await expect(modeLabel(page, "Collapsed")).not.toHaveClass(/bg-accent/);
   await modeLabel(page, "Collapsed").click();
   await expect.poll(() => panelWidth(page)).toBeGreaterThan(200);
   await modeLabel(page, "Expand on hover").click();
