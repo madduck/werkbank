@@ -94,6 +94,8 @@
   });
 </script>
 
+<svelte:head><title>{t("runs.title")} · Werkbank</title></svelte:head>
+
 <h1 class="mb-6 text-xl font-semibold">{t("runs.title")}</h1>
 
 <nav

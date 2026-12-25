@@ -97,6 +97,8 @@
   const button = "min-h-11 rounded-md border border-border px-4 text-sm";
 </script>
 
+<svelte:head><title>{t("nav.webhooks")} · Werkbank</title></svelte:head>
+
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
   <h1 class="text-xl font-semibold">{t("nav.webhooks")}</h1>
   {#if status === "ready"}

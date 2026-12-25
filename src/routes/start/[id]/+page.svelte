@@ -28,6 +28,14 @@
   });
 </script>
 
+<svelte:head>
+  <title
+    >{definition
+      ? t("start.title", { name: definition.name })
+      : t("common.loading")} · Werkbank</title
+  >
+</svelte:head>
+
 {#if definition}
   <h1 class="mb-6 text-xl font-semibold">
     {t("start.title", { name: definition.name })}

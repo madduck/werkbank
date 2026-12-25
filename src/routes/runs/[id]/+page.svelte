@@ -125,6 +125,10 @@
   });
 </script>
 
+<svelte:head>
+  <title>{run?.name ?? t("run.title")} · Werkbank</title>
+</svelte:head>
+
 <h1 class="mb-4 text-xl font-semibold">{t("run.title")}</h1>
 
 {#if loading && !run}

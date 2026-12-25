@@ -191,6 +191,7 @@ Language, theme and toast duration belong to the user's account.
 - Each text/surface pair meets WCAG AA (4.5:1) in every theme.
 - An invalid control has `aria-invalid`. After a refused form, the focus goes to
   the first one, or stays with the form (`src/lib/forms/focus.ts`).
+- Every page has its own `<title>`.
 - Focus is visible in every theme. Touch targets are at least 44 px.
 - Layout works down to 360 px wide.
 

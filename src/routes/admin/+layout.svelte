@@ -27,6 +27,15 @@
   });
 </script>
 
+<svelte:head>
+  <title
+    >{t(
+      tabs.find((x) => page.url.pathname.startsWith(x.href))?.labelKey ??
+        "admin.title",
+    )} · Werkbank</title
+  >
+</svelte:head>
+
 <h1 class="mb-6 text-xl font-semibold">{t("admin.title")}</h1>
 
 {#if isAdmin === false}

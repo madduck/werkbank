@@ -189,6 +189,14 @@
     "min-h-11 rounded-md border border-border px-4 disabled:opacity-50";
 </script>
 
+<svelte:head>
+  <title
+    >{base
+      ? t("designer.editNamed", { name: base.name })
+      : t("designer.newProcess")} · Werkbank</title
+  >
+</svelte:head>
+
 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
   <h1 class="text-xl font-semibold">
     {base

@@ -72,6 +72,10 @@
   }
 </script>
 
+<svelte:head>
+  <title>{t("account.password.title")} · Werkbank</title>
+</svelte:head>
+
 <div class="mx-auto max-w-sm space-y-6">
   <h1 class="text-xl font-semibold">{t("account.password.title")}</h1>
 

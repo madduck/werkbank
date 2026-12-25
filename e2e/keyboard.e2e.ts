@@ -152,6 +152,7 @@ test("every kind of field can be filled in and sent with the keyboard", async ({
     lead: "u-2",
     one: ["u-1"],
   });
+  await expect(page).toHaveTitle("Dashboard · Werkbank");
 });
 
 test("a refused field takes the focus, and says that it is wrong and why", async ({
@@ -161,6 +162,7 @@ test("a refused field takes the focus, and says that it is wrong and why", async
     { status: 422, fields: { people: "required", amount: "minimum" } },
     { status: 422, fields: { people: "required" } },
   ]);
+  await expect(page).toHaveTitle("Draft · Werkbank");
   await page.getByLabel("Title").fill("Report");
   await page.getByLabel("Title").press("Enter");
 

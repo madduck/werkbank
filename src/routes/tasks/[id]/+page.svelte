@@ -128,6 +128,10 @@
   onMount(load);
 </script>
 
+<svelte:head>
+  <title>{task?.step_name ?? t("task.fallbackName")} · Werkbank</title>
+</svelte:head>
+
 {#if !task}
   {#if !failed}<p class="text-muted">{t("common.loading")}</p>{/if}
 {:else}

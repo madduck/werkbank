@@ -111,6 +111,8 @@
   });
 </script>
 
+<svelte:head><title>{t("dashboard.title")} · Werkbank</title></svelte:head>
+
 <h1 class="mb-6 text-xl font-semibold">{t("dashboard.title")}</h1>
 
 <section class="mb-8" aria-labelledby="waiting-heading">

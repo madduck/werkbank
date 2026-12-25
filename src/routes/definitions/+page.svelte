@@ -29,6 +29,8 @@
   onMount(loadMore);
 </script>
 
+<svelte:head><title>{t("designer.list.title")} · Werkbank</title></svelte:head>
+
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
   <h1 class="text-xl font-semibold">{t("designer.list.title")}</h1>
   <a
