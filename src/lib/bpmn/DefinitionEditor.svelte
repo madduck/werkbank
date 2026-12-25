@@ -113,6 +113,11 @@
       const deployed = await deployDefinition(xml, baseRef, attempt.key);
       dirty = false;
       showToast(`${deployed.name} version ${deployed.version} is deployed.`);
+      if (deployed.unbound_webhooks?.length)
+        showToast(
+          `Events are not sent to ${deployed.unbound_webhooks.join(", ")}, because the process has no such webhook. See Webhooks.`,
+          "warning",
+        );
       await goto("/definitions");
     } catch (e) {
       // Discard a check that is still running: this answer is newer.

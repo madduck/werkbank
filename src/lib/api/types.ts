@@ -140,6 +140,8 @@ export interface DefinitionView {
    * version (ADR-0110).
    */
   candidates: Record<string, Person[]>;
+  /** Declared webhooks the process cannot use. Only the answer to a deployment has them. */
+  unbound_webhooks?: string[] | null;
 }
 
 export interface DefinitionPage {
@@ -211,18 +213,51 @@ export interface GroupView {
   members: MemberRef[];
 }
 
-/** A declared webhook and its binding status. The secret is never listed (ADR-0049). */
-export interface WebhookBindingView {
+/** A header or query parameter of a webhook. A null value stands for a stored secret (ADR-0112). */
+export interface WebhookParameter {
+  name: string;
+  value: string | null;
+  secret: boolean;
+}
+
+/** Every setting of a webhook. The engine clears a setting that is left out. */
+export interface WebhookChange {
+  description: string;
+  url: string;
+  /** The only process that may use the webhook, or null for all of them. */
+  process: string | null;
+  bearer: { value: string | null } | null;
+  headers: WebhookParameter[];
+  query: WebhookParameter[];
+}
+
+/** A webhook of the deployment. Secrets are never returned. */
+export interface WebhookView extends WebhookChange {
+  name: string;
+  /** Processes whose latest version or running runs name the webhook. */
+  used_by: string[];
+}
+
+/** A saved webhook. The signing secret is present only on creation. */
+export interface WebhookResult extends WebhookView {
+  secret: string | null;
+}
+
+export interface WebhookList {
+  items: WebhookView[];
+  next_cursor: string | null;
+}
+
+/** A webhook name that a process declares. `unbound` means that its events are not sent. */
+export interface WebhookDeclaration {
   process: string;
   name: string;
   events: string[];
   status: "bound" | "unbound";
-  url: string | null;
 }
 
-export interface WebhookBindingPage {
-  items: WebhookBindingView[];
-  /** A `process/name` string. Pass it back unchanged for the next page. */
+export interface WebhookDeclarationList {
+  items: WebhookDeclaration[];
   next_cursor: string | null;
 }
 

@@ -3,11 +3,12 @@ import {
   archiveRun,
   cancelRun,
   deployDefinition,
+  listAllWebhookDeclarations,
   listRunTasks,
   listRuns,
   listWaitingInRun,
   listStartable,
-  listWebhookBindings,
+  saveWebhook,
   reactivateUser,
   renameRun,
   setDisplayName,
@@ -153,16 +154,51 @@ describe("listRunTasks", () => {
   });
 });
 
-describe("listWebhookBindings", () => {
-  it("sends a process/name cursor encoded, so the slash survives the query string", async () => {
-    const calls = stubFetch(200, '{"items":[],"next_cursor":null}');
-    await listWebhookBindings("billing/invoice paid");
-    expect(calls[0].url).toBe(
-      "/api/v1/webhook-bindings?limit=50&cursor=billing%2Finvoice%20paid",
-    );
+describe("webhooks", () => {
+  it("reads every page, with the process/name cursor encoded", async () => {
+    const urls: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      urls.push(url);
+      const first = urls.length === 1;
+      return new Response(
+        JSON.stringify({
+          items: [{ name: first ? "a" : "b" }],
+          next_cursor: first ? "billing/invoice paid" : null,
+        }),
+      );
+    });
+    expect((await listAllWebhookDeclarations()).map((d) => d.name)).toEqual([
+      "a",
+      "b",
+    ]);
+    expect(urls).toEqual([
+      "/api/v1/webhook-declarations?limit=200",
+      "/api/v1/webhook-declarations?limit=200&cursor=billing%2Finvoice%20paid",
+    ]);
+  });
+
+  it("creates only when asked to, with the state-change header", async () => {
+    const calls = stubFetch(200, "{}");
+    const body = {
+      description: "",
+      url: "https://example.org/hook",
+      process: null,
+      bearer: null,
+      headers: [],
+      query: [],
+    };
+    await saveWebhook("finance", body, true);
+    await saveWebhook("finance", body, false);
+    expect(calls.map((c) => c.url)).toEqual([
+      "/api/v1/webhooks/finance?create=true",
+      "/api/v1/webhooks/finance",
+    ]);
+    expect(calls[0].init.method).toBe("PUT");
+    expect(
+      new Headers(calls[0].init.headers).get("X-Prozesswerk-Request"),
+    ).toBe("1");
   });
 });
-
 describe("definition uploads", () => {
   it("deploys the XML unchanged, from its base version", async () => {
     const calls = stubFetch(200, "{}");

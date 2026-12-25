@@ -21,7 +21,10 @@ import type {
   TaskView,
   UserPage,
   UserView,
-  WebhookBindingPage,
+  WebhookChange,
+  WebhookDeclaration,
+  WebhookResult,
+  WebhookView,
 } from "./types";
 
 const api = createClient({ origin: API_ORIGIN });
@@ -106,11 +109,40 @@ export const listRunTasks = (runId: string, cursor?: string | null) =>
     `/runs/${q(runId)}/tasks?limit=50${cursor ? `&cursor=${q(cursor)}` : ""}`,
   );
 
-/** One page of declared webhooks and their bindings. Administrators only. Secrets are never listed. */
-export const listWebhookBindings = (cursor?: string | null) =>
-  api.request<WebhookBindingPage>(
-    `/webhook-bindings?limit=50${cursor ? `&cursor=${q(cursor)}` : ""}`,
+/** Reads every page of a list. */
+async function all<T>(path: string): Promise<T[]> {
+  const items: T[] = [];
+  let cursor: string | null = null;
+  do {
+    const page: { items: T[]; next_cursor: string | null } = await api.request(
+      `${path}?limit=200${cursor ? `&cursor=${q(cursor)}` : ""}`,
+    );
+    items.push(...page.items);
+    cursor = page.next_cursor;
+  } while (cursor);
+  return items;
+}
+
+/** Every webhook of the deployment. Designers and administrators only (ADR-0112). */
+export const listAllWebhooks = () => all<WebhookView>("/webhooks");
+
+/** Every webhook name that the latest version of a process declares. */
+export const listAllWebhookDeclarations = () =>
+  all<WebhookDeclaration>("/webhook-declarations");
+
+/** Creates a webhook, or replaces every setting of an existing one. */
+export const saveWebhook = (
+  name: string,
+  body: WebhookChange,
+  create: boolean,
+) =>
+  api.request<WebhookResult>(
+    `/webhooks/${q(name)}${create ? "?create=true" : ""}`,
+    { method: "PUT", body },
   );
+
+export const deleteWebhook = (name: string) =>
+  api.request<void>(`/webhooks/${q(name)}`, { method: "DELETE" });
 
 /** Start a run from a deployed version, with optional kickoff data. */
 export const startRun = (body: StartRun, idempotencyKey: string) =>
@@ -121,6 +153,9 @@ export const listDefinitions = (cursor?: string | null) =>
   api.request<DefinitionPage>(
     `/definitions?limit=50${cursor ? `&cursor=${q(cursor)}` : ""}`,
   );
+
+/** Every deployed version, newest first. */
+export const listAllDefinitions = () => all<DefinitionView>("/definitions");
 
 const BPMN = "application/bpmn+xml";
 

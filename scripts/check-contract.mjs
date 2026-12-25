@@ -24,7 +24,10 @@ const operations = [
   ["get", "/api/v1/runs/{id}/deliverables"],
   ["post", "/api/v1/runs"],
   ["get", "/api/v1/runs/{id}/tasks"],
-  ["get", "/api/v1/webhook-bindings"],
+  ["get", "/api/v1/webhooks"],
+  ["put", "/api/v1/webhooks/{name}"],
+  ["delete", "/api/v1/webhooks/{name}"],
+  ["get", "/api/v1/webhook-declarations"],
   ["post", "/api/v1/runs/{id}/name"],
   ["post", "/api/v1/runs/{id}/cancel"],
   ["post", "/api/v1/runs/{id}/archive"],
@@ -104,8 +107,21 @@ const expectRequired = {
   RunPage: ["items", "next_cursor"],
   Submission: ["head_seq", "data", "reason"],
   RunTaskList: ["items", "next_cursor"],
-  WebhookBindingList: ["items", "next_cursor"],
-  WebhookBindingView: ["process", "name", "events", "status", "url"],
+  WebhookList: ["items", "next_cursor"],
+  WebhookView: [
+    "name",
+    "description",
+    "url",
+    "process",
+    "bearer",
+    "headers",
+    "query",
+    "used_by",
+  ],
+  WebhookResult: ["name", "secret"],
+  WebhookParameter: ["name", "value", "secret"],
+  WebhookDeclarationList: ["items", "next_cursor"],
+  WebhookDeclaration: ["process", "name", "events", "status"],
   DefinitionView: [
     "id",
     "name",
@@ -113,6 +129,7 @@ const expectRequired = {
     "participants",
     "start_form",
     "candidates",
+    "unbound_webhooks",
   ],
   ActiveStep: ["id", "name", "waiting_on"],
   CurrentUser: ["id", "display_name", "email", "groups", "is_admin"],
@@ -153,7 +170,7 @@ need(
 for (const path of [
   "/api/v1/tasks",
   "/api/v1/runs/{id}/tasks",
-  "/api/v1/webhook-bindings",
+  "/api/v1/webhook-declarations",
 ]) {
   const parameters = spec.paths?.[path]?.get?.parameters ?? [];
   const query = parameters.filter((p) => p.in === "query").map((p) => p.name);

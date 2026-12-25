@@ -7,7 +7,7 @@ const FAULTS: Record<string, string> = {
   dead_end: "This step leads nowhere. Connect it to a next step.",
   duplicate_deliverable: "The same deliverable is listed twice.",
   duplicate_input: "The same input is listed twice.",
-  duplicate_webhook: "Two webhooks have the same name.",
+  duplicate_webhook: "The same webhook is listed twice.",
   end_required: "Add an end event.",
   invalid_actor:
     "People can only come from a required people field of an earlier step.",
@@ -28,8 +28,9 @@ const FAULTS: Record<string, string> = {
     "A people field must be a list of strings that names a participant.",
   invalid_start_form: "The start form is not valid.",
   invalid_start_rule: "Choose a participant who may start this process.",
-  invalid_webhook:
-    "A webhook needs at least one event, and a name in lower-case letters, digits and hyphens.",
+  invalid_webhook: "Choose a webhook, and at least one event for it.",
+  unknown_webhook_step:
+    "A webhook names a step that is not in the process. Choose its steps again.",
   invalid_xml: "The file is not valid XML.",
   missing_start_rule: "Choose a participant who may start this process.",
   process_count: "The file must contain exactly one process.",

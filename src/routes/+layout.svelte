@@ -58,6 +58,9 @@
           class="text-sm underline underline-offset-2"
         >
           Processes
+        </a>
+        <a href="/webhooks" class="text-sm underline underline-offset-2">
+          Webhooks
         </a>{/if}
       {#if me.is_admin}<a
           href="/admin"

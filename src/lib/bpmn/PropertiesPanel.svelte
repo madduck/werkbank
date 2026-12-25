@@ -3,6 +3,7 @@
   // bpmn-js-properties-panel when standard BPMN fields are needed.
   import { formFields, type ExtensionType, type Values } from "./extensions";
   import type { Editor } from "./modeler";
+  import WebhookSettings from "./WebhookSettings.svelte";
 
   let {
     editor,
@@ -18,19 +19,6 @@
     nameLocked: boolean;
   } = $props();
 
-  /** The run events a webhook can receive (engine docs/processes.md). */
-  const EVENTS = [
-    "RunStarted",
-    "StepActivated",
-    "TaskCreated",
-    "TaskSubmitted",
-    "ActivationClosed",
-    "StepCompleted",
-    "RunCompleted",
-    "RunCancelled",
-    "RunArchived",
-    "RunRenamed",
-  ];
   const RULES = [
     { value: "Completion:one", label: "One person finishes it" },
     { value: "Completion:all", label: "Everyone must finish it" },
@@ -150,15 +138,6 @@
   function toggleInput(choice: Values, on: boolean) {
     const rest = inputs.filter((i) => !sameInput(i, choice));
     set("Input", on ? [...rest, choice] : rest);
-  }
-
-  function toggleEvent(index: number, name: string, on: boolean) {
-    const hook = item?.extensions("Webhook")[index];
-    const chosen = (hook?.events ?? "").split(/\s+/);
-    const events = EVENTS.filter((e) =>
-      e === name ? on : chosen.includes(e),
-    ).join(" ");
-    change("Webhook", index, { events });
   }
 
   const control =
@@ -314,50 +293,12 @@
       </select>
     </label>
 
-    <fieldset class="space-y-3">
-      <legend class="mb-2 font-medium">Webhooks</legend>
-      <p class="text-muted">
-        Tell other systems about events. An administrator sets the address of
-        each webhook.
-      </p>
-      {#each item.extensions("Webhook") as hook, i (i)}
-        <div class="space-y-2 rounded-md border border-border p-3">
-          <input
-            class={control}
-            aria-label={`Name of webhook ${i + 1}`}
-            placeholder="Name, such as finance-system"
-            value={hook.name ?? ""}
-            onchange={(e) =>
-              change("Webhook", i, { name: e.currentTarget.value.trim() })}
-          />
-          {#each EVENTS as name (name)}
-            <label class="flex min-h-8 items-center gap-2">
-              <input
-                type="checkbox"
-                checked={(hook.events ?? "").split(/\s+/).includes(name)}
-                onchange={(e) => toggleEvent(i, name, e.currentTarget.checked)}
-              />
-              {name}
-            </label>
-          {/each}
-          <button
-            type="button"
-            class={small}
-            aria-label={`Remove webhook ${hook.name ?? i + 1}`}
-            onclick={() => remove("Webhook", i)}
-          >
-            Remove
-          </button>
-        </div>
-      {/each}
-      <button
-        type="button"
-        class={small}
-        onclick={() => set("Webhook", [...item.extensions("Webhook"), {}])}
-      >
-        Add webhook
-      </button>
-    </fieldset>
+    <WebhookSettings
+      hooks={item.extensions("Webhook")}
+      process={item.name}
+      steps={steps.filter((s) => s.type === "bpmn:UserTask")}
+      onChange={(hooks) => set("Webhook", hooks)}
+    />
   {:else if item.type === "bpmn:StartEvent"}
     <h2 class="text-base font-semibold">Start</h2>
     {@render nameField("Shown on the diagram only.")}
