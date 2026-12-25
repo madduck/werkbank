@@ -6,9 +6,10 @@ that need a decision first are in
 
 ## Ready
 
-- **Page the run lists.** `/runs` and `/admin/runs` read only the first 50 runs. `/runs` also splits them into current and completed in the
-  browser, so either tab can look emptier than it is. `listWaitingInRun` reads
-  only the first 50 tasks of a run.
+- **Page the run lists.** `/runs` and `/admin/runs` read only the first 50 runs.
+  `/runs` also splits them into current and completed in the browser, so either
+  tab can look emptier than it is. `listWaitingInRun` reads only the first 50
+  tasks of a run.
 - **Read the sign-in methods from the engine.** `GET /auth/methods` reports them
   (engine ADR-0076). `/login` can use it in place of `PUBLIC_AUTH_SSO` and
   `PUBLIC_AUTH_LOCAL`, which can drift from the engine.
