@@ -76,6 +76,18 @@ const PEOPLE_XML = `<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MO
   </process>
 </definitions>`;
 
+/** A process with one participant row that has no attributes, as a blank row is written. */
+const BLANK_ROW_XML = `<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:pw="https://prozesswerk.example/ns">
+  <process id="draft" name="Draft">
+    <extensionElements>
+      <pw:participants><pw:participant/></pw:participants>
+    </extensionElements>
+    <startEvent id="start"/>
+    <sequenceFlow id="a" sourceRef="start" targetRef="end"/>
+    <endEvent id="end"/>
+  </process>
+</definitions>`;
+
 interface Upload {
   base: string | null;
   key: string | null;
@@ -576,6 +588,30 @@ test("a person in two groups is listed once, under the first group", async ({
   await expect(page.getByRole("option", { name: "Jane (jane)" })).toHaveCount(
     1,
   );
+});
+
+test("a reloaded file resets the kind of a blank row", async ({ page }) => {
+  await stubEngine(page, ["Designers"], BLANK_ROW_XML);
+  await page.goto("/definitions/d1/edit");
+  await ready(page);
+  await page.getByLabel("Kind of participant 1").selectOption("people");
+  await expect(
+    page.getByRole("combobox", {
+      name: "Members of participant 1",
+      exact: true,
+    }),
+  ).toBeVisible();
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "other.bpmn",
+    mimeType: "application/xml",
+    buffer: Buffer.from(BLANK_ROW_XML.replace('name="Draft"', 'name="Other"')),
+  });
+  await expect(page.getByLabel("Kind of participant 1")).toHaveValue("choice");
+  await expect(
+    page.getByLabel("Person or group of participant 1", { exact: true }),
+  ).toBeVisible();
 });
 
 test("a people list opens and is deployed with its members intact", async ({

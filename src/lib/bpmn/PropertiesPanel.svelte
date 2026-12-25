@@ -29,12 +29,15 @@
     editor,
     selected,
     revision,
+    loaded,
     nameLocked,
   }: {
     editor: Editor;
     /** The selected step, or null for the process. */
     selected: string | null;
     revision: number;
+    /** Goes up with every load of a definition. */
+    loaded: number;
     /** The name identifies a deployed process, so it cannot change. */
     nameLocked: boolean;
   } = $props();
@@ -159,12 +162,16 @@
       setMembers(i, addMembers(participants[i].members, added));
   }
 
-  // This panel's edits keep the rows in step. Undo, redo and a load that changes the row count start them again.
+  // Rows start again when a load happens or the row count changes. Undo and redo that keep the count keep the rows.
+  let rowsLoaded = -1;
   $effect.pre(() => {
     const count = participants.length;
+    const load = loaded;
     untrack(() => {
-      if (rows.length !== count)
+      if (rows.length !== count || load !== rowsLoaded) {
+        rowsLoaded = load;
         rows = participants.map((): Row => ({ kind: "choice" }));
+      }
     });
   });
 

@@ -28,6 +28,8 @@
   let selected = $state<string | null>(null);
   /** Goes up with every edit, so the panel reads the definition again. */
   let revision = $state(0);
+  /** Goes up with every load, so the panel starts its rows again. */
+  let loaded = $state(0);
 
   const baseRef = $derived(base?.id ?? "none");
 
@@ -77,6 +79,7 @@
         );
       selected = null;
       revision += 1;
+      loaded += 1;
       scheduleCheck();
     } catch {
       showToast("This file could not be opened as a BPMN diagram.", "error");
@@ -264,6 +267,7 @@
       {editor}
       {selected}
       {revision}
+      {loaded}
       nameLocked={base !== null}
     />
   {/if}
