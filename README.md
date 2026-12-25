@@ -13,6 +13,11 @@ See [AGENTS.md](./AGENTS.md) for the rules, [docs/TODO.md](./docs/TODO.md) for
 open work, [docs/notes-to-future-self.md](./docs/notes-to-future-self.md) for
 open decisions, and [docs/deployment.md](./docs/deployment.md) for how to serve it.
 
+## Run everything
+
+`deploy/` holds a Docker Compose stack with Werkbank, the engine and PostgreSQL
+behind one port. Follow [docs/deployment.md](./docs/deployment.md#compose).
+
 ## Develop
 
 Start the engine locally first. Its development API listens on port 8002 (see
