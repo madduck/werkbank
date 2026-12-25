@@ -14,6 +14,8 @@ import type ElementFactory from "bpmn-js/lib/features/modeling/ElementFactory";
 import type Canvas from "diagram-js/lib/core/Canvas";
 import type ElementRegistry from "diagram-js/lib/core/ElementRegistry";
 import type Selection from "diagram-js/lib/features/selection/Selection";
+import type { MessageKey } from "#lib/i18n/en";
+import { t } from "#lib/i18n/i18n.svelte";
 import {
   PROZESSWERK,
   type ExtensionType,
@@ -29,16 +31,49 @@ const STEPS = [
     type: "bpmn:UserTask",
     group: "activity",
     icon: "bpmn-icon-user-task",
-    label: "task",
+    create: "designer.tool.createTask",
+    append: "designer.tool.appendTask",
   },
   {
     id: "parallel-gateway",
     type: "bpmn:ParallelGateway",
     group: "gateway",
     icon: "bpmn-icon-gateway-parallel",
-    label: "parallel gateway",
+    create: "designer.tool.createGateway",
+    append: "designer.tool.appendGateway",
   },
-];
+] as const;
+
+/** The texts of bpmn-js that this editor can show, by their English original. */
+const BPMN_JS: Record<string, MessageKey> = {
+  "Activate hand tool": "designer.tool.hand",
+  "Activate lasso tool": "designer.tool.lasso",
+  "Activate create/remove space tool": "designer.tool.space",
+  "Activate global connect tool": "designer.tool.connect",
+  "Create start event": "designer.tool.createStart",
+  "Create end event": "designer.tool.createEnd",
+  "Append end event": "designer.tool.appendEnd",
+  "Connect to other element": "designer.tool.connectTo",
+  Delete: "designer.tool.delete",
+  "Search in diagram": "designer.tool.search",
+  "Align elements": "designer.tool.align",
+  "Align elements left": "designer.tool.alignLeft",
+  "Align elements center": "designer.tool.alignCenter",
+  "Align elements right": "designer.tool.alignRight",
+  "Align elements top": "designer.tool.alignTop",
+  "Align elements middle": "designer.tool.alignMiddle",
+  "Align elements bottom": "designer.tool.alignBottom",
+  "Distribute elements horizontally": "designer.tool.spreadAcross",
+  "Distribute elements vertically": "designer.tool.spreadDown",
+};
+
+/** Translates the texts of bpmn-js. One that is not listed stays English. */
+function translate(text: string, values: Record<string, string> = {}): string {
+  const key = BPMN_JS[text];
+  return key
+    ? t(key)
+    : text.replace(/\{(\w+)\}/g, (match, name) => values[name] ?? match);
+}
 
 const PALETTE = [
   "hand-tool",
@@ -80,13 +115,13 @@ class SupportedElements {
     palette.registerProvider(LATE, {
       getPaletteEntries: () => (entries: PaletteEntries) => {
         const kept = keep(entries, PALETTE);
-        for (const { id, type, group, icon, label } of STEPS) {
+        for (const { id, type, group, icon, create: title } of STEPS) {
           const start = (event: Event) =>
             create.start(event, elementFactory.createShape({ type }));
           kept[`create.${id}`] = {
             group,
             className: icon,
-            title: `Create ${label}`,
+            title: t(title),
             action: { dragstart: start, click: start },
           };
         }
@@ -99,11 +134,11 @@ class SupportedElements {
           const kept = keep(entries, CONTEXT_PAD);
           // bpmn-js offers this for every element that may have a next step.
           if (!("append.end-event" in entries)) return kept;
-          for (const { id, type, icon, label } of STEPS) {
+          for (const { id, type, icon, append: title } of STEPS) {
             kept[`append.${id}`] = {
               group: "model",
               className: icon,
-              title: `Append ${label}`,
+              title: t(title),
               action: {
                 click: () =>
                   autoPlace.append(
@@ -257,6 +292,8 @@ export interface Editor {
   ) => void;
   undo: () => void;
   redo: () => void;
+  /** Shows the texts of the canvas in the current language. */
+  relabel: () => void;
   destroy: () => void;
 }
 
@@ -273,6 +310,7 @@ export function createEditor(
       {
         __init__: ["supportedElements"],
         supportedElements: ["type", SupportedElements],
+        translate: ["value", translate],
       },
     ],
   });
@@ -476,6 +514,10 @@ export function createEditor(
     },
     undo: () => modeler.get<{ undo(): void }>("commandStack").undo(),
     redo: () => modeler.get<{ redo(): void }>("commandStack").redo(),
+    relabel: () =>
+      modeler
+        .get<{ fire(event: string): void }>("eventBus")
+        .fire("i18n.changed"),
     destroy: () => modeler.destroy(),
   };
 }

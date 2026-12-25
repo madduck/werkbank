@@ -2,6 +2,7 @@
   import { AuthRequiredError } from "#lib/api/client";
   import { saveWebhook } from "#lib/api/endpoints";
   import type { WebhookResult, WebhookView } from "#lib/api/types";
+  import { t } from "#lib/i18n/i18n.svelte";
   import {
     blankValue,
     changeOf,
@@ -56,7 +57,7 @@
       // Signing in would lose what was typed, so an ended session is only reported.
       problem =
         e instanceof AuthRequiredError
-          ? "Your session has ended. Sign in again in another tab, then save."
+          ? t("webhooks.form.sessionEnded")
           : webhookProblem(e);
     } finally {
       busy = false;
@@ -73,16 +74,17 @@
   aria-labelledby="webhook-form-title"
 >
   <h2 id="webhook-form-title" class="text-base font-semibold">
-    {webhook ? `Change ${webhook.name}` : "New webhook"}
+    {webhook
+      ? t("webhooks.changeNamed", { name: webhook.name })
+      : t("webhooks.new")}
   </h2>
   {#if webhook && webhook.used_by.length > 0}
     <p class="text-sm">
-      Changes apply at once to {webhook.used_by.join(", ")}, also to runs in
-      progress.
+      {t("webhooks.form.applies", { users: webhook.used_by.join(", ") })}
     </p>
   {/if}
   <label class="block text-sm">
-    Name
+    {t("webhooks.form.name")}
     <input
       class={control}
       bind:value={draft.name}
@@ -95,15 +97,14 @@
     />
   </label>
   <p id="webhook-name-help" class="-mt-4 text-sm text-muted">
-    Lower-case letters, digits and hyphens. Processes refer to this name, so it
-    cannot change later.
+    {t("webhooks.form.nameHelp")}
   </p>
   <label class="block text-sm">
-    Description
+    {t("webhooks.form.description")}
     <input class={control} bind:value={draft.description} maxlength="500" />
   </label>
   <label class="block text-sm">
-    Address
+    {t("webhooks.form.address")}
     <input
       class={control}
       type="url"
@@ -116,26 +117,27 @@
     />
   </label>
   <p id="webhook-url-help" class="-mt-4 text-sm text-muted">
-    Every designer can read the address. Put tokens in the fields below. The
-    receiver must answer within ten seconds, so use an asynchronous address if
-    it offers one.
+    {t("webhooks.form.addressHelp")}
   </p>
   <label class="block text-sm">
-    Who may use it
+    {t("webhooks.form.who")}
     <select class={control} bind:value={draft.process}>
-      <option value="">Every process</option>
-      {#each processes as p (p)}<option value={p}>Only {p}</option>{/each}
+      <option value="">{t("webhooks.form.everyProcess")}</option>
+      {#each processes as p (p)}<option value={p}>
+          {t("webhooks.form.only", { process: p })}
+        </option>{/each}
     </select>
   </label>
 
   {#if moved && hasStored}
     <p role="alert" class="text-sm text-danger">
-      This is another host or port. Enter the secrets again or remove them. The
-      engine does not send stored secrets to a new host.
+      {t("webhooks.form.moved")}
     </p>
   {/if}
   <fieldset class="space-y-2">
-    <legend class="mb-1 text-sm font-medium">Bearer token</legend>
+    <legend class="mb-1 text-sm font-medium">
+      {t("webhooks.form.bearer")}
+    </legend>
     <label class="flex min-h-11 items-center gap-2 text-sm">
       <input
         type="checkbox"
@@ -145,35 +147,25 @@
             ? (draftOf(webhook).bearer ?? blankValue(true))
             : null)}
       />
-      Send a bearer token
+      {t("webhooks.form.sendBearer")}
     </label>
     {#if draft.bearer}
       <label class="block text-sm">
-        Token
+        {t("webhooks.form.token")}
         <input
           class={control}
           type="password"
           bind:value={draft.bearer.value}
           required={!keepsToken}
           maxlength="4096"
-          placeholder={keepsToken ? "Stored. Type to replace it." : ""}
+          placeholder={keepsToken ? t("webhooks.form.stored") : ""}
           autocomplete="off"
         />
       </label>
     {/if}
   </fieldset>
-  <WebhookValues
-    bind:items={draft.headers}
-    title="Headers"
-    singular="Header"
-    {moved}
-  />
-  <WebhookValues
-    bind:items={draft.query}
-    title="Query parameters"
-    singular="Parameter"
-    {moved}
-  />
+  <WebhookValues bind:items={draft.headers} kind="header" {moved} />
+  <WebhookValues bind:items={draft.query} kind="query" {moved} />
 
   {#if problem}<p role="alert" class="text-sm text-danger">{problem}</p>{/if}
   <div class="flex gap-3 text-sm">
@@ -182,7 +174,7 @@
       disabled={busy}
       class="min-h-11 rounded-md bg-accent px-4 font-medium text-surface disabled:opacity-50"
     >
-      {busy ? "Saving…" : "Save"}
+      {busy ? t("webhooks.form.saving") : t("webhooks.form.save")}
     </button>
     <button
       type="button"
@@ -190,7 +182,7 @@
       onclick={onCancel}
       class="min-h-11 rounded-md border border-border px-4 disabled:opacity-50"
     >
-      Cancel
+      {t("common.cancel")}
     </button>
   </div>
 </form>

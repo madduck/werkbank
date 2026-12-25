@@ -173,8 +173,9 @@ Language, theme and toast duration belong to the user's account.
 
 ### Text
 
-- Copy goes through `t()` (`src/lib/i18n/i18n.svelte.ts`). The BPMN designer is
-  the exception: it is English only (see `docs/TODO.md`).
+- Copy goes through `t()` (`src/lib/i18n/i18n.svelte.ts`). The texts of bpmn-js
+  are mapped in `src/lib/bpmn/modeler.ts`, and those of the MultiSelect in
+  `src/lib/select-labels.ts`. Add a text there when a new tool shows one.
 - The source is the PO files in `locales/`: `werkbank.pot` holds the English
   under a stable key (msgctxt), and `de.po` holds the German. After a change,
   run `npm run i18n` and commit the regenerated `en.ts` and `de.ts`. Never edit

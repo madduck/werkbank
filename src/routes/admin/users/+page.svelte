@@ -29,6 +29,7 @@
   import ConfirmDialog, { type Pending } from "#lib/admin/ConfirmDialog.svelte";
   import Pill from "#lib/admin/Pill.svelte";
   import { MultiSelect } from "svelte-widgets";
+  import { selectLabels } from "#lib/select-labels";
   import type { GroupView, UserEntry, UserView } from "#lib/api/types";
   import { showToast } from "#lib/toast.svelte";
 
@@ -410,6 +411,7 @@
               {/each}
             </div>
             <MultiSelect
+              labels={selectLabels()}
               id={`groups-${u.id}`}
               aria-label={t("users.groupsOf", { name: u.display_name })}
               placeholder={t("users.addGroup")}
@@ -647,6 +649,7 @@
               {/each}
             </div>
             <MultiSelect
+              labels={selectLabels()}
               id={`members-${g.id}`}
               aria-label={t("users.membersOf", { name: g.name })}
               placeholder={t("users.addMember")}

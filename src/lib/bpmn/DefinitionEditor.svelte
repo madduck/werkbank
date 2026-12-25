@@ -5,6 +5,7 @@
   import { deployDefinition, validateDefinition } from "#lib/api/endpoints";
   import { attemptFor, type Attempt } from "#lib/api/idempotency";
   import type { DefinitionView } from "#lib/api/types";
+  import { i18n, t } from "#lib/i18n/i18n.svelte";
   import { showToast } from "#lib/toast.svelte";
   import type { Editor } from "./modeler";
   import PropertiesPanel from "./PropertiesPanel.svelte";
@@ -72,17 +73,13 @@
     if (!editor) return;
     try {
       const warnings = await editor.load(xml);
-      if (warnings.length > 0)
-        showToast(
-          "Some content of this file could not be read and will be missing if you deploy it.",
-          "error",
-        );
+      if (warnings.length > 0) showToast(t("designer.partlyRead"), "error");
       selected = null;
       revision += 1;
       loaded += 1;
       scheduleCheck();
     } catch {
-      showToast("This file could not be opened as a BPMN diagram.", "error");
+      showToast(t("designer.notBpmn"), "error");
     }
   }
 
@@ -91,7 +88,7 @@
     const file = input.files?.[0];
     input.value = "";
     if (!file) return;
-    if (dirty && !confirm("Replace your changes with this file?")) return;
+    if (dirty && !confirm(t("designer.confirmReplace"))) return;
     await open(await file.text());
     dirty = true;
   }
@@ -115,10 +112,17 @@
       attempt = attemptFor(attempt, xml);
       const deployed = await deployDefinition(xml, baseRef, attempt.key);
       dirty = false;
-      showToast(`${deployed.name} version ${deployed.version} is deployed.`);
+      showToast(
+        t("designer.deployed", {
+          name: deployed.name,
+          version: deployed.version,
+        }),
+      );
       if (deployed.unbound_webhooks?.length)
         showToast(
-          `Events are not sent to ${deployed.unbound_webhooks.join(", ")}, because the process has no such webhook. See Webhooks.`,
+          t("designer.unbound", {
+            names: deployed.unbound_webhooks.join(", "),
+          }),
           "warning",
         );
       await goto("/definitions");
@@ -131,8 +135,8 @@
         definitionFault(e) ?? {
           message:
             e instanceof AuthRequiredError
-              ? "Your session has ended. Download your work before you sign in again."
-              : "Could not deploy. Your work is still here.",
+              ? t("designer.sessionEnded")
+              : t("designer.deployFailed"),
           elementId: null,
         },
       );
@@ -145,8 +149,14 @@
   beforeNavigate((navigation) => {
     if (!dirty) return;
     // Leaving the site: the browser shows its own question when cancelled.
-    if (navigation.willUnload || !confirm("Leave and lose your changes?"))
+    if (navigation.willUnload || !confirm(t("designer.confirmLeave")))
       navigation.cancel();
+  });
+
+  // bpmn-js sets the texts of its buttons once, so they are set again for another language.
+  $effect(() => {
+    void i18n.current;
+    editor?.relabel();
   });
 
   onMount(() => {
@@ -159,7 +169,7 @@
         onSelect: (id) => (selected = id),
       });
       await open(source);
-    })().catch(() => showToast("Could not load the editor.", "error"));
+    })().catch(() => showToast(t("designer.editorFailed"), "error"));
     return () => {
       closed = true;
       clearTimeout(timer);
@@ -181,9 +191,11 @@
 
 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
   <h1 class="text-xl font-semibold">
-    {base ? `Edit ${base.name}` : "New process"}
+    {base
+      ? t("designer.editNamed", { name: base.name })
+      : t("designer.newProcess")}
     {#if base}<span class="text-sm font-normal text-muted">
-        based on version {base.version}
+        {t("designer.basedOn", { version: base.version })}
       </span>{/if}
   </h1>
   <div class="flex flex-wrap gap-2 text-sm">
@@ -193,7 +205,7 @@
       onmousedown={keepCanvasFocus}
       onclick={() => editor?.undo()}
     >
-      Undo
+      {t("designer.undo")}
     </button>
     <button
       type="button"
@@ -201,12 +213,12 @@
       onmousedown={keepCanvasFocus}
       onclick={() => editor?.redo()}
     >
-      Redo
+      {t("designer.redo")}
     </button>
     <label
       class="{button} inline-flex cursor-pointer items-center focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
     >
-      Open file
+      {t("designer.openFile")}
       <input
         type="file"
         accept=".bpmn,.xml"
@@ -214,28 +226,30 @@
         onchange={openFile}
       />
     </label>
-    <button type="button" class={button} onclick={download}>Download</button>
+    <button type="button" class={button} onclick={download}>
+      {t("designer.download")}
+    </button>
     <button
       type="button"
       class="{button} border-accent font-medium"
       disabled={!dirty || deploying}
       onclick={deploy}
     >
-      {deploying ? "Deploying…" : "Deploy"}
+      {deploying ? t("designer.deploying") : t("designer.deploy")}
     </button>
   </div>
 </div>
 
 <div role="status" class="mb-3 min-h-11 text-sm">
   {#if check === "running"}
-    <p class="py-3 text-muted">Checking…</p>
+    <p class="py-3 text-muted">{t("designer.checking")}</p>
   {:else if check === "ok"}
-    <p class="py-3 text-muted">This definition can be deployed.</p>
+    <p class="py-3 text-muted">{t("designer.valid")}</p>
   {:else if check === "failed"}
     <p class="py-3">
-      Could not check the definition.
+      {t("designer.checkFailed")}
       <button type="button" class="underline" onclick={scheduleCheck}>
-        Try again
+        {t("common.tryAgain")}
       </button>
     </p>
   {:else if fault}
@@ -248,7 +262,7 @@
           class="underline"
           onclick={() => editor?.reveal(step)}
         >
-          Show where
+          {t("designer.showWhere")}
         </button>
       {/if}
     </p>
@@ -259,7 +273,7 @@
   <div
     bind:this={canvas}
     role="region"
-    aria-label="Process diagram"
+    aria-label={t("designer.canvas")}
     class="bpmn-canvas h-[36rem] overflow-hidden rounded-md border border-border bg-paper lg:h-[calc(100dvh-14rem)]"
   ></div>
   {#if editor && revision > 0}

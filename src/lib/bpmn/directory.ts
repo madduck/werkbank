@@ -3,6 +3,7 @@ import type {
   DirectoryGroup,
   DirectoryPerson,
 } from "#lib/api/types";
+import { t } from "#lib/i18n/i18n.svelte";
 import type { Participant, Values } from "./extensions";
 
 const LOCAL = "local";
@@ -30,7 +31,7 @@ export function choicesFor(directory: Directory): Choice[] {
     provider: p.provider,
   }));
   const groups = directory.groups.map((g): Choice => ({
-    label: `Group: ${g.name}`,
+    label: t("designer.groupChoice", { name: g.name }),
     kind: "group",
     ref: g.name,
     provider: "",
@@ -107,6 +108,6 @@ export function labelOf(member: Values, people: Choice[]): string {
   return (
     people.find((c) => memberKey(refOf(c)) === memberKey(member))?.label ??
     member.person ??
-    "Unnamed person"
+    t("designer.unnamedPerson")
   );
 }

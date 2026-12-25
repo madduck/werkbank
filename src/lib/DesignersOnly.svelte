@@ -21,7 +21,7 @@
 </script>
 
 {#if allowed === false}
-  <p class="text-muted">Designers and administrators only.</p>
+  <p class="text-muted">{t("common.designersOnly")}</p>
 {:else if allowed === true}
   {@render children()}
 {/if}

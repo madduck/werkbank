@@ -6,6 +6,7 @@
   import { appendPage, hasMore } from "#lib/api/paging";
   import type { DefinitionView } from "#lib/api/types";
   import { latestVersions } from "#lib/definitions";
+  import { t } from "#lib/i18n/i18n.svelte";
   import { showToast } from "#lib/toast.svelte";
 
   let definitions = $state<DefinitionView[]>([]);
@@ -21,7 +22,7 @@
       loaded = true;
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
-      showToast("Could not load the processes.", "error");
+      showToast(t("designer.list.loadFailed"), "error");
     }
   }
 
@@ -29,17 +30,17 @@
 </script>
 
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-  <h1 class="text-xl font-semibold">Processes</h1>
+  <h1 class="text-xl font-semibold">{t("designer.list.title")}</h1>
   <a
     href="/definitions/new"
     class="inline-flex min-h-11 items-center rounded-md border border-border px-4"
   >
-    New process
+    {t("designer.newProcess")}
   </a>
 </div>
 
 {#if loaded && latest.length === 0}
-  <p class="text-muted">No processes are deployed yet.</p>
+  <p class="text-muted">{t("designer.list.none")}</p>
 {/if}
 <ul class="space-y-2">
   {#each latest as d (d.id)}
@@ -48,14 +49,16 @@
     >
       <span>
         <span class="font-medium">{d.name}</span>
-        <span class="text-muted"> · version {d.version}</span>
+        <span class="text-muted">
+          {t("definitions.listVersion", { version: d.version })}
+        </span>
       </span>
       <a
         href={`/definitions/${d.id}/edit`}
-        aria-label={`Edit ${d.name}`}
+        aria-label={t("designer.editNamed", { name: d.name })}
         class="inline-flex min-h-11 items-center underline underline-offset-2"
       >
-        Edit
+        {t("designer.edit")}
       </a>
     </li>
   {/each}
@@ -66,6 +69,6 @@
     onclick={loadMore}
     class="mt-4 min-h-11 rounded-md border border-border px-4"
   >
-    Show more
+    {t("common.showMore")}
   </button>
 {/if}

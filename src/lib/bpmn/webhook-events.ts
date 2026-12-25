@@ -1,54 +1,59 @@
+import type { MessageKey } from "#lib/i18n/en";
+
 /** The run events a webhook can receive (engine docs/processes.md). */
 export interface RunEvent {
   name: string;
-  description: string;
+  description: MessageKey;
   /** Whether the event belongs to a step, so a webhook can receive it for some steps only. */
   step: boolean;
 }
 
 export const EVENTS: RunEvent[] = [
-  { name: "RunStarted", step: false, description: "Someone starts a run." },
+  { name: "RunStarted", step: false, description: "webhooks.event.RunStarted" },
   {
     name: "StepActivated",
     step: true,
-    description: "A step begins. Includes the IDs of the people who can do it.",
+    description: "webhooks.event.StepActivated",
   },
   {
     name: "TaskCreated",
     step: true,
-    description: "One person gets a task. Sent once for each person.",
+    description: "webhooks.event.TaskCreated",
   },
   {
     name: "TaskSubmitted",
     step: true,
-    description:
-      "Someone submits their task. Includes the IDs of people picked in the form, but no other answers.",
+    description: "webhooks.event.TaskSubmitted",
   },
   {
     name: "ActivationClosed",
     step: true,
-    description: "Enough people are done, so nobody else can submit.",
+    description: "webhooks.event.ActivationClosed",
   },
   {
     name: "StepCompleted",
     step: true,
-    description: "A step is finished and the process moves on.",
+    description: "webhooks.event.StepCompleted",
   },
-  { name: "RunCompleted", step: false, description: "A run reaches its end." },
+  {
+    name: "RunCompleted",
+    step: false,
+    description: "webhooks.event.RunCompleted",
+  },
   {
     name: "RunCancelled",
     step: false,
-    description: "An administrator stops a run. Includes the reason.",
+    description: "webhooks.event.RunCancelled",
   },
   {
     name: "RunArchived",
     step: false,
-    description: "An administrator archives a cancelled run.",
+    description: "webhooks.event.RunArchived",
   },
   {
     name: "RunRenamed",
     step: false,
-    description: "A run gets a new name. Includes the name.",
+    description: "webhooks.event.RunRenamed",
   },
 ];
 

@@ -6,9 +6,6 @@ that need a decision first are in
 
 ## Ready
 
-- **Translate the BPMN designer.** `/definitions`, `/webhooks` and
-  `src/lib/bpmn/` are English only. bpmn-js takes its texts from a `translate`
-  module that can be replaced without a new dependency.
 - **Run the stubbed browser specs in CI.** `.github/workflows/check.yml` runs
   every other check. The specs need Chromium on the runner.
 

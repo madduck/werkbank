@@ -1,4 +1,5 @@
 import type { Field, FieldKind } from "#lib/forms/schema";
+import type { MessageKey } from "#lib/i18n/en";
 
 export type Property = Record<string, unknown>;
 
@@ -47,17 +48,17 @@ export interface Design {
 }
 
 export const kinds = {
-  text: "Text",
-  textarea: "Long text",
-  integer: "Whole number",
-  number: "Decimal number",
-  date: "Date",
-  link: "Link",
-  checkbox: "Checkbox",
-  select: "Choice",
-  people: "People",
-  person: "Person from a selection",
-} satisfies Record<FieldKind | "integer", string>;
+  text: "designer.kind.text",
+  textarea: "designer.kind.textarea",
+  integer: "designer.kind.integer",
+  number: "designer.kind.number",
+  date: "designer.kind.date",
+  link: "designer.kind.link",
+  checkbox: "designer.kind.checkbox",
+  select: "designer.kind.select",
+  people: "designer.kind.people",
+  person: "designer.kind.person",
+} satisfies Record<FieldKind | "integer", MessageKey>;
 export type Kind = keyof typeof kinds;
 
 export function newProperty(

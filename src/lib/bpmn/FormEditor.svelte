@@ -2,6 +2,7 @@
   import FormRenderer from "#lib/forms/FormRenderer.svelte";
   import { initialValues, parseForm } from "#lib/forms/schema";
   import FormDesigner from "./FormDesigner.svelte";
+  import { t } from "#lib/i18n/i18n.svelte";
   import { canDesign, previewDate } from "./form-design";
 
   let {
@@ -102,7 +103,7 @@
 </script>
 
 <button type="button" class={button} onclick={open}>
-  Edit {label.toLowerCase()}…
+  {start ? t("designer.form.editStart") : t("designer.form.edit")}
 </button>
 <dialog
   bind:this={dialog}
@@ -128,7 +129,7 @@
           disabled={!editable}
           onclick={() => (visual = true)}
         >
-          Designer
+          {t("designer.form.designer")}
         </button>
         <button
           type="button"
@@ -138,7 +139,7 @@
             if (controls.reportValidity()) visual = false;
           }}
         >
-          JSON Schema
+          {t("designer.form.json")}
         </button>
       </div>
       {#if active && visual && preview?.ok && editable}
@@ -152,10 +153,11 @@
         />
       {:else}
         {#if preview && !editable}<p class="text-muted">
-            Edit this form in JSON. The designer cannot safely edit all its
-            settings.
+            {t("designer.form.jsonOnly")}
           </p>{/if}
-        <label class="block font-medium" for="form-source">JSON Schema</label>
+        <label class="block font-medium" for="form-source">
+          {t("designer.form.json")}
+        </label>
         <textarea
           id="form-source"
           class="w-full rounded-md border border-border bg-surface p-3 font-mono text-sm"
@@ -165,39 +167,44 @@
           aria-invalid={!preview}
           bind:value={draft}></textarea>
         <p id="form-help" class="text-muted">
-          Clear the JSON to remove the form.
+          {t("designer.form.clear")}
         </p>
         {#if !preview}<p id="form-error" role="alert" class="text-danger">
-            Fix the JSON syntax to see the preview.
+            {t("designer.form.syntax")}
           </p>{/if}
       {/if}
       {#if preview && lost.length}<p
           role="alert"
           class="text-danger wrap-anywhere"
         >
-          Other parts of the process refer to missing fields: {lost.join(", ")}.
+          {t("designer.form.lost", { names: lost.join(", ") })}
         </p>{/if}
     </form>
-    <section aria-label="Preview" class="min-w-0 space-y-4 wrap-anywhere">
+    <section
+      aria-label={t("designer.form.preview")}
+      class="min-w-0 space-y-4 wrap-anywhere"
+    >
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="font-medium">Preview</h3>
+        <h3 class="font-medium">{t("designer.form.preview")}</h3>
         <button type="button" class={button} onclick={() => reset++}>
-          Reset preview
+          {t("designer.form.resetPreview")}
         </button>
       </div>
       {#if preview?.ok}
         {#if !preview.fields.length}<p class="text-muted">
-            No fields yet.
+            {t("designer.form.noFields")}
           </p>{/if}
         {#if pools.length}<p class="text-muted">
-            The preview uses fictional people.
+            {t("designer.form.fictional")}
           </p>{/if}
         {#if relative.length}
           {#if !zone}<p class="text-muted">
-              Set the time zone in Process before deploying this form.
+              {t("designer.form.setZone")}
             </p>{/if}
           <label class="block">
-            {start ? "Sample request date" : "Sample step start"}
+            {start
+              ? t("designer.form.sampleRequest")
+              : t("designer.form.sampleStart")}
             {zone ?? ""}
             <input
               class="{button} block w-full bg-surface"
@@ -208,15 +215,14 @@
         {/if}
         {#if needsDeadline}
           <label class="block">
-            Sample deadline<input
+            {t("designer.form.sampleDeadline")}<input
               class="{button} block w-full bg-surface"
               type="date"
               bind:value={deadline}
             />
           </label>
           <p role="alert" class="text-danger">
-            Deadlines are for preview only. Choose another suggestion before
-            applying the form.
+            {t("designer.form.deadlineOnly")}
           </p>
         {/if}
         {#key [draft, reset, anchor, deadline]}
@@ -230,7 +236,7 @@
   </div>
   <div class="mt-5 flex justify-end gap-3">
     <button type="button" class={button} onclick={() => dialog.close()}>
-      Cancel
+      {t("common.cancel")}
     </button>
     <button
       type="button"
@@ -242,7 +248,7 @@
         dialog.close();
       }}
     >
-      Apply
+      {t("designer.form.apply")}
     </button>
   </div>
 </dialog>

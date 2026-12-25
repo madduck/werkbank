@@ -4,6 +4,9 @@
   import { onMount, untrack } from "svelte";
   import { getDirectory } from "#lib/api/endpoints";
   import type { Directory } from "#lib/api/types";
+  import type { MessageKey } from "#lib/i18n/en";
+  import { t } from "#lib/i18n/i18n.svelte";
+  import { selectLabels } from "#lib/select-labels";
   import { MultiSelect } from "svelte-widgets";
   import {
     addMembers,
@@ -42,11 +45,11 @@
     nameLocked: boolean;
   } = $props();
 
-  const RULES = [
-    { value: "Completion:one", label: "One person finishes it" },
-    { value: "Completion:all", label: "Everyone must finish it" },
-    { value: "Quorum:one", label: "Vote: one vote is enough" },
-    { value: "Quorum:all", label: "Vote: everyone must vote" },
+  const RULES: { value: string; label: MessageKey }[] = [
+    { value: "Completion:one", label: "designer.rule.one" },
+    { value: "Completion:all", label: "designer.rule.all" },
+    { value: "Quorum:one", label: "designer.rule.voteOne" },
+    { value: "Quorum:all", label: "designer.rule.voteAll" },
   ];
 
   // bpmn-js is not reactive, so `revision` makes these read it again after each edit.
@@ -206,8 +209,8 @@
 
   function title(id: string): string {
     const step = steps.find((s) => s.id === id);
-    if (step?.type === "bpmn:StartEvent") return "Start form";
-    return step?.name || `step ${id}`;
+    if (step?.type === "bpmn:StartEvent") return t("designer.startForm");
+    return step?.name || t("designer.stepId", { id });
   }
   const first = (type: ExtensionType): Values =>
     item?.extensions(type)[0] ?? {};
@@ -254,18 +257,18 @@
   const actorKey = ({ source, ref, step, field }: Values) =>
     JSON.stringify({ source, ref, step, field });
   const actors = $derived([
-    { key: actorKey({ source: "starter" }), label: "Whoever started the run" },
+    { key: actorKey({ source: "starter" }), label: t("designer.starter") },
     ...participants
       .filter((p): p is Participant & { name: string } => p.name !== undefined)
       .map((p) => ({
         key: actorKey({ source: "participant", ref: p.name }),
-        label: `Participant ${p.name}`,
+        label: t("designer.participant", { name: p.name }),
       })),
     ...otherFields
       .filter((f) => f.people)
       .map((f) => ({
         key: actorKey({ source: "field", step: f.step, field: f.name }),
-        label: `People named in “${f.name}” of ${title(f.step)}`,
+        label: t("designer.namedIn", { field: f.name, step: title(f.step) }),
       })),
   ]);
   const actor = $derived(
@@ -313,7 +316,7 @@
 
 {#snippet nameField(help: string)}
   <label class="block">
-    <span class="mb-1 block font-medium">Name</span>
+    <span class="mb-1 block font-medium">{t("designer.name")}</span>
     <input
       class={control}
       value={item?.name}
@@ -347,21 +350,19 @@
 {/snippet}
 
 <section
-  aria-label="Properties"
+  aria-label={t("designer.properties")}
   class="space-y-5 rounded-md border border-border p-4 text-sm lg:max-h-[calc(100dvh-14rem)] lg:overflow-y-auto"
 >
   {#if item === null}
-    <p class="text-muted">Select a step to change it.</p>
+    <p class="text-muted">{t("designer.selectStep")}</p>
   {:else if selected === null}
-    <h2 class="text-base font-semibold">Process</h2>
+    <h2 class="text-base font-semibold">{t("designer.process")}</h2>
     {@render nameField(
-      nameLocked
-        ? "The name identifies the process, so it cannot change after the first deployment."
-        : "The name identifies the process. It cannot change after the first deployment.",
+      nameLocked ? t("designer.nameLocked") : t("designer.nameHelp"),
     )}
 
     <label class="block font-medium">
-      Process time zone
+      {t("designer.zone")}
       <input
         class={control}
         value={item.timeZone ?? ""}
@@ -370,19 +371,19 @@
       />
     </label>
     <p id="zone-help" class="text-muted">
-      For relative dates, use an IANA name such as Europe/Berlin or UTC.
+      {t("designer.zoneHelp")}
     </p>
     <fieldset class="space-y-3">
-      <legend class="mb-2 font-medium">Participants</legend>
+      <legend class="mb-2 font-medium">{t("definitions.participants")}</legend>
       <p class="text-muted">
-        The people and groups who can take part. Type to filter the list.
+        {t("designer.participantsHelp")}
       </p>
       {#if directoryFailed}
         <p id="directory-failed" role="alert" class="text-danger">
-          Could not load people and groups.
+          {t("designer.directoryFailed")}
         </p>
       {:else if directory === null}
-        <p class="text-muted">Loading people and groups…</p>
+        <p class="text-muted">{t("designer.directoryLoading")}</p>
       {/if}
       <datalist id="participant-choices">
         {#each choices as c (c.label)}
@@ -393,8 +394,8 @@
         <div class="space-y-2 rounded-md border border-border p-3">
           <input
             class={control}
-            aria-label={`Name of participant ${i + 1}`}
-            placeholder="Name in this process"
+            aria-label={t("designer.participantName", { number: i + 1 })}
+            placeholder={t("designer.nameInProcess")}
             value={p.name ?? ""}
             aria-describedby={blank === i
               ? `name-blank-${i}`
@@ -405,36 +406,37 @@
           />
           {#if blank === i}
             <p id={`name-blank-${i}`} role="alert" class="text-danger">
-              Enter a name for this participant.
+              {t("designer.nameBlank")}
             </p>
           {/if}
           {#if taken === i}
             <p id={`name-taken-${i}`} role="alert" class="text-danger">
-              Another participant already has this name.
+              {t("designer.nameTaken")}
             </p>
           {/if}
           <label class="block">
             <span class="mb-1 block font-medium">
-              Kind of participant {i + 1}
+              {t("designer.participantKind", { number: i + 1 })}
             </span>
             <select
               class={control}
               value={isPeople(p, i) ? "people" : "choice"}
               onchange={(e) => setKind(i, e.currentTarget.value as Row["kind"])}
             >
-              <option value="choice">Person or group</option>
-              <option value="people">People list</option>
+              <option value="choice">{t("designer.personOrGroup")}</option>
+              <option value="people">{t("designer.peopleList")}</option>
             </select>
           </label>
           {#if isPeople(p, i)}
             <span class="mb-1 block font-medium">
-              Members of participant {i + 1}
+              {t("designer.members", { number: i + 1 })}
             </span>
             <MultiSelect
+              labels={selectLabels()}
               id={`members-${i}`}
-              aria-label={`Members of participant ${i + 1}`}
+              aria-label={t("designer.members", { number: i + 1 })}
               aria-describedby={membersDescribedBy(p, i)}
-              placeholder="Type to filter people"
+              placeholder={t("designer.filterPeople")}
               disabled={directory === null}
               options={memberOptions}
               value={p.members.map((m) => ({
@@ -459,18 +461,18 @@
             />
             {#if p.members.length === 0}
               <p id={`members-error-${i}`} role="alert" class="text-danger">
-                Add at least one person.
+                {t("designer.addPerson")}
               </p>
             {/if}
           {:else}
             <input
               class={control}
               list="participant-choices"
-              aria-label={`Person or group of participant ${i + 1}`}
+              aria-label={t("designer.personOrGroupOf", { number: i + 1 })}
               aria-describedby={problemOf(p, i)
                 ? `participant-problem-${i}`
                 : undefined}
-              placeholder="Type to filter people and groups"
+              placeholder={t("designer.filterAll")}
               disabled={directory === null}
               value={choiceOf(p, choices)?.label ?? p.group ?? p.person ?? ""}
               onchange={(e) => pick(i, e.currentTarget.value.trim())}
@@ -481,21 +483,23 @@
                 role="alert"
                 class="text-danger"
               >
-                Choose a person or group from the list.
+                {t("designer.chooseListed")}
               </p>
             {/if}
           {/if}
           <button
             type="button"
             class={small}
-            aria-label={`Remove participant ${p.name ?? i + 1}`}
+            aria-label={t("designer.removeParticipant", {
+              name: p.name ?? i + 1,
+            })}
             onclick={() => {
               invalid = null;
               rows = rows.filter((_, n) => n !== i);
               setParticipants(participants.filter((_, n) => n !== i));
             }}
           >
-            Remove
+            {t("common.remove")}
           </button>
         </div>
       {/each}
@@ -507,12 +511,12 @@
           setParticipants([...participants, { members: [] }]);
         }}
       >
-        Add participant
+        {t("designer.addParticipant")}
       </button>
     </fieldset>
 
     <label class="block">
-      <span class="mb-1 block font-medium">Who may start it</span>
+      <span class="mb-1 block font-medium">{t("designer.whoStarts")}</span>
       <select
         class={control}
         value={first("StartRule").ref ?? ""}
@@ -522,7 +526,7 @@
           if (chosen) setOnly("StartRule", { kind: kindOf(chosen), ref });
         }}
       >
-        <option value="" disabled>Choose a participant</option>
+        <option value="" disabled>{t("designer.chooseParticipant")}</option>
         {#each participants.filter((p) => p.name) as p, i (i)}
           <option value={p.name}>{p.name}</option>
         {/each}
@@ -536,23 +540,23 @@
       onChange={(hooks) => set("Webhook", hooks)}
     />
   {:else if item.type === "bpmn:StartEvent"}
-    <h2 class="text-base font-semibold">Start</h2>
-    {@render nameField("Shown on the diagram only.")}
-    {@render formField("StartForm", "Start form")}
+    <h2 class="text-base font-semibold">{t("designer.start")}</h2>
+    {@render nameField(t("designer.diagramOnly"))}
+    {@render formField("StartForm", t("designer.startForm"))}
   {:else if item.type === "bpmn:UserTask"}
-    <h2 class="text-base font-semibold">Step</h2>
-    {@render nameField("What people see in their task list.")}
+    <h2 class="text-base font-semibold">{t("designer.step")}</h2>
+    {@render nameField(t("designer.stepNameHelp"))}
 
     <label class="block">
-      <span class="mb-1 block font-medium">Who does it</span>
+      <span class="mb-1 block font-medium">{t("designer.whoDoes")}</span>
       <select
         class={control}
         value={actor}
         onchange={(e) => set("Actor", [JSON.parse(e.currentTarget.value)])}
       >
-        <option value="" disabled>Choose who does this step</option>
+        <option value="" disabled>{t("designer.chooseActor")}</option>
         {#if actor && !actors.some((a) => a.key === actor)}
-          <option value={actor} disabled>No longer available</option>
+          <option value={actor} disabled>{t("designer.gone")}</option>
         {/if}
         {#each actors as a (a.key)}
           <option value={a.key}>{a.label}</option>
@@ -561,23 +565,23 @@
     </label>
 
     <label class="block">
-      <span class="mb-1 block font-medium">When it is finished</span>
+      <span class="mb-1 block font-medium">{t("designer.finished")}</span>
       <select
         class={control}
         value={rule}
         onchange={(e) => setRule(e.currentTarget.value)}
       >
         {#each RULES as r (r.value)}
-          <option value={r.value}>{r.label}</option>
+          <option value={r.value}>{t(r.label)}</option>
         {/each}
       </select>
     </label>
 
     <label class="block">
-      <span class="mb-1 block font-medium">Button text</span>
+      <span class="mb-1 block font-medium">{t("designer.buttonText")}</span>
       <input
         class={control}
-        placeholder="Such as Sign off"
+        placeholder={t("designer.buttonExample")}
         value={first("Label").action ?? ""}
         onchange={(e) =>
           setOnly("Label", {
@@ -587,10 +591,10 @@
       />
     </label>
     <label class="block">
-      <span class="mb-1 block font-medium">Text when done</span>
+      <span class="mb-1 block font-medium">{t("designer.doneText")}</span>
       <input
         class={control}
-        placeholder="Such as Signed off"
+        placeholder={t("designer.doneExample")}
         value={first("Label").done ?? ""}
         onchange={(e) =>
           setOnly("Label", {
@@ -600,11 +604,11 @@
       />
     </label>
 
-    {@render formField("Form", "Form")}
+    {@render formField("Form", t("designer.form"))}
 
     <fieldset>
       <legend class="mb-2 font-medium">
-        Shows answers from the start form and earlier steps
+        {t("designer.inputs")}
       </legend>
       {#each inputChoices as choice (`${choice.step} ${choice.field}`)}
         <label class="flex min-h-8 items-center gap-2">
@@ -616,38 +620,38 @@
           {title(choice.step ?? "")}: {choice.field}
         </label>
       {:else}
-        <p class="text-muted">No other form has a field.</p>
+        <p class="text-muted">{t("designer.noInputs")}</p>
       {/each}
     </fieldset>
 
     <fieldset class="space-y-3">
-      <legend class="mb-2 font-medium">Deliverables</legend>
+      <legend class="mb-2 font-medium">{t("designer.deliverables")}</legend>
       <p class="text-muted">
-        Answers of this step that someone receives as a result.
+        {t("designer.deliverablesHelp")}
       </p>
       {#each item.extensions("Deliverable") as d, i (i)}
         <div class="flex gap-2">
           <select
             class={control}
-            aria-label={`Field of deliverable ${i + 1}`}
+            aria-label={t("designer.deliverableField", { number: i + 1 })}
             value={d.field ?? ""}
             onchange={(e) =>
               change("Deliverable", i, { field: e.currentTarget.value })}
           >
-            <option value="" disabled>Field</option>
+            <option value="" disabled>{t("designer.field")}</option>
             {#each ownFields as f (f.name)}
               <option value={f.name}>{f.name}</option>
             {/each}
           </select>
           <select
             class={control}
-            aria-label={`Recipient of deliverable ${i + 1}`}
+            aria-label={t("designer.deliverableRecipient", { number: i + 1 })}
             value={d.recipient ?? ""}
             onchange={(e) =>
               change("Deliverable", i, { recipient: e.currentTarget.value })}
           >
-            <option value="" disabled>Recipient</option>
-            <option value="starter">Whoever started the run</option>
+            <option value="" disabled>{t("designer.recipient")}</option>
+            <option value="starter">{t("designer.starter")}</option>
             {#each participants.filter((p) => p.name) as p, n (n)}
               <option value={p.name}>{p.name}</option>
             {/each}
@@ -655,10 +659,10 @@
           <button
             type="button"
             class={small}
-            aria-label={`Remove deliverable ${i + 1}`}
+            aria-label={t("designer.removeDeliverable", { number: i + 1 })}
             onclick={() => remove("Deliverable", i)}
           >
-            Remove
+            {t("common.remove")}
           </button>
         </div>
       {/each}
@@ -668,7 +672,7 @@
         onclick={() =>
           set("Deliverable", [...item.extensions("Deliverable"), {}])}
       >
-        Add deliverable
+        {t("designer.addDeliverable")}
       </button>
     </fieldset>
 
@@ -678,16 +682,16 @@
         checked={item.extensions("Proxy").length > 0}
         onchange={(e) => set("Proxy", e.currentTarget.checked ? [{}] : [])}
       />
-      Administrators may complete it for someone else
+      {t("designer.proxy")}
     </label>
   {:else}
     <h2 class="text-base font-semibold">
       {item.type === "bpmn:SequenceFlow"
-        ? "Connection"
+        ? t("designer.connection")
         : item.type === "bpmn:EndEvent"
-          ? "End"
-          : "Gateway"}
+          ? t("designer.end")
+          : t("designer.gateway")}
     </h2>
-    {@render nameField("Shown on the diagram only.")}
+    {@render nameField(t("designer.diagramOnly"))}
   {/if}
 </section>

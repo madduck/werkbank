@@ -4,6 +4,8 @@ import type {
   WebhookParameter,
   WebhookView,
 } from "#lib/api/types";
+import type { MessageKey } from "#lib/i18n/en";
+import { t } from "#lib/i18n/i18n.svelte";
 
 /** A secret or plain value in the form. The engine never sends a stored secret. */
 export interface DraftValue {
@@ -90,34 +92,30 @@ export function changeOf(draft: Draft): WebhookChange {
 export const usableBy = (webhook: WebhookView, process: string): boolean =>
   webhook.process === null || webhook.process === process;
 
-const PROBLEMS: Record<string, string> = {
-  webhook_exists: "A webhook with this name exists. Choose another name.",
-  webhook_target_refused:
-    "The engine cannot send to this address. The host must exist and be public.",
-  webhook_process_unknown: "This process is not deployed.",
-  webhook_secret_required:
-    "Enter the secrets again. The engine does not send stored secrets to another host.",
+const PROBLEMS: Record<string, MessageKey> = {
+  webhook_exists: "webhooks.problem.webhook_exists",
+  webhook_target_refused: "webhooks.problem.webhook_target_refused",
+  webhook_process_unknown: "webhooks.problem.webhook_process_unknown",
+  webhook_secret_required: "webhooks.problem.webhook_secret_required",
 };
 
-const FIELDS: Record<string, string> = {
-  name: "Check the names. A webhook name has lower-case letters, digits and hyphens.",
-  url: "The address must start with https:// and have no user name, spaces or #.",
-  headers:
-    "Check the headers. Names must be unique, and the engine sets some itself, such as Host and Authorization.",
-  query: "Check the query parameters. Names must be unique.",
-  value: "Check the values. They cannot be empty or contain line breaks.",
+const FIELDS: Record<string, MessageKey> = {
+  name: "webhooks.problem.name",
+  url: "webhooks.problem.url",
+  headers: "webhooks.problem.headers",
+  query: "webhooks.problem.query",
+  value: "webhooks.problem.value",
 };
 
 /** Says what to do about a refused change. */
 export function webhookProblem(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.problem && PROBLEMS[error.problem])
-      return PROBLEMS[error.problem];
+      return t(PROBLEMS[error.problem]);
     const field = Object.keys(error.fields ?? {}).find((key) => FIELDS[key]);
-    if (field) return FIELDS[field];
-    if (error.status === 403)
-      return "Only designers and administrators can do this.";
-    if (error.status === 404) return "This webhook no longer exists.";
+    if (field) return t(FIELDS[field]);
+    if (error.status === 403) return t("common.designersOnlyAction");
+    if (error.status === 404) return t("webhooks.problem.gone");
   }
-  return "Could not save the webhook. Try again.";
+  return t("webhooks.problem.saveFailed");
 }

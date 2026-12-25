@@ -15,6 +15,7 @@
     WebhookView,
   } from "#lib/api/types";
   import { latestVersions } from "#lib/definitions";
+  import { t } from "#lib/i18n/i18n.svelte";
   import { showToast } from "#lib/toast.svelte";
   import { webhookProblem } from "#lib/webhooks";
   import WebhookForm from "#lib/WebhookForm.svelte";
@@ -55,27 +56,27 @@
   async function saved({ name, secret }: WebhookResult) {
     editing = null;
     created = secret ? { name, secret } : null;
-    showToast(`${name} is saved.`);
+    showToast(t("webhooks.saved", { name }));
     await load();
   }
 
   async function copySecret(secret: string) {
     try {
       await navigator.clipboard.writeText(secret);
-      showToast("The secret is copied.");
+      showToast(t("webhooks.copied"));
     } catch {
-      showToast("Could not copy. Select the secret and copy it.", "error");
+      showToast(t("webhooks.copyFailed"), "error");
     }
   }
 
   function confirmDelete(webhook: WebhookView) {
     const users = webhook.used_by.join(", ");
     pending = {
-      title: `Delete ${webhook.name}?`,
+      title: t("webhooks.deleteTitle", { name: webhook.name }),
       message: users
-        ? `Used by ${users}. Their events are no longer sent, also for runs in progress. The secrets are deleted.`
-        : "No process uses it. Its secrets are deleted.",
-      confirmLabel: "Delete",
+        ? t("webhooks.deleteUsed", { users })
+        : t("webhooks.deleteUnused"),
+      confirmLabel: t("webhooks.delete"),
       run: async () => {
         try {
           await deleteWebhook(webhook.name);
@@ -97,32 +98,32 @@
 </script>
 
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-  <h1 class="text-xl font-semibold">Webhooks</h1>
+  <h1 class="text-xl font-semibold">{t("nav.webhooks")}</h1>
   {#if status === "ready"}
     <button
       type="button"
       class={button}
       onclick={() => (editing = { webhook: null, name: "" })}
     >
-      New webhook
+      {t("webhooks.new")}
     </button>
   {/if}
 </div>
 
 {#if status === "off"}
   <p class="text-muted">
-    Webhooks are turned off. The operator of the engine must set a key for the
-    secrets first.
+    {t("webhooks.off")}
   </p>
 {:else if status === "failed"}
   <p role="alert">
-    Could not load the webhooks.
-    <button type="button" class="underline" onclick={load}>Try again</button>
+    {t("webhooks.loadFailed")}
+    <button type="button" class="underline" onclick={load}>
+      {t("common.tryAgain")}
+    </button>
   </p>
 {:else if status === "ready"}
   <p class="mb-6 text-sm text-muted">
-    A webhook tells another system about events of a process. Processes choose
-    webhooks by name, and several can use the same one.
+    {t("webhooks.intro")}
   </p>
 
   {#if created}
@@ -132,18 +133,17 @@
       class="mb-8 space-y-3 rounded-md border border-accent p-4 text-sm"
     >
       <h2 id="secret-title" class="text-base font-semibold">
-        Signing secret of {name}
+        {t("webhooks.secretOf", { name })}
       </h2>
       <p>
-        Give this secret to the receiver, so that it can check the signatures.
-        It is not shown again.
+        {t("webhooks.secretHelp")}
       </p>
       <code class="block break-all">{secret}</code>
       <button type="button" class={button} onclick={() => copySecret(secret)}>
-        Copy
+        {t("webhooks.copy")}
       </button>
       <button type="button" class={button} onclick={() => (created = null)}>
-        Done
+        {t("webhooks.done")}
       </button>
     </section>
   {/if}
@@ -163,7 +163,7 @@
   {#if missing.length > 0}
     <section aria-labelledby="missing-title" class="mb-8 text-sm">
       <h2 id="missing-title" class="mb-2 text-base font-semibold">
-        Events that are not sent
+        {t("webhooks.notSent")}
       </h2>
       <ul class="space-y-2">
         {#each missing as d (`${d.process}/${d.name}`)}
@@ -172,19 +172,22 @@
           >
             <span>
               {#if exists(d.name)}
-                {d.process} may not use the webhook {d.name}.
+                {t("webhooks.notAllowed", { process: d.process, name: d.name })}
               {:else}
-                {d.process} names the webhook {d.name}, which does not exist.
+                {t("webhooks.unknown", { process: d.process, name: d.name })}
               {/if}
             </span>
             {#if !exists(d.name)}
               <button
                 type="button"
                 class={button}
-                aria-label={`Create ${d.name} for ${d.process}`}
+                aria-label={t("webhooks.createFor", {
+                  name: d.name,
+                  process: d.process,
+                })}
                 onclick={() => (editing = { webhook: null, name: d.name })}
               >
-                Create it
+                {t("webhooks.createIt")}
               </button>
             {/if}
           </li>
@@ -194,7 +197,7 @@
   {/if}
 
   {#if webhooks.length === 0}
-    <p class="text-muted">There are no webhooks yet.</p>
+    <p class="text-muted">{t("webhooks.none")}</p>
   {/if}
   <ul class="space-y-2">
     {#each webhooks as w (w.name)}
@@ -205,36 +208,38 @@
           <p>
             <span class="font-medium">{w.name}</span>
             {#if w.process}
-              <span class="text-muted"> · only for {w.process}</span>
+              <span class="text-muted">
+                {t("webhooks.onlyFor", { process: w.process })}
+              </span>
             {/if}
           </p>
           {#if w.description}<p>{w.description}</p>{/if}
           <p class="break-all text-muted">{w.url}</p>
           <p class="text-muted">
             {w.used_by.length > 0
-              ? `Used by ${w.used_by.join(", ")}`
-              : "Not used"}
+              ? t("webhooks.usedBy", { users: w.used_by.join(", ") })
+              : t("webhooks.notUsed")}
           </p>
         </div>
         <div class="flex gap-2">
           <button
             type="button"
             class={button}
-            aria-label={`Change ${w.name}`}
+            aria-label={t("webhooks.changeNamed", { name: w.name })}
             onclick={() => {
               editing = { webhook: w, name: w.name };
               scrollTo({ top: 0 });
             }}
           >
-            Change
+            {t("webhooks.change")}
           </button>
           <button
             type="button"
             class={button}
-            aria-label={`Delete ${w.name}`}
+            aria-label={t("webhooks.deleteNamed", { name: w.name })}
             onclick={() => confirmDelete(w)}
           >
-            Delete
+            {t("webhooks.delete")}
           </button>
         </div>
       </li>

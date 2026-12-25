@@ -1107,3 +1107,1319 @@ msgstr "BPMN anzeigen"
 msgctxt "definitions.startRun"
 msgid "Start a run"
 msgstr "Einen Lauf starten"
+
+msgctxt "common.designersOnly"
+msgid "Designers and administrators only."
+msgstr "Nur für Designer und Administratoren."
+
+msgctxt "common.designersOnlyAction"
+msgid "Only designers and administrators can do this."
+msgstr "Das dürfen nur Designer und Administratoren."
+
+msgctxt "designer.diagram.drawFailed"
+msgid "The diagram could not be shown. The BPMN text under Stored files is still available."
+msgstr "Das Diagramm konnte nicht angezeigt werden. Der BPMN-Text steht weiterhin unter Gespeicherte Dateien."
+
+msgctxt "designer.diagram.notFound"
+msgid "The diagram was not found."
+msgstr "Das Diagramm wurde nicht gefunden."
+
+msgctxt "designer.diagram.loadFailed"
+msgid "Could not load the diagram."
+msgstr "Das Diagramm konnte nicht geladen werden."
+
+msgctxt "designer.fault.actor_count"
+msgid "Choose who does this step."
+msgstr "Wähle, wer diesen Schritt erledigt."
+
+msgctxt "designer.fault.cycle"
+msgid "The steps form a loop. Remove one of the connections."
+msgstr "Die Schritte bilden eine Schleife. Entferne eine der Verbindungen."
+
+msgctxt "designer.fault.dead_end"
+msgid "This step leads nowhere. Connect it to a next step."
+msgstr "Dieser Schritt führt nirgendwohin. Verbinde ihn mit einem nächsten Schritt."
+
+msgctxt "designer.fault.duplicate_deliverable"
+msgid "The same deliverable is listed twice."
+msgstr "Dasselbe Ergebnis ist zweimal aufgeführt."
+
+msgctxt "designer.fault.duplicate_input"
+msgid "The same input is listed twice."
+msgstr "Dieselbe Eingabe ist zweimal aufgeführt."
+
+msgctxt "designer.fault.duplicate_webhook"
+msgid "The same webhook is listed twice."
+msgstr "Derselbe Webhook ist zweimal aufgeführt."
+
+msgctxt "designer.fault.end_required"
+msgid "Add an end event."
+msgstr "Füge ein Endereignis hinzu."
+
+msgctxt "designer.fault.invalid_actor"
+msgid "People can only come from a required people field of an earlier step."
+msgstr "Personen können nur aus einem Personenfeld eines früheren Schritts kommen, das ausgefüllt werden muss."
+
+msgctxt "designer.fault.invalid_actor_source"
+msgid "Choose who does this step."
+msgstr "Wähle, wer diesen Schritt erledigt."
+
+msgctxt "designer.fault.invalid_checklist_flow"
+msgid "A step can have only one connection in and one out. Use a parallel gateway to split or join."
+msgstr "Ein Schritt kann nur eine eingehende und eine ausgehende Verbindung haben. Zum Aufteilen oder Zusammenführen dient ein paralleles Gateway."
+
+msgctxt "designer.fault.invalid_deliverable"
+msgid "A deliverable needs a field of this step's form and someone to receive it."
+msgstr "Ein Ergebnis braucht ein Feld aus dem Formular dieses Schritts und jemanden, der es erhält."
+
+msgctxt "designer.fault.invalid_flow"
+msgid "This connection is not allowed."
+msgstr "Diese Verbindung ist nicht erlaubt."
+
+msgctxt "designer.fault.invalid_form"
+msgid "The form is not valid. It must be a JSON Schema of type object, every string needs maxLength, and every array needs maxItems."
+msgstr "Das Formular ist ungültig. Es muss ein JSON-Schema vom Typ object sein, jeder Text braucht maxLength und jede Liste maxItems."
+
+msgctxt "designer.fault.invalid_input"
+msgid "An input needs a field from the form of an earlier step."
+msgstr "Eine Eingabe braucht ein Feld aus dem Formular eines früheren Schritts."
+
+msgctxt "designer.fault.invalid_participant"
+msgid "Every participant needs a unique name, and a person or group."
+msgstr "Alle Beteiligten brauchen einen eindeutigen Namen und eine Person oder Gruppe."
+
+msgctxt "designer.fault.invalid_person"
+msgid "A field for people must take its choices from a participant or from another people field."
+msgstr "Ein Personenfeld muss seine Auswahl von Beteiligten oder aus einem anderen Personenfeld beziehen."
+
+msgctxt "designer.fault.invalid_pool"
+msgid "A people field must be a list of strings that names a participant."
+msgstr "Ein Personenfeld muss eine Liste von Texten sein, die Beteiligte nennt."
+
+msgctxt "designer.fault.invalid_start_form"
+msgid "The start form is not valid."
+msgstr "Das Startformular ist ungültig."
+
+msgctxt "designer.fault.invalid_start_rule"
+msgid "Choose a participant who may start this process."
+msgstr "Wähle Beteiligte, die diesen Prozess starten dürfen."
+
+msgctxt "designer.fault.invalid_webhook"
+msgid "Choose a webhook, and at least one event for it."
+msgstr "Wähle einen Webhook und mindestens ein Ereignis dafür."
+
+msgctxt "designer.fault.unknown_webhook_step"
+msgid "A webhook names a step that is not in the process. Choose its steps again."
+msgstr "Ein Webhook nennt einen Schritt, den es im Prozess nicht gibt. Wähle seine Schritte neu."
+
+msgctxt "designer.fault.invalid_xml"
+msgid "The file is not valid XML."
+msgstr "Die Datei ist kein gültiges XML."
+
+msgctxt "designer.fault.missing_start_rule"
+msgid "Choose a participant who may start this process."
+msgstr "Wähle Beteiligte, die diesen Prozess starten dürfen."
+
+msgctxt "designer.fault.process_count"
+msgid "The file must contain exactly one process."
+msgstr "Die Datei muss genau einen Prozess enthalten."
+
+msgctxt "designer.fault.start_count"
+msgid "The process needs exactly one start event."
+msgstr "Der Prozess braucht genau ein Startereignis."
+
+msgctxt "designer.fault.undeclared_participant"
+msgid "This step names a participant who is not declared."
+msgstr "Dieser Schritt nennt Beteiligte, die nicht angegeben sind."
+
+msgctxt "designer.fault.unreachable_node"
+msgid "Nothing leads to this step. Connect it."
+msgstr "Zu diesem Schritt führt nichts. Verbinde ihn."
+
+msgctxt "designer.fault.unsupported_element"
+msgid "The engine does not support this element. Remove it."
+msgstr "Die Engine unterstützt dieses Element nicht. Entferne es."
+
+msgctxt "designer.fault.base_superseded"
+msgid "Someone deployed a newer version. Download your work, then open the latest version and apply your changes there."
+msgstr "Inzwischen wurde eine neuere Version bereitgestellt. Lade Deine Arbeit herunter, öffne dann die neueste Version und übernimm Deine Änderungen dort."
+
+msgctxt "designer.fault.process_exists"
+msgid "A process with this name exists. Choose another name."
+msgstr "Es gibt schon einen Prozess mit diesem Namen. Wähle einen anderen."
+
+msgctxt "designer.fault.process_renamed"
+msgid "The name of a deployed process cannot change."
+msgstr "Der Name eines bereitgestellten Prozesses kann nicht geändert werden."
+
+msgctxt "designer.fault.idempotency_conflict"
+msgid "This deployment was already sent. Try again."
+msgstr "Diese Bereitstellung wurde schon gesendet. Versuche es noch einmal."
+
+msgctxt "designer.fault.tooLarge"
+msgid "The definition is too large."
+msgstr "Die Definition ist zu groß."
+
+msgctxt "designer.fault.unknownParticipant"
+msgid "The participant “{name}” names a person or group that does not exist."
+msgstr "„{name}“ nennt eine Person oder Gruppe, die es nicht gibt."
+
+msgctxt "designer.fault.refused"
+msgid "The engine refused the definition: {problem}."
+msgstr "Die Engine hat die Definition abgelehnt: {problem}."
+
+msgctxt "designer.fault.refusedIn"
+msgid "The engine refused the definition in {path}: {problem}."
+msgstr "Die Engine hat die Definition in {path} abgelehnt: {problem}."
+
+msgctxt "webhooks.event.RunStarted"
+msgid "Someone starts a run."
+msgstr "Jemand startet einen Lauf."
+
+msgctxt "webhooks.event.StepActivated"
+msgid "A step begins. Includes the IDs of the people who can do it."
+msgstr "Ein Schritt beginnt. Enthält die IDs der Personen, die ihn erledigen können."
+
+msgctxt "webhooks.event.TaskCreated"
+msgid "One person gets a task. Sent once for each person."
+msgstr "Eine Person erhält eine Aufgabe. Wird für jede Person einmal gesendet."
+
+msgctxt "webhooks.event.TaskSubmitted"
+msgid "Someone submits their task. Includes the IDs of people picked in the form, but no other answers."
+msgstr "Jemand sendet seine Aufgabe ab. Enthält die IDs der im Formular ausgewählten Personen, aber keine anderen Antworten."
+
+msgctxt "webhooks.event.ActivationClosed"
+msgid "Enough people are done, so nobody else can submit."
+msgstr "Genug Personen sind fertig, daher kann niemand mehr etwas senden."
+
+msgctxt "webhooks.event.StepCompleted"
+msgid "A step is finished and the process moves on."
+msgstr "Ein Schritt ist erledigt und der Prozess geht weiter."
+
+msgctxt "webhooks.event.RunCompleted"
+msgid "A run reaches its end."
+msgstr "Ein Lauf erreicht sein Ende."
+
+msgctxt "webhooks.event.RunCancelled"
+msgid "An administrator stops a run. Includes the reason."
+msgstr "Administratoren brechen einen Lauf ab. Enthält die Begründung."
+
+msgctxt "webhooks.event.RunArchived"
+msgid "An administrator archives a cancelled run."
+msgstr "Administratoren archivieren einen abgebrochenen Lauf."
+
+msgctxt "webhooks.event.RunRenamed"
+msgid "A run gets a new name. Includes the name."
+msgstr "Ein Lauf bekommt einen neuen Namen. Enthält den Namen."
+
+msgctxt "designer.groupChoice"
+msgid "Group: {name}"
+msgstr "Gruppe: {name}"
+
+msgctxt "designer.unnamedPerson"
+msgid "Unnamed person"
+msgstr "Unbenannte Person"
+
+msgctxt "designer.newProcess"
+msgid "New process"
+msgstr "Neuer Prozess"
+
+msgctxt "designer.firstStep"
+msgid "First step"
+msgstr "Erster Schritt"
+
+msgctxt "designer.kind.text"
+msgid "Text"
+msgstr "Text"
+
+msgctxt "designer.kind.textarea"
+msgid "Long text"
+msgstr "Langer Text"
+
+msgctxt "designer.kind.integer"
+msgid "Whole number"
+msgstr "Ganze Zahl"
+
+msgctxt "designer.kind.number"
+msgid "Decimal number"
+msgstr "Dezimalzahl"
+
+msgctxt "designer.kind.date"
+msgid "Date"
+msgstr "Datum"
+
+msgctxt "designer.kind.link"
+msgid "Link"
+msgstr "Link"
+
+msgctxt "designer.kind.checkbox"
+msgid "Checkbox"
+msgstr "Kontrollkästchen"
+
+msgctxt "designer.kind.select"
+msgid "Choice"
+msgstr "Auswahl"
+
+msgctxt "designer.kind.people"
+msgid "People"
+msgstr "Personen"
+
+msgctxt "designer.kind.person"
+msgid "Person from a selection"
+msgstr "Person aus einer Auswahl"
+
+msgctxt "designer.list.loadFailed"
+msgid "Could not load the processes."
+msgstr "Die Prozesse konnten nicht geladen werden."
+
+msgctxt "designer.list.title"
+msgid "Processes"
+msgstr "Prozesse"
+
+msgctxt "designer.list.none"
+msgid "No processes are deployed yet."
+msgstr "Es sind noch keine Prozesse bereitgestellt."
+
+msgctxt "designer.editNamed"
+msgid "Edit {name}"
+msgstr "{name} bearbeiten"
+
+msgctxt "designer.edit"
+msgid "Edit"
+msgstr "Bearbeiten"
+
+msgctxt "common.showMore"
+msgid "Show more"
+msgstr "Mehr anzeigen"
+
+msgctxt "designer.notFound"
+msgid "This process was not found."
+msgstr "Dieser Prozess wurde nicht gefunden."
+
+msgctxt "designer.loadFailed"
+msgid "Could not load this process."
+msgstr "Dieser Prozess konnte nicht geladen werden."
+
+msgctxt "designer.partlyRead"
+msgid "Some content of this file could not be read and will be missing if you deploy it."
+msgstr "Ein Teil dieser Datei konnte nicht gelesen werden und fehlt, wenn Du sie bereitstellst."
+
+msgctxt "designer.notBpmn"
+msgid "This file could not be opened as a BPMN diagram."
+msgstr "Diese Datei konnte nicht als BPMN-Diagramm geöffnet werden."
+
+msgctxt "designer.confirmReplace"
+msgid "Replace your changes with this file?"
+msgstr "Deine Änderungen durch diese Datei ersetzen?"
+
+msgctxt "designer.confirmLeave"
+msgid "Leave and lose your changes?"
+msgstr "Seite verlassen und Deine Änderungen verwerfen?"
+
+msgctxt "designer.deployed"
+msgid "{name} version {version} is deployed."
+msgstr "{name} Version {version} ist bereitgestellt."
+
+msgctxt "designer.unbound"
+msgid "Events are not sent to {names}, because the process has no such webhook. See Webhooks."
+msgstr "Ereignisse werden nicht an {names} gesendet, weil der Prozess keinen solchen Webhook hat. Siehe Webhooks."
+
+msgctxt "designer.sessionEnded"
+msgid "Your session has ended. Download your work before you sign in again."
+msgstr "Deine Sitzung ist beendet. Lade Deine Arbeit herunter, bevor Du Dich wieder anmeldest."
+
+msgctxt "designer.deployFailed"
+msgid "Could not deploy. Your work is still here."
+msgstr "Die Bereitstellung ist fehlgeschlagen. Deine Arbeit ist noch da."
+
+msgctxt "designer.editorFailed"
+msgid "Could not load the editor."
+msgstr "Der Editor konnte nicht geladen werden."
+
+msgctxt "designer.basedOn"
+msgid "based on version {version}"
+msgstr "auf Grundlage von Version {version}"
+
+msgctxt "designer.undo"
+msgid "Undo"
+msgstr "Rückgängig"
+
+msgctxt "designer.redo"
+msgid "Redo"
+msgstr "Wiederholen"
+
+msgctxt "designer.openFile"
+msgid "Open file"
+msgstr "Datei öffnen"
+
+msgctxt "designer.download"
+msgid "Download"
+msgstr "Herunterladen"
+
+msgctxt "designer.deploying"
+msgid "Deploying…"
+msgstr "Wird bereitgestellt…"
+
+msgctxt "designer.deploy"
+msgid "Deploy"
+msgstr "Bereitstellen"
+
+msgctxt "designer.checking"
+msgid "Checking…"
+msgstr "Wird geprüft…"
+
+msgctxt "designer.valid"
+msgid "This definition can be deployed."
+msgstr "Diese Definition kann bereitgestellt werden."
+
+msgctxt "designer.checkFailed"
+msgid "Could not check the definition."
+msgstr "Die Definition konnte nicht geprüft werden."
+
+msgctxt "common.tryAgain"
+msgid "Try again"
+msgstr "Noch einmal versuchen"
+
+msgctxt "designer.showWhere"
+msgid "Show where"
+msgstr "Stelle zeigen"
+
+msgctxt "designer.canvas"
+msgid "Process diagram"
+msgstr "Prozessdiagramm"
+
+msgctxt "designer.tool.createTask"
+msgid "Create task"
+msgstr "Aufgabe anlegen"
+
+msgctxt "designer.tool.appendTask"
+msgid "Append task"
+msgstr "Aufgabe anhängen"
+
+msgctxt "designer.tool.createGateway"
+msgid "Create parallel gateway"
+msgstr "Paralleles Gateway anlegen"
+
+msgctxt "designer.tool.appendGateway"
+msgid "Append parallel gateway"
+msgstr "Paralleles Gateway anhängen"
+
+msgctxt "designer.tool.hand"
+msgid "Activate hand tool"
+msgstr "Handwerkzeug einschalten"
+
+msgctxt "designer.tool.lasso"
+msgid "Activate lasso tool"
+msgstr "Lassowerkzeug einschalten"
+
+msgctxt "designer.tool.space"
+msgid "Activate create/remove space tool"
+msgstr "Werkzeug zum Einfügen und Entfernen von Platz einschalten"
+
+msgctxt "designer.tool.connect"
+msgid "Activate global connect tool"
+msgstr "Verbindungswerkzeug einschalten"
+
+msgctxt "designer.tool.createStart"
+msgid "Create start event"
+msgstr "Startereignis anlegen"
+
+msgctxt "designer.tool.createEnd"
+msgid "Create end event"
+msgstr "Endereignis anlegen"
+
+msgctxt "designer.tool.appendEnd"
+msgid "Append end event"
+msgstr "Endereignis anhängen"
+
+msgctxt "designer.tool.connectTo"
+msgid "Connect to other element"
+msgstr "Mit einem anderen Element verbinden"
+
+msgctxt "designer.tool.delete"
+msgid "Delete"
+msgstr "Löschen"
+
+msgctxt "designer.tool.search"
+msgid "Search in diagram"
+msgstr "Im Diagramm suchen"
+
+msgctxt "designer.tool.align"
+msgid "Align elements"
+msgstr "Elemente ausrichten"
+
+msgctxt "designer.tool.alignLeft"
+msgid "Align elements left"
+msgstr "Elemente links ausrichten"
+
+msgctxt "designer.tool.alignCenter"
+msgid "Align elements center"
+msgstr "Elemente waagerecht zentrieren"
+
+msgctxt "designer.tool.alignRight"
+msgid "Align elements right"
+msgstr "Elemente rechts ausrichten"
+
+msgctxt "designer.tool.alignTop"
+msgid "Align elements top"
+msgstr "Elemente oben ausrichten"
+
+msgctxt "designer.tool.alignMiddle"
+msgid "Align elements middle"
+msgstr "Elemente senkrecht zentrieren"
+
+msgctxt "designer.tool.alignBottom"
+msgid "Align elements bottom"
+msgstr "Elemente unten ausrichten"
+
+msgctxt "designer.tool.spreadAcross"
+msgid "Distribute elements horizontally"
+msgstr "Elemente waagerecht verteilen"
+
+msgctxt "designer.tool.spreadDown"
+msgid "Distribute elements vertically"
+msgstr "Elemente senkrecht verteilen"
+
+msgctxt "select.selected_options"
+msgid "selected options"
+msgstr "ausgewählte Einträge"
+
+msgctxt "select.options"
+msgid "options"
+msgstr "Einträge"
+
+msgctxt "select.no_matches"
+msgid "No matching options"
+msgstr "Keine passenden Einträge"
+
+msgctxt "select.duplicate_option"
+msgid "This option is already selected"
+msgstr "Dieser Eintrag ist schon ausgewählt"
+
+msgctxt "select.input_disabled"
+msgid "This input is disabled"
+msgstr "Dieses Feld ist nicht verfügbar"
+
+msgctxt "select.remove_all"
+msgid "Remove all"
+msgstr "Alle entfernen"
+
+msgctxt "select.group_select_all"
+msgid "Select all"
+msgstr "Alle auswählen"
+
+msgctxt "select.group_deselect_all"
+msgid "Deselect all"
+msgstr "Alle abwählen"
+
+msgctxt "select.remove_option"
+msgid "Remove {name}"
+msgstr "{name} entfernen"
+
+msgctxt "select.group"
+msgid "Group: {name}"
+msgstr "Gruppe: {name}"
+
+msgctxt "select.option_selected"
+msgid "{name} selected"
+msgstr "{name} ausgewählt"
+
+msgctxt "select.option_removed"
+msgid "{name} removed"
+msgstr "{name} entfernt"
+
+msgctxt "select.options_selected"
+msgid "Selected: {count}"
+msgstr "Ausgewählt: {count}"
+
+msgctxt "select.options_removed"
+msgid "Removed: {count}"
+msgstr "Entfernt: {count}"
+
+msgctxt "select.options_available"
+msgid "Available: {count}"
+msgstr "Verfügbar: {count}"
+
+msgctxt "designer.form.editStart"
+msgid "Edit start form…"
+msgstr "Startformular bearbeiten…"
+
+msgctxt "designer.form.edit"
+msgid "Edit form…"
+msgstr "Formular bearbeiten…"
+
+msgctxt "designer.form.designer"
+msgid "Designer"
+msgstr "Designer"
+
+msgctxt "designer.form.json"
+msgid "JSON Schema"
+msgstr "JSON-Schema"
+
+msgctxt "designer.form.jsonOnly"
+msgid "Edit this form in JSON. The designer cannot safely edit all its settings."
+msgstr "Bearbeite dieses Formular als JSON. Der Designer kann nicht alle seine Einstellungen sicher bearbeiten."
+
+msgctxt "designer.form.clear"
+msgid "Clear the JSON to remove the form."
+msgstr "Leere das JSON, um das Formular zu entfernen."
+
+msgctxt "designer.form.syntax"
+msgid "Fix the JSON syntax to see the preview."
+msgstr "Korrigiere die JSON-Syntax, um die Vorschau zu sehen."
+
+msgctxt "designer.form.lost"
+msgid "Other parts of the process refer to missing fields: {names}."
+msgstr "Andere Teile des Prozesses verweisen auf fehlende Felder: {names}."
+
+msgctxt "designer.form.preview"
+msgid "Preview"
+msgstr "Vorschau"
+
+msgctxt "designer.form.resetPreview"
+msgid "Reset preview"
+msgstr "Vorschau zurücksetzen"
+
+msgctxt "designer.form.noFields"
+msgid "No fields yet."
+msgstr "Noch keine Felder."
+
+msgctxt "designer.form.fictional"
+msgid "The preview uses fictional people."
+msgstr "Die Vorschau verwendet erfundene Personen."
+
+msgctxt "designer.form.setZone"
+msgid "Set the time zone in Process before deploying this form."
+msgstr "Lege die Zeitzone unter Prozess fest, bevor Du dieses Formular bereitstellst."
+
+msgctxt "designer.form.sampleRequest"
+msgid "Sample request date"
+msgstr "Beispieldatum der Anfrage"
+
+msgctxt "designer.form.sampleStart"
+msgid "Sample step start"
+msgstr "Beispieldatum für den Beginn des Schritts"
+
+msgctxt "designer.form.sampleDeadline"
+msgid "Sample deadline"
+msgstr "Beispielfrist"
+
+msgctxt "designer.form.deadlineOnly"
+msgid "Deadlines are for preview only. Choose another suggestion before applying the form."
+msgstr "Fristen gibt es nur in der Vorschau. Wähle einen anderen Vorschlag, bevor Du das Formular übernimmst."
+
+msgctxt "designer.form.apply"
+msgid "Apply"
+msgstr "Übernehmen"
+
+msgctxt "designer.hook.everyStep"
+msgid "Every step, also new ones"
+msgstr "Jeder Schritt, auch neue"
+
+msgctxt "designer.hook.missingStep"
+msgid "Missing step {id}"
+msgstr "Fehlender Schritt {id}"
+
+msgctxt "designer.hook.intro"
+msgid "Tell other systems about events of this process."
+msgstr "Informiere andere Systeme über Ereignisse dieses Prozesses."
+
+msgctxt "designer.hook.manage"
+msgid "Manage webhooks (new tab)"
+msgstr "Webhooks verwalten (neuer Tab)"
+
+msgctxt "designer.hook.loadFailed"
+msgid "Could not load the webhooks. The engine may have webhooks turned off."
+msgstr "Die Webhooks konnten nicht geladen werden. Vielleicht sind sie in der Engine ausgeschaltet."
+
+msgctxt "designer.hook.nth"
+msgid "Webhook {number}"
+msgstr "Webhook {number}"
+
+msgctxt "designer.hook.choose"
+msgid "Choose a webhook"
+msgstr "Webhook auswählen"
+
+msgctxt "designer.hook.sendsTo"
+msgid "Sends to {host}."
+msgstr "Sendet an {host}."
+
+msgctxt "designer.hook.notAllowed"
+msgid "This process may not use this webhook. Its events are not sent."
+msgstr "Dieser Prozess darf diesen Webhook nicht verwenden. Seine Ereignisse werden nicht gesendet."
+
+msgctxt "designer.hook.unknown"
+msgid "This webhook does not exist yet. Its events are not sent."
+msgstr "Diesen Webhook gibt es noch nicht. Seine Ereignisse werden nicht gesendet."
+
+msgctxt "designer.hook.events"
+msgid "Events"
+msgstr "Ereignisse"
+
+msgctxt "designer.hook.stepsOf"
+msgid "Steps of {event} for webhook {number}"
+msgstr "Schritte von {event} für Webhook {number}"
+
+msgctxt "designer.hook.chooseSteps"
+msgid "Choose steps"
+msgstr "Schritte auswählen"
+
+msgctxt "designer.hook.remove"
+msgid "Remove webhook {name}"
+msgstr "Webhook {name} entfernen"
+
+msgctxt "common.remove"
+msgid "Remove"
+msgstr "Entfernen"
+
+msgctxt "designer.hook.add"
+msgid "Add webhook"
+msgstr "Webhook hinzufügen"
+
+msgctxt "designer.rule.one"
+msgid "One person finishes it"
+msgstr "Eine Person erledigt ihn"
+
+msgctxt "designer.rule.all"
+msgid "Everyone must finish it"
+msgstr "Alle müssen ihn erledigen"
+
+msgctxt "designer.rule.voteOne"
+msgid "Vote: one vote is enough"
+msgstr "Abstimmung: Eine Stimme genügt"
+
+msgctxt "designer.rule.voteAll"
+msgid "Vote: everyone must vote"
+msgstr "Abstimmung: Alle müssen abstimmen"
+
+msgctxt "designer.stepId"
+msgid "step {id}"
+msgstr "Schritt {id}"
+
+msgctxt "designer.startForm"
+msgid "Start form"
+msgstr "Startformular"
+
+msgctxt "designer.form"
+msgid "Form"
+msgstr "Formular"
+
+msgctxt "designer.starter"
+msgid "Whoever started the run"
+msgstr "Wer den Lauf gestartet hat"
+
+msgctxt "designer.participant"
+msgid "Participant {name}"
+msgstr "Beteiligte: {name}"
+
+msgctxt "designer.namedIn"
+msgid "People named in “{field}” of {step}"
+msgstr "In „{field}“ genannte Personen ({step})"
+
+msgctxt "designer.name"
+msgid "Name"
+msgstr "Name"
+
+msgctxt "designer.properties"
+msgid "Properties"
+msgstr "Eigenschaften"
+
+msgctxt "designer.selectStep"
+msgid "Select a step to change it."
+msgstr "Wähle einen Schritt aus, um ihn zu ändern."
+
+msgctxt "designer.process"
+msgid "Process"
+msgstr "Prozess"
+
+msgctxt "designer.nameLocked"
+msgid "The name identifies the process, so it cannot change after the first deployment."
+msgstr "Der Name identifiziert den Prozess und kann daher nach der ersten Bereitstellung nicht mehr geändert werden."
+
+msgctxt "designer.nameHelp"
+msgid "The name identifies the process. It cannot change after the first deployment."
+msgstr "Der Name identifiziert den Prozess. Er kann nach der ersten Bereitstellung nicht mehr geändert werden."
+
+msgctxt "designer.zone"
+msgid "Process time zone"
+msgstr "Zeitzone des Prozesses"
+
+msgctxt "designer.zoneHelp"
+msgid "For relative dates, use an IANA name such as Europe/Berlin or UTC."
+msgstr "Für relative Datumsangaben: ein IANA-Name wie Europe/Berlin oder UTC."
+
+msgctxt "designer.participantsHelp"
+msgid "The people and groups who can take part. Type to filter the list."
+msgstr "Die Personen und Gruppen, die mitwirken können. Tippe, um die Liste zu filtern."
+
+msgctxt "designer.directoryFailed"
+msgid "Could not load people and groups."
+msgstr "Personen und Gruppen konnten nicht geladen werden."
+
+msgctxt "designer.directoryLoading"
+msgid "Loading people and groups…"
+msgstr "Personen und Gruppen werden geladen…"
+
+msgctxt "designer.participantName"
+msgid "Name of participant {number}"
+msgstr "Beteiligte {number}: Name"
+
+msgctxt "designer.nameInProcess"
+msgid "Name in this process"
+msgstr "Name in diesem Prozess"
+
+msgctxt "designer.nameBlank"
+msgid "Enter a name for this participant."
+msgstr "Gib einen Namen für diese Beteiligten ein."
+
+msgctxt "designer.nameTaken"
+msgid "Another participant already has this name."
+msgstr "Andere Beteiligte haben schon diesen Namen."
+
+msgctxt "designer.participantKind"
+msgid "Kind of participant {number}"
+msgstr "Beteiligte {number}: Art"
+
+msgctxt "designer.personOrGroup"
+msgid "Person or group"
+msgstr "Person oder Gruppe"
+
+msgctxt "designer.peopleList"
+msgid "People list"
+msgstr "Personenliste"
+
+msgctxt "designer.members"
+msgid "Members of participant {number}"
+msgstr "Beteiligte {number}: Mitglieder"
+
+msgctxt "designer.filterPeople"
+msgid "Type to filter people"
+msgstr "Personen filtern"
+
+msgctxt "designer.addPerson"
+msgid "Add at least one person."
+msgstr "Füge mindestens eine Person hinzu."
+
+msgctxt "designer.personOrGroupOf"
+msgid "Person or group of participant {number}"
+msgstr "Beteiligte {number}: Person oder Gruppe"
+
+msgctxt "designer.filterAll"
+msgid "Type to filter people and groups"
+msgstr "Personen und Gruppen filtern"
+
+msgctxt "designer.chooseListed"
+msgid "Choose a person or group from the list."
+msgstr "Wähle eine Person oder Gruppe aus der Liste."
+
+msgctxt "designer.removeParticipant"
+msgid "Remove participant {name}"
+msgstr "Beteiligte {name} entfernen"
+
+msgctxt "designer.addParticipant"
+msgid "Add participant"
+msgstr "Beteiligte hinzufügen"
+
+msgctxt "designer.whoStarts"
+msgid "Who may start it"
+msgstr "Wer ihn starten darf"
+
+msgctxt "designer.chooseParticipant"
+msgid "Choose a participant"
+msgstr "Beteiligte auswählen"
+
+msgctxt "designer.start"
+msgid "Start"
+msgstr "Start"
+
+msgctxt "designer.diagramOnly"
+msgid "Shown on the diagram only."
+msgstr "Wird nur im Diagramm angezeigt."
+
+msgctxt "designer.step"
+msgid "Step"
+msgstr "Schritt"
+
+msgctxt "designer.stepNameHelp"
+msgid "What people see in their task list."
+msgstr "Das sehen die Personen in ihrer Aufgabenliste."
+
+msgctxt "designer.whoDoes"
+msgid "Who does it"
+msgstr "Wer ihn erledigt"
+
+msgctxt "designer.chooseActor"
+msgid "Choose who does this step"
+msgstr "Auswählen, wer diesen Schritt erledigt"
+
+msgctxt "designer.gone"
+msgid "No longer available"
+msgstr "Nicht mehr verfügbar"
+
+msgctxt "designer.finished"
+msgid "When it is finished"
+msgstr "Wann er erledigt ist"
+
+msgctxt "designer.buttonText"
+msgid "Button text"
+msgstr "Text der Schaltfläche"
+
+msgctxt "designer.buttonExample"
+msgid "Such as Sign off"
+msgstr "Zum Beispiel Freigeben"
+
+msgctxt "designer.doneText"
+msgid "Text when done"
+msgstr "Text nach dem Erledigen"
+
+msgctxt "designer.doneExample"
+msgid "Such as Signed off"
+msgstr "Zum Beispiel Freigegeben"
+
+msgctxt "designer.inputs"
+msgid "Shows answers from the start form and earlier steps"
+msgstr "Zeigt Antworten aus dem Startformular und früheren Schritten"
+
+msgctxt "designer.noInputs"
+msgid "No other form has a field."
+msgstr "Kein anderes Formular hat ein Feld."
+
+msgctxt "designer.deliverables"
+msgid "Deliverables"
+msgstr "Ergebnisse"
+
+msgctxt "designer.deliverablesHelp"
+msgid "Answers of this step that someone receives as a result."
+msgstr "Antworten dieses Schritts, die jemand als Ergebnis erhält."
+
+msgctxt "designer.deliverableField"
+msgid "Field of deliverable {number}"
+msgstr "Ergebnis {number}: Feld"
+
+msgctxt "designer.deliverableRecipient"
+msgid "Recipient of deliverable {number}"
+msgstr "Ergebnis {number}: Wer es erhält"
+
+msgctxt "designer.removeDeliverable"
+msgid "Remove deliverable {number}"
+msgstr "Ergebnis {number} entfernen"
+
+msgctxt "designer.field"
+msgid "Field"
+msgstr "Feld"
+
+msgctxt "designer.recipient"
+msgid "Recipient"
+msgstr "Wer es erhält"
+
+msgctxt "designer.addDeliverable"
+msgid "Add deliverable"
+msgstr "Ergebnis hinzufügen"
+
+msgctxt "designer.proxy"
+msgid "Administrators may complete it for someone else"
+msgstr "Administratoren dürfen ihn für andere erledigen"
+
+msgctxt "designer.connection"
+msgid "Connection"
+msgstr "Verbindung"
+
+msgctxt "designer.end"
+msgid "End"
+msgstr "Ende"
+
+msgctxt "designer.gateway"
+msgid "Gateway"
+msgstr "Gateway"
+
+msgctxt "designer.field.nameInvalid"
+msgid "Enter a unique field name that contains more than digits."
+msgstr "Gib einen eindeutigen Feldnamen ein, der nicht nur aus Ziffern besteht."
+
+msgctxt "designer.field.choicesInvalid"
+msgid "Enter one distinct choice per line. Remove empty lines."
+msgstr "Gib pro Zeile eine eigene Auswahl ein. Entferne leere Zeilen."
+
+msgctxt "designer.field.add"
+msgid "Add field"
+msgstr "Feld hinzufügen"
+
+msgctxt "designer.field.duplicate"
+msgid "Duplicate"
+msgstr "Duplizieren"
+
+msgctxt "designer.field.up"
+msgid "Move up"
+msgstr "Nach oben"
+
+msgctxt "designer.field.down"
+msgid "Move down"
+msgstr "Nach unten"
+
+msgctxt "designer.field.linked"
+msgid "An actor, input or deliverable uses this field. Remove that reference before you rename, change the type or remove the field."
+msgstr "Ein Schritt, eine Eingabe oder ein Ergebnis verwendet dieses Feld. Entferne diesen Verweis, bevor Du das Feld umbenennst, seinen Typ änderst oder es entfernst."
+
+msgctxt "designer.field.used"
+msgid "A person field uses this selection. Change that field before you change the type or remove this selection."
+msgstr "Ein Personenfeld verwendet diese Auswahl. Ändere jenes Feld, bevor Du den Typ änderst oder diese Auswahl entfernst."
+
+msgctxt "designer.field.name"
+msgid "Field name"
+msgstr "Feldname"
+
+msgctxt "designer.field.label"
+msgid "Label"
+msgstr "Beschriftung"
+
+msgctxt "designer.field.description"
+msgid "Description"
+msgstr "Beschreibung"
+
+msgctxt "designer.field.extra"
+msgid "This field has extra settings. Change its type in JSON to keep those settings."
+msgstr "Dieses Feld hat zusätzliche Einstellungen. Ändere seinen Typ im JSON, um sie zu behalten."
+
+msgctxt "designer.field.type"
+msgid "Field type"
+msgstr "Feldtyp"
+
+msgctxt "designer.field.suggested"
+msgid "Suggested date"
+msgstr "Vorgeschlagenes Datum"
+
+msgctxt "designer.field.none"
+msgid "None"
+msgstr "Keins"
+
+msgctxt "designer.field.fixed"
+msgid "Fixed date"
+msgstr "Festes Datum"
+
+msgctxt "designer.field.nextWeekday"
+msgid "Next weekday"
+msgstr "Nächster Wochentag"
+
+msgctxt "designer.field.beforeDeadline"
+msgid "Days before deadline (preview only)"
+msgstr "Tage vor der Frist (nur Vorschau)"
+
+msgctxt "designer.field.weekday"
+msgid "Weekday"
+msgstr "Wochentag"
+
+msgctxt "designer.field.days"
+msgid "Calendar days"
+msgstr "Kalendertage"
+
+msgctxt "designer.field.maxLength"
+msgid "Maximum length"
+msgstr "Höchstlänge"
+
+msgctxt "designer.field.several"
+msgid "Above 255 characters, the field shows several lines."
+msgstr "Ab 256 Zeichen zeigt das Feld mehrere Zeilen."
+
+msgctxt "designer.field.choices"
+msgid "Choices (one per line)"
+msgstr "Auswahl (eine pro Zeile)"
+
+msgctxt "designer.field.participant"
+msgid "Participant"
+msgstr "Beteiligte"
+
+msgctxt "designer.field.maxPeople"
+msgid "Maximum people (1 for a dropdown)"
+msgstr "Höchstzahl an Personen (1 für eine Auswahlliste)"
+
+msgctxt "designer.field.chooseFrom"
+msgid "Choose from"
+msgstr "Auswahl aus"
+
+msgctxt "designer.field.required"
+msgid "Required"
+msgstr "Pflichtfeld"
+
+msgctxt "designer.field.daysRequest"
+msgid "Days from the request"
+msgstr "Tage ab der Anfrage"
+
+msgctxt "designer.field.daysStart"
+msgid "Days from step start"
+msgstr "Tage ab Beginn des Schritts"
+
+msgctxt "designer.field.zeroDeadline"
+msgid "Zero means the deadline date."
+msgstr "Null bedeutet das Datum der Frist."
+
+msgctxt "designer.field.zeroDay"
+msgid "Use zero for the same day or a negative number for an earlier date."
+msgstr "Null bedeutet derselbe Tag, eine negative Zahl ein früheres Datum."
+
+msgctxt "designer.field.minimum"
+msgid "Minimum"
+msgstr "Kleinster Wert"
+
+msgctxt "designer.field.maximum"
+msgid "Maximum"
+msgstr "Größter Wert"
+
+msgctxt "webhooks.problem.webhook_exists"
+msgid "A webhook with this name exists. Choose another name."
+msgstr "Es gibt schon einen Webhook mit diesem Namen. Wähle einen anderen."
+
+msgctxt "webhooks.problem.webhook_target_refused"
+msgid "The engine cannot send to this address. The host must exist and be public."
+msgstr "Die Engine kann nicht an diese Adresse senden. Der Host muss existieren und öffentlich erreichbar sein."
+
+msgctxt "webhooks.problem.webhook_process_unknown"
+msgid "This process is not deployed."
+msgstr "Dieser Prozess ist nicht bereitgestellt."
+
+msgctxt "webhooks.problem.webhook_secret_required"
+msgid "Enter the secrets again. The engine does not send stored secrets to another host."
+msgstr "Gib die Geheimnisse noch einmal ein. Die Engine sendet gespeicherte Geheimnisse nicht an einen anderen Host."
+
+msgctxt "webhooks.problem.name"
+msgid "Check the names. A webhook name has lower-case letters, digits and hyphens."
+msgstr "Prüfe die Namen. Ein Webhook-Name besteht aus Kleinbuchstaben, Ziffern und Bindestrichen."
+
+msgctxt "webhooks.problem.url"
+msgid "The address must start with https:// and have no user name, spaces or #."
+msgstr "Die Adresse muss mit https:// beginnen und darf keinen Benutzernamen, keine Leerzeichen und kein # enthalten."
+
+msgctxt "webhooks.problem.headers"
+msgid "Check the headers. Names must be unique, and the engine sets some itself, such as Host and Authorization."
+msgstr "Prüfe die Header. Namen müssen eindeutig sein, und einige setzt die Engine selbst, zum Beispiel Host und Authorization."
+
+msgctxt "webhooks.problem.query"
+msgid "Check the query parameters. Names must be unique."
+msgstr "Prüfe die Query-Parameter. Namen müssen eindeutig sein."
+
+msgctxt "webhooks.problem.value"
+msgid "Check the values. They cannot be empty or contain line breaks."
+msgstr "Prüfe die Werte. Sie dürfen nicht leer sein und keine Zeilenumbrüche enthalten."
+
+msgctxt "webhooks.problem.gone"
+msgid "This webhook no longer exists."
+msgstr "Diesen Webhook gibt es nicht mehr."
+
+msgctxt "webhooks.problem.saveFailed"
+msgid "Could not save the webhook. Try again."
+msgstr "Der Webhook konnte nicht gespeichert werden. Versuche es noch einmal."
+
+msgctxt "webhooks.saved"
+msgid "{name} is saved."
+msgstr "{name} ist gespeichert."
+
+msgctxt "webhooks.copied"
+msgid "The secret is copied."
+msgstr "Das Geheimnis ist kopiert."
+
+msgctxt "webhooks.copyFailed"
+msgid "Could not copy. Select the secret and copy it."
+msgstr "Das Kopieren ist fehlgeschlagen. Markiere das Geheimnis und kopiere es."
+
+msgctxt "webhooks.deleteUnused"
+msgid "No process uses it. Its secrets are deleted."
+msgstr "Kein Prozess verwendet ihn. Seine Geheimnisse werden gelöscht."
+
+msgctxt "webhooks.delete"
+msgid "Delete"
+msgstr "Löschen"
+
+msgctxt "webhooks.new"
+msgid "New webhook"
+msgstr "Neuer Webhook"
+
+msgctxt "webhooks.off"
+msgid "Webhooks are turned off. The operator of the engine must set a key for the secrets first."
+msgstr "Webhooks sind ausgeschaltet. Wer die Engine betreibt, muss zuerst einen Schlüssel für die Geheimnisse festlegen."
+
+msgctxt "webhooks.loadFailed"
+msgid "Could not load the webhooks."
+msgstr "Die Webhooks konnten nicht geladen werden."
+
+msgctxt "webhooks.intro"
+msgid "A webhook tells another system about events of a process. Processes choose webhooks by name, and several can use the same one."
+msgstr "Ein Webhook informiert ein anderes System über Ereignisse eines Prozesses. Prozesse wählen Webhooks über den Namen, und mehrere können denselben verwenden."
+
+msgctxt "webhooks.secretHelp"
+msgid "Give this secret to the receiver, so that it can check the signatures. It is not shown again."
+msgstr "Gib dieses Geheimnis dem Empfänger, damit er die Signaturen prüfen kann. Es wird nicht noch einmal angezeigt."
+
+msgctxt "webhooks.copy"
+msgid "Copy"
+msgstr "Kopieren"
+
+msgctxt "webhooks.done"
+msgid "Done"
+msgstr "Fertig"
+
+msgctxt "webhooks.notSent"
+msgid "Events that are not sent"
+msgstr "Ereignisse, die nicht gesendet werden"
+
+msgctxt "webhooks.createIt"
+msgid "Create it"
+msgstr "Anlegen"
+
+msgctxt "webhooks.none"
+msgid "There are no webhooks yet."
+msgstr "Es gibt noch keine Webhooks."
+
+msgctxt "webhooks.change"
+msgid "Change"
+msgstr "Ändern"
+
+msgctxt "webhooks.notUsed"
+msgid "Not used"
+msgstr "Nicht verwendet"
+
+msgctxt "webhooks.deleteTitle"
+msgid "Delete {name}?"
+msgstr "{name} löschen?"
+
+msgctxt "webhooks.deleteUsed"
+msgid "Used by {users}. Their events are no longer sent, also for runs in progress. The secrets are deleted."
+msgstr "Verwendet von {users}. Ihre Ereignisse werden nicht mehr gesendet, auch nicht für laufende Läufe. Die Geheimnisse werden gelöscht."
+
+msgctxt "webhooks.createFor"
+msgid "Create {name} for {process}"
+msgstr "{name} für {process} anlegen"
+
+msgctxt "webhooks.usedBy"
+msgid "Used by {users}"
+msgstr "Verwendet von {users}"
+
+msgctxt "webhooks.changeNamed"
+msgid "Change {name}"
+msgstr "{name} ändern"
+
+msgctxt "webhooks.deleteNamed"
+msgid "Delete {name}"
+msgstr "{name} löschen"
+
+msgctxt "webhooks.secretOf"
+msgid "Signing secret of {name}"
+msgstr "Signaturgeheimnis von {name}"
+
+msgctxt "webhooks.notAllowed"
+msgid "{process} may not use the webhook {name}."
+msgstr "{process} darf den Webhook {name} nicht verwenden."
+
+msgctxt "webhooks.unknown"
+msgid "{process} names the webhook {name}, which does not exist."
+msgstr "{process} nennt den Webhook {name}, den es nicht gibt."
+
+msgctxt "webhooks.onlyFor"
+msgid " · only for {process}"
+msgstr " · nur für {process}"
+
+msgctxt "webhooks.form.applies"
+msgid "Changes apply at once to {users}, also to runs in progress."
+msgstr "Änderungen gelten sofort für {users}, auch für laufende Läufe."
+
+msgctxt "webhooks.form.sessionEnded"
+msgid "Your session has ended. Sign in again in another tab, then save."
+msgstr "Deine Sitzung ist beendet. Melde Dich in einem anderen Tab wieder an und speichere dann."
+
+msgctxt "webhooks.form.name"
+msgid "Name"
+msgstr "Name"
+
+msgctxt "webhooks.form.nameHelp"
+msgid "Lower-case letters, digits and hyphens. Processes refer to this name, so it cannot change later."
+msgstr "Kleinbuchstaben, Ziffern und Bindestriche. Prozesse beziehen sich auf diesen Namen, daher kann er später nicht geändert werden."
+
+msgctxt "webhooks.form.description"
+msgid "Description"
+msgstr "Beschreibung"
+
+msgctxt "webhooks.form.address"
+msgid "Address"
+msgstr "Adresse"
+
+msgctxt "webhooks.form.addressHelp"
+msgid "Every designer can read the address. Put tokens in the fields below. The receiver must answer within ten seconds, so use an asynchronous address if it offers one."
+msgstr "Alle Designer können die Adresse lesen. Trage Tokens in die Felder darunter ein. Der Empfänger muss innerhalb von zehn Sekunden antworten. Verwende daher eine asynchrone Adresse, wenn er eine anbietet."
+
+msgctxt "webhooks.form.who"
+msgid "Who may use it"
+msgstr "Wer ihn verwenden darf"
+
+msgctxt "webhooks.form.everyProcess"
+msgid "Every process"
+msgstr "Jeder Prozess"
+
+msgctxt "webhooks.form.moved"
+msgid "This is another host or port. Enter the secrets again or remove them. The engine does not send stored secrets to a new host."
+msgstr "Das ist ein anderer Host oder Port. Gib die Geheimnisse noch einmal ein oder entferne sie. Die Engine sendet gespeicherte Geheimnisse nicht an einen neuen Host."
+
+msgctxt "webhooks.form.bearer"
+msgid "Bearer token"
+msgstr "Bearer-Token"
+
+msgctxt "webhooks.form.sendBearer"
+msgid "Send a bearer token"
+msgstr "Bearer-Token senden"
+
+msgctxt "webhooks.form.token"
+msgid "Token"
+msgstr "Token"
+
+msgctxt "webhooks.form.only"
+msgid "Only {process}"
+msgstr "Nur {process}"
+
+msgctxt "webhooks.form.stored"
+msgid "Stored. Type to replace it."
+msgstr "Gespeichert. Zum Ersetzen tippen."
+
+msgctxt "webhooks.form.saving"
+msgid "Saving…"
+msgstr "Wird gespeichert…"
+
+msgctxt "webhooks.form.save"
+msgid "Save"
+msgstr "Speichern"
+
+msgctxt "webhooks.header.title"
+msgid "Headers"
+msgstr "Header"
+
+msgctxt "webhooks.header.nth"
+msgid "Header {number}"
+msgstr "Header {number}"
+
+msgctxt "webhooks.header.remove"
+msgid "Remove header {name}"
+msgstr "Header {name} entfernen"
+
+msgctxt "webhooks.header.add"
+msgid "Add header"
+msgstr "Header hinzufügen"
+
+msgctxt "webhooks.query.title"
+msgid "Query parameters"
+msgstr "Query-Parameter"
+
+msgctxt "webhooks.query.nth"
+msgid "Parameter {number}"
+msgstr "Parameter {number}"
+
+msgctxt "webhooks.query.remove"
+msgid "Remove parameter {name}"
+msgstr "Parameter {name} entfernen"
+
+msgctxt "webhooks.query.add"
+msgid "Add parameter"
+msgstr "Parameter hinzufügen"
+
+msgctxt "webhooks.form.value"
+msgid "Value"
+msgstr "Wert"
+
+msgctxt "webhooks.form.secret"
+msgid "Secret"
+msgstr "Geheim"

@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Field } from "#lib/forms/schema";
+  import { i18n, t } from "#lib/i18n/i18n.svelte";
   import {
     editFields,
     kinds,
@@ -76,6 +77,13 @@
   const input =
     "block w-full min-h-11 rounded-md border border-border bg-surface px-2 text-fg";
 
+  /** The name of a day in the current language. 0 is Sunday, as 1 January 2023 was. */
+  const weekdayName = (day: number) =>
+    new Intl.DateTimeFormat(i18n.current, {
+      weekday: "long",
+      timeZone: "UTC",
+    }).format(Date.UTC(2023, 0, 1 + day));
+
   function add() {
     if (!addButton.form?.reportValidity()) return;
     let n = fields.length + 1;
@@ -116,11 +124,7 @@
       !name ||
       /^\d+$/.test(name) ||
       (name !== field.name && Object.hasOwn(schema.properties, name));
-    input.setCustomValidity(
-      invalid
-        ? "Enter a unique field name that contains more than digits."
-        : "",
-    );
+    input.setCustomValidity(invalid ? t("designer.field.nameInvalid") : "");
     if (!invalid) update(editFields(schema, index, "rename", name));
   }
 
@@ -129,9 +133,7 @@
     const invalid =
       options.some((o) => !o.trim()) ||
       new Set(options).size !== options.length;
-    input.setCustomValidity(
-      invalid ? "Enter one distinct choice per line. Remove empty lines." : "",
-    );
+    input.setCustomValidity(invalid ? t("designer.field.choicesInvalid") : "");
     if (!invalid)
       patch({
         enum: options,
@@ -145,11 +147,11 @@
 
 <div class="flex flex-wrap gap-2">
   <button type="button" class={button} bind:this={addButton} onclick={add}>
-    Add field
+    {t("designer.field.add")}
   </button>
   {#if field}
     <button type="button" class={button} onclick={() => change("duplicate")}>
-      Duplicate
+      {t("designer.field.duplicate")}
     </button>
     <button
       type="button"
@@ -157,13 +159,13 @@
       disabled={linked || used}
       onclick={() => change("remove")}
     >
-      Remove
+      {t("common.remove")}
     </button>
   {/if}
 </div>
 {#if field}
   <label class="block">
-    Field
+    {t("designer.field")}
     <select
       class={input}
       value={index}
@@ -174,7 +176,7 @@
       }}
     >
       {#each fields as f, i}<option value={i}>
-          {i + 1}. {f.name} · {kinds[f.integer ? "integer" : f.kind]}
+          {i + 1}. {f.name} · {t(kinds[f.integer ? "integer" : f.kind])}
         </option>{/each}
     </select>
   </label>
@@ -185,7 +187,7 @@
       disabled={index === 0}
       onclick={() => change("up")}
     >
-      Move up
+      {t("designer.field.up")}
     </button>
     <button
       type="button"
@@ -193,20 +195,18 @@
       disabled={index === fields.length - 1}
       onclick={() => change("down")}
     >
-      Move down
+      {t("designer.field.down")}
     </button>
   </div>
   {#key `${index}:${fields.length}`}
     {#if linked}<p class="text-muted">
-        An actor, input or deliverable uses this field. Remove that reference
-        before you rename, change the type or remove the field.
+        {t("designer.field.linked")}
       </p>{/if}
     {#if used}<p class="text-muted">
-        A person field uses this selection. Change that field before you change
-        the type or remove this selection.
+        {t("designer.field.used")}
       </p>{/if}
     <label class="block">
-      Field name
+      {t("designer.field.name")}
       <input
         class={input}
         disabled={linked}
@@ -215,7 +215,7 @@
       />
     </label>
     <label class="block">
-      Label
+      {t("designer.field.label")}
       <input
         class={input}
         value={String(property.title ?? "")}
@@ -223,7 +223,7 @@
       />
     </label>
     <label class="block">
-      Description
+      {t("designer.field.description")}
       <textarea
         class={input}
         value={field.description ?? ""}
@@ -244,14 +244,14 @@
             required: required.size ? [...required] : undefined,
           });
         }}
-      /> Required
+      />
+      {t("designer.field.required")}
     </label>
     {#if extra}<p class="text-muted">
-        This field has extra settings. Change its type in JSON to keep those
-        settings.
+        {t("designer.field.extra")}
       </p>{/if}
     <label class="block">
-      Field type
+      {t("designer.field.type")}
       <select
         class={input}
         value={field.integer ? "integer" : field.kind}
@@ -273,14 +273,14 @@
             disabled={(kind === "people" && !participants.length) ||
               (kind === "person" && !pools.some((name) => name !== field.name))}
           >
-            {title}
+            {t(title)}
           </option>
         {/each}
       </select>
     </label>
     {#if field.kind === "date"}
       <label class="block">
-        Suggested date
+        {t("designer.field.suggested")}
         <select
           class={input}
           value={mode}
@@ -295,20 +295,24 @@
             });
           }}
         >
-          <option value="none">None</option>
-          <option value="fixed">Fixed date</option>
+          <option value="none">{t("designer.field.none")}</option>
+          <option value="fixed">{t("designer.field.fixed")}</option>
           <option value="days_from_activation">
-            {start ? "Days from the request" : "Days from step start"}
+            {start
+              ? t("designer.field.daysRequest")
+              : t("designer.field.daysStart")}
           </option>
-          <option value="next_weekday">Next weekday</option>
+          <option value="next_weekday">
+            {t("designer.field.nextWeekday")}
+          </option>
           {#if !start}<option value="days_before_deadline">
-              Days before deadline (preview only)
+              {t("designer.field.beforeDeadline")}
             </option>{/if}
         </select>
       </label>
       {#if mode === "fixed"}
         <label class="block">
-          Fixed date<input
+          {t("designer.field.fixed")}<input
             class={input}
             type="date"
             required
@@ -319,20 +323,20 @@
         </label>
       {:else if mode === "next_weekday"}
         <label class="block">
-          Weekday<select
+          {t("designer.field.weekday")}<select
             class={input}
             value={rule?.[mode]}
             onchange={(e) =>
               patch({ "x-pw-default-date": { [mode]: e.currentTarget.value } })}
           >
-            {#each weekdays as day}<option value={day}>
-                {day[0].toUpperCase() + day.slice(1)}
+            {#each weekdays as day, n}<option value={day}>
+                {weekdayName(n)}
               </option>{/each}
           </select>
         </label>
       {:else if mode === "days_from_activation" || mode === "days_before_deadline"}
         <label class="block">
-          Calendar days<input
+          {t("designer.field.days")}<input
             class={input}
             type="number"
             required
@@ -352,13 +356,13 @@
         </label>
         <p id="days-help" class="text-muted">
           {mode === "days_before_deadline"
-            ? "Zero means the deadline date."
-            : "Use zero for the same day or a negative number for an earlier date."}
+            ? t("designer.field.zeroDeadline")
+            : t("designer.field.zeroDay")}
         </p>
       {/if}
     {:else if ["text", "textarea", "link"].includes(field.kind)}
       <label class="block">
-        Maximum length
+        {t("designer.field.maxLength")}
         <input
           class={input}
           type="number"
@@ -373,13 +377,15 @@
       </label>
       {#if field.kind !== "link"}
         <p class="text-muted">
-          Above 255 characters, the field shows several lines.
+          {t("designer.field.several")}
         </p>
       {/if}
     {:else if field.kind === "number"}
       {#each ["minimum", "maximum"] as bound}
         <label class="block">
-          {bound === "minimum" ? "Minimum" : "Maximum"}
+          {bound === "minimum"
+            ? t("designer.field.minimum")
+            : t("designer.field.maximum")}
           <input
             class={input}
             type="number"
@@ -396,7 +402,7 @@
       {/each}
     {:else if field.kind === "select"}
       <label class="block">
-        Choices (one per line)
+        {t("designer.field.choices")}
         <textarea
           class={input}
           value={field.options.map((o) => o.value).join("\n")}
@@ -404,7 +410,7 @@
       </label>
     {:else if field.kind === "people"}
       <label class="block">
-        Participant
+        {t("designer.field.participant")}
         <select
           class={input}
           value={String(property["x-pw-people"])}
@@ -414,7 +420,7 @@
         </select>
       </label>
       <label class="block">
-        Maximum people (1 for a dropdown)
+        {t("designer.field.maxPeople")}
         <input
           class={input}
           type="number"
@@ -429,7 +435,7 @@
       </label>
     {:else if field.kind === "person"}
       <label class="block">
-        Choose from
+        {t("designer.field.chooseFrom")}
         <select
           class={input}
           value={field.of}

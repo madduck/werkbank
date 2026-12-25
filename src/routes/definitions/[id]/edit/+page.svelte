@@ -6,6 +6,7 @@
   import { getDefinition, getDefinitionXml } from "#lib/api/endpoints";
   import type { DefinitionView } from "#lib/api/types";
   import DefinitionEditor from "#lib/bpmn/DefinitionEditor.svelte";
+  import { t } from "#lib/i18n/i18n.svelte";
   import { showToast } from "#lib/toast.svelte";
 
   let opened = $state<{ base: DefinitionView; source: string } | null>(null);
@@ -24,8 +25,8 @@
       failed = true;
       showToast(
         e instanceof ApiError && e.status === 404
-          ? "This process was not found."
-          : "Could not load this process.",
+          ? t("designer.notFound")
+          : t("designer.loadFailed"),
         "error",
       );
     }
@@ -35,5 +36,5 @@
 {#if opened}
   <DefinitionEditor {...opened} />
 {:else if !failed}
-  <p class="text-muted">Loading…</p>
+  <p class="text-muted">{t("common.loading")}</p>
 {/if}

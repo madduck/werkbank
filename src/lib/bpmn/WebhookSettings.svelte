@@ -3,6 +3,8 @@
   import { MultiSelect } from "svelte-widgets";
   import { listAllWebhooks } from "#lib/api/endpoints";
   import type { WebhookView } from "#lib/api/types";
+  import { t } from "#lib/i18n/i18n.svelte";
+  import { selectLabels } from "#lib/select-labels";
   import { usableBy } from "#lib/webhooks";
   import type { Values } from "./extensions";
   import {
@@ -50,9 +52,9 @@
     });
 
   function stepLabel(id: string): string {
-    if (id === EVERY_STEP) return "Every step, also new ones";
+    if (id === EVERY_STEP) return t("designer.hook.everyStep");
     const step = steps.find((s) => s.id === id);
-    return step ? step.name || id : `Missing step ${id}`;
+    return step ? step.name || id : t("designer.hook.missingStep", { id });
   }
   const option = (id: string) => ({ label: stepLabel(id), value: id });
 
@@ -63,16 +65,16 @@
 <svelte:window onfocus={load} />
 
 <fieldset class="space-y-3">
-  <legend class="mb-2 font-medium">Webhooks</legend>
+  <legend class="mb-2 font-medium">{t("nav.webhooks")}</legend>
   <p class="text-muted">
-    Tell other systems about events of this process.
+    {t("designer.hook.intro")}
     <a href="/webhooks" target="_blank" class="underline underline-offset-2">
-      Manage webhooks (new tab)
+      {t("designer.hook.manage")}
     </a>
   </p>
   {#if failed}
     <p role="alert" class="text-danger">
-      Could not load the webhooks. The engine may have webhooks turned off.
+      {t("designer.hook.loadFailed")}
     </p>
   {/if}
   {#each hooks as hook, i (i)}
@@ -80,14 +82,16 @@
     {const available = $derived(usable.some((w) => w.name === hook.name))}
     <div class="space-y-3 rounded-md border border-border p-3">
       <label class="block">
-        <span class="mb-1 block">Webhook {i + 1}</span>
+        <span class="mb-1 block">
+          {t("designer.hook.nth", { number: i + 1 })}
+        </span>
         <select
           class="min-h-11 w-full rounded-md border border-border bg-surface px-3 text-fg"
           value={hook.name ?? ""}
           aria-describedby={`webhook-${i}-note`}
           onchange={(e) => change(i, { name: e.currentTarget.value })}
         >
-          <option value="" disabled>Choose a webhook</option>
+          <option value="" disabled>{t("designer.hook.choose")}</option>
           {#if hook.name && !available}
             <option value={hook.name}>{hook.name}</option>
           {/if}
@@ -101,15 +105,15 @@
           {#if chosen.description}<span class="block">
               {chosen.description}
             </span>{/if}
-          Sends to {new URL(chosen.url).host}.
+          {t("designer.hook.sendsTo", { host: new URL(chosen.url).host })}
         {:else if hook.name && chosen}
-          This process may not use this webhook. Its events are not sent.
+          {t("designer.hook.notAllowed")}
         {:else if hook.name && webhooks}
-          This webhook does not exist yet. Its events are not sent.
+          {t("designer.hook.unknown")}
         {/if}
       </p>
       <fieldset class="space-y-2">
-        <legend class="mb-1">Events</legend>
+        <legend class="mb-1">{t("designer.hook.events")}</legend>
         {#each EVENTS as event (event.name)}
           {const received = $derived(stepsOf(hook.events ?? "", event.name))}
           <div>
@@ -133,16 +137,20 @@
                   id={`webhook-${i}-${event.name}`}
                   class="block text-muted"
                 >
-                  {event.description}
+                  {t(event.description)}
                 </span>
               </span>
             </label>
             {#if event.step && received.length > 0}
               <div class="mb-2 ml-6">
                 <MultiSelect
+                  labels={selectLabels()}
                   id={`webhook-${i}-${event.name}-steps`}
-                  aria-label={`Steps of ${event.name} for webhook ${i + 1}`}
-                  placeholder="Choose steps"
+                  aria-label={t("designer.hook.stepsOf", {
+                    event: event.name,
+                    number: i + 1,
+                  })}
+                  placeholder={t("designer.hook.chooseSteps")}
                   options={[EVERY_STEP, ...steps.map((s) => s.id)]
                     .filter((id) => !received.includes(id))
                     .map(option)}
@@ -165,14 +173,14 @@
       <button
         type="button"
         class={button}
-        aria-label={`Remove webhook ${hook.name ?? i + 1}`}
+        aria-label={t("designer.hook.remove", { name: hook.name ?? i + 1 })}
         onclick={() => onChange(hooks.filter((_, j) => j !== i))}
       >
-        Remove
+        {t("common.remove")}
       </button>
     </div>
   {/each}
   <button type="button" class={button} onclick={() => onChange([...hooks, {}])}>
-    Add webhook
+    {t("designer.hook.add")}
   </button>
 </fieldset>
