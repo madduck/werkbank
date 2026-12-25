@@ -93,22 +93,24 @@
     groups.filter((g) => !user.groups.some((m) => m.name === g.name));
   const addableUsers = (group: GroupView) =>
     users.filter((u) => !group.members.some((m) => m.user_id === u.id));
+  /** Every member of a group is in the user list, so the lookup always finds one. */
+  const userById = (id: string) => users.find((u) => u.id === id)!;
 
   /** Runs one membership change and reloads. Returns whether it went through. */
   async function change(
-    userId: string,
+    user: UserEntry,
     group: string,
     add: boolean,
   ): Promise<boolean> {
     busy = true;
     try {
-      const result = await setMembership(userId, group, add);
+      const result = await setMembership(user.id, group, add);
       showToast(
         result.changed
           ? add
-            ? t("users.added", { group })
-            : t("users.removed", { group })
-          : t("users.noChange"),
+            ? t("users.added", { user: user.display_name, group })
+            : t("users.removed", { user: user.display_name, group })
+          : t("users.noChange", { user: user.display_name, group }),
       );
       await load();
       return true;
@@ -197,7 +199,7 @@
       await setDisplayName(user.id, newName, renameAttempt.key);
       renameAttempt = null;
       closeRename();
-      showToast(t("users.renamed"));
+      showToast(t("users.renamed", { name: user.display_name }));
       await load();
     } catch (e) {
       if (e instanceof ApiError && e.status === 422)
@@ -423,8 +425,8 @@
                 .filter((m) => m.source === "local")
                 .map((m) => ({ label: m.name, value: m.name }))}
               disabled={!u.is_active}
-              on_add={({ option }) => change(u.id, option.value, true)}
-              on_remove={({ option }) => change(u.id, option.value, false)}
+              on_add={({ option }) => change(u, option.value, true)}
+              on_remove={({ option }) => change(u, option.value, false)}
             />
             {#if passwordFor?.id === u.id}
               <form
@@ -663,8 +665,10 @@
                     : t("users.memberDeactivated", { name: m.display_name }),
                   value: m.user_id,
                 }))}
-              on_add={({ option }) => change(option.value, g.name, true)}
-              on_remove={({ option }) => change(option.value, g.name, false)}
+              on_add={({ option }) =>
+                change(userById(option.value), g.name, true)}
+              on_remove={({ option }) =>
+                change(userById(option.value), g.name, false)}
             />
           </div>
           <div role="cell" class="sm:w-28 sm:shrink-0">

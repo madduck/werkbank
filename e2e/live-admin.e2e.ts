@@ -79,7 +79,7 @@ test("live: an administrator manages an account and a group", async ({
     .getByRole("combobox", { name: `Groups of ${USERNAME}` })
     .fill(group);
   await page.getByRole("option", { name: group, exact: true }).click();
-  await message(page, `Added to ${group}.`);
+  await message(page, `Added ${USERNAME} to ${group}.`);
   const members = page
     .getByRole("table", { name: "Groups and their members" })
     .getByRole("row")
@@ -96,11 +96,11 @@ test("live: an administrator manages an account and a group", async ({
   const name = page.getByLabel(`Display name of ${USERNAME}`);
   await name.fill(`${USERNAME} renamed`);
   await name.press("Enter");
-  await message(page, "Changed the display name.");
+  await message(page, `Changed the display name of ${USERNAME}.`);
   await button(page, `${USERNAME} renamed`).click();
   await page.getByLabel(`Display name of ${USERNAME} renamed`).fill(USERNAME);
   await page.keyboard.press("Enter");
-  await message(page, "Changed the display name.");
+  await message(page, `Changed the display name of ${USERNAME} renamed.`);
 
   await button(page, `Delete ${group}`).click();
   await expect(page.getByRole("dialog")).toContainText("1 membership");

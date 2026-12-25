@@ -1133,20 +1133,20 @@ msgid "Reactivated {name}."
 msgstr "{name} reaktiviert."
 
 msgctxt "users.added"
-msgid "Added to {group}."
-msgstr "{group} hinzugefügt."
+msgid "Added {user} to {group}."
+msgstr "{user} zu {group} hinzugefügt."
 
 msgctxt "users.removed"
-msgid "Removed from {group}."
-msgstr "Aus {group} entfernt."
+msgid "Removed {user} from {group}."
+msgstr "{user} aus {group} entfernt."
 
 msgctxt "users.noChange"
-msgid "No change."
-msgstr "Keine Änderung."
+msgid "No change to {user} in {group}."
+msgstr "Keine Änderung bei {user} in {group}."
 
 msgctxt "users.renamed"
-msgid "Changed the display name."
-msgstr "Der Anzeigename wurde geändert."
+msgid "Changed the display name of {name}."
+msgstr "Der Anzeigename von {name} wurde geändert."
 
 msgctxt "users.passwordChanged"
 msgid "Changed the password of {name}."

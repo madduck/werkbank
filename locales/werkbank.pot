@@ -1135,19 +1135,19 @@ msgid "Reactivated {name}."
 msgstr ""
 
 msgctxt "users.added"
-msgid "Added to {group}."
+msgid "Added {user} to {group}."
 msgstr ""
 
 msgctxt "users.removed"
-msgid "Removed from {group}."
+msgid "Removed {user} from {group}."
 msgstr ""
 
 msgctxt "users.noChange"
-msgid "No change."
+msgid "No change to {user} in {group}."
 msgstr ""
 
 msgctxt "users.renamed"
-msgid "Changed the display name."
+msgid "Changed the display name of {name}."
 msgstr ""
 
 msgctxt "users.passwordChanged"
