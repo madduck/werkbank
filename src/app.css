@@ -101,9 +101,9 @@
   }
 }
 
-/* While the update socket is disconnected, the logo breathes inwards on a sine curve: 15 % smaller at the midpoint of a 2.4 s cycle. Eight linear steps approximate the sine. */
+/* While the update socket is disconnected, the logo breathes inwards: full size to 30 % and back, over a 2.4 s cycle. */
 .logo-pulse {
-  animation: logo-breathe 2.4s linear infinite;
+  animation: logo-breathe 2.4s ease-in-out infinite;
 }
 
 @keyframes logo-breathe {
@@ -111,20 +111,8 @@
   100% {
     transform: scale(1);
   }
-  12.5%,
-  87.5% {
-    transform: scale(0.978);
-  }
-  25%,
-  75% {
-    transform: scale(0.925);
-  }
-  37.5%,
-  62.5% {
-    transform: scale(0.872);
-  }
   50% {
-    transform: scale(0.85);
+    transform: scale(0.3);
   }
 }
 
