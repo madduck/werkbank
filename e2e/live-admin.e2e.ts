@@ -175,7 +175,13 @@ test("live: an administrator inspects a definition, then starts, cancels and arc
   await message(page, "Run archived.");
 
   await page.goto("/admin/runs");
-  await expect(page.getByRole("listitem").first()).toBeVisible();
+  // The page has loaded once it lists other runs, or says that there are none.
+  await expect(
+    page
+      .locator('a[href^="/admin/runs/"]')
+      .or(page.getByText("No current runs."))
+      .first(),
+  ).toBeVisible();
   await expect(row).toHaveCount(0);
   await page.getByRole("link", { name: "Archived" }).click();
   await expect(row).toBeVisible();
