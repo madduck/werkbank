@@ -37,6 +37,8 @@ that need a decision first are in
 - Do a keyboard and screen-reader pass on the task page, for every field kind.
 - Try the administration pages (users, definitions, runs) on a live engine. The
   live specs use other pages.
+- Try a sibling host. ADR-0064 lists the methods that the engine allows across
+  origins, and `PATCH` is not among them. Saving the theme uses `PATCH`.
 - Try single sign-on end to end. No test environment had an identity provider.
 
 ## Waiting for the engine

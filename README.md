@@ -3,11 +3,11 @@
 The Svelte 5 user interface for
 [Prozesswerk](https://github.com/madduck/prozesswerk). Werkbank is a static
 single-page app. It has no server of its own: it calls the engine's `/api/v1`
-with the browser's cookies, and the engine serves the sign-in pages.
+with the browser's cookies.
 
 It is served from the engine's origin (the baseline). A sibling host under the
-same registrable domain is optional: set `PUBLIC_API_ORIGIN`, and see ADR-0064,
-which is proposed and not yet implemented.
+same registrable domain is optional: set `PUBLIC_API_ORIGIN`, and see engine
+ADR-0064.
 
 See [AGENTS.md](./AGENTS.md) for the rules, [docs/TODO.md](./docs/TODO.md) for
 open work, [docs/notes-to-future-self.md](./docs/notes-to-future-self.md) for

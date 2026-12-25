@@ -1,10 +1,7 @@
 # Deployment
 
-Werkbank must be served from the **same origin** as the engine. Two reasons:
-
-- The engine's session cookies are `__Host-` cookies. They are host-only, so
-  they are not sent to any other host.
-- `return_to` on sign-in accepts only a path on the engine's own origin.
+Serve Werkbank from the **same origin** as the engine. This is the baseline. A
+sibling host is optional (see below).
 
 Put a reverse proxy in front of both. It serves the built `build/` directory for
 everything except the engine's paths, which go to the engine.
@@ -36,21 +33,17 @@ everything except the engine's paths, which go to the engine.
   `PROZESSWERK_DEV_ALLOW_HTTP_LOCALHOST=1` to accept the `http://localhost`
   origin. Do not set it in production.
 
-## Sibling-host deployment (optional, not a dependency)
+## Sibling-host deployment (optional)
 
-Same-origin is the baseline and the only supported mode until ADR-0064 is
-accepted and implemented. Do not depend on parent-domain cookies. The steps
-below are for later. Werkbank is served from `ui.example.org` and the engine
-from `api.example.org`. Both must share a registrable domain, for example
+Werkbank is served from `ui.example.org` and the engine from `api.example.org`
+(engine ADR-0064). Both must share a registrable domain, for example
 `example.org`. Otherwise browsers treat them as different sites and block the
-cookies.
+cookies. This mode was not yet tested with Werkbank.
 
 - Build Werkbank with `PUBLIC_API_ORIGIN=https://api.example.org`.
-- The engine must allow `https://ui.example.org` as a browser origin, for CORS
-  and for the `return_to` target. That list is configuration, not an
-  interface-specific path.
-- Cookies are set on `.example.org`, not the host. Any host under `example.org`
-  can therefore set or overwrite them. Keep sibling subdomains free of
-  user-generated content. See the threat-model entry in the draft ADR.
+- The engine must list `https://ui.example.org` in `browser_origins`. That
+  allows cross-origin requests, the `return_to` target and the update socket.
+- The session cookies stay `__Host-` cookies on `api.example.org`. They are
+  never set on the parent domain.
 - Set `Content-Security-Policy` on the UI host with
-  `connect-src 'self' https://api.example.org`.
+  `connect-src 'self' https://api.example.org wss://api.example.org`.
