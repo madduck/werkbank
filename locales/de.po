@@ -142,7 +142,7 @@ msgstr "Eingeklappt"
 
 msgctxt "nav.sidePanel.hover"
 msgid "Expand on hover"
-msgstr "Beim Überfahren ausklappen"
+msgstr "Bei Bedarf ausklappen"
 
 msgctxt "nav.sidePanel.expanded"
 msgid "Expanded"
