@@ -1,6 +1,6 @@
 <script lang="ts">
   import FormRenderer from "#lib/forms/FormRenderer.svelte";
-  import { initialValues, parseForm } from "#lib/forms/schema";
+  import { initialValues, parseForm, type Field } from "#lib/forms/schema";
   import FormDesigner from "./FormDesigner.svelte";
   import { t } from "#lib/i18n/i18n.svelte";
   import { canDesign, previewDate } from "./form-design";
@@ -22,6 +22,11 @@
     references: string[];
     apply: (text: string) => void;
   } = $props();
+
+  const SAMPLE_PEOPLE = [
+    { id: "sample-1", display_name: "Alex" },
+    { id: "sample-2", display_name: "Sam" },
+  ];
 
   let dialog: HTMLDialogElement;
   let draft = $state("");
@@ -77,17 +82,22 @@
   const pools = $derived(
     preview?.ok ? preview.fields.filter((f) => f.kind === "people") : [],
   );
-  const candidates = $derived(
+  /** Fictional people for each people field, so a preview never shows a real name. */
+  const samples = (fields: Field[]) =>
     Object.fromEntries(
-      pools.map((f) => [
-        f.name,
-        [
-          { id: "sample-1", display_name: "Alex" },
-          { id: "sample-2", display_name: "Sam" },
-        ],
-      ]),
-    ),
-  );
+      fields
+        .filter((f) => f.kind === "people")
+        .map((f) => [f.name, SAMPLE_PEOPLE]),
+    );
+  /** The form as saved, for the read-only preview. */
+  const stored = $derived.by(() => {
+    if (!source.trim()) return null;
+    try {
+      return parseForm(JSON.parse(source) ?? false);
+    } catch {
+      return null;
+    }
+  });
   const button =
     "min-h-11 rounded-md border border-control px-3 disabled:opacity-60";
 
@@ -102,9 +112,27 @@
   }
 </script>
 
-<button type="button" class={button} onclick={open}>
-  {start ? t("designer.form.editStart") : t("designer.form.edit")}
-</button>
+<section class="space-y-3">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h3 class="font-medium">{label}</h3>
+    <button type="button" class={button} onclick={open}>
+      {start ? t("designer.form.editStart") : t("designer.form.edit")}
+    </button>
+  </div>
+  {#if stored?.ok}
+    {#if stored.fields.some((f) => f.kind === "people")}<p class="text-muted">
+        {t("designer.form.fictional")}
+      </p>{/if}
+    <FormRenderer
+      fields={stored.fields}
+      values={initialValues(stored)}
+      candidates={samples(stored.fields)}
+      disabled
+    />
+  {:else if stored}
+    <p role="alert" class="text-danger">{stored.reason}</p>
+  {/if}
+</section>
 <dialog
   bind:this={dialog}
   onclose={() => {
@@ -227,7 +255,11 @@
         {/if}
         {#key [draft, reset, anchor, deadline]}
           {let values = $state(suggestions())}
-          <FormRenderer fields={preview.fields} bind:values {candidates} />
+          <FormRenderer
+            fields={preview.fields}
+            bind:values
+            candidates={samples(preview.fields)}
+          />
         {/key}
       {:else if preview}
         <p role="alert" class="text-danger">{preview.reason}</p>
