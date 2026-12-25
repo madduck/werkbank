@@ -14,7 +14,7 @@
   } = $props();
 
   const control =
-    "min-h-11 w-full rounded-md border border-border bg-surface px-3 text-fg";
+    "min-h-11 w-full rounded-md border border-control bg-surface px-3 text-fg";
 </script>
 
 <fieldset class="space-y-3">
@@ -56,7 +56,7 @@
       </label>
       <button
         type="button"
-        class="min-h-11 rounded-md border border-border px-3 text-sm"
+        class="min-h-11 rounded-md border border-control px-3 text-sm"
         aria-label={t(`webhooks.${kind}.remove`, { name: item.name || i + 1 })}
         onclick={() => (items = items.filter((other) => other !== item))}
       >
@@ -66,7 +66,7 @@
   {/each}
   <button
     type="button"
-    class="min-h-11 rounded-md border border-border px-3 text-sm"
+    class="min-h-11 rounded-md border border-control px-3 text-sm"
     onclick={() => (items = [...items, blankValue()])}
   >
     {t(`webhooks.${kind}.add`)}

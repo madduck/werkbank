@@ -89,7 +89,7 @@
     ),
   );
   const button =
-    "min-h-11 rounded-md border border-border px-3 disabled:opacity-60";
+    "min-h-11 rounded-md border border-control px-3 disabled:opacity-60";
 
   function open() {
     anchor = new Date().toISOString().slice(0, 10);
@@ -160,7 +160,7 @@
         </label>
         <textarea
           id="form-source"
-          class="w-full rounded-md border border-border bg-surface p-3 font-mono text-sm"
+          class="w-full rounded-md border border-control bg-surface p-3 font-mono text-sm"
           rows="14"
           spellcheck="false"
           aria-describedby={preview ? "form-help" : "form-help form-error"}

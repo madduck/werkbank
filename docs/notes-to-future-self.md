@@ -12,11 +12,6 @@ in [TODO.md](./TODO.md).
    proxy, and whether SvelteKit adds the hash of its start script. See
    [deployment.md](./deployment.md).
 
-3. **Border contrast.** The borders of inputs and buttons have about 1.5:1
-   against the page in every theme. WCAG 2.2 (1.4.11) asks for 3:1 where only
-   the border shows that something is a control. Decide on a darker colour for
-   controls, separate from the one for dividing lines.
-
 ## Parked
 
 - **Local helper.** A helper on `127.0.0.1` would hold the token and talk to a

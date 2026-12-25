@@ -64,7 +64,7 @@
             rows="3"
             disabled={busy}
             aria-describedby={problem ? "confirm-reason-error" : undefined}
-            class="w-full rounded-md border border-border bg-surface px-3 py-2 text-fg"
+            class="w-full rounded-md border border-control bg-surface px-3 py-2 text-fg"
           ></textarea>
         </label>
         {#if problem}
@@ -78,7 +78,7 @@
           type="button"
           disabled={busy}
           onclick={() => (pending = null)}
-          class="min-h-11 rounded-md border border-border px-4 disabled:opacity-50"
+          class="min-h-11 rounded-md border border-control px-4 disabled:opacity-50"
         >
           {t("common.cancel")}
         </button>

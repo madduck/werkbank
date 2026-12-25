@@ -7,6 +7,7 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-border: var(--border);
+  --color-control: var(--control);
   --color-danger: var(--danger);
   --color-toast: var(--toast);
   /* The diagram canvas is white. The dark themes invert it (see .bpmn-canvas below). */
@@ -22,9 +23,16 @@
   --muted: #9a9ca3;
   --accent: #8ab4ff;
   --border: #3a3b40;
+  /* The border of inputs and buttons, at least 3:1 against the page (WCAG 1.4.11). */
+  --control: #787b84;
   --danger: #f38b8b;
   /* Lighter than the page, so a toast stands out. */
   --toast: #34363c;
+}
+
+/* The picker of svelte-widgets has the border of the other controls. */
+:root {
+  --sms-border: 1px solid var(--control);
 }
 
 /* White on black, pure black background. */
@@ -35,6 +43,7 @@
   --muted: #a0a0a0;
   --accent: #8ab4ff;
   --border: #2a2a2a;
+  --control: #6a6a6a;
   --danger: #ff8a8a;
   --toast: #1c1c1f;
 }
@@ -47,6 +56,7 @@
   --muted: #555555;
   --accent: #1d4ed8;
   --border: #d4d4d4;
+  --control: #858585;
   --danger: #b91c1c;
   /* Darker than the page, so a toast stands out. */
   --toast: #e6e6e9;

@@ -73,9 +73,9 @@
     fields.some((f) => f.of === field?.name && f.of !== undefined),
   );
   const button =
-    "min-h-11 rounded-md border border-border px-3 disabled:opacity-50";
+    "min-h-11 rounded-md border border-control px-3 disabled:opacity-50";
   const input =
-    "block w-full min-h-11 rounded-md border border-border bg-surface px-2 text-fg";
+    "block w-full min-h-11 rounded-md border border-control bg-surface px-2 text-fg";
 
   /** The name of a day in the current language. 0 is Sunday, as 1 January 2023 was. */
   const weekdayName = (day: number) =>

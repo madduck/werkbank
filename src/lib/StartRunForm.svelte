@@ -83,7 +83,7 @@
       disabled={busy}
       aria-describedby={errors.name ? "start-name-error" : undefined}
       aria-invalid={errors.name ? true : undefined}
-      class="min-h-11 w-full rounded-md border border-border bg-surface px-3 py-2 text-fg disabled:opacity-60"
+      class="min-h-11 w-full rounded-md border border-control bg-surface px-3 py-2 text-fg disabled:opacity-60"
     />
     {#if errors.name}
       <p id="start-name-error" role="alert" class="text-sm text-danger">

@@ -128,7 +128,7 @@
     <select
       value={team ?? ""}
       onchange={(e) => chooseTeam(e.currentTarget.value)}
-      class="min-h-11 max-w-full rounded-md border border-border bg-surface px-3 text-fg"
+      class="min-h-11 max-w-full rounded-md border border-control bg-surface px-3 text-fg"
     >
       <option value="">{t("runs.anyTeam")}</option>
       {#each teams as name (name)}<option value={name}>{name}</option>{/each}

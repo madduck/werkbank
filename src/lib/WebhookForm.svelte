@@ -65,7 +65,7 @@
   }
 
   const control =
-    "min-h-11 w-full rounded-md border border-border bg-surface px-3 text-fg disabled:opacity-60";
+    "min-h-11 w-full rounded-md border border-control bg-surface px-3 text-fg disabled:opacity-60";
 </script>
 
 <form
@@ -180,7 +180,7 @@
       type="button"
       disabled={busy}
       onclick={onCancel}
-      class="min-h-11 rounded-md border border-border px-4 disabled:opacity-50"
+      class="min-h-11 rounded-md border border-control px-4 disabled:opacity-50"
     >
       {t("common.cancel")}
     </button>

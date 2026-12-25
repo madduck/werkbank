@@ -6,7 +6,7 @@
 
 <select
   aria-label={t("settings.toastDuration")}
-  class="rounded-md border border-border bg-surface px-2 py-1 text-sm text-fg"
+  class="rounded-md border border-control bg-surface px-2 py-1 text-sm text-fg"
   value={toastSettings.seconds}
   onchange={(e) =>
     chooseToastSeconds(Number((e.currentTarget as HTMLSelectElement).value))}

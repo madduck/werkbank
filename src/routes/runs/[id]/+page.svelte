@@ -201,13 +201,13 @@
             bind:value={newName}
             disabled={renaming}
             aria-describedby={renameError ? "run-name-error" : undefined}
-            class="rounded-md border border-border bg-surface px-3 py-2 text-fg disabled:opacity-60"
+            class="rounded-md border border-control bg-surface px-3 py-2 text-fg disabled:opacity-60"
           />
         </div>
         <button
           type="submit"
           disabled={renaming || newName.trim() === ""}
-          class="min-h-11 rounded-md border border-border px-4 disabled:opacity-50"
+          class="min-h-11 rounded-md border border-control px-4 disabled:opacity-50"
         >
           {renaming ? t("run.saving") : t("run.save")}
         </button>

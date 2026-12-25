@@ -58,7 +58,7 @@
   }
   const option = (id: string) => ({ label: stepLabel(id), value: id });
 
-  const button = "min-h-11 rounded-md border border-border px-3";
+  const button = "min-h-11 rounded-md border border-control px-3";
 </script>
 
 <!-- Webhooks are managed in another tab, so read them again on return. -->
@@ -86,7 +86,7 @@
           {t("designer.hook.nth", { number: i + 1 })}
         </span>
         <select
-          class="min-h-11 w-full rounded-md border border-border bg-surface px-3 text-fg"
+          class="min-h-11 w-full rounded-md border border-control bg-surface px-3 text-fg"
           value={hook.name ?? ""}
           aria-describedby={`webhook-${i}-note`}
           onchange={(e) => change(i, { name: e.currentTarget.value })}

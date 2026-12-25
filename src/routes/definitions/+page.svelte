@@ -35,7 +35,7 @@
   <h1 class="text-xl font-semibold">{t("designer.list.title")}</h1>
   <a
     href="/definitions/new"
-    class="inline-flex min-h-11 items-center rounded-md border border-border px-4"
+    class="inline-flex min-h-11 items-center rounded-md border border-control px-4"
   >
     {t("designer.newProcess")}
   </a>
@@ -69,7 +69,7 @@
   <button
     type="button"
     onclick={loadMore}
-    class="mt-4 min-h-11 rounded-md border border-border px-4"
+    class="mt-4 min-h-11 rounded-md border border-control px-4"
   >
     {t("common.showMore")}
   </button>

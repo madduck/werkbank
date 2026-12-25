@@ -140,7 +140,8 @@ dark or light.
 
 - Colours are defined only in `src/app.css`. Components use tokens
   (`bg-surface`, `text-fg`, `text-muted`, `bg-accent`, `border-border`,
-  `text-danger`).
+  `border-control`, `text-danger`). `border-control` is for inputs and buttons,
+  `border-border` for panels and dividing lines.
 - `static/theme-init.js` applies the cached theme before paint. It must resolve
   `system` the same way as `src/lib/theme/theme.svelte.ts`.
 
@@ -188,7 +189,8 @@ Language, theme and toast duration belong to the user's account.
 
 - Every input has a visible label. Help and error text are linked with
   `aria-describedby`. Errors use `role="alert"`.
-- Each text/surface pair meets WCAG AA (4.5:1) in every theme.
+- Each text/surface pair meets WCAG AA (4.5:1) in every theme, and the border of
+  a control 3:1 (`src/lib/theme/contrast.test.ts`).
 - An invalid control has `aria-invalid`. After a refused form, the focus goes to
   the first one, or stays with the form (`src/lib/forms/focus.ts`).
 - Every page has its own `<title>`.

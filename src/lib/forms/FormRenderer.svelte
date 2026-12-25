@@ -27,7 +27,7 @@
   };
 
   const control =
-    "min-h-11 w-full rounded-md border border-border bg-surface px-3 py-2 text-fg disabled:opacity-60";
+    "min-h-11 w-full rounded-md border border-control bg-surface px-3 py-2 text-fg disabled:opacity-60";
   const idFor = (name: string) => `field-${name.replace(/[^\w-]/g, "_")}`;
   const helpFor = (name: string) => `${idFor(name)}-help`;
   const errorFor = (name: string) => `${idFor(name)}-error`;

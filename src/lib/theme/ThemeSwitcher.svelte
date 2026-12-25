@@ -6,7 +6,7 @@
 
 <select
   aria-label={t("settings.theme")}
-  class="rounded-md border border-border bg-surface px-2 py-1 text-sm text-fg"
+  class="rounded-md border border-control bg-surface px-2 py-1 text-sm text-fg"
   value={theme.current}
   onchange={(e) =>
     chooseTheme((e.currentTarget as HTMLSelectElement).value as ThemeId)}

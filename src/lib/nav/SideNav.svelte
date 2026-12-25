@@ -198,7 +198,7 @@
             aria-label={t("dashboard.start")}
             value={current}
             onchange={startChosen}
-            class="mx-1 min-h-11 min-w-0 rounded-md border border-border bg-surface px-2 text-sm text-fg"
+            class="mx-1 min-h-11 min-w-0 rounded-md border border-control bg-surface px-2 text-sm text-fg"
           >
             <option value="">{t("dashboard.start")}</option>
             {#each starts as d (d.id)}

@@ -171,14 +171,14 @@
       <button
         type="button"
         onclick={saveBundle}
-        class="min-h-11 rounded-md border border-border px-4"
+        class="min-h-11 rounded-md border border-control px-4"
       >
         {t("definitions.downloadBundle")}
       </button>
       <button
         type="button"
         onclick={showXml}
-        class="min-h-11 rounded-md border border-border px-4"
+        class="min-h-11 rounded-md border border-control px-4"
       >
         {t("definitions.showBpmn")}
       </button>

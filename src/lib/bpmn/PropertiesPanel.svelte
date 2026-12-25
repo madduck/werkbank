@@ -310,8 +310,8 @@
   type Row = { kind: "choice" | "people" };
 
   const control =
-    "min-h-11 w-full rounded-md border border-border bg-surface px-3 text-fg disabled:opacity-60";
-  const small = "min-h-11 rounded-md border border-border px-3";
+    "min-h-11 w-full rounded-md border border-control bg-surface px-3 text-fg disabled:opacity-60";
+  const small = "min-h-11 rounded-md border border-control px-3";
 </script>
 
 {#snippet nameField(help: string)}

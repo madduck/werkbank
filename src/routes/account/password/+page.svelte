@@ -92,7 +92,7 @@
           required
           autocomplete="current-password"
           disabled={busy}
-          class="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-fg"
+          class="mt-1 w-full rounded-md border border-control bg-surface px-3 py-2 text-fg"
         />
       </label>
       <label class="block text-sm font-medium">
@@ -106,7 +106,7 @@
           autocomplete="new-password"
           disabled={busy}
           aria-describedby="new-password-help"
-          class="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-fg"
+          class="mt-1 w-full rounded-md border border-control bg-surface px-3 py-2 text-fg"
         />
         <span id="new-password-help" class="mt-1 block text-xs text-muted">
           {passwordHint(passwordPolicy.minLength)}
@@ -122,7 +122,7 @@
           maxlength="4096"
           autocomplete="new-password"
           disabled={busy}
-          class="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-fg"
+          class="mt-1 w-full rounded-md border border-control bg-surface px-3 py-2 text-fg"
         />
       </label>
       {#if error}

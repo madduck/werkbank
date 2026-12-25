@@ -186,7 +186,7 @@
   }
 
   const button =
-    "min-h-11 rounded-md border border-border px-4 disabled:opacity-50";
+    "min-h-11 rounded-md border border-control px-4 disabled:opacity-50";
 </script>
 
 <svelte:head>

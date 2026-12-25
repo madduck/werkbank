@@ -94,7 +94,7 @@
   }
 
   const exists = (name: string) => webhooks.some((w) => w.name === name);
-  const button = "min-h-11 rounded-md border border-border px-4 text-sm";
+  const button = "min-h-11 rounded-md border border-control px-4 text-sm";
 </script>
 
 <svelte:head><title>{t("nav.webhooks")} · Werkbank</title></svelte:head>

@@ -363,7 +363,7 @@
                   aria-describedby={renameError
                     ? `name-help-${u.id} name-error-${u.id}`
                     : `name-help-${u.id}`}
-                  class="min-h-11 w-full rounded-md border border-border bg-surface px-2 font-medium"
+                  class="min-h-11 w-full rounded-md border border-control bg-surface px-2 font-medium"
                 />
                 <p id={`name-help-${u.id}`} class="text-xs text-muted">
                   {t("users.nameHelp")}
@@ -380,7 +380,7 @@
                     type="button"
                     disabled={busy}
                     onclick={closeRename}
-                    class="min-h-11 rounded-md border border-border px-3 disabled:opacity-50"
+                    class="min-h-11 rounded-md border border-control px-3 disabled:opacity-50"
                   >
                     {t("common.cancel")}
                   </button>
@@ -443,7 +443,7 @@
                     aria-describedby={passwordError
                       ? `password-help-${u.id} password-error-${u.id}`
                       : `password-help-${u.id}`}
-                    class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2"
+                    class="mt-1 min-h-11 w-full rounded-md border border-control bg-surface px-2"
                   />
                 </label>
                 <button
@@ -456,7 +456,7 @@
                   type="button"
                   disabled={busy}
                   onclick={closePassword}
-                  class="min-h-11 rounded-md border border-border px-3 disabled:opacity-50"
+                  class="min-h-11 rounded-md border border-control px-3 disabled:opacity-50"
                 >
                   {t("common.cancel")}
                 </button>
@@ -490,7 +490,7 @@
                     name: u.display_name,
                   })}
                   title={t("users.changePassword", { name: u.display_name })}
-                  class="grid h-8 w-8 place-items-center rounded-md border border-border disabled:opacity-50"
+                  class="grid h-8 w-8 place-items-center rounded-md border border-control disabled:opacity-50"
                 >
                   <svg
                     aria-hidden="true"
@@ -516,7 +516,7 @@
                 onclick={() => confirmDeactivate(u)}
                 aria-label={t("users.deactivate", { name: u.display_name })}
                 title={t("users.deactivate", { name: u.display_name })}
-                class="grid h-8 w-8 place-items-center rounded-md border border-border disabled:opacity-50"
+                class="grid h-8 w-8 place-items-center rounded-md border border-control disabled:opacity-50"
               >
                 <svg
                   aria-hidden="true"
@@ -542,7 +542,7 @@
                 onclick={() => reactivate(u)}
                 aria-label={t("users.reactivate", { name: u.display_name })}
                 title={t("users.reactivate", { name: u.display_name })}
-                class="grid min-h-11 min-w-11 place-items-center rounded-md border border-border disabled:opacity-50"
+                class="grid min-h-11 min-w-11 place-items-center rounded-md border border-control disabled:opacity-50"
               >
                 <svg
                   aria-hidden="true"
@@ -571,7 +571,7 @@
         bind:value={username}
         required
         autocomplete="off"
-        class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2"
+        class="mt-1 min-h-11 w-full rounded-md border border-control bg-surface px-2"
       />
     </label>
     <label class="text-sm">
@@ -583,7 +583,7 @@
         aria-describedby={addPasswordError
           ? "add-password-help add-password-error"
           : "add-password-help"}
-        class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2"
+        class="mt-1 min-h-11 w-full rounded-md border border-control bg-surface px-2"
       />
     </label>
     <button class="h-8 self-end rounded-md bg-accent px-3 text-surface">
@@ -678,7 +678,7 @@
                 ? t("users.administratorsProtected")
                 : t("users.delete", { name: g.name })}
               onclick={() => confirmDeleteGroup(g)}
-              class="grid h-8 w-8 place-items-center rounded-md border border-border disabled:opacity-50"
+              class="grid h-8 w-8 place-items-center rounded-md border border-control disabled:opacity-50"
             >
               <svg
                 aria-hidden="true"
@@ -707,7 +707,7 @@
       {t("users.groupName")}<input
         bind:value={groupName}
         required
-        class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2"
+        class="mt-1 min-h-11 w-full rounded-md border border-control bg-surface px-2"
       />
     </label>
     <button class="h-8 self-end rounded-md bg-accent px-3 text-surface">

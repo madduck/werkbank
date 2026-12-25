@@ -11,7 +11,7 @@
 
 <select
   aria-label={t("settings.language")}
-  class="rounded-md border border-border bg-surface px-2 py-1 text-sm text-fg"
+  class="rounded-md border border-control bg-surface px-2 py-1 text-sm text-fg"
   value={i18n.override ?? ""}
   onchange={(e) => {
     const value = (e.currentTarget as HTMLSelectElement).value;

@@ -63,7 +63,7 @@
   {#if methods?.oidc}
     <a
       href={loginUrl(next)}
-      class="block rounded-md border border-border px-4 py-2 text-center font-medium"
+      class="block rounded-md border border-control px-4 py-2 text-center font-medium"
     >
       {t("login.sso")}
     </a>
@@ -79,7 +79,7 @@
           required
           autocomplete="username"
           disabled={busy}
-          class="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-fg"
+          class="mt-1 w-full rounded-md border border-control bg-surface px-3 py-2 text-fg"
         />
       </label>
       <label class="block text-sm font-medium">
@@ -91,7 +91,7 @@
           required
           autocomplete="current-password"
           disabled={busy}
-          class="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-fg"
+          class="mt-1 w-full rounded-md border border-control bg-surface px-3 py-2 text-fg"
         />
       </label>
       <button

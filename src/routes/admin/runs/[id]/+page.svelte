@@ -264,7 +264,7 @@
     <button
       type="button"
       onclick={confirmCancel}
-      class="mt-4 min-h-11 rounded-md border border-border px-4 text-danger"
+      class="mt-4 min-h-11 rounded-md border border-control px-4 text-danger"
     >
       {t("adminRun.cancel")}
     </button>
@@ -272,7 +272,7 @@
     <button
       type="button"
       onclick={confirmArchive}
-      class="mt-4 min-h-11 rounded-md border border-border px-4"
+      class="mt-4 min-h-11 rounded-md border border-control px-4"
     >
       {t("adminRun.archive")}
     </button>
@@ -304,7 +304,7 @@
                 <button
                   type="button"
                   onclick={() => open(task)}
-                  class="min-h-11 rounded-md border border-border px-3 disabled:opacity-50"
+                  class="min-h-11 rounded-md border border-control px-3 disabled:opacity-50"
                 >
                   {t("adminRun.record", { name: task.actor.display_name })}
                 </button>
@@ -348,7 +348,7 @@
                       ? "proxy-reason-error"
                       : undefined}
                     aria-invalid={errors.reason ? true : undefined}
-                    class="min-h-11 w-full rounded-md border border-border bg-surface px-3 py-2 text-fg"
+                    class="min-h-11 w-full rounded-md border border-control bg-surface px-3 py-2 text-fg"
                   />
                   {#if errors.reason}
                     <p id="proxy-reason-error" role="alert" class="text-danger">
@@ -372,7 +372,7 @@
                     type="button"
                     disabled={busy}
                     onclick={() => (openTask = null)}
-                    class="min-h-11 rounded-md border border-border px-4"
+                    class="min-h-11 rounded-md border border-control px-4"
                   >
                     {t("common.cancel")}
                   </button>
@@ -387,7 +387,7 @@
           type="button"
           onclick={more}
           disabled={moreBusy}
-          class="mt-4 min-h-11 rounded-md border border-border px-4 disabled:opacity-50"
+          class="mt-4 min-h-11 rounded-md border border-control px-4 disabled:opacity-50"
         >
           {moreBusy ? t("common.loading") : t("common.loadMore")}
         </button>
