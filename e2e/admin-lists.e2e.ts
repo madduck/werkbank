@@ -143,3 +143,15 @@ test("a name that is taken is refused with a reason", async ({ page }) => {
   await page.getByRole("button", { name: "Add group" }).click();
   await expect(page.getByText("A group with this name exists.")).toBeVisible();
 });
+
+test("a step that asks for people cannot be recorded here, and says so", async ({
+  page,
+}) => {
+  await stub(page);
+  await page.goto("/admin/runs/r1");
+  await page.getByRole("button", { name: "Record as Person 1" }).click();
+  await expect(page.getByText(/asks for people/)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Record for Person 1" }),
+  ).toBeDisabled();
+});

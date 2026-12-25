@@ -774,6 +774,10 @@ msgctxt "adminRun.recordExplain"
 msgid "This records the step as done by you for {name}. {name} does not sign in or receive a token for it."
 msgstr ""
 
+msgctxt "adminRun.asksForPeople"
+msgid "This step asks for people, and only the assigned person gets the list to choose from."
+msgstr ""
+
 msgctxt "adminRun.useCli"
 msgid "{reason} Use the CLI for this step."
 msgstr ""

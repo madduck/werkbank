@@ -194,6 +194,7 @@ export const de: Record<MessageKey, string> = {
   "adminRun.noOpenTasks": "Keine offenen Aufgaben.",
   "adminRun.record": "Erfassen als {name}",
   "adminRun.recordExplain": "Dieser Schritt wird in Deinem Namen für {name} als erledigt erfasst. {name} meldet sich dafür nicht an und erhält kein Token.",
+  "adminRun.asksForPeople": "Dieser Schritt fragt nach Personen, und nur die zuständige Person erhält die Liste zur Auswahl.",
   "adminRun.useCli": "{reason} Verwende für diesen Schritt die Kommandozeile.",
   "adminRun.reasonLabel": "Begründung (erforderlich)",
   "adminRun.recording": "Wird erfasst…",

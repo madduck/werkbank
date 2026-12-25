@@ -192,6 +192,7 @@ export const en = {
   "adminRun.noOpenTasks": "No open tasks.",
   "adminRun.record": "Record as {name}",
   "adminRun.recordExplain": "This records the step as done by you for {name}. {name} does not sign in or receive a token for it.",
+  "adminRun.asksForPeople": "This step asks for people, and only the assigned person gets the list to choose from.",
   "adminRun.useCli": "{reason} Use the CLI for this step.",
   "adminRun.reasonLabel": "Reason (required)",
   "adminRun.recording": "Recording…",
