@@ -67,6 +67,8 @@
     } catch (e) {
       rows = [];
       if (e instanceof AuthRequiredError) return redirectToLogin();
+      // The engine answers 404 when the caller has no grant yet, such as the starter before the step completes.
+      if (e instanceof ApiError && e.status === 404) return;
       if (e instanceof ApiError && e.status === 403) {
         showToast("You cannot see the reference data for this run.", "error");
       } else if (e instanceof ApiError && e.status === 503) {
