@@ -12,14 +12,15 @@ that need a decision first are in
   tasks of a run.
 - **Show a team's runs.** `GET /runs?team=<group>` filters the runs that the
   caller can already see (engine ADR-0075). No page uses it.
-- **Show links as links.** A form field with `format: uri` holds an `https` link
-  to an external document (engine ADR-0082). Werkbank shows it as plain text.
-  Link only `https` values, with `rel="noopener noreferrer"`.
+- **Show links as links.** A form field with `format: uri` is meant for an
+  `https` link to an external document (engine ADR-0082). Werkbank shows it as
+  plain text. The engine must first check the value and say which deliverables
+  are links. Link only `https` values, with `rel="noopener noreferrer"`.
 - **Translate the BPMN designer.** `/definitions`, `/webhooks` and
-  `src/lib/bpmn/` are English only. The bpmn-js part of it needs a dependency
-  decision first.
+  `src/lib/bpmn/` are English only. bpmn-js takes its texts from a `translate`
+  module that can be replaced without a new dependency.
 - **Set up CI:** `npm ci`, `npm run check`, `npm run check:contract`,
-  `npm test`, `npm run build`.
+  `npm run format:check`, `npm test`, `npm run build`.
 
 ## Tests and checks
 
@@ -36,8 +37,9 @@ that need a decision first are in
   completed steps and no step status. The engine plans
   `GET /runs/{id}/activations`.
 - **Reverting a run.** Planned as `POST /runs/{id}/revert` (engine ADR-0038).
-- **Voting.** The engine counts a submission as a vote. Other choices, manual
-  close and vote totals are not built (engine ADR-0040).
+- **Voting.** On a `pw:quorum` step, the engine counts each submission as a vote
+  for the proposal. Other choices, manual close and vote totals are not built
+  (engine ADR-0040).
 - **Guest steps.** The design is accepted (engine ADR-0065), but the contract
   has no guest operations. Do not stub a guest path. The invitation secret
   arrives in the URL fragment, never in a path or query.

@@ -123,9 +123,13 @@ it.
 
 ## Notes
 
-- Sets no `Content-Security-Policy` yet. Add one at the proxy once the set of
-  origins is known. Svelte injects component styles at runtime, so `style-src`
-  needs `'unsafe-inline'` or nonces; decide that deliberately.
+- Sets no `Content-Security-Policy` yet. Two things in the build need an
+  exception from a strict policy:
+  - `index.html` has an inline script that starts SvelteKit. It changes with
+    every build, so `script-src` needs its hash. SvelteKit's `csp` option can
+    generate it.
+  - Some markup has inline `style` attributes, so `style-src-attr` needs
+    `'unsafe-inline'`. No styles are injected at runtime.
 - The engine uses `Secure` cookies, so serve Werkbank over HTTPS. The Vite dev
   proxy works on `http://localhost` because browsers treat localhost as secure.
   For local development only, the engine also needs

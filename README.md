@@ -60,5 +60,6 @@ using that port first, because it may serve another checkout.
 
     npm run check
     npm run check:contract
+    npm run format:check
     npm test
     npm run build

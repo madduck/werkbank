@@ -224,8 +224,6 @@
 
   onMount(() => {
     load();
-    // Notices come only for runs you take part in (ADR-0072). For other runs this page does not
-    // update until it is loaded again.
     return subscribe({
       onConnect: reload,
       onNotice: (notice) => {

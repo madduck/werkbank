@@ -1,4 +1,4 @@
-// Wire types for the Prozesswerk API (see docs/api.md and src/prozesswerk/api/schemas.py
+// Wire types for the Prozesswerk API (see docs/api.md and src/prozesswerk/schemas.py
 // in the engine repository). Keep them in step with the engine; they are not generated.
 
 /** RFC 9457 problem details. `fields` maps a field name to a validator code. */

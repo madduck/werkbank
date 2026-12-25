@@ -211,7 +211,7 @@ export const getDefinition = (id: string) =>
 /** Active logins and group names a process can name. Designers and administrators only (ADR-0114). */
 export const getDirectory = () => api.request<Directory>("/directory");
 
-/** Authorised reference data for the caller. 403 when not visible to them. */
+/** Authorised reference data for the caller. 404 for a run they cannot see (ADR-0074). */
 export const getDeliverables = (runId: string) =>
   api.request<Deliverables>(`/runs/${q(runId)}/deliverables`);
 

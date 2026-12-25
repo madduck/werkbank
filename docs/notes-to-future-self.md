@@ -8,12 +8,9 @@ in [TODO.md](./TODO.md).
 
 1. **Local `$ref` in forms.** Forms that use `$defs` and local `$ref` are
    unsupported. Decide whether to widen the subset.
-2. **Repository location.** Engine ADR-0026 and ADR-0033 describe the Svelte
-   application as part of the product. Decide whether Werkbank moves into the
-   engine's repository, for example as `ui/`, or stays separate.
-3. **Content-Security-Policy.** Decide the policy together with the reverse
-   proxy, and whether Svelte's runtime styles need `'unsafe-inline'` or nonces.
-   See [deployment.md](./deployment.md).
+2. **Content-Security-Policy.** Decide the policy together with the reverse
+   proxy, and whether SvelteKit adds the hash of its start script. See
+   [deployment.md](./deployment.md).
 
 ## Parked
 
