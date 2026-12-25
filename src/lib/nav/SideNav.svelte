@@ -69,6 +69,16 @@
       ? 'md:static md:flex md:pt-4'
       : ''}"
   >
+    <button
+      type="button"
+      aria-pressed={pinned}
+      onclick={() => sidePanel.set(pinned ? "hover" : "pinned")}
+      class="mb-2 flex min-h-11 items-center border-l-2 pr-2 pl-3 {pinned
+        ? 'border-accent font-medium'
+        : 'border-transparent text-muted hover:text-fg'}"
+    >
+      {t("nav.pinSidePanel")}
+    </button>
     {#each items as item (item.labelKey)}
       {@render entry(item, false)}
     {/each}

@@ -1,15 +1,12 @@
 <script lang="ts">
   import LocaleSwitcher from "#lib/i18n/LocaleSwitcher.svelte";
   import { t } from "#lib/i18n/i18n.svelte";
-  import SidePanelMode from "#lib/nav/SidePanelMode.svelte";
   import ThemeSwitcher from "#lib/theme/ThemeSwitcher.svelte";
   import ToastDuration from "#lib/ToastDuration.svelte";
 
   /** The signed-in user's name, which labels the menu. Null on the sign-in page. */
-  let {
-    name,
-    onSignOut,
-  }: { name: string | null; onSignOut?: () => void } = $props();
+  let { name, onSignOut }: { name: string | null; onSignOut?: () => void } =
+    $props();
   let menu: HTMLDetailsElement | undefined;
 
   // A native <details> stays open on outside clicks, so close it here.
@@ -40,10 +37,6 @@
     <div class="grid gap-1 text-sm">
       <span>{t("settings.toastDuration")}</span>
       <ToastDuration />
-    </div>
-    <div class="grid gap-1 text-sm">
-      <span>{t("settings.sidePanel")}</span>
-      <SidePanelMode />
     </div>
     {#if onSignOut}
       <button
