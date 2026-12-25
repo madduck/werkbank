@@ -10,7 +10,18 @@ const LABELS: Record<ConnectionState, MessageKey> = {
   disconnected: "connection.disconnected",
 };
 
+const TOOLTIPS: Record<ConnectionState, MessageKey> = {
+  connecting: "connection.tooltip.connecting",
+  connected: "connection.tooltip.connected",
+  disconnected: "connection.tooltip.disconnected",
+};
+
 /** The visible word for a state. The word, not the colour, tells the state apart. */
 export function connectionLabel(state: ConnectionState): string {
   return t(LABELS[state]);
+}
+
+/** The longer description that the logo shows on hover. */
+export function connectionTooltip(state: ConnectionState): string {
+  return t(TOOLTIPS[state]);
 }

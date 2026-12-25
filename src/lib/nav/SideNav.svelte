@@ -7,7 +7,11 @@
   import { listAllStartable } from "#lib/api/endpoints";
   import type { DefinitionView } from "#lib/api/types";
   import { t } from "#lib/i18n/i18n.svelte";
-  import { connectionLabel, type ConnectionState } from "#lib/live/connection";
+  import {
+    connectionLabel,
+    connectionTooltip,
+    type ConnectionState,
+  } from "#lib/live/connection";
   import NavIcon from "./NavIcon.svelte";
   import ProcessIcon from "#lib/ProcessIcon.svelte";
   import { startableNav } from "./startable-nav.svelte";
@@ -153,7 +157,7 @@
     <div class="flex h-12 shrink-0 items-center gap-2 px-2 font-semibold">
       <a
         href="/"
-        title="Werkbank"
+        title={connectionTooltip(connectionState)}
         class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap"
       >
         <span class="relative shrink-0">

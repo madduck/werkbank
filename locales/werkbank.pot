@@ -106,6 +106,18 @@ msgctxt "connection.disconnected"
 msgid "Disconnected"
 msgstr ""
 
+msgctxt "connection.tooltip.connecting"
+msgid "Connecting…"
+msgstr ""
+
+msgctxt "connection.tooltip.connected"
+msgid "Receiving live updates"
+msgstr ""
+
+msgctxt "connection.tooltip.disconnected"
+msgid "Disconnected from the server"
+msgstr ""
+
 msgctxt "connection.lost"
 msgid "Connection to the server lost. Reconnecting…"
 msgstr ""

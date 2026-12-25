@@ -104,6 +104,18 @@ msgctxt "connection.disconnected"
 msgid "Disconnected"
 msgstr "Getrennt"
 
+msgctxt "connection.tooltip.connecting"
+msgid "Connecting…"
+msgstr "Verbinde…"
+
+msgctxt "connection.tooltip.connected"
+msgid "Receiving live updates"
+msgstr "Live-Aktualisierungen werden empfangen"
+
+msgctxt "connection.tooltip.disconnected"
+msgid "Disconnected from the server"
+msgstr "Vom Server getrennt"
+
 msgctxt "connection.lost"
 msgid "Connection to the server lost. Reconnecting…"
 msgstr "Verbindung zum Server verloren. Verbindung wird neu aufgebaut…"
