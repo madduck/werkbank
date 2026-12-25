@@ -122,7 +122,7 @@ export interface RunTaskList {
 }
 
 /** Who may start a run from a version. */
-export type StartKind = "any_authenticated" | "group" | "person";
+export type StartKind = "any_authenticated" | "group" | "people" | "person";
 
 export interface DefinitionView {
   id: string;
