@@ -3,6 +3,10 @@
 # A TLS proxy must stand in front. Setup: docs/deployment.md, "Compose".
 name: werkbank
 
+# Compose passes an empty secret on silently, and PostgreSQL then fails with a
+# missing file. Interpolation fails here instead. Not sent to any container.
+x-db-password: ${PWK_DB_PASSWORD:?set PWK_DB_PASSWORD in deploy/.env, e.g. openssl rand -hex 32}
+
 include:
   - path:
       - ../../prozesswerk/compose.yaml
