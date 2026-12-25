@@ -73,6 +73,12 @@
     hover: "nav.sidePanel.hover",
     expanded: "nav.sidePanel.expanded",
   };
+  // The mode row shows only where the panel is wide enough to fit it.
+  const CONTROLS: Record<SidePanelMode, string> = {
+    collapsed: "hidden",
+    hover: "hidden md:group-hover:grid md:group-focus-within:grid",
+    expanded: "grid",
+  };
 </script>
 
 {#snippet entry(item: NavItem)}
@@ -220,14 +226,30 @@
         {/if}
       {/if}
     </nav>
-    <!-- Narrow screens use the menu button only, so the mode choice is hidden there. -->
-    <fieldset class="flex min-w-0 flex-col gap-1 px-1 pt-2 pb-2 max-md:hidden">
+    <!-- Collapsed shows one button that switches on expand-on-hover. Narrow screens use the menu button only, so the mode choice is hidden there. -->
+    {#if sidePanel.mode === "collapsed"}
+      <button
+        type="button"
+        aria-label={t("nav.sidePanel.hover")}
+        title={t("nav.sidePanel.hover")}
+        onclick={() => sidePanel.set("hover")}
+        class="flex h-11 w-12 shrink-0 items-center justify-center text-muted hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent max-md:hidden"
+      >
+        <NavIcon name="hover" />
+      </button>
+    {/if}
+    <fieldset
+      class="min-w-0 grid-cols-3 gap-2 px-1 pt-2 pb-2 max-md:hidden {CONTROLS[
+        sidePanel.mode
+      ]}"
+    >
       <legend class="sr-only">{t("nav.sidePanel.legend")}</legend>
       {#each SIDE_PANEL_MODES as mode (mode)}
         <label
-          class="flex min-h-11 cursor-pointer items-center gap-3 overflow-hidden rounded-md px-2.5 whitespace-nowrap has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent {sidePanel.mode ===
+          title={t(LABEL[mode])}
+          class="flex min-h-11 cursor-pointer items-center justify-center rounded-md has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent {sidePanel.mode ===
           mode
-            ? 'bg-accent/15 font-medium text-fg'
+            ? 'bg-accent/15 text-fg'
             : 'text-muted hover:text-fg'}"
         >
           <input
@@ -239,7 +261,7 @@
             class="sr-only"
           />
           <NavIcon name={mode} />
-          <span>{t(LABEL[mode])}</span>
+          <span class="sr-only">{t(LABEL[mode])}</span>
         </label>
       {/each}
     </fieldset>
