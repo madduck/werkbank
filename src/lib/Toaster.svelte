@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { flip } from "svelte/animate";
+  import { fade, type TransitionConfig } from "svelte/transition";
   import { t } from "#lib/i18n/i18n.svelte";
   import {
     dismissToast,
@@ -20,13 +22,51 @@
     warning: "border-accent",
     error: "border-danger",
   } as const;
+
+  /** Zero when the user asks for less motion. */
+  const pace = (ms: number) =>
+    matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms;
+
+  /** Flies in from above, stops abruptly, then rattles briefly. Progress 0.4 is the stop. */
+  function arrive(_node: Element): TransitionConfig {
+    return {
+      duration: pace(900),
+      css: (p) => {
+        const q = Math.max(0, (p - 0.4) / 0.6);
+        const y =
+          p < 0.4
+            ? -120 * (1 - p / 0.4)
+            : 6 * Math.exp(-4 * q) * Math.sin(q * 6 * Math.PI);
+        return `transform: translateY(${y}px); opacity: ${Math.min(1, p * 3)}`;
+      },
+    };
+  }
+
+  /** A toast that timed out falls off the bottom. One dismissed by hand only fades. */
+  function leave(
+    node: Element,
+    { expired }: { expired?: boolean },
+  ): TransitionConfig {
+    if (!expired) return fade(node, { duration: pace(150) });
+    return {
+      duration: pace(700),
+      // Outros run t from 1 to 0, so p runs 0 to 1. Squaring p gives gravity's acceleration.
+      css: (s) => {
+        const p = 1 - s;
+        return `transform: translateY(${p * p * 120}vh) rotate(${p * 25}deg)`;
+      },
+    };
+  }
 </script>
 
 <div
-  class="pointer-events-none fixed inset-x-4 top-16 z-50 flex flex-col items-stretch gap-2 sm:inset-x-auto sm:right-4 sm:max-w-sm"
+  class="pointer-events-none fixed inset-x-4 top-16 z-50 flex flex-col-reverse items-stretch gap-2 sm:inset-x-auto sm:right-4 sm:max-w-sm"
 >
   {#each toasts as toast (toast.id)}
     <div
+      in:arrive
+      out:leave={{ expired: toast.expired }}
+      animate:flip={{ duration: pace(250) }}
       role={toast.kind === "error" ? "alert" : "status"}
       onpointerenter={() => pauseToast(toast.id)}
       onpointerleave={(e) => resume(e, toast)}

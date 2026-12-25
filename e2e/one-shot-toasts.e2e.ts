@@ -58,3 +58,30 @@ test("the signed-out message shows once, then leaves the URL", async ({
   ).toHaveCount(1);
   expect(new URL(page.url()).searchParams.has("signed_out")).toBe(false);
 });
+
+// Timing is measured in wall-clock time: the default toast lasts 5 s, a fall adds about 700 ms.
+test("a toast that times out falls away after its time", async ({ page }) => {
+  await stubEngine(page);
+  await page.goto("/?done=Drafted");
+  const toast = page.getByRole("status").filter({ hasText: "Drafted" });
+  await expect(toast).toBeVisible();
+  const shownAt = Date.now();
+  await expect(toast).toHaveCount(0, { timeout: 10_000 });
+  expect(Date.now() - shownAt).toBeGreaterThan(5_400);
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("a toast that times out leaves at once, without the fall", async ({
+    page,
+  }) => {
+    await stubEngine(page);
+    await page.goto("/?done=Drafted");
+    const toast = page.getByRole("status").filter({ hasText: "Drafted" });
+    await expect(toast).toBeVisible();
+    const shownAt = Date.now();
+    await expect(toast).toHaveCount(0, { timeout: 10_000 });
+    expect(Date.now() - shownAt).toBeLessThan(5_400);
+  });
+});

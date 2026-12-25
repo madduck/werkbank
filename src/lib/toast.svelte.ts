@@ -11,6 +11,8 @@ export interface Toast {
   id: number;
   message: string;
   kind: ToastKind;
+  /** Set when the time ran out, so the view can let it fall rather than fade. */
+  expired?: boolean;
 }
 
 class ToastSettings {
@@ -72,7 +74,14 @@ export function resumeToast(id: number) {
   const t = timers.get(id);
   if (!t || t.handle !== undefined) return;
   t.startedAt = Date.now();
-  t.handle = setTimeout(() => dismissToast(id), t.left);
+  t.handle = setTimeout(() => expireToast(id), t.left);
+}
+
+/** Removes a toast whose time is up. Marks it first, so the view can animate it differently. */
+export function expireToast(id: number) {
+  const toast = toasts.find((x) => x.id === id);
+  if (toast) toast.expired = true;
+  dismissToast(id);
 }
 
 /** Removes a toast. Does nothing if it has already gone. */

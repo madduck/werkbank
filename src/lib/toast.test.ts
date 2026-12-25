@@ -42,6 +42,17 @@ describe("toasts", () => {
     expect(toasts).toHaveLength(0);
   });
 
+  it("marks a message that times out, but not one dismissed by hand", () => {
+    showToast("Timed out");
+    showToast("Dismissed");
+    const [timed, dismissed] = toasts;
+    dismissToast(dismissed.id);
+    expect(dismissed.expired).toBeUndefined();
+    vi.advanceTimersByTime(5_000);
+    expect(toasts).toHaveLength(0);
+    expect(timed.expired).toBe(true);
+  });
+
   it("keeps the kind of each message", () => {
     showToast("Saved");
     showToast("Careful", "warning");
