@@ -407,7 +407,7 @@
           <div role="cell" class="min-w-0 sm:flex-1">
             <div class="flex flex-wrap">
               {#each u.groups.filter((m) => m.source !== "local") as m (m.name)}
-                <Pill label={m.name} note={t("users.fromSignIn")} />
+                <Pill label={m.name} note={t("users.oidc")} />
               {/each}
             </div>
             <MultiSelect
@@ -642,9 +642,7 @@
               {#each g.members.filter((m) => m.source !== "local") as m (m.user_id)}
                 <Pill
                   label={m.display_name}
-                  note={m.is_active
-                    ? t("users.fromSignIn")
-                    : t("users.deactivated")}
+                  note={m.is_active ? t("users.oidc") : t("users.deactivated")}
                 />
               {/each}
             </div>

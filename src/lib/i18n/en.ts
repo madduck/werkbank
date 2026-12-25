@@ -226,7 +226,7 @@ export const en = {
   "users.displayNameOf": "Display name of {name}",
   "users.groupsOf": "Groups of {name}",
   "users.addGroup": "Add a group",
-  "users.fromSignIn": "from sign-in",
+  "users.oidc": "OIDC",
   "users.deactivated": "deactivated",
   "users.deactivatedState": "Deactivated",
   "users.reactivate": "Reactivate {name}",

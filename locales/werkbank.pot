@@ -910,8 +910,8 @@ msgctxt "users.addGroup"
 msgid "Add a group"
 msgstr ""
 
-msgctxt "users.fromSignIn"
-msgid "from sign-in"
+msgctxt "users.oidc"
+msgid "OIDC"
 msgstr ""
 
 msgctxt "users.deactivated"

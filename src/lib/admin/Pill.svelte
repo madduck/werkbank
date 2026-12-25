@@ -4,7 +4,7 @@
     note,
   }: {
     label: string;
-    /** Shown after the label, for example "from sign-in". */
+    /** Shown after the label, for example "OIDC". */
     note?: string;
   } = $props();
 </script>

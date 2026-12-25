@@ -228,7 +228,7 @@ export const de: Record<MessageKey, string> = {
   "users.displayNameOf": "Anzeigename von {name}",
   "users.groupsOf": "Gruppen von {name}",
   "users.addGroup": "Gruppe hinzufügen",
-  "users.fromSignIn": "aus der Anmeldung",
+  "users.oidc": "OIDC",
   "users.deactivated": "deaktiviert",
   "users.deactivatedState": "Deaktiviert",
   "users.reactivate": "{name} reaktivieren",
