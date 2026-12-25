@@ -27,7 +27,7 @@ export const de: Record<MessageKey, string> = {
   "connection.connecting": "Verbinde",
   "connection.connected": "Verbunden",
   "connection.disconnected": "Getrennt",
-  "connection.lost": "Verbindung zum Server verloren. Verbindung wird neu aufgebaut.",
+  "connection.lost": "Verbindung zum Server verloren. Verbindung wird neu aufgebaut…",
   "settings.menu": "Einstellungen",
   "settings.theme": "Design",
   "settings.toastDuration": "Dauer der Meldungen",

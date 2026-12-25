@@ -105,8 +105,8 @@ msgid "Disconnected"
 msgstr "Getrennt"
 
 msgctxt "connection.lost"
-msgid "Connection to the server lost. Reconnecting."
-msgstr "Verbindung zum Server verloren. Verbindung wird neu aufgebaut."
+msgid "Connection to the server lost. Reconnecting…"
+msgstr "Verbindung zum Server verloren. Verbindung wird neu aufgebaut…"
 
 msgctxt "settings.menu"
 msgid "Preferences"
