@@ -66,3 +66,57 @@ for (const path of ["/runs", "/admin/runs"]) {
     await expect(row("aaaaaaaa")).toHaveCount(0);
   });
 }
+
+test("the group filter keeps the runs that wait on one of my groups", async ({
+  page,
+}) => {
+  await page.route("**/api/v1/**", (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname === "/api/v1/auth/me")
+      return route.fulfill({
+        json: {
+          id: "u1",
+          display_name: "Mary",
+          email: null,
+          groups: ["Finance", "R&D"],
+          is_admin: false,
+          has_local_password: false,
+          locale: null,
+        },
+      });
+    if (url.pathname === "/api/v1/definitions/d1")
+      return route.fulfill({ json: { id: "d1", name: "Sign-off" } });
+    if (url.pathname !== "/api/v1/runs")
+      return route.fulfill({ json: { items: [], next_cursor: null } });
+    const team = url.searchParams.get("team");
+    const items = [run("aaaaaaaa", "running"), run("bbbbbbbb", "running")];
+    return route.fulfill({
+      json: {
+        items: !team ? items : team === "R&D" ? items.slice(1) : [],
+        next_cursor: null,
+      },
+    });
+  });
+  await page.goto("/runs");
+  const filter = page.getByLabel("Waiting on group");
+  const rows = page.getByRole("main").getByRole("listitem");
+  await expect(rows).toHaveCount(2);
+
+  await filter.focus();
+  await filter.selectOption("R&D");
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("Run bbbbbbbb");
+  await expect(filter).toBeFocused();
+
+  // The choice is in the address, so a reload and a shared link keep it.
+  await page.reload();
+  await expect(rows).toHaveCount(1);
+  await expect(filter).toHaveValue("R&D");
+
+  await filter.selectOption("Finance");
+  await expect(page.getByText(/waits on Finance/)).toBeVisible();
+
+  await page.getByRole("link", { name: "Completed" }).click();
+  await expect(filter).toHaveCount(0);
+  await expect(rows).toHaveCount(2);
+});

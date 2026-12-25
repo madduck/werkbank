@@ -266,6 +266,18 @@ msgctxt "runs.noCurrent"
 msgid "No current runs."
 msgstr ""
 
+msgctxt "runs.team"
+msgid "Waiting on group"
+msgstr ""
+
+msgctxt "runs.anyTeam"
+msgid "Any"
+msgstr ""
+
+msgctxt "runs.noTeam"
+msgid "No run that you can see waits on {team}."
+msgstr ""
+
 msgctxt "runs.noCompleted"
 msgid "No completed runs."
 msgstr ""

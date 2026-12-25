@@ -81,14 +81,16 @@ export const submitTask = (
 
 /**
  * One page of the runs the caller can see, latest activity first. `current` runs are running or
- * cancelled. Archived runs are only in their own list (ADR-0087).
+ * cancelled. Archived runs are only in their own list (ADR-0087). `team` keeps runs that wait on
+ * that group, and shows nobody a run they could not see before (ADR-0075).
  */
 export const listRuns = (
   list: "current" | "completed" | "archived",
   cursor?: string | null,
+  team?: string | null,
 ) =>
   api.request<RunPage>(
-    `/runs?limit=50&${RUN_LISTS[list]}${cursor ? `&cursor=${q(cursor)}` : ""}`,
+    `/runs?limit=50&${RUN_LISTS[list]}${team ? `&team=${q(team)}` : ""}${cursor ? `&cursor=${q(cursor)}` : ""}`,
   );
 
 const RUN_LISTS = {

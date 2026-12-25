@@ -101,10 +101,12 @@ describe("listRuns", () => {
     await listRuns("current");
     await listRuns("completed", "k/1=");
     await listRuns("archived");
+    await listRuns("current", null, "R&D");
     expect(calls.map((c) => c.url)).toEqual([
       "/api/v1/runs?limit=50&status=running&status=cancelled",
       "/api/v1/runs?limit=50&status=completed&cursor=k%2F1%3D",
       "/api/v1/runs?limit=50&archived=true",
+      "/api/v1/runs?limit=50&status=running&status=cancelled&team=R%26D",
     ]);
   });
 });

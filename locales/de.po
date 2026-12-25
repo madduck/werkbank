@@ -264,6 +264,18 @@ msgctxt "runs.noCurrent"
 msgid "No current runs."
 msgstr "Keine aktuellen Läufe."
 
+msgctxt "runs.team"
+msgid "Waiting on group"
+msgstr "Wartet auf Gruppe"
+
+msgctxt "runs.anyTeam"
+msgid "Any"
+msgstr "Beliebig"
+
+msgctxt "runs.noTeam"
+msgid "No run that you can see waits on {team}."
+msgstr "Kein Lauf, den Du sehen kannst, wartet auf {team}."
+
 msgctxt "runs.noCompleted"
 msgid "No completed runs."
 msgstr "Keine abgeschlossenen Läufe."

@@ -1,10 +1,11 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
+  import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { SvelteMap } from "svelte/reactivity";
   import { ApiError, AuthRequiredError } from "#lib/api/client";
   import { redirectToLogin } from "#lib/api/auth";
-  import { getDefinition, listRuns } from "#lib/api/endpoints";
+  import { getDefinition, getMe, listRuns } from "#lib/api/endpoints";
   import { RunList } from "#lib/api/run-list.svelte";
   import { t } from "#lib/i18n/i18n.svelte";
   import { subscribe } from "#lib/live/socket";
@@ -19,9 +20,22 @@
   const completedTab = $derived(
     page.url.searchParams.get("runs") === "completed",
   );
-  const list = new RunList((cursor) =>
-    listRuns(completedTab ? "completed" : "current", cursor),
+  /** `?team=<group>` keeps runs that wait on a group. A completed run waits on nobody. */
+  const team = $derived(
+    completedTab ? null : page.url.searchParams.get("team"),
   );
+  let groups = $state<string[]>([]);
+  /** The user's own groups, and the one in the address if a link named another. */
+  const teams = $derived([...new Set(team ? [...groups, team] : groups)]);
+  const list = new RunList((cursor) =>
+    listRuns(completedTab ? "completed" : "current", cursor, team),
+  );
+
+  function chooseTeam(name: string) {
+    void goto(name ? `/runs?team=${encodeURIComponent(name)}` : "/runs", {
+      reset: false,
+    });
+  }
 
   async function nameProcesses() {
     const unnamed = [...new Set(list.runs.map((r) => r.definition_id))].filter(
@@ -63,14 +77,21 @@
   /** Any notice may change the run list, so it is read again. */
   const reload = coalesce(load);
 
-  // Changing tab starts empty, so runs from the other tab do not show under this one.
+  // Changing list starts empty, so runs from the other one do not show under it.
   $effect(() => {
-    void completedTab;
+    void [completedTab, team];
     untrack(() => list.clear());
     reload();
   });
 
-  onMount(() => subscribe({ onConnect: reload, onNotice: reload }));
+  onMount(() => {
+    // Without the groups, the list still works. It reports a lost session itself.
+    getMe().then(
+      (me) => (groups = me.groups),
+      () => {},
+    );
+    return subscribe({ onConnect: reload, onNotice: reload });
+  });
 </script>
 
 <h1 class="mb-6 text-xl font-semibold">{t("runs.title")}</h1>
@@ -99,9 +120,27 @@
   </a>
 </nav>
 
+{#if !completedTab && teams.length > 0}
+  <label class="mb-4 flex flex-wrap items-center gap-2 text-sm">
+    {t("runs.team")}
+    <select
+      value={team ?? ""}
+      onchange={(e) => chooseTeam(e.currentTarget.value)}
+      class="min-h-11 max-w-full rounded-md border border-border bg-surface px-3 text-fg"
+    >
+      <option value="">{t("runs.anyTeam")}</option>
+      {#each teams as name (name)}<option value={name}>{name}</option>{/each}
+    </select>
+  </label>
+{/if}
+
 {#if list.runs.length === 0 && !loading}
   <p class="text-muted">
-    {completedTab ? t("runs.noCompleted") : t("runs.noCurrent")}
+    {completedTab
+      ? t("runs.noCompleted")
+      : team
+        ? t("runs.noTeam", { team })
+        : t("runs.noCurrent")}
   </p>
 {:else}
   <ul>

@@ -6,8 +6,6 @@ that need a decision first are in
 
 ## Ready
 
-- **Show a team's runs.** `GET /runs?team=<group>` filters the runs that the
-  caller can already see (engine ADR-0075). No page uses it.
 - **Translate the BPMN designer.** `/definitions`, `/webhooks` and
   `src/lib/bpmn/` are English only. bpmn-js takes its texts from a `translate`
   module that can be replaced without a new dependency.

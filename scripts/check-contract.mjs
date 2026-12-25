@@ -195,12 +195,14 @@ for (const path of [
   );
 }
 
-need(
-  spec.paths?.["/api/v1/runs"]?.get?.parameters?.some(
-    (p) => p.name === "status" && p.in === "query",
-  ),
-  "GET /api/v1/runs no longer takes status",
-);
+for (const name of ["status", "team"]) {
+  need(
+    spec.paths?.["/api/v1/runs"]?.get?.parameters?.some(
+      (p) => p.name === name && p.in === "query",
+    ),
+    `GET /api/v1/runs no longer takes ${name}`,
+  );
+}
 
 // The editor names the version it started from, so an outdated edit is refused.
 for (const path of ["/api/v1/definitions", "/api/v1/definitions/validate"]) {
