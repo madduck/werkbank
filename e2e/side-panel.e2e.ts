@@ -46,7 +46,7 @@ async function panelWidth(page: Page) {
   return (await panel(page).boundingBox())?.width ?? 0;
 }
 
-test("ordinary users see only the dashboard and runs", async ({ page }) => {
+test("ordinary users see only runs", async ({ page }) => {
   await stubEngine(page, { groups: ["Finance"], is_admin: false });
   await page.goto("/");
   await expect(link(page, "Runs")).toBeVisible();
