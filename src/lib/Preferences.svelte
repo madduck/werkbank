@@ -6,7 +6,10 @@
   import ToastDuration from "#lib/ToastDuration.svelte";
 
   /** The signed-in user's name, which labels the menu. Null on the sign-in page. */
-  let { name }: { name: string | null } = $props();
+  let {
+    name,
+    onSignOut,
+  }: { name: string | null; onSignOut?: () => void } = $props();
   let menu: HTMLDetailsElement | undefined;
 
   // A native <details> stays open on outside clicks, so close it here.
@@ -42,5 +45,14 @@
       <span>{t("settings.sidePanel")}</span>
       <SidePanelMode />
     </div>
+    {#if onSignOut}
+      <button
+        type="button"
+        onclick={onSignOut}
+        class="inline-flex min-h-11 items-center justify-self-start text-sm underline underline-offset-2"
+      >
+        {t("nav.signOut")}
+      </button>
+    {/if}
   </div>
 </details>

@@ -59,16 +59,10 @@
         {t("nav.liveUpdates", { state: connectionLabel(connection.state) })}
       </span>
     {/if}
-    <Preferences name={me?.display_name ?? null} />
-    {#if me}
-      <button
-        type="button"
-        onclick={signOut}
-        class="text-sm underline underline-offset-2"
-      >
-        {t("nav.signOut")}
-      </button>
-    {/if}
+    <Preferences
+      name={me?.display_name ?? null}
+      onSignOut={me ? signOut : undefined}
+    />
   </div>
 </header>
 
