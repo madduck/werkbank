@@ -239,7 +239,7 @@
     </button>
     <button
       type="button"
-      class="{button} border-accent font-medium"
+      class="{button} border-accent! font-medium"
       disabled={!dirty || deploying}
       onclick={deploy}
     >

@@ -240,7 +240,7 @@
     </button>
     <button
       type="button"
-      class="{button} border-accent"
+      class="{button} border-accent!"
       disabled={!preview || needsDeadline}
       onclick={() => {
         if (!controls.reportValidity()) return;
