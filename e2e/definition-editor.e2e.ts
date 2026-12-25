@@ -29,9 +29,13 @@ const BEN = {
   display_name: "Ben",
   is_active: true,
 };
+// Jane is in two groups. Finance comes first in the directory, so she is listed under Finance only.
 const DIRECTORY = {
   people: [JANE, BEN],
-  groups: [{ name: "Finance", members: [JANE, BEN] }],
+  groups: [
+    { name: "Finance", members: [JANE, BEN] },
+    { name: "Sales", members: [JANE] },
+  ],
 };
 const XML = `<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:pw="https://prozesswerk.example/ns">
   <process id="draft" name="Draft">
@@ -130,6 +134,15 @@ async function stubEngine(page: Page, groups = ["Designers"], xml = XML) {
     return json({ type: "about:blank" }, 404);
   });
   return engine;
+}
+
+/** Opens a people list's members and selects everyone in a group with the header's own control. */
+async function selectGroup(page: Page, members: string, group: string) {
+  await page.getByRole("combobox", { name: members, exact: true }).click();
+  await page
+    .locator("ul.options li.group-header", { hasText: group })
+    .getByRole("button", { name: "Select all" })
+    .click();
 }
 
 const step = (page: Page, id: string) =>
@@ -420,10 +433,7 @@ test("an empty people list describes its members input with the error", async ({
   });
   await expect(members).toHaveAccessibleDescription("Add at least one person.");
 
-  await page
-    .getByRole("combobox", { name: "Group", exact: true })
-    .selectOption("Finance");
-  await page.getByRole("button", { name: "Add everyone in group" }).click();
+  await selectGroup(page, "Members of participant 1", "Finance");
   await expect(members).not.toHaveAttribute("aria-describedby");
 });
 
@@ -440,10 +450,7 @@ test("a start rule takes the new kind when its participant changes shape", async
   await page.getByLabel("Who may start it").selectOption("buyer");
   await enter(page, "Person or group of participant 1", "Group: Finance");
   await page.getByLabel("Kind of participant 1").selectOption("people");
-  await page
-    .getByRole("combobox", { name: "Group", exact: true })
-    .selectOption("Finance");
-  await page.getByRole("button", { name: "Add everyone in group" }).click();
+  await selectGroup(page, "Members of participant 1", "Finance");
   await page.getByRole("button", { name: "Remove Jane (jane)" }).click();
   await page.getByRole("button", { name: "Deploy" }).click();
 
@@ -534,10 +541,7 @@ test("a people list takes a group's members and is deployed", async ({
   await page.getByRole("button", { name: "Add participant" }).click();
   await enter(page, "Name of participant 1", "party");
   await page.getByLabel("Kind of participant 1").selectOption("people");
-  await page
-    .getByRole("combobox", { name: "Group", exact: true })
-    .selectOption("Finance");
-  await page.getByRole("button", { name: "Add everyone in group" }).click();
+  await selectGroup(page, "Members of participant 1", "Finance");
   await page.getByRole("button", { name: "Remove Jane (jane)" }).click();
   await page.getByLabel("Who may start it").selectOption("party");
 
@@ -553,6 +557,25 @@ test("a people list takes a group's members and is deployed", async ({
   expect(xml).not.toContain("jane");
   expect(xml).toMatch(/<pw:participant name="party">/);
   expect(xml).toContain('<pw:startRule kind="people" ref="party" />');
+});
+
+test("a person in two groups is listed once, under the first group", async ({
+  page,
+}) => {
+  await stubEngine(page);
+  await page.goto("/definitions/new");
+  await ready(page);
+  await page.getByRole("button", { name: "Add participant" }).click();
+  await page.getByLabel("Kind of participant 1").selectOption("people");
+  await page
+    .getByRole("combobox", { name: "Members of participant 1", exact: true })
+    .click();
+  const headers = page.locator("ul.options li.group-header");
+  await expect(headers).toHaveCount(1);
+  await expect(headers).toContainText("Finance");
+  await expect(page.getByRole("option", { name: "Jane (jane)" })).toHaveCount(
+    1,
+  );
 });
 
 test("a people list opens and is deployed with its members intact", async ({

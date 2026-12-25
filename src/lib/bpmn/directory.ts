@@ -1,4 +1,8 @@
-import type { Directory, DirectoryPerson } from "#lib/api/types";
+import type {
+  Directory,
+  DirectoryGroup,
+  DirectoryPerson,
+} from "#lib/api/types";
 import type { Participant, Values } from "./extensions";
 
 const LOCAL = "local";
@@ -45,6 +49,17 @@ export function choiceOf(
       : participant.person === c.ref &&
         (participant.provider ?? LOCAL) === c.provider,
   );
+}
+
+/** The first group, in directory order, that has this person as a member. */
+export function firstGroupOf(
+  choice: Choice,
+  groups: DirectoryGroup[],
+): string | undefined {
+  const key = memberKey(refOf(choice));
+  return groups.find((g) =>
+    g.members.some((m) => memberKey(memberOf(m)) === key),
+  )?.name;
 }
 
 export type ParticipantKind = "person" | "group" | "people";

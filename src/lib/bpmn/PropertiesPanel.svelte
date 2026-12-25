@@ -9,10 +9,10 @@
     addMembers,
     choiceOf,
     choicesFor,
+    firstGroupOf,
     kindOf,
     labelOf,
     memberKey,
-    memberOf,
     refOf,
   } from "./directory";
   import {
@@ -64,14 +64,17 @@
   let directoryFailed = $state(false);
   /** The row whose typed text is not on the list. */
   let invalid = $state<number | null>(null);
-  /** The group that the next "Add everyone in group" adds. Shared by the rows. */
-  let groupName = $state("");
   /** One record per participant row, in the same order. A blank row has no attribute to keep its kind, so the record does. */
   let rows = $state<Row[]>([]);
   const choices = $derived(directory ? choicesFor(directory) : []);
   const people = $derived(choices.filter((c) => c.kind === "person"));
+  /** A person in several groups is listed under the first one, because an option has one group. */
   const memberOptions = $derived(
-    people.map((c) => ({ label: c.label, value: memberKey(refOf(c)) })),
+    people.map((c) => ({
+      label: c.label,
+      value: memberKey(refOf(c)),
+      group: firstGroupOf(c, groups),
+    })),
   );
   /** A people list with no members is a row whose kind the user chose, because the XML cannot tell it from a blank row. */
   const isPeople = (p: Participant, i: number) =>
@@ -142,13 +145,18 @@
     setParticipants(all);
   }
 
-  function addGroup(i: number) {
-    const group = groups.find((g) => g.name === groupName);
-    if (!group) return;
-    setMembers(
-      i,
-      addMembers(participants[i].members, group.members.map(memberOf)),
-    );
+  /** The people that the options name, in order. An option that names no one is skipped. */
+  function membersOf(options: { value: string }[]): Values[] {
+    return options.flatMap((o) => {
+      const choice = people.find((c) => memberKey(refOf(c)) === o.value);
+      return choice ? [refOf(choice)] : [];
+    });
+  }
+
+  function addOptions(i: number, options: { value: string }[]) {
+    const added = membersOf(options);
+    if (added.length > 0)
+      setMembers(i, addMembers(participants[i].members, added));
   }
 
   // This panel's edits keep the rows in step. Undo, redo and a load that changes the row count start them again.
@@ -382,44 +390,22 @@
                 label: labelOf(m, people),
                 value: memberKey(m),
               }))}
-              on_add={({ option }) => {
-                const choice = people.find(
-                  (c) => memberKey(refOf(c)) === option.value,
-                );
-                if (choice)
-                  setMembers(i, addMembers(p.members, [refOf(choice)]));
-              }}
+              group_select_all
+              on_add={({ option }) => addOptions(i, [option])}
+              on_select_all={({ options }) => addOptions(i, options)}
               on_remove={({ option }) =>
                 setMembers(
                   i,
                   p.members.filter((m) => memberKey(m) !== option.value),
                 )}
-              on_remove_all={() => setMembers(i, [])}
+              on_remove_all={({ options }) => {
+                const keys = new Set(options.map((o) => o.value));
+                setMembers(
+                  i,
+                  p.members.filter((m) => !keys.has(memberKey(m))),
+                );
+              }}
             />
-            <div class="flex flex-wrap gap-2">
-              <label class="block min-w-0 flex-1">
-                <span class="mb-1 block font-medium">Group</span>
-                <select
-                  class={control}
-                  value={groupName}
-                  disabled={directory === null}
-                  onchange={(e) => (groupName = e.currentTarget.value)}
-                >
-                  <option value="" disabled>Choose a group</option>
-                  {#each groups as g (g.name)}
-                    <option value={g.name}>{g.name}</option>
-                  {/each}
-                </select>
-              </label>
-              <button
-                type="button"
-                class={small}
-                disabled={directory === null || groupName === ""}
-                onclick={() => addGroup(i)}
-              >
-                Add everyone in group
-              </button>
-            </div>
             {#if p.members.length === 0}
               <p id={`members-error-${i}`} role="alert" class="text-danger">
                 Add at least one person.

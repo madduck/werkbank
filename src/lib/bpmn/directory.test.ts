@@ -4,6 +4,7 @@ import {
   addMembers,
   choiceOf,
   choicesFor,
+  firstGroupOf,
   kindOf,
   labelOf,
   memberKey,
@@ -111,6 +112,26 @@ describe("people list members", () => {
     const members = [jane];
     addMembers(members, [ben]);
     expect(members).toEqual([jane]);
+  });
+});
+
+describe("firstGroupOf", () => {
+  const [jane, ben] = choicesFor(DIRECTORY);
+  const finance = { name: "Finance", members: DIRECTORY.people };
+  const sales = { name: "Sales", members: [DIRECTORY.people[0]] };
+
+  it("names the first group in directory order that has the person", () => {
+    expect(firstGroupOf(jane, [finance, sales])).toBe("Finance");
+    expect(firstGroupOf(jane, [sales, finance])).toBe("Sales");
+  });
+
+  it("names no group for a person in none", () => {
+    expect(firstGroupOf(jane, [])).toBeUndefined();
+    expect(firstGroupOf(ben, [sales])).toBeUndefined();
+  });
+
+  it("matches an OIDC person by provider and subject, not by name", () => {
+    expect(firstGroupOf(ben, [sales, finance])).toBe("Finance");
   });
 });
 
