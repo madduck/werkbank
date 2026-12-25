@@ -14,13 +14,21 @@ export interface Choice {
   provider: string;
 }
 
-/** Every choice: people first, then groups. */
+/** Every choice: people first, then groups. A deployment has one OIDC provider, so "OIDC" names it. */
 export function choicesFor(directory: Directory): Choice[] {
+  const seen = new Map<string, number>();
+  // Two OIDC accounts with one display name get a number, so each label picks one choice.
+  const unique = (label: string): string => {
+    const count = (seen.get(label) ?? 0) + 1;
+    seen.set(label, count);
+    return count === 1 ? label : `${label} ${count}`;
+  };
   const people = directory.people.map((p): Choice => ({
-    label:
+    label: unique(
       p.provider === LOCAL
         ? `${p.display_name} (${p.subject})`
-        : `${p.display_name} (${p.subject}, ${p.provider})`,
+        : `${p.display_name} (OIDC)`,
+    ),
     kind: "person",
     ref: p.subject,
     provider: p.provider,

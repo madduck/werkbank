@@ -21,11 +21,35 @@ const DIRECTORY: Directory = {
 };
 
 describe("choicesFor", () => {
-  it("lists people first, then groups, and names the provider of a non-local login", () => {
+  it("lists people first, then groups, and shows OIDC without the subject or issuer", () => {
     expect(choicesFor(DIRECTORY).map((c) => c.label)).toEqual([
       "Jane (jane)",
-      "Ben (ben-sub, oidc:https://example.org)",
+      "Ben (OIDC)",
       "Group: Finance",
+    ]);
+  });
+
+  it("numbers labels that would otherwise repeat", () => {
+    const twice: Directory = {
+      people: [
+        {
+          provider: "oidc:https://example.org",
+          subject: "a",
+          display_name: "Ben",
+          is_active: true,
+        },
+        {
+          provider: "oidc:https://example.org",
+          subject: "b",
+          display_name: "Ben",
+          is_active: true,
+        },
+      ],
+      groups: [],
+    };
+    expect(choicesFor(twice).map((c) => [c.label, c.ref])).toEqual([
+      ["Ben (OIDC)", "a"],
+      ["Ben (OIDC) 2", "b"],
     ]);
   });
 });
@@ -50,7 +74,7 @@ describe("choiceOf and refOf", () => {
         { person: "ben-sub", provider: "oidc:https://example.org" },
         choices,
       )?.label,
-    ).toBe("Ben (ben-sub, oidc:https://example.org)");
+    ).toBe("Ben (OIDC)");
   });
 
   it("finds nothing for a reference the list does not have", () => {
