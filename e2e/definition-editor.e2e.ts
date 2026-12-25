@@ -329,6 +329,11 @@ test("a participant is picked from the directory, and other text is refused", as
   await expect(
     page.getByText("Choose a person or group from the list."),
   ).toBeVisible();
+  await page.getByLabel("Kind of participant 1").selectOption("people");
+  await page.getByLabel("Kind of participant 1").selectOption("choice");
+  await expect(
+    page.getByText("Choose a person or group from the list."),
+  ).toHaveCount(0);
   await enter(page, "Person or group of participant 1", "Jane (jane)");
   await expect(
     page.getByText("Choose a person or group from the list."),
@@ -340,6 +345,72 @@ test("a participant is picked from the directory, and other text is refused", as
   const { xml } = engine.deployed[0];
   expect(xml).toContain('<pw:participant name="buyer" person="jane" />');
   expect(xml).not.toContain("provider=");
+});
+
+test("a people list with no members is the start rule, and says so", async ({
+  page,
+}) => {
+  const engine = await stubEngine(page);
+  await page.goto("/definitions/new");
+  await ready(page);
+  await enter(page, "Name", "Purchase");
+  await page.getByRole("button", { name: "Add participant" }).click();
+  await enter(page, "Name of participant 1", "party");
+  await page.getByLabel("Kind of participant 1").selectOption("people");
+  await page.getByLabel("Who may start it").selectOption("party");
+  await expect(page.getByText("Add at least one person.")).toBeVisible();
+  await page.getByRole("button", { name: "Deploy" }).click();
+
+  await expect(page).toHaveURL(/\/definitions$/);
+  expect(engine.deployed[0].xml).toContain(
+    '<pw:startRule kind="people" ref="party" />',
+  );
+});
+
+test("a start rule takes the new kind when its participant changes shape", async ({
+  page,
+}) => {
+  const engine = await stubEngine(page);
+  await page.goto("/definitions/new");
+  await ready(page);
+  await enter(page, "Name", "Purchase");
+  await page.getByRole("button", { name: "Add participant" }).click();
+  await enter(page, "Name of participant 1", "buyer");
+  await enter(page, "Person or group of participant 1", "Jane (jane)");
+  await page.getByLabel("Who may start it").selectOption("buyer");
+  await enter(page, "Person or group of participant 1", "Group: Finance");
+  await page.getByLabel("Kind of participant 1").selectOption("people");
+  await page
+    .getByRole("combobox", { name: "Group", exact: true })
+    .selectOption("Finance");
+  await page.getByRole("button", { name: "Add everyone in group" }).click();
+  await page.getByRole("button", { name: "Remove Jane (jane)" }).click();
+  await page.getByRole("button", { name: "Deploy" }).click();
+
+  await expect(page).toHaveURL(/\/definitions$/);
+  expect(engine.deployed[0].xml).toContain(
+    '<pw:startRule kind="people" ref="buyer" />',
+  );
+});
+
+test("a start rule on a person stays a group when the row becomes a group", async ({
+  page,
+}) => {
+  const engine = await stubEngine(page);
+  await page.goto("/definitions/new");
+  await ready(page);
+  await enter(page, "Name", "Purchase");
+  await page.getByRole("button", { name: "Add participant" }).click();
+  await enter(page, "Name of participant 1", "buyer");
+  await enter(page, "Person or group of participant 1", "Jane (jane)");
+  await page.getByLabel("Who may start it").selectOption("buyer");
+  await enter(page, "Person or group of participant 1", "Group: Finance");
+  await page.getByRole("button", { name: "Deploy" }).click();
+
+  await expect(page).toHaveURL(/\/definitions$/);
+  expect(engine.deployed[0].xml).toContain(
+    '<pw:startRule kind="group" ref="buyer" />',
+  );
 });
 
 test("a step can use the start form", async ({ page }) => {

@@ -9,6 +9,7 @@
     addMembers,
     choiceOf,
     choicesFor,
+    kindOf,
     memberKey,
     memberOf,
     refOf,
@@ -72,9 +73,7 @@
   const labelOf = (member: Values) =>
     people.find((c) => memberKey(refOf(c)) === memberKey(member))?.label ??
     member.person;
-  /** A people list has no person or group attribute of its own. */
-  const isPeople = (p: Participant) =>
-    p.person === undefined && p.group === undefined;
+  const isPeople = (p: Participant) => kindOf(p) === "people";
   /** A typed choice that the list does not have. */
   const problemOf = (p: Participant, i: number) =>
     directory !== null &&
@@ -98,12 +97,20 @@
     setParticipants(all);
   }
 
+  /** Writes the participants. A start rule that names one takes that participant's kind in the same edit. */
   function setParticipants(items: Participant[]) {
-    editor.setParticipants(selected, items);
+    const ref = first("StartRule").ref;
+    const named = items.find((p) => ref && p.name === ref);
+    editor.setParticipants(
+      selected,
+      items,
+      named ? { kind: kindOf(named), ref } : undefined,
+    );
   }
 
   /** Switches a row between a person or group and a people list, which starts with no members. */
   function setKind(i: number, kind: string) {
+    invalid = null;
     const { name } = participants[i];
     const named = name ? { name } : {};
     const all = [...participants];
@@ -449,14 +456,7 @@
         onchange={(e) => {
           const ref = e.currentTarget.value;
           const chosen = participants.find((p) => p.name === ref);
-          setOnly("StartRule", {
-            kind: chosen?.members.length
-              ? "people"
-              : chosen?.person === undefined
-                ? "group"
-                : "person",
-            ref,
-          });
+          if (chosen) setOnly("StartRule", { kind: kindOf(chosen), ref });
         }}
       >
         <option value="" disabled>Choose a participant</option>

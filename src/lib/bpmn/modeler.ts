@@ -194,8 +194,15 @@ export interface Editor {
     type: ExtensionType,
     items: Values[],
   ) => void;
-  /** Replaces the participants, each with its members. Undo restores them in one step. */
-  setParticipants: (elementId: string | null, items: Participant[]) => void;
+  /**
+   * Replaces the participants, each with its members, and the start rule if one is given. Undo
+   * restores them in one step.
+   */
+  setParticipants: (
+    elementId: string | null,
+    items: Participant[],
+    startRule?: Values,
+  ) => void;
   undo: () => void;
   redo: () => void;
   destroy: () => void;
@@ -243,18 +250,17 @@ export function createEditor(
     (elementId === null ? canvas.getRootElement() : registry.get(elementId)) as
       Element | undefined;
 
-  /** Replaces the extensions of one container, and keeps every other extension. */
+  /** Replaces the extensions of some containers in one edit, and keeps every other extension. */
   function replace(
     elementId: string | null,
-    container: string,
-    created: Moddle[],
+    containers: Record<string, Moddle[]>,
   ) {
     const element = find(elementId);
     if (!element) return;
     const kept = extensionValues(element.businessObject).filter(
-      (v) => v.$type !== container,
+      (v) => !(v.$type in containers),
     );
-    const values = [...kept, ...created];
+    const values = [...kept, ...Object.values(containers).flat()];
     modeling.updateProperties(element, {
       extensionElements: values.length
         ? moddle.create("bpmn:ExtensionElements", { values })
@@ -306,13 +312,13 @@ export function createEditor(
         modeling.updateProperties(element, { name: name.trim() || undefined });
     },
     setExtensions(elementId, type, items) {
-      replace(
-        elementId,
-        `pw:${type}`,
-        items.map((values) => moddle.create(`pw:${type}`, values)),
-      );
+      replace(elementId, {
+        [`pw:${type}`]: items.map((values) =>
+          moddle.create(`pw:${type}`, values),
+        ),
+      });
     },
-    setParticipants(elementId, items) {
+    setParticipants(elementId, items, startRule) {
       const created = items.map(({ members, ...attributes }) =>
         moddle.create("pw:Participant", {
           ...Object.fromEntries(
@@ -321,13 +327,15 @@ export function createEditor(
           members: members.map((m) => moddle.create("pw:Member", m)),
         }),
       );
-      replace(
-        elementId,
-        "pw:Participants",
-        created.length > 0
-          ? [moddle.create("pw:Participants", { items: created })]
-          : [],
-      );
+      replace(elementId, {
+        "pw:Participants":
+          created.length > 0
+            ? [moddle.create("pw:Participants", { items: created })]
+            : [],
+        ...(startRule
+          ? { "pw:StartRule": [moddle.create("pw:StartRule", startRule)] }
+          : {}),
+      });
     },
     async load(xml) {
       marked = null;

@@ -1,5 +1,5 @@
 import type { Directory, DirectoryPerson } from "#lib/api/types";
-import type { Values } from "./extensions";
+import type { Participant, Values } from "./extensions";
 
 const LOCAL = "local";
 
@@ -45,6 +45,15 @@ export function choiceOf(
       : participant.person === c.ref &&
         (participant.provider ?? LOCAL) === c.provider,
   );
+}
+
+export type ParticipantKind = "person" | "group" | "people";
+
+/** The kind from the shape alone: a person or group attribute, else a people list. Members do not count. */
+export function kindOf(participant: Participant): ParticipantKind {
+  if (participant.person !== undefined) return "person";
+  if (participant.group !== undefined) return "group";
+  return "people";
 }
 
 /** The participant attributes that name a choice. Local people need no provider. */

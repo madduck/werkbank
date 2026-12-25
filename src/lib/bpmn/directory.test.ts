@@ -4,6 +4,7 @@ import {
   addMembers,
   choiceOf,
   choicesFor,
+  kindOf,
   memberKey,
   memberOf,
   refOf,
@@ -72,6 +73,15 @@ describe("choiceOf and refOf", () => {
       provider: "oidc:https://example.org",
     });
     expect(refOf(choices[2])).toEqual({ group: "Finance" });
+  });
+});
+
+describe("kindOf", () => {
+  it("reads the kind from the shape, so an empty people list is a people list", () => {
+    expect(kindOf({ person: "jane", members: [] })).toBe("person");
+    expect(kindOf({ group: "Finance", members: [] })).toBe("group");
+    expect(kindOf({ members: [] })).toBe("people");
+    expect(kindOf({ members: [{ person: "jane" }] })).toBe("people");
   });
 });
 
