@@ -18,9 +18,6 @@ that need a decision first are in
 - **Show links as links.** A form field with `format: uri` holds an `https` link
   to an external document (engine ADR-0082). Werkbank shows it as plain text.
   Link only `https` values, with `rel="noopener noreferrer"`.
-- **Refuse unknown string formats.** `src/lib/forms/schema.ts` renders a string
-  with `maxLength` and any other `format`, such as `date-time`, as a text field.
-  It must report the ones it does not know as unsupported.
 - **Translate the BPMN designer.** `/definitions`, `/webhooks` and
   `src/lib/bpmn/` are English only. The bpmn-js part of it needs a dependency
   decision first.

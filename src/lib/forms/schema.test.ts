@@ -92,6 +92,15 @@ describe("parseForm", () => {
     ).toBe(false);
   });
 
+  it.each([
+    ["uri", true],
+    ["date-time", false],
+    ["email", false],
+  ])("a string with format %s is supported: %s", (format, ok) => {
+    const x = { type: "string", maxLength: 100, format };
+    expect(parseForm({ type: "object", properties: { x } }).ok).toBe(ok);
+  });
+
   it("reports unsupported types rather than guessing", () => {
     const parsed = parseForm({
       type: "object",

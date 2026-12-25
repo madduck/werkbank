@@ -147,6 +147,7 @@ function parseField(
         new Date(day).toISOString().startsWith(day);
       return { ...base, kind: "date", defaultDate: valid ? day : undefined };
     }
+    if (prop.format !== undefined && prop.format !== "uri") return null;
     // The engine requires an explicit maxLength on every string (threat T-07).
     const maxLength = num(prop.maxLength);
     if (maxLength === undefined) return null;
