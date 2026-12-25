@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { toasts } from "#lib/toast.svelte";
+import { dismissToast, toasts } from "#lib/toast.svelte";
 import { connection } from "./connection.svelte";
 import { startUpdates, stopUpdates, subscribe } from "./socket";
 
@@ -108,6 +108,24 @@ describe("live socket dispatch", () => {
 
     FakeSocket.instances.at(-1)?.onopen?.();
     expect(toasts).toHaveLength(0);
+  });
+
+  it("keeps a closed toast away until the socket has been back and drops again", () => {
+    vi.useFakeTimers();
+    startUpdates();
+    FakeSocket.instances[0].onopen?.();
+    FakeSocket.instances[0].onclose?.({ code: 1006 });
+    dismissToast(toasts[0].id);
+
+    vi.advanceTimersByTime(60_000);
+    expect(FakeSocket.instances.length).toBeGreaterThan(1);
+    FakeSocket.instances.at(-1)?.onclose?.({ code: 1006 });
+    expect(toasts).toHaveLength(0);
+
+    vi.advanceTimersByTime(60_000);
+    FakeSocket.instances.at(-1)?.onopen?.();
+    FakeSocket.instances.at(-1)?.onclose?.({ code: 1006 });
+    expect(toasts).toHaveLength(1);
   });
 
   it("drops a message that is not a notice", () => {
