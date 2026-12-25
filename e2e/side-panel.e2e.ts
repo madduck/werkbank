@@ -109,6 +109,7 @@ test("narrow screens open the panel from the menu button", async ({ page }) => {
   await stubEngine(page, { groups: [], is_admin: false });
   await page.goto("/");
   await expect.poll(() => panelWidth(page)).toBeLessThan(60);
+  await expect(modeLabel(page, "Expand on hover")).toBeHidden();
   await page.getByRole("button", { name: "Menu", exact: true }).click();
   await expect.poll(() => panelWidth(page)).toBeGreaterThan(200);
 });

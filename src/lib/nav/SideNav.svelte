@@ -129,8 +129,9 @@
         {@render entry(item)}
       {/each}
     </nav>
+    <!-- Narrow screens use the menu button only, so the mode choice is hidden there. -->
     <fieldset
-      class="flex min-w-0 flex-col gap-1 border-t border-border px-1 pt-2 pb-2"
+      class="flex min-w-0 flex-col gap-1 border-t border-border px-1 pt-2 pb-2 max-md:hidden"
     >
       <legend class="sr-only">{t("nav.sidePanel.legend")}</legend>
       {#each SIDE_PANEL_MODES as mode (mode)}
