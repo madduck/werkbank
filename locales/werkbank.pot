@@ -735,7 +735,7 @@ msgid "required"
 msgstr ""
 
 msgctxt "form.internals"
-msgid "internals"
+msgid "Internals"
 msgstr ""
 
 msgctxt "form.error.required"
@@ -2343,7 +2343,7 @@ msgid "Read-only: always the default value"
 msgstr ""
 
 msgctxt "designer.field.internal"
-msgid "Put in the internals section, folded by default"
+msgid "Put in the Internals section, folded by default"
 msgstr ""
 
 msgctxt "designer.field.daysRequest"

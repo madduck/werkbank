@@ -119,7 +119,7 @@ must not start a refresh.
 - `x-pw-read-only: true` fixes a field with a static default for every run. A
   read-only field always submits its default, and an earlier answer does not
   replace it. The engine must enforce this too.
-- `x-pw-internal: true` moves a field into a section named `internals`, folded
+- `x-pw-internal: true` moves a field into a section named `Internals`, folded
   by default. The section opens when a field in it is refused.
 - Client-side constraints are for convenience only. The engine is the authority,
   and its field errors are shown next to the inputs.

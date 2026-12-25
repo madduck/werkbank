@@ -32,7 +32,7 @@ export interface Field {
   defaultValue?: string | number | boolean;
   /** Fixed to `defaultValue` for every run (`x-pw-read-only`). */
   readOnly?: boolean;
-  /** Kept in the folded "internals" section (`x-pw-internal`). */
+  /** Kept in the folded "Internals" section (`x-pw-internal`). */
   internal?: boolean;
   required: boolean;
   numeric: boolean;
