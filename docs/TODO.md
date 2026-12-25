@@ -9,8 +9,6 @@ that need a decision first are in
 - Listen to the task page with a real screen reader, such as NVDA or Orca: fill
   in every kind of field, then have a submission refused. `e2e/keyboard.e2e.ts`
   checks the keyboard, the focus, and the names and descriptions.
-- Try the administration pages (users, definitions, runs) on a live engine. The
-  live specs use other pages.
 - Try a sibling host (engine ADR-0064).
 - Try single sign-on end to end. No test environment had an identity provider.
 

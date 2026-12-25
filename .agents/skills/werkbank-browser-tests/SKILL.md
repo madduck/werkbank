@@ -31,6 +31,11 @@ The specs are stubbed or live:
   refused as outdated, sends it again, and signs out. It cleans up its run in
   the same way.
 
+- **The live administration spec** (`e2e/live-admin.e2e.ts`) manages an account
+  and a group, inspects a definition, and cancels and archives a run. Accounts
+  cannot be deleted, so it uses one account, `live-admin-check`, and leaves it
+  inactive.
+
 - **The editor spec** (`e2e/definition-editor.e2e.ts`) stubs the engine, except
   for its last test. That one has the engine check a real edit and deploys
   nothing.
