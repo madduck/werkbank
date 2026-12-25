@@ -65,7 +65,7 @@
   };
   const PANEL: Record<SidePanelMode, string> = {
     collapsed: "",
-    hover: "md:group-hover:w-56 md:group-focus-within:w-56",
+    hover: "md:group-hover:w-56 md:group-has-focus-visible:w-56",
     expanded: "md:w-full",
   };
   const LABEL: Record<SidePanelMode, MessageKey> = {
@@ -73,12 +73,13 @@
     hover: "nav.sidePanel.hover",
     expanded: "nav.sidePanel.expanded",
   };
-  // The mode row shows only where the panel is wide enough to fit it.
-  const CONTROLS: Record<SidePanelMode, string> = {
-    collapsed: "hidden",
-    hover: "hidden md:group-hover:grid md:group-focus-within:grid",
-    expanded: "grid",
-  };
+  // The hover icon is always in the middle of the row, so it is the one showing on a narrow pane.
+  // The others show only once the pane is wide.
+  function itemVisibility(item: SidePanelMode, mode: SidePanelMode): string {
+    if (item === "hover" || mode === "expanded") return "";
+    if (mode === "collapsed") return "invisible";
+    return "invisible md:group-hover:visible md:group-has-focus-visible:visible";
+  }
 </script>
 
 {#snippet entry(item: NavItem)}
@@ -226,29 +227,18 @@
         {/if}
       {/if}
     </nav>
-    <!-- Collapsed shows one button that switches on expand-on-hover. Narrow screens use the menu button only, so the mode choice is hidden there. -->
-    {#if sidePanel.mode === "collapsed"}
-      <button
-        type="button"
-        aria-label={t("nav.sidePanel.hover")}
-        title={t("nav.sidePanel.hover")}
-        onclick={() => sidePanel.set("hover")}
-        class="flex h-11 w-12 shrink-0 items-center justify-center text-muted hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent max-md:hidden"
-      >
-        <NavIcon name="hover" />
-      </button>
-    {/if}
+    <!-- One row in every mode, so the controls keep their place. Narrow screens use the menu button only, so the mode choice is hidden there. -->
     <fieldset
-      class="min-w-0 grid-cols-3 gap-2 px-1 pt-2 pb-2 max-md:hidden {CONTROLS[
-        sidePanel.mode
-      ]}"
+      class="flex min-w-0 justify-center gap-6 px-1 pt-2 pb-2 max-md:hidden"
     >
       <legend class="sr-only">{t("nav.sidePanel.legend")}</legend>
       {#each SIDE_PANEL_MODES as mode (mode)}
         <label
           title={t(LABEL[mode])}
-          class="flex min-h-11 cursor-pointer items-center justify-center rounded-md has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent {sidePanel.mode ===
-          mode
+          class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md transition-[opacity,visibility] duration-200 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent {itemVisibility(
+            mode,
+            sidePanel.mode,
+          )} {sidePanel.mode === mode
             ? 'bg-accent/15 text-fg'
             : 'text-muted hover:text-fg'}"
         >

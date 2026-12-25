@@ -59,14 +59,7 @@ test("expand on hover overlays the page and pulls back in", async ({
 }) => {
   await stubEngine(page, { groups: ["Designers"], is_admin: false });
   await page.goto("/");
-  // The mode row is hidden at rest in this mode, so the role query includes hidden elements.
-  await expect(
-    page.getByRole("radio", {
-      name: "Expand on hover",
-      exact: true,
-      includeHidden: true,
-    }),
-  ).toBeChecked();
+  await expect(radio(page, "Expand on hover")).toBeChecked();
   const pageLeft = await page.locator("main").boundingBox();
   expect(await panelWidth(page)).toBeLessThan(60);
   await panel(page).hover();
@@ -87,11 +80,42 @@ test("collapsed shows one button that turns on expand on hover", async ({
   );
   await stubEngine(page, { groups: [], is_admin: false });
   await page.goto("/");
-  await expect(page.getByRole("radio")).toHaveCount(0);
-  await page.getByRole("button", { name: "Expand on hover" }).click();
+  await expect(modeLabel(page, "Expanded")).toBeHidden();
+  await modeLabel(page, "Expand on hover").click();
   await expect(radio(page, "Expand on hover")).toBeChecked();
   await page.mouse.move(600, 400);
   await expect.poll(() => panelWidth(page)).toBeLessThan(60);
+});
+
+test("the hover icon keeps its height and stays centred across modes", async ({
+  page,
+}) => {
+  await stubEngine(page, { groups: [], is_admin: true });
+  await page.goto("/");
+  const measure = async (mode: string) => {
+    await page.evaluate(
+      (m) => localStorage.setItem("werkbank-side-panel-mode", m),
+      mode,
+    );
+    await page.mouse.move(600, 400);
+    await page.reload();
+    await expect(radio(page, "Expand on hover")).toBeAttached();
+    const icon = await modeLabel(page, "Expand on hover").boundingBox();
+    const pane = await panel(page).boundingBox();
+    return {
+      top: icon?.y,
+      centre: (icon?.x ?? 0) + (icon?.width ?? 0) / 2 - (pane?.x ?? 0),
+      paneCentre: (pane?.width ?? 0) / 2,
+    };
+  };
+  const collapsed = await measure("collapsed");
+  const hover = await measure("hover");
+  const expanded = await measure("expanded");
+  expect(hover.top).toBeCloseTo(collapsed.top ?? 0, 0);
+  expect(expanded.top).toBeCloseTo(collapsed.top ?? 0, 0);
+  // The panel border makes the centres differ by subpixels.
+  for (const m of [collapsed, hover, expanded])
+    expect(Math.abs(m.centre - m.paneCentre)).toBeLessThan(1);
 });
 
 test("collapsed keeps the rail narrow even on hover", async ({ page }) => {
