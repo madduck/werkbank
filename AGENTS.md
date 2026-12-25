@@ -193,7 +193,7 @@ Language, theme and toast duration belong to the user's account.
   `src/lib/api/types.ts` and must match the engine's `schemas.py`. They are
   hand-written, not generated.
 - Copy goes through `t()` (`src/lib/i18n/i18n.svelte.ts`). The translators'
-  source is the PO files in `src/lib/i18n/po/`: `werkbank.pot` holds the English
+  source is the PO files in `locales/`: `werkbank.pot` holds the English
   (msgid) under a stable key (msgctxt), and `de.po` holds the German. Translators
   edit `de.po`, for example in Poedit or Weblate. After a change to a PO file,
   run `npm run i18n` to regenerate `en.ts` and `de.ts`. Both are generated and

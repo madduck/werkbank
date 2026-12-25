@@ -6,7 +6,7 @@ import { en, type MessageKey } from "./en";
 import { i18n, matchLocale, t } from "./i18n.svelte";
 
 const read = (url: URL) => readFileSync(url, "utf8");
-const poDir = new URL("./po/", import.meta.url);
+const poDir = new URL("../../../locales/", import.meta.url);
 const template = read(new URL("werkbank.pot", poDir));
 const german = read(new URL("de.po", poDir));
 

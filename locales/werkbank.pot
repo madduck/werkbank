@@ -1,5 +1,5 @@
 # Werkbank UI text. The English is the source: edit msgid here, then run
-# msgmerge --update src/lib/i18n/po/de.po src/lib/i18n/po/werkbank.pot
+# msgmerge --update locales/de.po locales/werkbank.pot
 # and translate what msgmerge marks as fuzzy. The msgctxt is the stable key
 # that the code uses; it does not change when the English changes.
 # Keep placeholders such as {name} unchanged.

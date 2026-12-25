@@ -92,7 +92,7 @@ export function serializePo(comment, language, entries) {
 }
 
 const BANNER =
-  "// Generated from src/lib/i18n/po/ by scripts/i18n.mjs. Edit the PO files, then run npm run i18n.\n";
+  "// Generated from locales/ by scripts/i18n.mjs. Edit the PO files, then run npm run i18n.\n";
 
 /** @param {{ msgctxt: string, msgid: string }[]} template */
 function renderEnglish(template) {
