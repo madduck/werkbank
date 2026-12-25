@@ -1,9 +1,11 @@
 import type { CurrentUser } from "#lib/api/types";
 import type { MessageKey } from "#lib/i18n/en";
 import { canEditDefinitions } from "#lib/definitions";
+import type { IconName } from "./NavIcon.svelte";
 
 export interface NavItem {
   labelKey: MessageKey;
+  icon: IconName;
   /** Absent for a heading that only groups its children. */
   href?: string;
   children?: NavItem[];
@@ -12,21 +14,32 @@ export interface NavItem {
 /** The side panel's items for this account. Design is for designers and administrators; Admin for administrators. */
 export function navItems(user: CurrentUser): NavItem[] {
   return [
-    { labelKey: "dashboard.title", href: "/" },
-    { labelKey: "nav.runs", href: "/runs" },
+    { labelKey: "dashboard.title", icon: "home", href: "/" },
+    { labelKey: "nav.runs", icon: "play", href: "/runs" },
     ...(canEditDefinitions(user)
       ? [
           {
             labelKey: "nav.design",
+            icon: "layers",
             children: [
-              { labelKey: "nav.processes", href: "/definitions" },
-              { labelKey: "nav.webhooks", href: "/webhooks" },
+              {
+                labelKey: "nav.processes",
+                icon: "workflow",
+                href: "/definitions",
+              },
+              { labelKey: "nav.webhooks", icon: "link", href: "/webhooks" },
             ],
           } satisfies NavItem,
         ]
       : []),
     ...(user.is_admin
-      ? [{ labelKey: "nav.admin", href: "/admin" } satisfies NavItem]
+      ? [
+          {
+            labelKey: "nav.admin",
+            icon: "shield",
+            href: "/admin",
+          } satisfies NavItem,
+        ]
       : []),
   ];
 }

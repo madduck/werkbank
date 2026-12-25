@@ -1,7 +1,9 @@
-const KEY = "werkbank-side-panel";
+const KEY = "werkbank-side-panel-mode";
 
-/** `hover` shows the panel only while the pointer or focus is on it. `pinned` keeps it open beside the page on wide screens. */
-export const SIDE_PANEL_MODES = ["hover", "pinned"] as const;
+/**
+ * `collapsed` shows icons only. `hover` is collapsed too, but expands over the page while the pointer or focus is on the panel. `expanded` shows labels and takes the width permanently. Narrow screens always overlay the page, whatever the mode.
+ */
+export const SIDE_PANEL_MODES = ["collapsed", "hover", "expanded"] as const;
 
 export type SidePanelMode = (typeof SIDE_PANEL_MODES)[number];
 

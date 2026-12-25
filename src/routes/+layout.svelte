@@ -7,7 +7,6 @@
   import { page } from "$app/state";
   import { redirectToLogin, SIGN_IN_PATH } from "#lib/api/auth";
   import type { CurrentUser } from "#lib/api/types";
-  import { connectionLabel } from "#lib/live/connection";
   import { i18n, t } from "#lib/i18n/i18n.svelte";
   import { connection } from "#lib/live/connection.svelte";
   import { startUpdates, stopUpdates } from "#lib/live/socket";
@@ -46,34 +45,33 @@
   }
 </script>
 
-<header
-  class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3"
->
-  <a href="/" class="flex items-center gap-2 font-semibold">
-    <img src={asset("logo.svg")} alt="" class="size-7" />
-    Werkbank
-  </a>
-  <div class="flex flex-wrap items-center gap-3">
-    {#if me}
-      <span class="text-sm text-muted">
-        {t("nav.liveUpdates", { state: connectionLabel(connection.state) })}
-      </span>
-    {/if}
-    <Preferences
-      name={me?.display_name ?? null}
-      canChangePassword={me?.has_local_password ?? false}
-      onSignOut={me ? signOut : undefined}
-    />
-  </div>
-</header>
-
-<div class="flex">
+<div class="flex min-h-dvh">
   {#if me}
-    <SideNav user={me} />
+    <SideNav user={me} connectionState={connection.state} />
   {/if}
-  <main class="mx-auto min-w-0 flex-1 p-4 {wide ? '' : 'max-w-3xl'}">
-    {@render children()}
-  </main>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header
+      class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3"
+    >
+      <!-- With the side pane, the brand lives there. -->
+      {#if !me}
+        <a href="/" class="flex items-center gap-2 font-semibold">
+          <img src={asset("logo.svg")} alt="" class="size-7" />
+          Werkbank
+        </a>
+      {/if}
+      <div class="ms-auto">
+        <Preferences
+          name={me?.display_name ?? null}
+          canChangePassword={me?.has_local_password ?? false}
+          onSignOut={me ? signOut : undefined}
+        />
+      </div>
+    </header>
+    <main class="mx-auto w-full min-w-0 flex-1 p-4 {wide ? '' : 'max-w-3xl'}">
+      {@render children()}
+    </main>
+  </div>
 </div>
 
 <Toaster />

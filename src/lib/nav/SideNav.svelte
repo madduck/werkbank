@@ -1,86 +1,157 @@
 <script lang="ts">
+  import { asset } from "$app/paths";
   import { page } from "$app/state";
   import type { CurrentUser } from "#lib/api/types";
+  import type { MessageKey } from "#lib/i18n/en";
   import { t } from "#lib/i18n/i18n.svelte";
+  import { connectionLabel, type ConnectionState } from "#lib/live/connection";
+  import NavIcon from "./NavIcon.svelte";
   import { isCurrent, navItems, type NavItem } from "./nav-items";
-  import { sidePanel } from "./side-panel.svelte";
+  import {
+    SIDE_PANEL_MODES,
+    sidePanel,
+    type SidePanelMode,
+  } from "./side-panel.svelte";
 
-  let { user }: { user: CurrentUser } = $props();
-  /** Opened by the menu button, for touch screens. Hovering or focusing the panel also opens it. */
+  let {
+    user,
+    connectionState,
+  }: { user: CurrentUser; connectionState: ConnectionState } = $props();
+  /** Opened by the menu button on narrow screens, where hovering is not possible. */
   let open = $state(false);
-  const pinned = $derived(sidePanel.mode === "pinned");
   const items = $derived(navItems(user));
+
+  // Tailwind only sees whole class names, so each mode lists its own.
+  const RAIL: Record<SidePanelMode, string> = {
+    collapsed: "",
+    hover: "",
+    expanded: "md:w-56",
+  };
+  const PANEL: Record<SidePanelMode, string> = {
+    collapsed: "",
+    hover: "group-hover:w-56 group-focus-within:w-56",
+    expanded: "md:w-full",
+  };
+  const LABEL: Record<SidePanelMode, MessageKey> = {
+    collapsed: "nav.sidePanel.collapsed",
+    hover: "nav.sidePanel.hover",
+    expanded: "nav.sidePanel.expanded",
+  };
 </script>
 
-{#snippet entry(item: NavItem, nested: boolean)}
+{#snippet entry(item: NavItem)}
   {#if item.href}
     <a
       href={item.href}
       aria-current={isCurrent(item.href, page.url.pathname)
         ? "page"
         : undefined}
-      class="flex min-h-11 items-center border-l-2 pr-2 {nested
-        ? 'pl-6'
-        : 'pl-3'} {isCurrent(item.href, page.url.pathname)
+      class="flex min-h-11 items-center gap-3 overflow-hidden border-l-2 pr-2 pl-2 whitespace-nowrap {isCurrent(
+        item.href,
+        page.url.pathname,
+      )
         ? 'border-accent font-medium'
         : 'border-transparent text-muted hover:text-fg'}"
     >
-      {t(item.labelKey)}
+      <NavIcon name={item.icon} />
+      <span>{t(item.labelKey)}</span>
     </a>
   {:else}
-    <p class="mt-3 px-3 text-xs font-medium tracking-wide text-muted uppercase">
-      {t(item.labelKey)}
+    <p
+      class="mt-3 flex min-h-11 items-center gap-3 overflow-hidden border-l-2 border-transparent pr-2 pl-2 text-xs font-medium tracking-wide whitespace-nowrap text-muted uppercase"
+    >
+      <NavIcon name={item.icon} />
+      <span>{t(item.labelKey)}</span>
     </p>
   {/if}
   {#each item.children ?? [] as child (child.labelKey)}
-    {@render entry(child, true)}
+    {@render entry(child)}
   {/each}
 {/snippet}
 
-<!-- The rail is always 3rem wide. The panel is laid over the page unless it is pinned on wide screens. -->
-<div class="group relative w-12 shrink-0 {pinned ? 'md:w-56' : ''}">
-  <button
-    type="button"
-    aria-label={t("nav.menu")}
-    aria-expanded={open}
-    aria-controls="side-panel"
-    onclick={() => (open = !open)}
-    class="absolute top-0 left-0 z-50 flex h-11 w-12 items-center justify-center {pinned
-      ? 'md:hidden'
-      : ''}"
-  >
-    <svg
-      viewBox="0 0 24 24"
-      class="size-5"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      aria-hidden="true"
-    >
-      <path d="M4 6h16M4 12h16M4 18h16" />
-    </svg>
-  </button>
-  <nav
+<!-- The pane is as tall as the window, and keeps its place while the page scrolls. Its width is 3rem, except in expanded mode on wide screens. -->
+<aside
+  class="group sticky top-0 z-40 h-dvh w-12 shrink-0 self-start {RAIL[
+    sidePanel.mode
+  ]}"
+>
+  <!-- Hover and focus widen the panel over the page. It is not in the flow, so the page does not move. -->
+  <div
     id="side-panel"
-    aria-label={t("nav.main")}
-    class="absolute inset-y-0 left-0 z-40 w-56 flex-col gap-1 overflow-y-auto border-r border-border bg-surface px-2 pt-14 pb-4 text-sm {open
-      ? 'flex'
-      : 'hidden'} group-focus-within:flex group-hover:flex {pinned
-      ? 'md:static md:flex md:pt-4'
-      : ''}"
+    class="absolute inset-y-0 left-0 flex w-12 flex-col overflow-hidden border-r border-border bg-surface text-sm transition-[width] duration-200 ease-out {PANEL[
+      sidePanel.mode
+    ]} {open ? 'max-md:w-56' : ''}"
   >
     <button
       type="button"
-      aria-pressed={pinned}
-      onclick={() => sidePanel.set(pinned ? "hover" : "pinned")}
-      class="mb-2 flex min-h-11 items-center border-l-2 pr-2 pl-3 {pinned
-        ? 'border-accent font-medium'
-        : 'border-transparent text-muted hover:text-fg'}"
+      aria-label={t("nav.menu")}
+      aria-expanded={open}
+      aria-controls="side-panel"
+      onclick={() => (open = !open)}
+      class="flex h-11 w-12 shrink-0 items-center justify-center md:hidden"
     >
-      {t("nav.pinSidePanel")}
+      <svg
+        viewBox="0 0 24 24"
+        class="size-5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <path d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
     </button>
-    {#each items as item (item.labelKey)}
-      {@render entry(item, false)}
-    {/each}
-  </nav>
-</div>
+    <div class="flex h-12 shrink-0 items-center gap-2 px-2 font-semibold">
+      <a
+        href="/"
+        class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap"
+      >
+        <img
+          src={asset("logo.svg")}
+          alt=""
+          class="size-7 shrink-0 {connectionState === 'connected'
+            ? 'logo-heartbeat'
+            : ''}"
+        />
+        <span>Werkbank</span>
+      </a>
+      <span class="sr-only">
+        {t("nav.liveUpdates", {
+          state: connectionLabel(connectionState),
+        })}
+      </span>
+    </div>
+    <nav
+      aria-label={t("nav.main")}
+      class="flex min-h-0 flex-1 flex-col gap-1 overflow-x-hidden overflow-y-auto px-1 pb-4"
+    >
+      {#each items as item (item.labelKey)}
+        {@render entry(item)}
+      {/each}
+    </nav>
+    <fieldset
+      class="flex min-w-0 flex-col gap-1 border-t border-border px-1 pt-2 pb-2"
+    >
+      <legend class="sr-only">{t("nav.sidePanel.legend")}</legend>
+      {#each SIDE_PANEL_MODES as mode (mode)}
+        <label
+          class="flex min-h-11 cursor-pointer items-center gap-3 overflow-hidden rounded-md px-2.5 whitespace-nowrap has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent {sidePanel.mode ===
+          mode
+            ? 'bg-accent/15 font-medium text-fg'
+            : 'text-muted hover:text-fg'}"
+        >
+          <input
+            type="radio"
+            name="side-panel-mode"
+            value={mode}
+            checked={sidePanel.mode === mode}
+            onchange={() => sidePanel.set(mode)}
+            class="sr-only"
+          />
+          <NavIcon name={mode} />
+          <span>{t(LABEL[mode])}</span>
+        </label>
+      {/each}
+    </fieldset>
+  </div>
+</aside>

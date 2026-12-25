@@ -69,6 +69,34 @@
   stroke-width: 4px !important;
 }
 
+/* The logo beats like a heart while the update socket is connected: a lub-dub, then a pause. */
+.logo-heartbeat {
+  animation: heartbeat 1.2s ease-in-out infinite;
+}
+
+@keyframes heartbeat {
+  0%,
+  60%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.12);
+  }
+  30% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-heartbeat {
+    animation: none;
+  }
+}
+
 @layer base {
   :focus-visible {
     outline: 2px solid var(--accent);
