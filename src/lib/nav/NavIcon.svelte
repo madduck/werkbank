@@ -3,6 +3,7 @@
   export type IconName =
     | "home"
     | "play"
+    | "list"
     | "layers"
     | "workflow"
     | "link"
@@ -33,6 +34,9 @@
   {:else if name === "play"}
     <circle cx="12" cy="12" r="9" />
     <path d="M10 8.5l5.5 3.5-5.5 3.5z" />
+  {:else if name === "list"}
+    <path d="M9 6h11M9 12h11M9 18h11" />
+    <path d="M4 6h.01M4 12h.01M4 18h.01" />
   {:else if name === "layers"}
     <path d="M12 3l9 5-9 5-9-5z" />
     <path d="M3 13l9 5 9-5" />
