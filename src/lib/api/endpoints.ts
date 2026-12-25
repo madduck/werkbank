@@ -193,7 +193,7 @@ export const listStartable = (cursor?: string | null) =>
 export const getDefinition = (id: string) =>
   api.request<DefinitionView>(`/definitions/${q(id)}`);
 
-/** Active logins and group names a process can name. Designers and administrators only (ADR-0113). */
+/** Active logins and group names a process can name. Designers and administrators only (ADR-0114). */
 export const getDirectory = () => api.request<Directory>("/directory");
 
 /** Authorised reference data for the caller. 403 when not visible to them. */
