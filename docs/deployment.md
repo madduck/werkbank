@@ -38,19 +38,16 @@ one, at `../prozesswerk`. With Podman, use `docker compose` and set
 
 Run these commands in `deploy/`.
 
-1. Create the settings files and the database superuser password:
+1. Create the settings file:
 
        umask 077
        cp .env.example .env
-       cp .env.engine.example .env.engine
-       openssl rand -hex 32 > .env.postgres
 
-   Git ignores all three files. Keep them private.
+   Git ignores it. Keep it private.
 
-2. Fill in `.env` and `.env.engine`. The comments explain each setting.
-   `PWK_DB_PASSWORD_FILE` is the absolute path of `.env.postgres`, and
-   `PWK_ENGINE_ENV_FILE` is the absolute path of `.env.engine`. Unset any
-   `PWK_*` variables in your shell, because they override `.env`.
+2. Fill in `.env`. The comments explain each setting. Generate each password
+   and key with `openssl rand -hex 32`. Unset any `PWK_*` and `PROZESSWERK_*`
+   variables in your shell, because they override `.env`.
 3. Start the stack:
 
        docker compose up --build --detach
@@ -83,7 +80,7 @@ reachable by anyone but the proxy.
 
 ### Sign-in
 
-Local accounts are on. For single sign-on, fill in that part of `.env.engine`
+Local accounts are on. For single sign-on, fill in that part of `.env`
 and register `PWK_ORIGIN` plus `/api/v1/auth/callback` with the provider. The
 sign-in page shows the methods that the engine reports.
 
@@ -109,9 +106,8 @@ The stack makes no backups. To back up its own container, use the name from
 
     docker compose exec -T postgres pg_dump -U postgres -Fc prozesswerk > backup.dump
 
-The dump does not contain the roles or the settings files. Keep copies of the
-settings files too: without the keys in `.env.engine`, stored secrets cannot be
-read.
+The dump does not contain the roles or `.env`. Keep a copy of `.env` too:
+without the keys in it, stored secrets cannot be read.
 
 To upgrade, make a backup, update both checkouts and run
 `docker compose up --build --detach` again. It migrates the database before the
