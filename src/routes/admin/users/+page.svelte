@@ -14,7 +14,6 @@
     setMembership,
     setPassword,
   } from "#lib/api/endpoints";
-  import { AUTH_LOCAL } from "#lib/config";
   import type { MessageKey } from "#lib/i18n/en";
   import { t } from "#lib/i18n/i18n.svelte";
   import {
@@ -480,7 +479,7 @@
             class="flex flex-wrap items-center gap-2 sm:w-36 sm:shrink-0"
           >
             {#if u.is_active}
-              {#if AUTH_LOCAL}
+              {#if passwordPolicy.local}
                 <button
                   type="button"
                   disabled={busy}

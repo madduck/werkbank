@@ -50,6 +50,7 @@ export const de: Record<MessageKey, string> = {
   "login.signingIn": "Anmeldung läuft…",
   "login.submit": "Anmelden",
   "login.noMethod": "Für diese Installation ist keine Anmeldemethode eingerichtet.",
+  "login.loadFailed": "Der Server ist nicht erreichbar. Lade die Seite neu, um es noch einmal zu versuchen.",
   "login.invalid": "Benutzername oder Passwort sind nicht korrekt.",
   "login.rateLimited": "Zu viele Versuche. Warte einige Minuten und versuche es dann erneut.",
   "login.failed": "Anmeldung fehlgeschlagen. Versuche es erneut.",

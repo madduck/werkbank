@@ -25,7 +25,7 @@ describe("loadPasswordMinimum", () => {
     });
     await loader.loadPasswordMinimum();
     await loader.loadPasswordMinimum();
-    expect(loader.passwordPolicy.minLength).toBe(14);
+    expect(loader.passwordPolicy).toEqual({ minLength: 14, local: true });
     expect(getSignInMethods).toHaveBeenCalledTimes(1);
   });
 

@@ -48,6 +48,7 @@ export const en = {
   "login.signingIn": "Signing in…",
   "login.submit": "Sign in",
   "login.noMethod": "No sign-in method is configured for this installation.",
+  "login.loadFailed": "Could not reach the server. Reload the page to try again.",
   "login.invalid": "The username or password is not correct.",
   "login.rateLimited": "Too many attempts. Wait a few minutes, then try again.",
   "login.failed": "Sign-in failed. Try again.",

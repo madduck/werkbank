@@ -13,6 +13,7 @@ function need(condition, message) {
 
 // Operations used by src/lib/api/endpoints.ts and the auth helpers.
 const operations = [
+  ["get", "/api/v1/auth/methods"],
   ["get", "/api/v1/auth/me"],
   ["put", "/api/v1/auth/me/locale"],
   ["get", "/api/v1/auth/me/preferences/{client}"],
@@ -137,6 +138,7 @@ const expectRequired = {
   ],
   ActiveStep: ["id", "name", "waiting_on"],
   CurrentUser: ["id", "display_name", "email", "groups", "is_admin", "locale"],
+  SignInMethods: ["oidc", "local", "password_min_length"],
   LocaleChange: ["locale"],
   Deliverables: ["steps", "names", "labels", "head_seq"],
   CancelRun: ["reason"],

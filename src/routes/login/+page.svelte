@@ -4,7 +4,8 @@
   import { replaceState } from "$app/navigation";
   import { loginUrl, safeNext } from "#lib/api/auth";
   import { localLogin, type LocalLoginResult } from "#lib/api/local-login";
-  import { AUTH_LOCAL, AUTH_SSO } from "#lib/config";
+  import { getSignInMethods } from "#lib/api/endpoints";
+  import type { SignInMethods } from "#lib/api/types";
   import type { MessageKey } from "#lib/i18n/en";
   import { t } from "#lib/i18n/i18n.svelte";
   import { showToast } from "#lib/toast.svelte";
@@ -12,6 +13,9 @@
   const next = $derived(safeNext(page.url.searchParams.get("next")));
   const signedOut = $derived(page.url.searchParams.has("signed_out"));
 
+  /** What the engine offers. Null until it has answered. */
+  let methods = $state<SignInMethods | null>(null);
+  let loadFailed = $state(false);
   let username = $state("");
   let password = $state("");
   let busy = $state(false);
@@ -39,6 +43,10 @@
 
   // Shown once, on mount. As an effect it would loop, for the same reason as the dashboard.
   onMount(() => {
+    getSignInMethods().then(
+      (m) => (methods = m),
+      () => (loadFailed = true),
+    );
     if (!signedOut) return;
     showToast(t("login.signedOut"));
     const url = new URL(page.url.href);
@@ -50,7 +58,7 @@
 <div class="mx-auto max-w-sm space-y-6">
   <h1 class="text-xl font-semibold">{t("login.title")}</h1>
 
-  {#if AUTH_SSO}
+  {#if methods?.oidc}
     <a
       href={loginUrl(next)}
       class="block rounded-md border border-border px-4 py-2 text-center font-medium"
@@ -59,7 +67,7 @@
     </a>
   {/if}
 
-  {#if AUTH_LOCAL}
+  {#if methods?.local}
     <form onsubmit={submit} class="space-y-4">
       <label class="block text-sm font-medium">
         {t("login.username")}
@@ -94,9 +102,11 @@
     </form>
   {/if}
 
-  {#if !AUTH_SSO && !AUTH_LOCAL}
-    <p role="alert" class="text-danger">
-      {t("login.noMethod")}
-    </p>
+  {#if loadFailed}
+    <p role="alert" class="text-danger">{t("login.loadFailed")}</p>
+  {:else if !methods}
+    <p class="text-muted">{t("common.loading")}</p>
+  {:else if !methods.oidc && !methods.local}
+    <p role="alert" class="text-danger">{t("login.noMethod")}</p>
   {/if}
 </div>

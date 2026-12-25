@@ -42,9 +42,7 @@ token.
     (`src/lib/api/local-login.ts`).
 - Never show Werkbank users the engine's own chooser. The engine shows it for
   `all=1`, and for any login when OIDC is not configured.
-- The build-time flags `PUBLIC_AUTH_SSO` (default on) and `PUBLIC_AUTH_LOCAL`
-  (default off) decide which methods `/login` shows. Keep them in line with the
-  engine's settings.
+- `/login` shows the methods that `GET /auth/methods` reports (ADR-0076).
 - On a failed local login, do not suggest which usernames exist. The engine does
   not reveal it.
 - **Session:** the engine sets two `HttpOnly` cookies, `__Host-pw-access` (5

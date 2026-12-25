@@ -196,6 +196,10 @@ msgctxt "login.noMethod"
 msgid "No sign-in method is configured for this installation."
 msgstr "Für diese Installation ist keine Anmeldemethode eingerichtet."
 
+msgctxt "login.loadFailed"
+msgid "Could not reach the server. Reload the page to try again."
+msgstr "Der Server ist nicht erreichbar. Lade die Seite neu, um es noch einmal zu versuchen."
+
 msgctxt "login.invalid"
 msgid "The username or password is not correct."
 msgstr "Benutzername oder Passwort sind nicht korrekt."

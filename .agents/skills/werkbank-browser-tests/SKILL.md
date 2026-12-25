@@ -13,7 +13,7 @@ description:
 The browser specs live in `e2e/` and are named `*.e2e.ts`. The unit tests
 (`npm test`, Vitest) are separate and do not start a browser. The Playwright
 config is `playwright.config.ts`. It starts the Vite dev server on
-`http://localhost:5173` with `PUBLIC_AUTH_LOCAL=true`.
+`http://localhost:5173`.
 
 There are two kinds of spec:
 
@@ -87,8 +87,8 @@ uv run --locked fastapi dev --port 8002
 ## Port 5173
 
 Playwright reuses a server that already listens on 5173 when `CI` is unset. A
-reused server may not run with `PUBLIC_AUTH_LOCAL=true`, and then the live spec
-fails in confusing ways. Before a run, check that the port is free:
+reused server may serve another checkout, and then specs fail in confusing ways.
+Before a run, check that the port is free:
 
 ```sh
 ss -ltn | rg ':5173 '

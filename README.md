@@ -11,7 +11,8 @@ ADR-0064.
 
 See [AGENTS.md](./AGENTS.md) for the rules, [docs/TODO.md](./docs/TODO.md) for
 open work, [docs/notes-to-future-self.md](./docs/notes-to-future-self.md) for
-open decisions, and [docs/deployment.md](./docs/deployment.md) for how to serve it.
+open decisions, and [docs/deployment.md](./docs/deployment.md) for how to serve
+it.
 
 ## Run everything
 
@@ -25,14 +26,10 @@ the engine's `docs/repository-setup.md`). Then run this in the Werkbank
 checkout:
 
     npm install
-    PROZESSWERK_URL=http://127.0.0.1:8002 PUBLIC_AUTH_LOCAL=true PUBLIC_AUTH_SSO=false npm run dev -- --host localhost --port 5173 --strictPort
+    PROZESSWERK_URL=http://127.0.0.1:8002 npm run dev -- --host localhost --port 5173 --strictPort
 
 Vite proxies `/api` to `PROZESSWERK_URL` (default `http://127.0.0.1:8002`), so
 the browser sees one origin, as in production.
-
-`PUBLIC_AUTH_SSO=false` hides the single sign-on link. Without OIDC on the
-engine, that link would open the engine's own chooser, which Werkbank users must
-not see (AGENTS.md section 2). The default stays `true` for production builds.
 
 Open the UI at `http://localhost:5173`. Live updates need the engine to accept
 that origin. Set both variables on the engine, then restart it:
@@ -57,8 +54,7 @@ password file. Without that path the spec is skipped:
     PROZESSWERK_DEV_PASSWORD_FILE=/path/to/prozesswerk/.dev/password
 
 The tests start their own dev server on port 5173. Stop any dev server already
-using that port first, because a reused server must also run with
-`PUBLIC_AUTH_LOCAL=true`.
+using that port first, because it may serve another checkout.
 
 ## Check
 
@@ -66,13 +62,3 @@ using that port first, because a reused server must also run with
     npm run check:contract
     npm test
     npm run build
-
-## Sign-in configuration
-
-Werkbank's `/login` page offers the methods the build is told about. These flags
-must match the engine:
-
-    PUBLIC_AUTH_SSO=true     # default; set false if OIDC is not configured on the engine
-    PUBLIC_AUTH_LOCAL=true   # set when local accounts are enabled on the engine
-
-The engine's chooser is not used by Werkbank. See AGENTS.md section 2.
