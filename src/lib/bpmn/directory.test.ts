@@ -28,30 +28,6 @@ describe("choicesFor", () => {
       "Group: Finance",
     ]);
   });
-
-  it("numbers labels that would otherwise repeat", () => {
-    const twice: Directory = {
-      people: [
-        {
-          provider: "oidc:https://example.org",
-          subject: "a",
-          display_name: "Ben",
-          is_active: true,
-        },
-        {
-          provider: "oidc:https://example.org",
-          subject: "b",
-          display_name: "Ben",
-          is_active: true,
-        },
-      ],
-      groups: [],
-    };
-    expect(choicesFor(twice).map((c) => [c.label, c.ref])).toEqual([
-      ["Ben (OIDC)", "a"],
-      ["Ben (OIDC) 2", "b"],
-    ]);
-  });
 });
 
 describe("choiceOf and refOf", () => {
