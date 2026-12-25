@@ -90,13 +90,15 @@ directly.
 
 ## 4. Forms
 
-- The task's `form` is JSON Schema 2020-12 (ADR-0032). `src/lib/forms/schema.ts`
-  renders a **subset**: object properties of type string (with `maxLength`,
-  `enum` or `format: date`), `integer`/`number`, and `boolean`. On a task form
-  only, it also renders a top-level array of strings with `x-pw-people` as
-  checkboxes, and a string with `x-pw-person` as a choice among the people
-  checked in that array (ADR-0092). The people come from `TaskView.candidates`,
-  which the engine sends to the assigned actor only.
+- The task's `form` and a definition's `start_form` are JSON Schema 2020-12
+  (ADR-0032). `src/lib/forms/schema.ts` renders a **subset**: object properties
+  of type string (with `maxLength`, `enum` or `format: date`),
+  `integer`/`number`, and `boolean`. It also renders a top-level array of
+  strings with `x-pw-people` as checkboxes, or as a dropdown if `maxItems` is 1,
+  and a string with `x-pw-person` as a choice among the people checked in that
+  array (ADR-0092). The people come from `candidates`. The engine sends them on
+  a task to its assigned actor, and on a definition to someone who may start it
+  (ADR-0110).
 - Anything else (arrays without `x-pw-people`, nested objects, `$ref`, unions,
   `format: date-time`) is reported as unsupported. Do not guess. The step then
   points the user to the CLI. Widening the subset is a deliberate change: add a

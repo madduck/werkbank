@@ -135,6 +135,11 @@ export interface DefinitionView {
   participants: Record<string, string>;
   /** JSON Schema 2020-12 for the kickoff data, or null when the run starts without a form. */
   start_form: Record<string, unknown> | null;
+  /**
+   * People the starter may pick, keyed by start form field. Empty unless the caller may start this
+   * version (ADR-0110).
+   */
+  candidates: Record<string, Person[]>;
 }
 
 export interface DefinitionPage {

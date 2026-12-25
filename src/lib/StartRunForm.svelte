@@ -88,7 +88,13 @@
       {form.reason} Start this definition with the CLI.
     </p>
   {:else if form?.ok}
-    <FormRenderer fields={form.fields} bind:values {errors} disabled={busy} />
+    <FormRenderer
+      fields={form.fields}
+      bind:values
+      {errors}
+      disabled={busy}
+      candidates={definition.candidates}
+    />
   {/if}
   {#if !form || form.ok}
     <button

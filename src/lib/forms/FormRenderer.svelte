@@ -13,7 +13,7 @@
     values: Record<string, unknown>;
     errors?: Record<string, string>;
     disabled?: boolean;
-    /** People the actor may name, keyed by field name (TaskView.candidates). */
+    /** People who may be named, keyed by field name, from the task or the definition. */
     candidates?: Record<string, Person[]>;
   } = $props();
 
@@ -60,7 +60,7 @@
             </span>{/if}
         </span>
       </label>
-    {:else if f.kind === "people"}
+    {:else if f.kind === "people" && !f.single}
       <fieldset class="space-y-1" aria-describedby={described || undefined}>
         <legend class="text-sm font-medium">
           {f.label}{#if f.required}<span class="text-danger" aria-hidden="true">
@@ -106,6 +106,24 @@
           oninput={(e) =>
             (values[f.name] = (e.currentTarget as HTMLTextAreaElement).value)}
         ></textarea>
+      {:else if f.kind === "people"}
+        <select
+          id={idFor(f.name)}
+          class={control}
+          required={f.required}
+          {disabled}
+          aria-describedby={described || undefined}
+          value={chosen(f.name)[0] ?? ""}
+          onchange={(e) => {
+            const id = (e.currentTarget as HTMLSelectElement).value;
+            values[f.name] = id ? [id] : [];
+          }}
+        >
+          <option value="">Choose…</option>
+          {#each personOptions(candidates[f.name] ?? []) as o (o.value)}
+            <option value={o.value}>{o.label}</option>
+          {/each}
+        </select>
       {:else if f.kind === "select" || f.kind === "person"}
         <select
           id={idFor(f.name)}

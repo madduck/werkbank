@@ -32,6 +32,8 @@ export interface Field {
   maximum?: number;
   maxLength?: number;
   options: SelectOption[];
+  /** For `people`: only one person can be chosen, so the field is a dropdown. */
+  single?: boolean;
   /** For `person`: the `people` field whose chosen people it must be one of. */
   of?: string;
 }
@@ -92,7 +94,7 @@ function parseField(
 
   if (prop.type === "array" && typeof prop["x-pw-people"] === "string") {
     return isRecord(prop.items) && prop.items.type === "string"
-      ? { ...base, kind: "people" }
+      ? { ...base, kind: "people", single: prop.maxItems === 1 }
       : null;
   }
 
@@ -195,6 +197,8 @@ const ERROR_TEXT: Record<string, string> = {
   enum: "Choose one of the listed options.",
   type: "Enter a valid value.",
   format: "Enter a valid value.",
+  not_member:
+    "Someone chosen here is no longer available. Reload the page and choose again.",
   unexpected: "This field is not part of the form.",
 };
 

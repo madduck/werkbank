@@ -171,3 +171,22 @@ describe("describeFieldError", () => {
     );
   });
 });
+
+describe("a people field for one person", () => {
+  const one = (maxItems: number) =>
+    parseForm({
+      type: "object",
+      properties: {
+        who: { ...pooled.properties.people, maxItems },
+      },
+    });
+
+  it("is marked as a single choice, and only then", () => {
+    expect(one(1)).toMatchObject({ ok: true, fields: [{ single: true }] });
+    expect(one(2)).toMatchObject({ ok: true, fields: [{ single: false }] });
+  });
+
+  it("explains that a chosen person is no longer available", () => {
+    expect(describeFieldError("not_member")).toMatch(/no longer available/);
+  });
+});
