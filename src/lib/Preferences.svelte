@@ -1,15 +1,19 @@
 <script lang="ts">
   import LocaleSwitcher from "#lib/i18n/LocaleSwitcher.svelte";
   import { t } from "#lib/i18n/i18n.svelte";
+  import SidePanelMode from "#lib/nav/SidePanelMode.svelte";
   import ThemeSwitcher from "#lib/theme/ThemeSwitcher.svelte";
   import ToastDuration from "#lib/ToastDuration.svelte";
+
+  /** The signed-in user's name, which labels the menu. Null on the sign-in page. */
+  let { name }: { name: string | null } = $props();
 </script>
 
 <details class="relative">
   <summary
     class="inline-flex min-h-11 cursor-pointer items-center text-sm underline underline-offset-2"
   >
-    {t("settings.menu")}
+    {name ?? t("settings.menu")}
   </summary>
   <div
     class="absolute right-0 z-40 mt-1 grid w-64 gap-3 rounded-md border border-border bg-surface p-3 shadow-lg"
@@ -25,6 +29,10 @@
     <div class="grid gap-1 text-sm">
       <span>{t("settings.toastDuration")}</span>
       <ToastDuration />
+    </div>
+    <div class="grid gap-1 text-sm">
+      <span>{t("settings.sidePanel")}</span>
+      <SidePanelMode />
     </div>
   </div>
 </details>

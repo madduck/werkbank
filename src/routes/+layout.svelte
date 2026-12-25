@@ -5,7 +5,6 @@
   import { getMe, logout } from "#lib/api/endpoints";
   import { asset } from "$app/paths";
   import { page } from "$app/state";
-  import { canEditDefinitions } from "#lib/definitions";
   import { redirectToLogin, SIGN_IN_PATH } from "#lib/api/auth";
   import type { CurrentUser } from "#lib/api/types";
   import { connectionLabel } from "#lib/live/connection";
@@ -13,6 +12,7 @@
   import { connection } from "#lib/live/connection.svelte";
   import { startUpdates, stopUpdates } from "#lib/live/socket";
   import Preferences from "#lib/Preferences.svelte";
+  import SideNav from "#lib/nav/SideNav.svelte";
   import Toaster from "#lib/Toaster.svelte";
 
   let { children }: { children: Snippet } = $props();
@@ -54,27 +54,13 @@
     Werkbank
   </a>
   <div class="flex flex-wrap items-center gap-3">
-    <Preferences />
     {#if me}
-      {#if canEditDefinitions(me)}<a
-          href="/definitions"
-          class="text-sm underline underline-offset-2"
-        >
-          {t("nav.processes")}
-        </a>
-        <a href="/webhooks" class="text-sm underline underline-offset-2">
-          {t("nav.webhooks")}
-        </a>{/if}
-      {#if me.is_admin}<a
-          href="/admin"
-          class="text-sm underline underline-offset-2"
-        >
-          {t("nav.admin")}
-        </a>{/if}
       <span class="text-sm text-muted">
         {t("nav.liveUpdates", { state: connectionLabel(connection.state) })}
       </span>
-      <span class="text-sm text-muted">{me.display_name}</span>
+    {/if}
+    <Preferences name={me?.display_name ?? null} />
+    {#if me}
       <button
         type="button"
         onclick={signOut}
@@ -86,8 +72,13 @@
   </div>
 </header>
 
-<main class="mx-auto p-4 {wide ? '' : 'max-w-3xl'}">
-  {@render children()}
-</main>
+<div class="flex">
+  {#if me}
+    <SideNav user={me} />
+  {/if}
+  <main class="mx-auto min-w-0 flex-1 p-4 {wide ? '' : 'max-w-3xl'}">
+    {@render children()}
+  </main>
+</div>
 
 <Toaster />
