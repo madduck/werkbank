@@ -13,7 +13,12 @@
   import { attemptFor, type Attempt } from "#lib/api/idempotency";
   import { formatDeadline } from "#lib/deadline";
   import FormRenderer from "#lib/forms/FormRenderer.svelte";
-  import { buildData, parseForm, type ParsedForm } from "#lib/forms/schema";
+  import {
+    buildData,
+    initialValues,
+    parseForm,
+    type ParsedForm,
+  } from "#lib/forms/schema";
   import { taskInputs, type TaskInput } from "#lib/task-inputs";
   import { showToast } from "#lib/toast.svelte";
   import type { RunView, TaskView } from "#lib/api/types";
@@ -31,8 +36,9 @@
   async function load() {
     try {
       const next = await getTask(page.params.id ?? "");
-      task = next;
       form = parseForm(next.form);
+      if (task?.id !== next.id) values = initialValues(form);
+      task = next;
       // Reload the run too, so a conflict shows where the run stands now.
       run = await getRun(next.run_id).catch(() => null);
       inputs = await loadInputs(next);

@@ -103,6 +103,8 @@ directly.
   `format: date-time`) is reported as unsupported. Do not guess. The step then
   points the user to the CLI. Widening the subset is a deliberate change: add a
   test and update this list.
+- Date inputs use a valid `default` as an editable suggestion (ADR-0113).
+  The engine resolves relative dates. Clearing a suggestion leaves it unanswered.
 - Blank values are **unanswered**: empty strings, null and empty lists are left
   out of `data` (ADR-0032). A false checkbox is an answer and is sent.
 - Client-side constraints are for convenience only. The engine is the authority,

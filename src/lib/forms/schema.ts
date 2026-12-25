@@ -25,6 +25,7 @@ export interface Field {
   label: string;
   description?: string;
   kind: FieldKind;
+  defaultDate?: string;
   required: boolean;
   numeric: boolean;
   integer?: boolean;
@@ -72,6 +73,16 @@ export function parseForm(schema: Record<string, unknown> | null): ParsedForm {
     fields.push(field);
   }
   return { ok: true, fields };
+}
+
+export function initialValues(form: ParsedForm): Record<string, unknown> {
+  return Object.fromEntries(
+    form.ok
+      ? form.fields.flatMap((f) =>
+          f.defaultDate ? [[f.name, f.defaultDate]] : [],
+        )
+      : [],
+  );
 }
 
 function parseField(
@@ -125,7 +136,15 @@ function parseField(
       }));
       return { ...base, kind: "select", options };
     }
-    if (prop.format === "date") return { ...base, kind: "date" };
+    if (prop.format === "date") {
+      const day = prop.default;
+      const valid =
+        typeof day === "string" &&
+        /^(?!0000)\d{4}-\d\d-\d\d$/.test(day) &&
+        Number.isFinite(Date.parse(day)) &&
+        new Date(day).toISOString().startsWith(day);
+      return { ...base, kind: "date", defaultDate: valid ? day : undefined };
+    }
     // The engine requires an explicit maxLength on every string (threat T-07).
     const maxLength = num(prop.maxLength);
     if (maxLength === undefined) return null;

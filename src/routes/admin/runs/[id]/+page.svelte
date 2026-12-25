@@ -19,6 +19,7 @@
   import {
     buildData,
     describeFieldError,
+    initialValues,
     parseForm,
     type ParsedForm,
   } from "#lib/forms/schema";
@@ -89,7 +90,7 @@
   function open(task: RunTaskView) {
     openTask = task;
     form = parseForm(task.form);
-    values = {};
+    values = initialValues(form);
     reason = "";
     errors = {};
   }

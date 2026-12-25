@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { goto } from "$app/navigation";
   import { ApiError, AuthRequiredError } from "#lib/api/client";
   import { redirectToLogin } from "#lib/api/auth";
@@ -6,7 +7,12 @@
   import { attemptFor, type Attempt } from "#lib/api/idempotency";
   import type { DefinitionView } from "#lib/api/types";
   import FormRenderer from "#lib/forms/FormRenderer.svelte";
-  import { buildData, describeFieldError, parseForm } from "#lib/forms/schema";
+  import {
+    buildData,
+    describeFieldError,
+    initialValues,
+    parseForm,
+  } from "#lib/forms/schema";
   import { showToast } from "#lib/toast.svelte";
 
   /** `runsPath` is where the started run opens, such as `/runs`. */
@@ -18,7 +24,7 @@
 
   const form = $derived(parseForm(definition.start_form));
   let name = $state("");
-  let values = $state<Record<string, unknown>>({});
+  let values = $state(untrack(() => initialValues(form)));
   let errors = $state<Record<string, string>>({});
   let busy = $state(false);
   let attempt: Attempt | null = null;

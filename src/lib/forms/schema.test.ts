@@ -2,9 +2,27 @@ import { describe, expect, it } from "vitest";
 import {
   buildData,
   describeFieldError,
+  initialValues,
   parseForm,
   personOptions,
 } from "./schema";
+
+it("suggests only valid dates and lets the actor clear them", () => {
+  const date = { type: "string", format: "date" };
+  const form = parseForm({
+    type: "object",
+    properties: {
+      due: { ...date, default: "2028-02-29" },
+      invalid: { ...date, default: "2027-02-29" },
+      note: { type: "string", maxLength: 10, default: "2028-02-29" },
+    },
+  });
+  if (!form.ok) throw new Error(form.reason);
+  const values = initialValues(form);
+  expect(buildData(form.fields, values)).toEqual({ due: "2028-02-29" });
+  values.due = "";
+  expect(buildData(form.fields, values)).toEqual({});
+});
 
 const pooled = {
   type: "object",
