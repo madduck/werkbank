@@ -53,7 +53,7 @@
       // Outros run t from 1 to 0, so p runs 0 to 1. Squaring p gives gravity's acceleration.
       css: (s) => {
         const p = 1 - s;
-        return `transform: translateY(${p * p * 120}vh) rotate(${p * 25}deg)`;
+        return `transform: translateY(${p * p * 120}vh)`;
       },
     };
   }
@@ -63,6 +63,7 @@
   class="pointer-events-none fixed inset-x-4 top-16 z-50 flex flex-col-reverse items-stretch gap-2 sm:inset-x-auto sm:right-4 sm:max-w-sm"
 >
   {#each toasts as toast (toast.id)}
+    <!-- right-0: Svelte makes a leaving toast absolute, and this keeps it at its right edge. -->
     <div
       in:arrive
       out:leave={{ expired: toast.expired }}
@@ -72,7 +73,7 @@
       onpointerleave={(e) => resume(e, toast)}
       onfocusin={() => pauseToast(toast.id)}
       onfocusout={(e) => resume(e, toast)}
-      class="pointer-events-auto flex items-start justify-between gap-3 rounded-md border-2 bg-toast px-3 py-2 text-fg shadow-lg {border[
+      class="pointer-events-auto right-0 flex items-start justify-between gap-3 rounded-md border-2 bg-toast px-3 py-2 text-fg shadow-lg {border[
         toast.kind
       ]}"
     >
