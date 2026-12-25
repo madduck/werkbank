@@ -92,7 +92,7 @@ describe("live socket dispatch", () => {
     expect(connection.state).toBe("disconnected");
   });
 
-  it("shows one error toast while the socket is down, and removes it on reconnect", () => {
+  it("shows one error toast while the socket is down, and removes it on reconnect", async () => {
     vi.useFakeTimers();
     startUpdates();
     const ws = FakeSocket.instances[0];
@@ -100,7 +100,8 @@ describe("live socket dispatch", () => {
     expect(toasts).toHaveLength(0);
 
     ws.onclose?.({ code: 1006 });
-    vi.advanceTimersByTime(60_000);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(FakeSocket.instances.length).toBeGreaterThan(1);
     // A failed retry closes its socket again. It must not add a second toast.
     FakeSocket.instances.at(-1)?.onclose?.({ code: 1006 });
     expect(toasts).toHaveLength(1);
@@ -110,19 +111,19 @@ describe("live socket dispatch", () => {
     expect(toasts).toHaveLength(0);
   });
 
-  it("keeps a closed toast away until the socket has been back and drops again", () => {
+  it("keeps a closed toast away until the socket has been back and drops again", async () => {
     vi.useFakeTimers();
     startUpdates();
     FakeSocket.instances[0].onopen?.();
     FakeSocket.instances[0].onclose?.({ code: 1006 });
     dismissToast(toasts[0].id);
 
-    vi.advanceTimersByTime(60_000);
+    await vi.advanceTimersByTimeAsync(60_000);
     expect(FakeSocket.instances.length).toBeGreaterThan(1);
     FakeSocket.instances.at(-1)?.onclose?.({ code: 1006 });
     expect(toasts).toHaveLength(0);
 
-    vi.advanceTimersByTime(60_000);
+    await vi.advanceTimersByTimeAsync(60_000);
     FakeSocket.instances.at(-1)?.onopen?.();
     FakeSocket.instances.at(-1)?.onclose?.({ code: 1006 });
     expect(toasts).toHaveLength(1);
