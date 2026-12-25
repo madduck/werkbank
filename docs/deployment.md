@@ -50,6 +50,10 @@ to Podman's socket.
      code;
    - set HSTS and a request size limit.
 
+The stack runs its own PostgreSQL container by default. To use another server,
+set `PWK_DB_HOST` to it and `PWK_DB_CONTAINERS` to `0`. Create the database and
+roles there first: see "Run in containers" in the engine's `docs/operations.md`.
+
 If the TLS proxy runs on the same host, set `PWK_BIND=127.0.0.1`. Otherwise
 allow only that proxy to reach port 41414.
 

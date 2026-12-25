@@ -1,4 +1,5 @@
 # Werkbank, the engine and PostgreSQL behind one HTTP port, 41414.
+# To use another PostgreSQL server, see PWK_DB_HOST in .env.example.
 # A TLS proxy must stand in front. Setup: docs/deployment.md, "Compose".
 name: werkbank
 
