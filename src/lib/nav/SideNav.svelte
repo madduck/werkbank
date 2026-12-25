@@ -183,7 +183,7 @@
         <p
           class="mt-3 flex min-h-11 items-center gap-3 overflow-hidden border-l-2 border-transparent pr-2 pl-2 text-xs font-medium tracking-wide whitespace-nowrap text-muted uppercase"
         >
-          <NavIcon name="workflow" />
+          <NavIcon name="play" />
           <span>{t("dashboard.start")}</span>
         </p>
         {#if starts.length > 3}
