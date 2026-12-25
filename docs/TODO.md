@@ -4,11 +4,6 @@ Open work on Werkbank. Remove an item in the commit that finishes it. Questions
 that need a decision first are in
 [notes-to-future-self.md](./notes-to-future-self.md).
 
-## Ready
-
-- **Run the stubbed browser specs in CI.** `.github/workflows/check.yml` runs
-  every other check. The specs need Chromium on the runner.
-
 ## Tests and checks
 
 - Do a keyboard and screen-reader pass on the task page, for every field kind.

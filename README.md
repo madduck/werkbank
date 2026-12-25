@@ -64,4 +64,6 @@ using that port first, because it may serve another checkout.
     npm test
     npm run build
 
-GitHub runs the same checks on pull requests and on `main`.
+GitHub runs the same checks on pull requests and on `main`, and the browser
+tests that need no engine. There they run against the build. To do the same
+here, run `npm run build`, then the browser tests with `CI=1`.

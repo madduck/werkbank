@@ -33,41 +33,67 @@ async function stubEngine(page: Page) {
   });
 }
 
-test("a done message from a finished step shows once, then leaves the URL", async ({
-  page,
-}) => {
+/** Stops the page's clock, so a toast goes only when the test lets its time pass. */
+async function open(page: Page, path: string) {
   await stubEngine(page);
-  await page.goto("/?done=Drafted");
-  await expect(page.getByText("Drafted", { exact: true })).toBeVisible();
-  await page.waitForTimeout(2000);
-  await expect(page.getByText("Drafted", { exact: true })).toHaveCount(1);
-  expect(new URL(page.url()).searchParams.has("done")).toBe(false);
-});
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
+  await page.goto(path);
+}
 
-test("the signed-out message shows once, then leaves the URL", async ({
-  page,
-}) => {
-  await stubEngine(page);
-  await page.goto("/login?signed_out=1");
-  await expect(
-    page.getByText("You have signed out.", { exact: true }),
-  ).toBeVisible();
-  await page.waitForTimeout(2000);
-  await expect(
-    page.getByText("You have signed out.", { exact: true }),
-  ).toHaveCount(1);
-  expect(new URL(page.url()).searchParams.has("signed_out")).toBe(false);
-});
+for (const [what, path, parameter, message] of [
+  ["a done message from a finished step", "/?done=Drafted", "done", "Drafted"],
+  [
+    "the signed-out message",
+    "/login?signed_out=1",
+    "signed_out",
+    "You have signed out.",
+  ],
+])
+  test(`${what} shows once, then leaves the URL`, async ({ page }) => {
+    await open(page, path);
+    const shown = page.getByText(message, { exact: true });
+    await expect(shown).toBeVisible();
+    await expect
+      .poll(() => new URL(page.url()).searchParams.has(parameter))
+      .toBe(false);
+    await page.clock.runFor(2000);
+    await expect(shown).toHaveCount(1);
+  });
 
-// Timing is measured in wall-clock time: the default toast lasts 5 s, a fall adds about 700 ms.
-test("a toast that times out falls away after its time", async ({ page }) => {
-  await stubEngine(page);
-  await page.goto("/?done=Drafted");
+/**
+ * Lets the default five seconds of a toast pass until it is gone. Returns whether it fell, which is
+ * the only animation here that rotates.
+ */
+async function expire(page: Page): Promise<boolean> {
+  const rotations: string[] = [];
+  await page.exposeFunction("rotates", (frames: string) =>
+    rotations.push(frames),
+  );
+  await page.addInitScript(() => {
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (frames, options) {
+      const text = JSON.stringify(frames);
+      const { duration } = options as KeyframeAnimationOptions;
+      // With reduced motion, Svelte still sets the last frame, but in no time.
+      if (duration && text.includes("rotate("))
+        (window as unknown as { rotates(text: string): void }).rotates(text);
+      return animate.call(this, frames, options);
+    };
+  });
+  await open(page, "/?done=Drafted");
   const toast = page.getByRole("status").filter({ hasText: "Drafted" });
   await expect(toast).toBeVisible();
-  const shownAt = Date.now();
-  await expect(toast).toHaveCount(0, { timeout: 10_000 });
-  expect(Date.now() - shownAt).toBeGreaterThan(5_400);
+  await page.clock.runFor(4900);
+  await expect(toast).toHaveCount(1);
+  expect(rotations).toEqual([]);
+  await page.clock.runFor(200);
+  await expect(toast).toHaveCount(0);
+  return rotations.length > 0;
+}
+
+test("a toast that times out falls away after its time", async ({ page }) => {
+  expect(await expire(page)).toBe(true);
 });
 
 test.describe("with reduced motion", () => {
@@ -76,12 +102,6 @@ test.describe("with reduced motion", () => {
   test("a toast that times out leaves at once, without the fall", async ({
     page,
   }) => {
-    await stubEngine(page);
-    await page.goto("/?done=Drafted");
-    const toast = page.getByRole("status").filter({ hasText: "Drafted" });
-    await expect(toast).toBeVisible();
-    const shownAt = Date.now();
-    await expect(toast).toHaveCount(0, { timeout: 10_000 });
-    expect(Date.now() - shownAt).toBeLessThan(5_400);
+    expect(await expire(page)).toBe(false);
   });
 });

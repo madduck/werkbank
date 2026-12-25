@@ -26,3 +26,6 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+      # The specs run against the build. Those that need an engine skip themselves.
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:e2e -- --reporter=github,line
