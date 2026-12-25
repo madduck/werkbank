@@ -26,7 +26,8 @@
   } from "#lib/password-policy";
   import { attemptFor, type Attempt } from "#lib/api/idempotency";
   import ConfirmDialog, { type Pending } from "#lib/admin/ConfirmDialog.svelte";
-  import PillPicker from "#lib/admin/PillPicker.svelte";
+  import Pill from "#lib/admin/Pill.svelte";
+  import MultiSelect from "svelte-multiselect";
   import type { GroupView, UserEntry, UserView } from "#lib/api/types";
   import { showToast } from "#lib/toast.svelte";
 
@@ -403,21 +404,24 @@
             </div>
           </div>
           <div role="cell" class="min-w-0 sm:flex-1">
-            <PillPicker
-              label={`Groups of ${u.display_name}`}
-              items={u.groups.map((m) => ({
-                key: `${m.name}:${m.source}`,
-                label: m.name,
-                onRemove:
-                  m.source === "local"
-                    ? () => confirmRemove(u.id, u.display_name, m.name)
-                    : undefined,
+            <div class="flex flex-wrap gap-2">
+              {#each u.groups.filter((m) => m.source !== "local") as m (m.name)}
+                <Pill label={m.name} note="from sign-in" />
+              {/each}
+            </div>
+            <MultiSelect
+              id={`groups-${u.id}`}
+              placeholder="Add a group"
+              options={addableGroups(u).map((g) => ({
+                label: g.name,
+                value: g.name,
               }))}
-              options={u.is_active
-                ? addableGroups(u).map((g) => ({ key: g.name, label: g.name }))
-                : []}
-              disabled={busy}
-              onAdd={(group) => change(u.id, group, true)}
+              selected={u.groups
+                .filter((m) => m.source === "local")
+                .map((m) => ({ label: m.name, value: m.name }))}
+              disabled={busy || !u.is_active}
+              onadd={({ option }) => change(u.id, option.value, true)}
+              onremove={({ option }) => change(u.id, option.value, false)}
             />
             {#if passwordFor?.id === u.id}
               <form
@@ -623,23 +627,32 @@
             </div>
           </div>
           <div role="cell" class="min-w-0 sm:flex-1">
-            <PillPicker
-              label={`Members of ${g.name}`}
-              items={g.members.map((m) => ({
-                key: `${m.user_id}:${m.source}`,
-                label: m.display_name,
-                note: m.is_active ? undefined : "deactivated",
-                onRemove:
-                  m.source === "local"
-                    ? () => confirmRemove(m.user_id, m.display_name, g.name)
-                    : undefined,
-              }))}
+            <div class="flex flex-wrap gap-2">
+              {#each g.members.filter((m) => m.source !== "local") as m (m.user_id)}
+                <Pill
+                  label={m.display_name}
+                  note={m.is_active ? "from sign-in" : "deactivated"}
+                />
+              {/each}
+            </div>
+            <MultiSelect
+              id={`members-${g.id}`}
+              placeholder="Add a member"
               options={addableUsers(g).map((u) => ({
-                key: u.id,
                 label: u.display_name,
+                value: u.id,
               }))}
+              selected={g.members
+                .filter((m) => m.source === "local")
+                .map((m) => ({
+                  label: m.is_active
+                    ? m.display_name
+                    : `${m.display_name} (deactivated)`,
+                  value: m.user_id,
+                }))}
               disabled={busy}
-              onAdd={(userId) => change(userId, g.name, true)}
+              onadd={({ option }) => change(option.value, g.name, true)}
+              onremove={({ option }) => change(option.value, g.name, false)}
             />
           </div>
           <div role="cell" class="sm:w-28 sm:shrink-0">
