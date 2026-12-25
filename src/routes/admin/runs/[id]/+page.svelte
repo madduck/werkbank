@@ -15,6 +15,7 @@
   import ConfirmDialog, { type Pending } from "#lib/admin/ConfirmDialog.svelte";
   import { checkReason, runAction } from "#lib/admin/run-actions";
   import { formatDeadline } from "#lib/deadline";
+  import { formatTime } from "#lib/time";
   import FormRenderer from "#lib/forms/FormRenderer.svelte";
   import {
     buildData,
@@ -257,9 +258,9 @@
 {:else}
   <h2 class="font-mono text-lg font-medium">Run {run.id.slice(0, 8)}</h2>
   <p class="mt-1 text-sm text-muted">
-    {run.status} · revision {run.head_seq} · started {new Date(
+    {run.status} · revision {run.head_seq} · started {formatTime(
       run.started_at,
-    ).toLocaleString()}
+    ) ?? run.started_at}
   </p>
 
   {#if runAction(run.status) === "cancel"}

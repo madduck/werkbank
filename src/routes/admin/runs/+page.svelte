@@ -8,6 +8,7 @@
   import { subscribe } from "#lib/live/socket";
   import { coalesce } from "#lib/live/updates";
   import { showToast } from "#lib/toast.svelte";
+  import { formatTime } from "#lib/time";
 
   let runs = $state<RunView[]>([]);
   /** `?archived=true` lists archived runs only. The default list leaves them out (ADR-0087). */
@@ -80,7 +81,7 @@
             {r.id.slice(0, 8)}
           </a>
           <span class="text-muted">
-            {r.status} · started {new Date(r.started_at).toLocaleString()}
+            {r.status} · started {formatTime(r.started_at) ?? r.started_at}
           </span>
         </div>
         <ul class="mt-1 space-y-0.5">

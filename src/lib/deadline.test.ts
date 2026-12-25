@@ -6,9 +6,14 @@ describe("formatDeadline", () => {
     expect(formatDeadline(null)).toBeNull();
   });
 
-  it("formats a deadline with a zone in the reader’s zone", () => {
+  it("formats a deadline with a zone as ISO 8601 in the reader’s zone", () => {
     const deadline = "2026-12-31T23:59:00+01:00";
-    expect(formatDeadline(deadline)).toBe(new Date(deadline).toLocaleString());
+    expect(formatDeadline(deadline)).toMatch(
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/,
+    );
+    expect(Date.parse(formatDeadline(deadline) ?? "")).toBe(
+      Date.parse(deadline),
+    );
   });
 
   it("shows the same moment for the same instant in another zone", () => {
