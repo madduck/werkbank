@@ -261,7 +261,7 @@ export interface WebhookDeclarationList {
   next_cursor: string | null;
 }
 
-/** A login a process can name. No sign-in data (ADR-0112). */
+/** A login a process can name. No sign-in data (ADR-0113). */
 export interface DirectoryPerson {
   provider: string;
   subject: string;
