@@ -1,20 +1,29 @@
 <script lang="ts">
   import FormRenderer from "#lib/forms/FormRenderer.svelte";
   import { parseForm } from "#lib/forms/schema";
+  import FormDesigner from "./FormDesigner.svelte";
+  import { canDesign } from "./form-design";
 
   let {
     label,
     source,
+    participants,
+    references,
     apply,
   }: {
     label: string;
     source: string;
+    participants: string[];
+    references: string[];
     apply: (text: string) => void;
   } = $props();
 
   let dialog: HTMLDialogElement;
   let draft = $state("");
   let reset = $state(0);
+  let visual = $state(true);
+  let controls: HTMLFormElement;
+  let active = $state(false);
   const schema = $derived.by(() => {
     if (!draft.trim()) return null;
     try {
@@ -24,6 +33,13 @@
     }
   });
   const preview = $derived(schema === undefined ? null : parseForm(schema));
+  const design = $derived(schema ?? { type: "object", properties: {} });
+  const editable = $derived(preview?.ok && canDesign(design, preview.fields));
+  const lost = $derived(
+    references.filter(
+      (name) => name && !Object.hasOwn(design.properties ?? {}, name),
+    ),
+  );
   const pools = $derived(
     preview?.ok ? preview.fields.filter((f) => f.kind === "people") : [],
   );
@@ -43,6 +59,8 @@
 
   function open() {
     draft = source;
+    active = true;
+    visual = !!editable;
     reset++;
     dialog.showModal();
   }
@@ -53,27 +71,77 @@
 </button>
 <dialog
   bind:this={dialog}
+  onclose={() => {
+    active = false;
+    draft = "";
+  }}
   aria-labelledby="form-heading"
   class="m-auto w-[min(68rem,95vw)] rounded-lg border border-border bg-surface p-4 text-fg backdrop:bg-black/50"
 >
   <h2 id="form-heading" class="mb-4 text-lg font-semibold">{label}</h2>
   <div class="grid gap-6 md:grid-cols-2">
-    <div class="min-w-0 space-y-2">
-      <label class="block font-medium" for="form-source">JSON Schema</label>
-      <textarea
-        id="form-source"
-        class="w-full rounded-md border border-border bg-surface p-3 font-mono text-sm"
-        rows="14"
-        spellcheck="false"
-        aria-describedby="form-help"
-        bind:value={draft}></textarea>
-      <p id="form-help" class="text-muted">
-        Clear the JSON to remove the form.
-      </p>
-      {#if !preview}<p role="alert" class="text-danger">
-          Fix the JSON syntax to see the preview.
+    <form
+      bind:this={controls}
+      class="min-w-0 space-y-3"
+      onsubmit={(e) => e.preventDefault()}
+    >
+      <div class="flex flex-wrap gap-2">
+        <button
+          type="button"
+          class="{button} aria-pressed:border-accent aria-pressed:font-bold"
+          aria-pressed={visual}
+          disabled={!editable}
+          onclick={() => (visual = true)}
+        >
+          Designer
+        </button>
+        <button
+          type="button"
+          class="{button} aria-pressed:border-accent aria-pressed:font-bold"
+          aria-pressed={!visual}
+          onclick={() => {
+            if (controls.reportValidity()) visual = false;
+          }}
+        >
+          JSON Schema
+        </button>
+      </div>
+      {#if active && visual && preview?.ok && editable}
+        <FormDesigner
+          schema={design}
+          fields={preview.fields}
+          {participants}
+          {references}
+          update={(next) => (draft = JSON.stringify(next, null, 2))}
+        />
+      {:else}
+        {#if preview && !editable}<p class="text-muted">
+            Edit this form in JSON. The designer cannot safely edit all its
+            settings.
+          </p>{/if}
+        <label class="block font-medium" for="form-source">JSON Schema</label>
+        <textarea
+          id="form-source"
+          class="w-full rounded-md border border-border bg-surface p-3 font-mono text-sm"
+          rows="14"
+          spellcheck="false"
+          aria-describedby={preview ? "form-help" : "form-help form-error"}
+          aria-invalid={!preview}
+          bind:value={draft}></textarea>
+        <p id="form-help" class="text-muted">
+          Clear the JSON to remove the form.
+        </p>
+        {#if !preview}<p id="form-error" role="alert" class="text-danger">
+            Fix the JSON syntax to see the preview.
+          </p>{/if}
+      {/if}
+      {#if preview && lost.length}<p
+          role="alert"
+          class="text-danger wrap-anywhere"
+        >
+          Other parts of the process refer to missing fields: {lost.join(", ")}.
         </p>{/if}
-    </div>
+    </form>
     <section aria-label="Preview" class="min-w-0 space-y-4 wrap-anywhere">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h3 class="font-medium">Preview</h3>
@@ -106,6 +174,7 @@
       class="{button} border-accent"
       disabled={!preview}
       onclick={() => {
+        if (!controls.reportValidity()) return;
         if (draft.trim() !== source) apply(draft.trim());
         dialog.close();
       }}

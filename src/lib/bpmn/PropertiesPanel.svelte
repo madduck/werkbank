@@ -164,6 +164,15 @@
   <FormEditor
     {label}
     source={first(type).text ?? ""}
+    participants={participants.map((p) => p.name).filter(Boolean)}
+    references={[
+      ...steps.flatMap((step) =>
+        [...step.extensions("Actor"), ...step.extensions("Input")]
+          .filter((ref) => ref.step === selected)
+          .map((ref) => ref.field),
+      ),
+      ...(item?.extensions("Deliverable") ?? []).map((ref) => ref.field),
+    ]}
     apply={(text) => setOnly(type, { text })}
   />
 {/snippet}

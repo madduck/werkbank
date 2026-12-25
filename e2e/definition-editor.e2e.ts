@@ -127,6 +127,7 @@ test("a new process is filled in, drawn and deployed", async ({ page }) => {
     .selectOption({ label: "Participant team" });
   await page.getByLabel("When it is finished").selectOption("Quorum:all");
   await page.getByRole("button", { name: "Edit form…" }).click();
+  await page.getByRole("button", { name: "JSON Schema" }).click();
   await page
     .getByLabel("JSON Schema")
     .fill(
@@ -136,6 +137,14 @@ test("a new process is filled in, drawn and deployed", async ({ page }) => {
   await page.getByRole("button", { name: "Add deliverable" }).click();
   await page.getByLabel("Field of deliverable 1").selectOption("note");
   await page.getByLabel("Recipient of deliverable 1").selectOption("starter");
+  await page.getByRole("button", { name: "Edit form…" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Field name")).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: "Remove" })).toBeDisabled();
+  await dialog.getByRole("button", { name: "JSON Schema" }).click();
+  await dialog.getByLabel("JSON Schema").clear();
+  await expect(dialog.getByRole("alert")).toContainText("note");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
   await page.getByRole("button", { name: "Deploy" }).click();
 
   await expect(page).toHaveURL(/\/definitions$/);
@@ -164,6 +173,7 @@ test("preview edits stay local until Apply", async ({ page }) => {
   const open = page.getByRole("button", { name: "Edit form…" });
   await open.click();
   const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "JSON Schema" }).click();
   const source = dialog.getByLabel("JSON Schema");
   await source.fill("{");
   await expect(dialog.getByRole("button", { name: "Apply" })).toBeDisabled();
@@ -171,14 +181,83 @@ test("preview edits stay local until Apply", async ({ page }) => {
     '{"type":"object","properties":{"nested":{"type":"object"}}}',
   );
   await expect(dialog.getByRole("alert")).toContainText("nested");
-  await source.fill('{"type":"object","properties":{"ok":{"type":"boolean"}}}');
+  await expect(dialog.getByRole("button", { name: "Designer" })).toBeDisabled();
+  await source.fill(
+    '{"type":"object","properties":{"ok":{"type":"boolean","default":false}}}',
+  );
+  await dialog.getByRole("button", { name: "Designer" }).click();
+  await dialog
+    .getByLabel("Description", { exact: true })
+    .fill("Check the decision.");
+  await dialog.getByRole("button", { name: "JSON Schema" }).click();
+  expect(JSON.parse(await source.inputValue()).properties.ok).toEqual({
+    type: "boolean",
+    default: false,
+    description: "Check the decision.",
+  });
   await dialog.getByLabel("ok").check();
   await dialog.getByRole("button", { name: "Reset preview" }).click();
   await expect(dialog.getByLabel("ok")).not.toBeChecked();
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await open.click();
+  await dialog.getByRole("button", { name: "JSON Schema" }).click();
   await expect(source).toHaveValue("");
 });
+
+for (const theme of ["dark", "light", "midnight"]) {
+  test(`design a form and undo it in ${theme}`, async ({ page }) => {
+    await stubEngine(page);
+    await page.addInitScript(
+      (id) => localStorage.setItem("werkbank-theme", id),
+      theme,
+    );
+    await page.goto("/definitions/d1/edit");
+    await ready(page);
+    await step(page, "write").click();
+    if (theme === "midnight")
+      await page.setViewportSize({ width: 360, height: 800 });
+    const open = page.getByRole("button", { name: "Edit form…" });
+    await open.click();
+    const dialog = page.getByRole("dialog");
+    const button = (name: string) =>
+      dialog.getByRole("button", { name, exact: true });
+    const preview = dialog.getByRole("region", { name: "Preview" });
+    await button("Add field").click();
+    await enter(page, "Field name", "reviewers");
+    await dialog.getByLabel("Required", { exact: true }).check();
+    await dialog.getByLabel("Field type").selectOption("people");
+    await button("Add field").click();
+    await dialog.getByLabel("Field type").selectOption("person");
+    await preview.getByLabel(/reviewers/).selectOption({ label: "Alex" });
+    await expect(
+      preview.getByLabel("field2").getByRole("option", { name: "Alex" }),
+    ).toHaveCount(1);
+    await button("Duplicate").click();
+    await button("Move up").click();
+    await button("Remove").click();
+    await button("Add field").click();
+    await dialog.getByLabel("Field type").selectOption("date");
+    await expect(preview.locator('input[type="date"]')).toHaveCount(1);
+    expect(
+      await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBe(true);
+    await button("JSON Schema").click();
+    const schema = JSON.parse(
+      await dialog.getByLabel("JSON Schema").inputValue(),
+    );
+    expect(Object.keys(schema.properties)).toEqual([
+      "reviewers",
+      "field2",
+      "field3",
+    ]);
+    expect(schema.required).toEqual(["reviewers"]);
+    expect(schema.properties.field2["x-pw-person"]).toBe("reviewers");
+    await button("Apply").click();
+    await page.getByRole("button", { name: "Undo" }).click();
+    await open.click();
+    await expect(preview.getByText("No fields yet.")).toBeVisible();
+  });
+}
 
 test("a step can use the start form", async ({ page }) => {
   const engine = await stubEngine(page);
@@ -186,6 +265,7 @@ test("a step can use the start form", async ({ page }) => {
   await ready(page);
   await step(page, "start").click();
   await page.getByRole("button", { name: "Edit start form…" }).click();
+  await page.getByRole("button", { name: "JSON Schema" }).click();
   await page
     .getByLabel("JSON Schema")
     .fill(
