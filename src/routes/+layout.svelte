@@ -61,6 +61,7 @@
     {/if}
     <Preferences
       name={me?.display_name ?? null}
+      canChangePassword={me?.has_local_password ?? false}
       onSignOut={me ? signOut : undefined}
     />
   </div>

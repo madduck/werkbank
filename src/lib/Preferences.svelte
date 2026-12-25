@@ -5,8 +5,15 @@
   import ToastDuration from "#lib/ToastDuration.svelte";
 
   /** The signed-in user's name, which labels the menu. Null on the sign-in page. */
-  let { name, onSignOut }: { name: string | null; onSignOut?: () => void } =
-    $props();
+  let {
+    name,
+    onSignOut,
+    canChangePassword = false,
+  }: {
+    name: string | null;
+    onSignOut?: () => void;
+    canChangePassword?: boolean;
+  } = $props();
   let menu: HTMLDetailsElement | undefined;
 
   // A native <details> stays open on outside clicks, so close it here.
@@ -38,6 +45,14 @@
       <span>{t("settings.toastDuration")}</span>
       <ToastDuration />
     </div>
+    {#if canChangePassword}
+      <a
+        href="/account/password"
+        class="inline-flex min-h-11 items-center justify-self-start text-sm underline underline-offset-2"
+      >
+        {t("nav.password")}
+      </a>
+    {/if}
     {#if onSignOut}
       <button
         type="button"

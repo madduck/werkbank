@@ -2,18 +2,14 @@ import { describe, expect, it } from "vitest";
 import type { CurrentUser } from "#lib/api/types";
 import { isCurrent, navItems } from "./nav-items";
 
-function user(
-  groups: string[],
-  is_admin = false,
-  has_local_password = false,
-): CurrentUser {
+function user(groups: string[], is_admin = false): CurrentUser {
   return {
     id: "u1",
     display_name: "Test",
     email: null,
     groups,
     is_admin,
-    has_local_password,
+    has_local_password: false,
   };
 }
 
@@ -34,13 +30,6 @@ describe("navItems", () => {
       "/definitions",
       "/webhooks",
     ]);
-  });
-
-  it("links to the password page only for local accounts", () => {
-    const link = (u: CurrentUser) =>
-      navItems(u).find((i) => i.labelKey === "nav.password")?.href;
-    expect(link(user([], false, true))).toBe("/account/password");
-    expect(link(user([], false, false))).toBeUndefined();
   });
 
   it("adds Admin for administrators, who may also design", () => {
