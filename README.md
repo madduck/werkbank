@@ -63,3 +63,5 @@ using that port first, because it may serve another checkout.
     npm run format:check
     npm test
     npm run build
+
+GitHub runs the same checks on pull requests and on `main`.
