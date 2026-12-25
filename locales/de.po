@@ -72,6 +72,10 @@ msgctxt "nav.liveUpdates"
 msgid "Live updates: {state}"
 msgstr "Live-Aktualisierung: {state}"
 
+msgctxt "nav.unreadTasks"
+msgid "New tasks for you"
+msgstr "Neue Aufgaben für dich"
+
 msgctxt "nav.runs"
 msgid "Runs"
 msgstr "Läufe"

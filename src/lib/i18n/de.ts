@@ -19,6 +19,7 @@ export const de: Record<MessageKey, string> = {
   "nav.password": "Passwort ändern",
   "nav.signOut": "Abmelden",
   "nav.liveUpdates": "Live-Aktualisierung: {state}",
+  "nav.unreadTasks": "Neue Aufgaben für dich",
   "nav.runs": "Läufe",
   "nav.design": "Design",
   "nav.menu": "Menü",

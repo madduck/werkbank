@@ -17,6 +17,7 @@ export const en = {
   "nav.password": "Change password",
   "nav.signOut": "Sign out",
   "nav.liveUpdates": "Live updates: {state}",
+  "nav.unreadTasks": "New tasks for you",
   "nav.runs": "Runs",
   "nav.design": "Design",
   "nav.menu": "Menu",

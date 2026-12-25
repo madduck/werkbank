@@ -16,7 +16,12 @@
   let {
     user,
     connectionState,
-  }: { user: CurrentUser; connectionState: ConnectionState } = $props();
+    unreadTasks,
+  }: {
+    user: CurrentUser;
+    connectionState: ConnectionState;
+    unreadTasks: boolean;
+  } = $props();
   /** Opened by the menu button on narrow screens, where hovering is not possible. */
   let open = $state(false);
   let aside: HTMLElement | undefined = $state();
@@ -116,14 +121,25 @@
         href="/"
         class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap"
       >
-        <img
-          src={asset("logo.svg")}
-          alt=""
-          class="size-7 shrink-0 {connectionState === 'connected'
-            ? 'logo-heartbeat'
-            : ''}"
-        />
+        <span class="relative shrink-0">
+          <img
+            src={asset("logo.svg")}
+            alt=""
+            class="size-7 {connectionState === 'connected'
+              ? 'logo-heartbeat'
+              : ''}"
+          />
+          {#if unreadTasks}
+            <span
+              class="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-accent ring-2 ring-surface"
+              aria-hidden="true"
+            ></span>
+          {/if}
+        </span>
         <span>Werkbank</span>
+        {#if unreadTasks}
+          <span class="sr-only">{t("nav.unreadTasks")}</span>
+        {/if}
       </a>
       <span class="sr-only">
         {t("nav.liveUpdates", {
