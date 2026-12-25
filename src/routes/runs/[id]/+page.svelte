@@ -228,10 +228,10 @@
             <p class="text-sm text-muted">No record for this step.</p>
           {:else}
             <dl
-              class="mt-1 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm"
+              class="mt-1 grid grid-cols-[fit-content(50%)_1fr] gap-x-4 gap-y-1 text-sm"
             >
-              {#each row.fields as [key, value] (key)}
-                <dt class="text-muted">{key}</dt>
+              {#each row.fields as [label, value], i (i)}
+                <dt class="break-words text-muted">{label}</dt>
                 <dd class="whitespace-pre-wrap break-words">{value}</dd>
               {/each}
             </dl>

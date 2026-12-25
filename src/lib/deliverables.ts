@@ -6,6 +6,7 @@ export interface DeliverableRow {
   name: string;
   /** False when the engine returned null: the step has no record. */
   present: boolean;
+  /** Each field's title, or its name if the form sets none, and its value. */
   fields: Array<[string, string]>;
 }
 
@@ -26,6 +27,9 @@ export function toRows(deliverables: Deliverables): DeliverableRow[] {
     fields:
       value === null
         ? []
-        : Object.entries(value).map(([k, v]) => [k, fieldText(v)]),
+        : Object.entries(value).map(([k, v]) => [
+            deliverables.labels[step]?.[k] ?? k,
+            fieldText(v),
+          ]),
   }));
 }

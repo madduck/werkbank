@@ -3,9 +3,9 @@ import { fieldText } from "./deliverables";
 
 export interface TaskInput {
   step: string;
-  /** The step's label, or its id if the definition sets none. */
-  name: string;
   field: string;
+  /** What the reader sees above the value, such as “Summary from Draft”. */
+  heading: string;
   value: string;
 }
 
@@ -20,11 +20,15 @@ export function taskInputs(
   return inputs.flatMap(({ step, field }) => {
     const value = deliverables.steps[step]?.[field];
     if (value === undefined || value === null) return [];
+    const label = deliverables.labels[step]?.[field];
+    const name = deliverables.names[step];
     return [
       {
         step,
-        name: deliverables.names[step] ?? step,
         field,
+        // A title says enough without the step's internal ID. A bare field name does not.
+        heading:
+          label && !name ? label : `${label ?? field} from ${name ?? step}`,
         value: fieldText(value),
       },
     ];

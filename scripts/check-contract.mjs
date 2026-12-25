@@ -116,7 +116,7 @@ const expectRequired = {
   ],
   ActiveStep: ["id", "name", "waiting_on"],
   CurrentUser: ["id", "display_name", "email", "groups", "is_admin"],
-  Deliverables: ["steps", "names", "head_seq"],
+  Deliverables: ["steps", "names", "labels", "head_seq"],
   CancelRun: ["reason"],
   RenameRun: ["name"],
   UserView: ["id", "display_name", "is_active", "groups"],

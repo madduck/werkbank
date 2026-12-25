@@ -127,7 +127,7 @@
       <dl class="mt-3 space-y-3 text-sm">
         {#each inputs as input (`${input.step}/${input.field}`)}
           <div>
-            <dt class="text-muted">{input.field} from {input.name}</dt>
+            <dt class="text-muted">{input.heading}</dt>
             <dd class="whitespace-pre-wrap break-words">{input.value}</dd>
           </div>
         {/each}

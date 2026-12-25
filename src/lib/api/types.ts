@@ -167,6 +167,8 @@ export interface Deliverables {
   steps: Record<string, Record<string, unknown> | null>;
   /** The label of each step in `steps`, or null if the definition sets none. */
   names: Record<string, string | null>;
+  /** The form's title of each field in `steps` that has one (ADR-0101). */
+  labels: Record<string, Record<string, string>>;
   head_seq: number;
 }
 

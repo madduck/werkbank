@@ -11,12 +11,23 @@ describe("taskInputs", () => {
       {
         steps: { draft: { summary: "Q4 summary", amount: 12 } },
         names: { draft: "Draft" },
+        labels: { draft: { summary: "Your summary" } },
         head_seq: 3,
       },
     );
     expect(inputs).toEqual([
-      { step: "draft", name: "Draft", field: "summary", value: "Q4 summary" },
-      { step: "draft", name: "Draft", field: "amount", value: "12" },
+      {
+        step: "draft",
+        field: "summary",
+        heading: "Your summary from Draft",
+        value: "Q4 summary",
+      },
+      {
+        step: "draft",
+        field: "amount",
+        heading: "amount from Draft",
+        value: "12",
+      },
     ]);
   });
 
@@ -30,15 +41,33 @@ describe("taskInputs", () => {
       {
         steps: { draft: { summary: "Q4 summary" }, review: null },
         names: { draft: null, review: "Review" },
+        labels: { draft: {}, review: {} },
         head_seq: 3,
       },
     );
     expect(inputs).toEqual([
-      { step: "draft", name: "draft", field: "summary", value: "Q4 summary" },
+      {
+        step: "draft",
+        field: "summary",
+        heading: "summary from draft",
+        value: "Q4 summary",
+      },
     ]);
   });
 
+  it("shows a title alone if its step has no name", () => {
+    const [input] = taskInputs([{ step: "start", field: "note" }], {
+      steps: { start: { note: "Draft the agenda" } },
+      names: { start: null },
+      labels: { start: { note: "What to do" } },
+      head_seq: 1,
+    });
+    expect(input.heading).toBe("What to do");
+  });
+
   it("gives nothing for a task with no inputs", () => {
-    expect(taskInputs([], { steps: {}, names: {}, head_seq: 3 })).toEqual([]);
+    expect(
+      taskInputs([], { steps: {}, names: {}, labels: {}, head_seq: 3 }),
+    ).toEqual([]);
   });
 });
