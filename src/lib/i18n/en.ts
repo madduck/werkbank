@@ -254,6 +254,8 @@ export const en = {
   "users.deleted": "Deleted {name}.",
   "users.created": "Created {name}.",
   "users.groupCreated": "Created group {name}.",
+  "users.reason.username_taken": "An account with this username exists.",
+  "users.reason.group_taken": "A group with this name exists.",
   "users.reason.group_in_use": "A deployed definition names this group, so it cannot be deleted.",
   "users.reason.group_protected": "The Administrators group cannot be deleted.",
   "users.reason.user_has_waiting_tasks": "This person still has waiting tasks. Finish or reassign them first.",

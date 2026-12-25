@@ -1020,6 +1020,14 @@ msgctxt "users.groupCreated"
 msgid "Created group {name}."
 msgstr "Gruppe {name} angelegt."
 
+msgctxt "users.reason.username_taken"
+msgid "An account with this username exists."
+msgstr "Es gibt schon ein Konto mit diesem Benutzernamen."
+
+msgctxt "users.reason.group_taken"
+msgid "A group with this name exists."
+msgstr "Es gibt schon eine Gruppe mit diesem Namen."
+
 msgctxt "users.reason.group_in_use"
 msgid "A deployed definition names this group, so it cannot be deleted."
 msgstr "Eine bereitgestellte Definition nennt diese Gruppe, daher kann sie nicht gelöscht werden."

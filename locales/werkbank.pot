@@ -1022,6 +1022,14 @@ msgctxt "users.groupCreated"
 msgid "Created group {name}."
 msgstr ""
 
+msgctxt "users.reason.username_taken"
+msgid "An account with this username exists."
+msgstr ""
+
+msgctxt "users.reason.group_taken"
+msgid "A group with this name exists."
+msgstr ""
+
 msgctxt "users.reason.group_in_use"
 msgid "A deployed definition names this group, so it cannot be deleted."
 msgstr ""

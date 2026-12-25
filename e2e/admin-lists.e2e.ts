@@ -129,3 +129,17 @@ test("every definition is listed", async ({ page }) => {
   await page.goto("/admin/definitions");
   await expect(page.getByText("Process 2")).toBeVisible();
 });
+
+test("a name that is taken is refused with a reason", async ({ page }) => {
+  await stub(page);
+  await page.goto("/admin/users");
+  await page.getByLabel("Username", { exact: true }).fill("jane");
+  await page.getByLabel("Password", { exact: true }).fill("a long password");
+  await page.getByRole("button", { name: "Add user" }).click();
+  await expect(
+    page.getByText("An account with this username exists."),
+  ).toBeVisible();
+  await page.getByLabel("Group name").fill("Finance");
+  await page.getByRole("button", { name: "Add group" }).click();
+  await expect(page.getByText("A group with this name exists.")).toBeVisible();
+});

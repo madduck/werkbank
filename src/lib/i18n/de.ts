@@ -256,6 +256,8 @@ export const de: Record<MessageKey, string> = {
   "users.deleted": "{name} gelöscht.",
   "users.created": "{name} angelegt.",
   "users.groupCreated": "Gruppe {name} angelegt.",
+  "users.reason.username_taken": "Es gibt schon ein Konto mit diesem Benutzernamen.",
+  "users.reason.group_taken": "Es gibt schon eine Gruppe mit diesem Namen.",
   "users.reason.group_in_use": "Eine bereitgestellte Definition nennt diese Gruppe, daher kann sie nicht gelöscht werden.",
   "users.reason.group_protected": "Die Gruppe Administratoren kann nicht gelöscht werden.",
   "users.reason.user_has_waiting_tasks": "Diese Person hat noch wartende Aufgaben. Schließe sie zuerst ab oder übertrage sie.",

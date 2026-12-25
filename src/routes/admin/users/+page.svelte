@@ -63,6 +63,8 @@
 
   /** The engine's problem slug, in words a person can act on. */
   const REASONS: Record<string, MessageKey> = {
+    username_taken: "users.reason.username_taken",
+    group_taken: "users.reason.group_taken",
     group_in_use: "users.reason.group_in_use",
     group_protected: "users.reason.group_protected",
     user_has_waiting_tasks: "users.reason.user_has_waiting_tasks",
