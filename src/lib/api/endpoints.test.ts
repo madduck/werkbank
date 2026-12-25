@@ -7,6 +7,7 @@ import {
   listRunTasks,
   listRuns,
   listWaitingInRun,
+  listAllStartable,
   listStartable,
   saveWebhook,
   reactivateUser,
@@ -121,6 +122,14 @@ describe("listStartable", () => {
     expect(next[0].url).toBe(
       "/api/v1/definitions?limit=50&startable=true&cursor=c1",
     );
+  });
+});
+
+describe("listAllStartable", () => {
+  it("reads every page of processes the caller may start", async () => {
+    const calls = stubFetch(200, '{"items":[],"next_cursor":null}');
+    await listAllStartable();
+    expect(calls[0].url).toBe("/api/v1/definitions?startable=true&limit=200");
   });
 });
 

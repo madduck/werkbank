@@ -1,9 +1,10 @@
 <script lang="ts">
   import { asset } from "$app/paths";
+  import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import type { CurrentUser } from "#lib/api/types";
   import type { MessageKey } from "#lib/i18n/en";
-  import { listStartable } from "#lib/api/endpoints";
+  import { listAllStartable } from "#lib/api/endpoints";
   import type { DefinitionView } from "#lib/api/types";
   import { t } from "#lib/i18n/i18n.svelte";
   import { connectionLabel, type ConnectionState } from "#lib/live/connection";
@@ -29,18 +30,27 @@
   let open = $state(false);
   let aside: HTMLElement | undefined = $state();
   const items = $derived(navItems(user));
-  /** The three most recent processes the user may start, when the user has chosen to see them. */
+  /** The processes the user may start, when the user has chosen to see them. */
   let starts = $state<DefinitionView[]>([]);
+  /** The start page open now, so the select shows its process. */
+  const current = $derived(
+    page.url.pathname.match(/^\/start\/([^/]+)/)?.[1] ?? "",
+  );
   $effect(() => {
     if (!startableNav.show) {
       starts = [];
       return;
     }
     // The list is optional, so a failed read leaves it empty.
-    listStartable()
-      .then((d) => (starts = d.items.slice(0, 3)))
+    listAllStartable()
+      .then((all) => (starts = all))
       .catch(() => (starts = []));
   });
+
+  function startChosen(e: Event) {
+    const id = (e.currentTarget as HTMLSelectElement).value;
+    if (id) void goto(`/start/${id}`);
+  }
 
   // Touch and mouse both send pointerdown. A press outside the pane closes it on narrow screens.
   function closeOnOutsidePress(event: PointerEvent) {
@@ -176,24 +186,38 @@
           <NavIcon name="workflow" />
           <span>{t("dashboard.start")}</span>
         </p>
-        {#each starts as d (d.id)}
-          <a
-            href="/start/{d.id}"
-            onclick={() => (open = false)}
-            aria-current={isCurrent(`/start/${d.id}`, page.url.pathname)
-              ? "page"
-              : undefined}
-            class="flex min-h-11 items-center gap-3 overflow-hidden rounded-md border-l-2 border-transparent pr-2 pl-2 whitespace-nowrap {isCurrent(
-              `/start/${d.id}`,
-              page.url.pathname,
-            )
-              ? 'bg-accent/15 font-medium text-fg'
-              : 'text-muted hover:text-fg'}"
+        {#if starts.length > 3}
+          <select
+            aria-label={t("dashboard.start")}
+            value={current}
+            onchange={startChosen}
+            class="mx-1 min-h-11 min-w-0 rounded-md border border-border bg-surface px-2 text-sm text-fg"
           >
-            <NavIcon name="play" />
-            <span>{d.name}</span>
-          </a>
-        {/each}
+            <option value="">{t("dashboard.start")}</option>
+            {#each starts as d (d.id)}
+              <option value={d.id}>{d.name}</option>
+            {/each}
+          </select>
+        {:else}
+          {#each starts as d (d.id)}
+            <a
+              href="/start/{d.id}"
+              onclick={() => (open = false)}
+              aria-current={isCurrent(`/start/${d.id}`, page.url.pathname)
+                ? "page"
+                : undefined}
+              class="flex min-h-11 items-center gap-3 overflow-hidden rounded-md border-l-2 border-transparent pr-2 pl-2 whitespace-nowrap {isCurrent(
+                `/start/${d.id}`,
+                page.url.pathname,
+              )
+                ? 'bg-accent/15 font-medium text-fg'
+                : 'text-muted hover:text-fg'}"
+            >
+              <NavIcon name="play" />
+              <span>{d.name}</span>
+            </a>
+          {/each}
+        {/if}
       {/if}
     </nav>
     <!-- Narrow screens use the menu button only, so the mode choice is hidden there. -->

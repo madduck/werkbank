@@ -214,6 +214,10 @@ export const listStartable = (cursor?: string | null) =>
     `/definitions?limit=50&startable=true${cursor ? `&cursor=${q(cursor)}` : ""}`,
   );
 
+/** Every process the caller may start, in the order the engine gives. */
+export const listAllStartable = () =>
+  all<DefinitionView>("/definitions?startable=true");
+
 export const getDefinition = (id: string) =>
   api.request<DefinitionView>(`/definitions/${q(id)}`);
 
