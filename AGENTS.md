@@ -211,5 +211,11 @@ Language, theme and toast duration belong to the user's account.
 - Changed screens are checked in all three themes and at 360 px.
 - Work that this change finishes is removed from `docs/TODO.md`.
 
-Before you run or write a browser test, read
-`.agents/skills/werkbank-browser-tests/SKILL.md`.
+## 11. Repo skills
+
+Read the skill named for your task before you start it. Each file is under
+`.agents/skills/`.
+
+- `werkbank-browser-tests/SKILL.md`: before you run or write a browser test.
+- `german-translation/SKILL.md`: before you write or change German text in
+  `locales/de.po`.
