@@ -56,7 +56,7 @@ export interface TaskView {
   inputs: InputRef[];
   /**
    * People the actor may name, keyed by form field: the pool of a `x-pw-people` array and the
-   * list of a `x-pw-person` string. Only the assigned actor gets them (ADR-0092).
+   * list of a `x-pw-person` string. Only the assigned actor and administrators get them (ADR-0092).
    */
   candidates: Record<string, Person[]>;
 }

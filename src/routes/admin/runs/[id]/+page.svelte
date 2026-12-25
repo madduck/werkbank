@@ -96,9 +96,6 @@
   function open(task: RunTaskView) {
     openTask = task;
     form = parseForm(task.form);
-    // The engine names the candidates only to the assigned person (ADR-0092).
-    if (form.ok && form.fields.some((f) => f.kind === "people"))
-      form = { ok: false, reason: t("adminRun.asksForPeople") };
     values = initialValues(form);
     reason = "";
     errors = {};
@@ -335,6 +332,7 @@
                     bind:values
                     {errors}
                     disabled={busy}
+                    candidates={task.candidates}
                   />
                 {/if}
                 <div class="space-y-1">

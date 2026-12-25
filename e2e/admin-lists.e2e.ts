@@ -99,7 +99,12 @@ async function stub(page: Page) {
                   },
                 },
               },
-              candidates: {},
+              candidates: {
+                people: [
+                  { id: "user-1", display_name: "Person 1" },
+                  { id: "user-2", display_name: "Person 2" },
+                ],
+              },
               actor: { id: "user-1", display_name: "Person 1" },
             },
           ],
@@ -144,14 +149,27 @@ test("a name that is taken is refused with a reason", async ({ page }) => {
   await expect(page.getByText("A group with this name exists.")).toBeVisible();
 });
 
-test("a step that asks for people cannot be recorded here, and says so", async ({
+test("an administrator picks people when recording a step for someone else", async ({
   page,
 }) => {
   await stub(page);
+  const sent: unknown[] = [];
+  await page.route("**/api/v1/tasks/t1/submissions", (route) => {
+    sent.push(route.request().postDataJSON());
+    return route.fulfill({ json: {} });
+  });
   await page.goto("/admin/runs/r1");
   await page.getByRole("button", { name: "Record as Person 1" }).click();
-  await expect(page.getByText(/asks for people/)).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Record for Person 1" }),
-  ).toBeDisabled();
+  await page.getByRole("checkbox", { name: "Person 2" }).check();
+  await page.getByLabel("Reason (required)").fill("Away this week");
+  await page.getByRole("button", { name: "Record for Person 1" }).click();
+  await expect
+    .poll(() => sent)
+    .toEqual([
+      {
+        head_seq: 3,
+        data: { people: ["user-2"] },
+        reason: "Away this week",
+      },
+    ]);
 });

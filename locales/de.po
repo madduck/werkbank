@@ -788,10 +788,6 @@ msgctxt "adminRun.recordExplain"
 msgid "This records the step as done by you for {name}. {name} does not sign in or receive a token for it."
 msgstr "Dieser Schritt wird in Deinem Namen für {name} als erledigt erfasst. {name} meldet sich dafür nicht an und erhält kein Token."
 
-msgctxt "adminRun.asksForPeople"
-msgid "This step asks for people, and only the assigned person gets the list to choose from."
-msgstr "Dieser Schritt fragt nach Personen, und nur die zuständige Person erhält die Liste zur Auswahl."
-
 msgctxt "adminRun.useCli"
 msgid "{reason} Use the CLI for this step."
 msgstr "{reason} Verwende für diesen Schritt die Kommandozeile."
