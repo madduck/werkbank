@@ -5,6 +5,7 @@ import {
   choiceOf,
   choicesFor,
   kindOf,
+  labelOf,
   memberKey,
   memberOf,
   refOf,
@@ -110,5 +111,19 @@ describe("people list members", () => {
     const members = [jane];
     addMembers(members, [ben]);
     expect(members).toEqual([jane]);
+  });
+});
+
+describe("labelOf", () => {
+  const people = choicesFor(DIRECTORY).filter((c) => c.kind === "person");
+
+  it("labels a member by its person", () => {
+    expect(labelOf({ person: "jane" }, people)).toBe("Jane (jane)");
+  });
+
+  it("labels a member that names no person, and keeps its key so it can be removed", () => {
+    const malformed = { provider: "oidc:https://example.org" };
+    expect(labelOf(malformed, people)).toBe("Unnamed person");
+    expect(memberKey(malformed)).toBe('["oidc:https://example.org",null]');
   });
 });

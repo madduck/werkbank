@@ -86,3 +86,12 @@ export function addMembers(members: Values[], added: Values[]): Values[] {
   }
   return result;
 }
+
+/** The label of a member: its person's choice, else the person's subject, else a fixed text for a member that names no person. */
+export function labelOf(member: Values, people: Choice[]): string {
+  return (
+    people.find((c) => memberKey(refOf(c)) === memberKey(member))?.label ??
+    member.person ??
+    "Unnamed person"
+  );
+}

@@ -10,6 +10,7 @@
     choiceOf,
     choicesFor,
     kindOf,
+    labelOf,
     memberKey,
     memberOf,
     refOf,
@@ -72,9 +73,6 @@
   const memberOptions = $derived(
     people.map((c) => ({ label: c.label, value: memberKey(refOf(c)) })),
   );
-  const labelOf = (member: Values) =>
-    people.find((c) => memberKey(refOf(c)) === memberKey(member))?.label ??
-    member.person;
   /** A people list with no members is a row whose kind the user chose, because the XML cannot tell it from a blank row. */
   const isPeople = (p: Participant, i: number) =>
     kindOf(p) === "people" &&
@@ -381,7 +379,7 @@
               disabled={directory === null}
               options={memberOptions}
               value={p.members.map((m) => ({
-                label: labelOf(m),
+                label: labelOf(m, people),
                 value: memberKey(m),
               }))}
               on_add={({ option }) => {
