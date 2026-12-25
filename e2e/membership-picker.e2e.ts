@@ -18,7 +18,13 @@ async function stubEngine(page: Page) {
     { id: "g2", name: "Auditors", members: [] as unknown[] },
     { id: "g3", name: "Editors", members: [] as unknown[] },
   ];
-  const ada: { id: string; display_name: string; is_active: boolean; local_login: boolean; groups: Membership[] } = {
+  const ada: {
+    id: string;
+    display_name: string;
+    is_active: boolean;
+    local_login: boolean;
+    groups: Membership[];
+  } = {
     id: "u1",
     display_name: "Ada",
     is_active: true,
@@ -30,7 +36,11 @@ async function stubEngine(page: Page) {
     const request = route.request();
     const { pathname } = new URL(request.url());
     const json = (body: unknown) =>
-      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(body),
+      });
     if (pathname === "/api/v1/auth/me") return json(ADMIN);
     if (pathname === "/api/v1/users") {
       return json({
@@ -38,7 +48,8 @@ async function stubEngine(page: Page) {
         next_cursor: null,
       });
     }
-    if (pathname === "/api/v1/groups") return json({ items: groups, next_cursor: null });
+    if (pathname === "/api/v1/groups")
+      return json({ items: groups, next_cursor: null });
     const member = pathname.match(/^\/api\/v1\/users\/u1\/local-groups\/(.+)$/);
     if (member) {
       const name = decodeURIComponent(member[1]);
@@ -57,7 +68,9 @@ async function stubEngine(page: Page) {
   });
 }
 
-test("the group dropdown stays open and focused while a change is saved", async ({ page }) => {
+test("the group dropdown stays open and focused while a change is saved", async ({
+  page,
+}) => {
   await stubEngine(page);
   await page.goto("/admin/users");
   const input = page.getByRole("combobox", { name: "Groups of Ada" });
@@ -71,7 +84,9 @@ test("the group dropdown stays open and focused while a change is saved", async 
   await page.waitForTimeout(1000);
   await expect(listbox).toBeVisible();
   await expect(input).toBeFocused();
-  await expect(page.getByRole("option", { name: "Administrators", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("option", { name: "Administrators", exact: true }),
+  ).toBeVisible();
 });
 
 test("a failed save is undone in the picker", async ({ page }) => {
@@ -87,5 +102,7 @@ test("a failed save is undone in the picker", async ({ page }) => {
   await page.getByRole("combobox", { name: "Groups of Ada" }).click();
   await page.getByRole("option", { name: "Auditors", exact: true }).click();
 
-  await expect(page.locator("ul.selected li", { hasText: "Auditors" })).toHaveCount(0);
+  await expect(
+    page.locator("ul.selected li", { hasText: "Auditors" }),
+  ).toHaveCount(0);
 });
