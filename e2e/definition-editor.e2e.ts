@@ -846,8 +846,6 @@ test("live: the engine accepts what the modeler writes", async ({ page }) => {
     .getByLabel("Password", { exact: true })
     .fill(readFileSync(PASSWORD_FILE ?? "", "utf8").trim());
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  // The side panel opens on hover by default. The menu button also opens it.
-  await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("link", { name: "Processes" }).click();
   await page.getByRole("link", { name: "Edit Team sign-off" }).click();
   await ready(page);

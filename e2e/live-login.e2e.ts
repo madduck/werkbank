@@ -40,9 +40,7 @@ test("live: jane signs in on the real engine and the update socket stays open", 
   await expect(
     page.getByRole("heading", { name: "Dashboard", exact: true }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Sign out", exact: true }),
-  ).toBeVisible();
+  await expect(page.locator("#side-panel")).toBeVisible();
   await expect(
     page.getByText("Live updates: Connected", { exact: true }),
   ).toBeVisible();

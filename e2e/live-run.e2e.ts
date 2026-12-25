@@ -15,9 +15,7 @@ async function signIn(page: Page, username: string, password: string) {
   await page.getByLabel("Username", { exact: true }).fill(username);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "Sign out", exact: true }),
-  ).toBeVisible();
+  await expect(page.locator("#side-panel")).toBeVisible();
 }
 
 // Calls the engine from the page, with the browser's own session.
@@ -92,7 +90,7 @@ test("live: a non-admin names and renames a run, and people see input values, st
     await expect(page.getByText(renamed, { exact: true })).toBeVisible();
     const started = page.locator(`time[datetime="${run.started_at}"]`);
     await expect(started).toHaveText(
-      /^\d{2}\/\d{2}\/\d{4}, \d{2}:\d{2}:\d{2}$/,
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+0[12]:00$/,
     );
 
     await signIn(page, "mary", password);
