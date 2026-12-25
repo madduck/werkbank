@@ -19,7 +19,13 @@
   }: { user: CurrentUser; connectionState: ConnectionState } = $props();
   /** Opened by the menu button on narrow screens, where hovering is not possible. */
   let open = $state(false);
+  let aside: HTMLElement | undefined = $state();
   const items = $derived(navItems(user));
+
+  // Touch and mouse both send pointerdown. A press outside the pane closes it on narrow screens.
+  function closeOnOutsidePress(event: PointerEvent) {
+    if (open && aside && !aside.contains(event.target as Node)) open = false;
+  }
 
   // Tailwind only sees whole class names, so each mode lists its own.
   const RAIL: Record<SidePanelMode, string> = {
@@ -29,7 +35,7 @@
   };
   const PANEL: Record<SidePanelMode, string> = {
     collapsed: "",
-    hover: "group-hover:w-56 group-focus-within:w-56",
+    hover: "md:group-hover:w-56 md:group-focus-within:w-56",
     expanded: "md:w-full",
   };
   const LABEL: Record<SidePanelMode, MessageKey> = {
@@ -43,6 +49,7 @@
   {#if item.href}
     <a
       href={item.href}
+      onclick={() => (open = false)}
       aria-current={isCurrent(item.href, page.url.pathname)
         ? "page"
         : undefined}
@@ -69,8 +76,11 @@
   {/each}
 {/snippet}
 
+<svelte:window onpointerdown={closeOnOutsidePress} />
+
 <!-- The pane is as tall as the window, and keeps its place while the page scrolls. Its width is 3rem, except in expanded mode on wide screens. -->
 <aside
+  bind:this={aside}
   class="group sticky top-0 z-40 h-dvh w-12 shrink-0 self-start {RAIL[
     sidePanel.mode
   ]}"

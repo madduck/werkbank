@@ -114,6 +114,30 @@ test("narrow screens open the panel from the menu button", async ({ page }) => {
   await expect.poll(() => panelWidth(page)).toBeGreaterThan(200);
 });
 
+test("an open narrow panel closes on a page choice or an outside press", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await stubEngine(page, { groups: [], is_admin: false });
+  await page.goto("/");
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  await menu.click();
+  await expect.poll(() => panelWidth(page)).toBeGreaterThan(200);
+  await link(page, "Runs").click();
+  await expect(page).toHaveURL(/\/runs$/);
+  await expect.poll(() => panelWidth(page)).toBeLessThan(60);
+
+  await menu.click();
+  await expect.poll(() => panelWidth(page)).toBeGreaterThan(200);
+  await page.mouse.click(300, 600);
+  await expect.poll(() => panelWidth(page)).toBeLessThan(60);
+
+  await menu.click();
+  await expect.poll(() => panelWidth(page)).toBeGreaterThan(200);
+  await menu.click();
+  await expect.poll(() => panelWidth(page)).toBeLessThan(60);
+});
+
 test("the preferences menu shows the initials and the name", async ({
   page,
 }) => {
