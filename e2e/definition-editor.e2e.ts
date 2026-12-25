@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page, type Route } from "@playwright/test";
+import { ignoreStoredLanguage } from "./live-account";
 
 // The process editor. Most tests stub the engine. The live test has the real engine check what the
 // real modeler writes, and deploys nothing.
@@ -840,6 +841,7 @@ test("live: the engine accepts what the modeler writes", async ({ page }) => {
     !PASSWORD_FILE,
     "set PROZESSWERK_DEV_PASSWORD_FILE to run the live spec",
   );
+  await ignoreStoredLanguage(page);
   await page.goto("/login");
   await page.getByLabel("Username", { exact: true }).fill("jane");
   await page
