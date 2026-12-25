@@ -81,6 +81,7 @@ test("collapsed shows one button that turns on expand on hover", async ({
   await stubEngine(page, { groups: [], is_admin: false });
   await page.goto("/");
   await expect(modeLabel(page, "Expanded")).toBeHidden();
+  await expect(modeLabel(page, "Expand on hover")).not.toHaveClass(/bg-accent/);
   await modeLabel(page, "Expand on hover").click();
   await expect(radio(page, "Expand on hover")).toBeChecked();
   await page.mouse.move(600, 400);

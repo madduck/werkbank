@@ -238,7 +238,7 @@
           class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md transition-[opacity,visibility] duration-200 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent {itemVisibility(
             mode,
             sidePanel.mode,
-          )} {sidePanel.mode === mode
+          )} {sidePanel.mode === mode && mode !== 'collapsed'
             ? 'bg-accent/15 text-fg'
             : 'text-muted hover:text-fg'}"
         >
