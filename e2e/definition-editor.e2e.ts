@@ -15,6 +15,7 @@ const VERSION = {
   start_ref: "team",
   participants: { team: "group" },
   start_form: null,
+  candidates: {},
 };
 const XML = `<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:pw="https://prozesswerk.example/ns">
   <process id="draft" name="Draft">
@@ -151,6 +152,29 @@ test("a new process is filled in, drawn and deployed", async ({ page }) => {
     "BPMNEdge",
   ])
     expect(xml).toContain(part);
+});
+
+test("a step can use the start form", async ({ page }) => {
+  const engine = await stubEngine(page);
+  await page.goto("/definitions/d1/edit");
+  await ready(page);
+  await step(page, "start").click();
+  await enter(
+    page,
+    "Start form",
+    '{"type":"object","required":["who"],"properties":{"who":{"type":"array","maxItems":1,"items":{"type":"string","maxLength":36},"x-pw-people":"team"},"note":{"type":"string","maxLength":9}}}',
+  );
+  await step(page, "write").click();
+  await page
+    .getByLabel("Who does it")
+    .selectOption({ label: "People named in “who” of Start form" });
+  await page.getByLabel("Start form: note").check();
+  await page.getByRole("button", { name: "Deploy" }).click();
+
+  await expect(page).toHaveURL(/\/definitions$/);
+  const { xml } = engine.deployed[0];
+  expect(xml).toContain('<pw:actor source="field" step="start" field="who" />');
+  expect(xml).toContain('<pw:input step="start" field="note" />');
 });
 
 test("an edit keeps what it does not touch and can be undone", async ({

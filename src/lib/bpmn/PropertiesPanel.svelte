@@ -44,29 +44,33 @@
     return {
       process: editor.read(null),
       item: editor.read(selected),
-      tasks: editor.tasks(),
+      steps: editor.steps(),
     };
   });
   const process = $derived(current.process);
   const item = $derived(current.item);
-  const tasks = $derived(current.tasks);
+  const steps = $derived(current.steps);
   const participants = $derived(process?.extensions("Participant") ?? []);
 
-  const title = (id: string) =>
-    tasks.find((t) => t.id === id)?.name || `step ${id}`;
+  function title(id: string): string {
+    const step = steps.find((s) => s.id === id);
+    if (step?.type === "bpmn:StartEvent") return "Start form";
+    return step?.name || `step ${id}`;
+  }
   const first = (type: ExtensionType): Values =>
     item?.extensions(type)[0] ?? {};
 
-  /** Every field of the other steps' forms. */
+  /** Every field of the start form and of the other steps' forms. */
   const otherFields = $derived(
-    tasks
-      .filter((t) => t.id !== item?.id)
-      .flatMap((t) =>
-        formFields(t.extensions("Form")[0]?.text ?? "").map((field) => ({
+    steps
+      .filter((s) => s.id !== item?.id)
+      .flatMap((s) => {
+        const [form] = [...s.extensions("StartForm"), ...s.extensions("Form")];
+        return formFields(form?.text ?? "").map((field) => ({
           ...field,
-          step: t.id,
-        })),
-      ),
+          step: s.id,
+        }));
+      }),
   );
   const ownFields = $derived(formFields(first("Form").text ?? ""));
 
@@ -422,7 +426,9 @@
     {@render formField("Form", "Form")}
 
     <fieldset>
-      <legend class="mb-2 font-medium">Shows answers from earlier steps</legend>
+      <legend class="mb-2 font-medium">
+        Shows answers from the start form and earlier steps
+      </legend>
       {#each inputChoices as choice (`${choice.step} ${choice.field}`)}
         <label class="flex min-h-8 items-center gap-2">
           <input
@@ -433,7 +439,7 @@
           {title(choice.step ?? "")}: {choice.field}
         </label>
       {:else}
-        <p class="text-muted">No other step has a form.</p>
+        <p class="text-muted">No other form has a field.</p>
       {/each}
     </fieldset>
 

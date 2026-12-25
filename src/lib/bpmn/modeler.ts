@@ -171,8 +171,8 @@ export interface Editor {
   reveal: (elementId: string) => void;
   /** Reads a step, or the process if `elementId` is null. */
   read: (elementId: string | null) => Item | null;
-  /** Reads every user task. */
-  tasks: () => Item[];
+  /** Reads the start event and every user task, which are the elements that can have a form. */
+  steps: () => Item[];
   rename: (elementId: string | null, name: string) => void;
   /** Replaces all extensions of one type. Undo restores them in one step. */
   setExtensions: (
@@ -251,9 +251,11 @@ export function createEditor(
       const element = find(elementId);
       return element ? item(element) : null;
     },
-    tasks: () =>
+    steps: () =>
       registry
-        .filter((e) => (e as Element).type === "bpmn:UserTask")
+        .filter((e) =>
+          ["bpmn:StartEvent", "bpmn:UserTask"].includes((e as Element).type),
+        )
         .map((e) => item(e as Element)),
     rename(elementId, name) {
       const element = find(elementId);
