@@ -30,7 +30,7 @@ export interface CurrentUser {
 
 /** What Werkbank stores for the user. The engine does not check the values, so check them here. */
 export type StoredPreferences = Partial<
-  Record<"theme" | "toastSeconds" | "startableNav", unknown>
+  Record<"theme" | "toastSeconds", unknown>
 >;
 
 /** An earlier step's field that a waiting task may read. */

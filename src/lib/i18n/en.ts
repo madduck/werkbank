@@ -33,7 +33,6 @@ export const en = {
   "settings.theme": "Theme",
   "settings.toastDuration": "Toast duration",
   "settings.toastSeconds": "{seconds} s messages",
-  "settings.startableNav": "Show processes I can start",
   "settings.language": "Language",
   "settings.browserLanguage": "Browser default",
   "settings.saveFailed": "Your choice was not saved to your account. It may be lost when you reload.",

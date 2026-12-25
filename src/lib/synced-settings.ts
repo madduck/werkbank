@@ -17,7 +17,6 @@ import {
   THEMES,
   type ThemeId,
 } from "#lib/theme/theme.svelte";
-import { startableNav } from "#lib/nav/startable-nav.svelte";
 import {
   showToast,
   TOAST_CHOICES,
@@ -56,7 +55,6 @@ export async function loadSettings(me: CurrentUser): Promise<void> {
       );
     else if (localStorage.getItem(TOAST_KEY) !== null)
       adopted.toastSeconds = toastSettings.seconds;
-    startableNav.show = stored.startableNav === true;
     if (Object.keys(adopted).length) await savePreferences(adopted);
 
     localStorage.setItem(OWNER_KEY, me.id);
@@ -85,11 +83,6 @@ export function chooseTheme(id: ThemeId) {
 export function chooseToastSeconds(seconds: number) {
   toastSettings.set(seconds);
   return store(() => savePreferences({ toastSeconds: seconds }));
-}
-
-export function chooseStartableNav(show: boolean) {
-  startableNav.show = show;
-  return store(() => savePreferences({ startableNav: show }));
 }
 
 /** Saves a choice to the engine. On the sign-in page there is no account to save it to. */

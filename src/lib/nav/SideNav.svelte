@@ -14,7 +14,6 @@
   } from "#lib/live/connection";
   import NavIcon from "./NavIcon.svelte";
   import ProcessIcon from "#lib/ProcessIcon.svelte";
-  import { startableNav } from "./startable-nav.svelte";
   import { isCurrent, navItems, type NavItem } from "./nav-items";
   import {
     SIDE_PANEL_MODES,
@@ -37,18 +36,14 @@
   let pinned = $state(false);
   let aside: HTMLElement | undefined = $state();
   const items = $derived(navItems(user));
-  /** The processes the user may start, when the user has chosen to see them. */
+  /** The processes the user may start. */
   let starts = $state<DefinitionView[]>([]);
   /** The start page open now, so the select shows its process. */
   const current = $derived(
     page.url.pathname.match(/^\/start\/([^/]+)/)?.[1] ?? "",
   );
+  // The list is optional, so a failed read leaves it empty.
   $effect(() => {
-    if (!startableNav.show) {
-      starts = [];
-      return;
-    }
-    // The list is optional, so a failed read leaves it empty.
     listAllStartable()
       .then((all) => (starts = all))
       .catch(() => (starts = []));
