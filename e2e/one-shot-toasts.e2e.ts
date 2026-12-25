@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from "@playwright/test";
+import { expect, test, type Page, type Route } from "./stubbed";
 
 // The one-shot messages: `?done=` on the dashboard and `?signed_out=` on the sign-in page. Each
 // must show once and then disappear from the URL. A loop would show many copies.

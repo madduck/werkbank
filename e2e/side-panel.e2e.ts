@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from "@playwright/test";
+import { expect, test, type Page, type Route } from "./stubbed";
 
 // The side panel and the preferences menu, with the engine stubbed. The test sets the user's
 // groups and admin flag.

@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from "@playwright/test";
+import { expect, test, type Page, type Route } from "./stubbed";
 
 // The webhooks page and the webhook settings of the process editor, with the engine stubbed.
 test.use({ trace: "off", viewport: { width: 1400, height: 1000 } });

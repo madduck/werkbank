@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./stubbed";
 
 /** Answers `GET /auth/methods`, or fails it when `methods` is null. */
 async function open(

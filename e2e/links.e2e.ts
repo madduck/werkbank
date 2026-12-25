@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./stubbed";
 
 const URL_VALUE = "https://example.org/report?version=2";
 

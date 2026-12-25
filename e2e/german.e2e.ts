@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./stubbed";
 import { de } from "../src/lib/i18n/de";
 import { en, type MessageKey } from "../src/lib/i18n/en";
 

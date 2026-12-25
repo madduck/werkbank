@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from "@playwright/test";
+import { expect, test, type Page, type Route } from "./stubbed";
 
 // The admin users page with the engine stubbed. Membership changes are slow, so the
 // dropdown has to survive the server round trip.

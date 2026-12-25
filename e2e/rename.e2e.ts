@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from "@playwright/test";
+import { expect, test, type Page, type Route } from "./stubbed";
 
 // The admin users page, with the engine stubbed. One local account and one provider account
 // let the spec check that only local names turn into a rename control.

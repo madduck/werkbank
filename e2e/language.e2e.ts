@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./stubbed";
 
 // The browser asks for German, so the UI starts in German without any saved choice.
 test.use({ locale: "de-DE" });

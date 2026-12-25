@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./stubbed";
 
 /** A task whose first submission is refused with `problem`. Afterwards, the task has `status`. */
 async function refuse(page: Page, problem: string, status: string) {

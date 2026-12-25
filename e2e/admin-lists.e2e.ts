@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./stubbed";
 
 // Long lists and refusals on the administration pages. The engine is stubbed.
 const user = (n: number) => ({

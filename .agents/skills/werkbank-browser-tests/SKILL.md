@@ -124,6 +124,8 @@ No output means the port is free. If a dev server is running, stop it first.
 ## Writing specs
 
 - Stub `/api/v1` with `page.route` unless the spec is explicitly live.
+- A stubbed spec imports `test` and `expect` from `./stubbed`, which also stubs
+  the update socket. A live spec imports them from `@playwright/test`.
 - Keep live specs few. They depend on the engine's seeded data and on the
   socket.
 - Use role and label locators, as the existing specs do.

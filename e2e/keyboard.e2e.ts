@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./stubbed";
 
 // The task page with every kind of field, used with the keyboard alone. The engine is stubbed.
 const PEOPLE = [

@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./stubbed";
 
 // Live spec: the deployed "Team sign-off" process has no diagram positions, so the viewer must
 // generate a layout for it. The stored file is not changed.

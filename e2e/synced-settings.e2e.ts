@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./stubbed";
 
 test("settings come from the account, changes are saved, and sign-out clears them", async ({
   page,

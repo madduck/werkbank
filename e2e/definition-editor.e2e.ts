@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test, type Page, type Route } from "@playwright/test";
+import { expect, test, type Page, type Route } from "./stubbed";
 import { ignoreStoredLanguage } from "./live-account";
 
 // The process editor. Most tests stub the engine. The live test has the real engine check what the

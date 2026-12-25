@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./stubbed";
 
 // Starting a process whose start form picks one person. The engine is stubbed.
 const DEFINITION = {
