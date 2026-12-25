@@ -17,7 +17,7 @@ const DIRECTORY: Directory = {
       is_active: true,
     },
   ],
-  groups: [{ name: "Finance" }],
+  groups: [{ name: "Finance", members: [] }],
 };
 
 describe("choicesFor", () => {

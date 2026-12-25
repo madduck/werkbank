@@ -271,6 +271,8 @@ export interface DirectoryPerson {
 
 export interface DirectoryGroup {
   name: string;
+  /** The logins of the group's members, with the same flag as `people`. */
+  members: DirectoryPerson[];
 }
 
 /** The logins and groups a designer can name in a process (`GET /directory`). */
