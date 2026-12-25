@@ -10,9 +10,6 @@ that need a decision first are in
   `/runs` also splits them into current and completed in the browser, so either
   tab can look emptier than it is. `listWaitingInRun` reads only the first 50
   tasks of a run.
-- **Tell submission conflicts apart.** The engine names the cause of a 409, for
-  example `stale_revision`, `already_submitted` or `activation_closed` (engine
-  ADR-0073). The task page shows one message for all of them.
 - **Show a team's runs.** `GET /runs?team=<group>` filters the runs that the
   caller can already see (engine ADR-0075). No page uses it.
 - **Show links as links.** A form field with `format: uri` holds an `https` link
@@ -26,7 +23,6 @@ that need a decision first are in
 
 ## Tests and checks
 
-- Test that a 409 on the task page reloads the task and keeps the user's values.
 - Add live browser specs for a 409 and for sign-out.
 - Do a keyboard and screen-reader pass on the task page, for every field kind.
 - Try the administration pages (users, definitions, runs) on a live engine. The

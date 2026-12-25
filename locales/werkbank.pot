@@ -370,6 +370,22 @@ msgctxt "task.conflict"
 msgid "The task changed, or this submission conflicts with an earlier one. It has been reloaded; check it and submit again."
 msgstr ""
 
+msgctxt "task.conflictStale"
+msgid "This run moved on while you worked. The task has been reloaded. Check it and submit again."
+msgstr ""
+
+msgctxt "task.conflictSubmitted"
+msgid "You have already submitted this task."
+msgstr ""
+
+msgctxt "task.conflictClosed"
+msgid "This step closed before you submitted. Your entry was not recorded."
+msgstr ""
+
+msgctxt "task.conflictEnded"
+msgid "This run has ended. Your entry was not recorded."
+msgstr ""
+
 msgctxt "task.notActor"
 msgid "You are not an actor on this task."
 msgstr ""

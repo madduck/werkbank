@@ -368,6 +368,22 @@ msgctxt "task.conflict"
 msgid "The task changed, or this submission conflicts with an earlier one. It has been reloaded; check it and submit again."
 msgstr "Die Aufgabe hat sich geändert, oder diese Eingabe steht im Widerspruch zu einer früheren. Die Aufgabe wurde neu geladen. Prüfe sie und sende sie erneut."
 
+msgctxt "task.conflictStale"
+msgid "This run moved on while you worked. The task has been reloaded. Check it and submit again."
+msgstr "Dieser Lauf ging weiter, während Du gearbeitet hast. Die Aufgabe wurde neu geladen. Prüfe sie und sende sie erneut."
+
+msgctxt "task.conflictSubmitted"
+msgid "You have already submitted this task."
+msgstr "Du hast diese Aufgabe bereits erledigt."
+
+msgctxt "task.conflictClosed"
+msgid "This step closed before you submitted. Your entry was not recorded."
+msgstr "Dieser Schritt wurde abgeschlossen, bevor Du gesendet hast. Deine Eingabe wurde nicht gespeichert."
+
+msgctxt "task.conflictEnded"
+msgid "This run has ended. Your entry was not recorded."
+msgstr "Dieser Lauf ist beendet. Deine Eingabe wurde nicht gespeichert."
+
 msgctxt "task.notActor"
 msgid "You are not an actor on this task."
 msgstr "Du bist für diese Aufgabe nicht vorgesehen."

@@ -12,6 +12,7 @@
   } from "#lib/api/endpoints";
   import { attemptFor, type Attempt } from "#lib/api/idempotency";
   import { formatDeadline } from "#lib/deadline";
+  import type { MessageKey } from "#lib/i18n/en";
   import { t } from "#lib/i18n/i18n.svelte";
   import { runStatusLabel } from "#lib/run-names";
   import FormRenderer from "#lib/forms/FormRenderer.svelte";
@@ -34,6 +35,14 @@
   let failed = $state(false);
   let busy = $state(false);
   let attempt: Attempt | null = null;
+
+  /** Why the engine refused a submission with 409 (engine ADR-0073). */
+  const conflicts: Record<string, MessageKey> = {
+    stale_revision: "task.conflictStale",
+    already_submitted: "task.conflictSubmitted",
+    activation_closed: "task.conflictClosed",
+    run_not_running: "task.conflictEnded",
+  };
 
   async function load() {
     try {
@@ -93,7 +102,7 @@
         errors = e.fields;
         showToast(t("common.fixFields"), "error");
       } else if (e instanceof ApiError && e.status === 409) {
-        showToast(t("task.conflict"), "error");
+        showToast(t(conflicts[e.problem ?? ""] ?? "task.conflict"), "error");
         await load();
       } else if (e instanceof ApiError && e.status === 403) {
         showToast(t("task.notActor"), "error");
