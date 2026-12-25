@@ -113,6 +113,12 @@ must not start a refresh.
   engine resolves relative dates. Clearing a suggestion leaves it unanswered.
 - Blank values are **unanswered**: empty strings, null and empty lists are left
   out of `data` (ADR-0032). A false checkbox is an answer and is sent.
+- A `default` prefills a text, textarea, link, number, boolean or enum field. A
+  default of another kind, or one that does not fit its limits, makes the field
+  unsupported.
+- `x-pw-read-only: true` fixes a field with a static default for every run. A
+  read-only field always submits its default, and an earlier answer does not
+  replace it. The engine must enforce this too.
 - Client-side constraints are for convenience only. The engine is the authority,
   and its field errors are shown next to the inputs.
 

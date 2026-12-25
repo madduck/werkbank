@@ -53,7 +53,7 @@
           type="checkbox"
           class="h-4 w-4 accent-accent"
           checked={values[f.name] === true}
-          {disabled}
+          disabled={disabled || f.readOnly}
           aria-describedby={described || undefined}
           aria-invalid={invalid}
           onchange={(e) =>
@@ -104,7 +104,7 @@
           rows="5"
           required={f.required}
           maxlength={f.maxLength}
-          {disabled}
+          disabled={disabled || f.readOnly}
           aria-describedby={described || undefined}
           aria-invalid={invalid}
           value={text(values[f.name])}
@@ -135,7 +135,7 @@
           id={idFor(f.name)}
           class={control}
           required={f.required}
-          {disabled}
+          disabled={disabled || f.readOnly}
           aria-describedby={described || undefined}
           aria-invalid={invalid}
           value={text(values[f.name])}
@@ -163,7 +163,7 @@
           max={f.maximum}
           maxlength={f.maxLength}
           required={f.required}
-          {disabled}
+          disabled={disabled || f.readOnly}
           aria-describedby={described || undefined}
           aria-invalid={invalid}
           value={text(values[f.name])}

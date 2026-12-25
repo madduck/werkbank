@@ -51,16 +51,13 @@
       "",
       "",
     );
+    const known = ["title", "description"];
+    if (!["people", "person"].includes(field.kind))
+      known.push("default", "x-pw-read-only");
+    if (field.kind === "date") known.push("x-pw-default-date");
     return (
       Object.keys(property).some(
-        (key) =>
-          key !== "title" &&
-          key !== "description" &&
-          !(
-            field.kind === "date" &&
-            ["default", "x-pw-default-date"].includes(key)
-          ) &&
-          !Object.hasOwn(template, key),
+        (key) => !known.includes(key) && !Object.hasOwn(template, key),
       ) ||
       (field.kind === "people" &&
         Object.keys(property.items as Property).some(
@@ -108,6 +105,9 @@
   }
 
   function replace(next: Property) {
+    // A read-only field is fixed to its static default, so it goes with that default.
+    if (next.default === undefined || next.default === "")
+      delete next["x-pw-read-only"];
     update({
       ...schema,
       properties: { ...schema.properties, [field.name]: next },
@@ -278,6 +278,70 @@
         {/each}
       </select>
     </label>
+    {#if field.kind !== "date" && field.kind !== "people" && field.kind !== "person"}
+      <label class="block">
+        {t("designer.field.defaultValue")}
+        {#if field.kind === "checkbox"}
+          <select
+            class={input}
+            value={property.default === undefined
+              ? ""
+              : String(property.default)}
+            onchange={(e) => {
+              const value = e.currentTarget.value;
+              patch({ default: value === "" ? undefined : value === "true" });
+            }}
+          >
+            <option value="">{t("designer.field.none")}</option>
+            <option value="true">{t("designer.field.checked")}</option>
+            <option value="false">{t("designer.field.unchecked")}</option>
+          </select>
+        {:else if field.kind === "select"}
+          <select
+            class={input}
+            value={String(property.default ?? "")}
+            onchange={(e) =>
+              patch({ default: e.currentTarget.value || undefined })}
+          >
+            <option value="">{t("designer.field.none")}</option>
+            {#each field.options as o}<option value={o.value}>
+                {o.label}
+              </option>{/each}
+          </select>
+        {:else if field.kind === "number"}
+          <input
+            class={input}
+            type="number"
+            step={field.integer ? 1 : "any"}
+            value={property.default === undefined
+              ? ""
+              : String(property.default)}
+            onchange={(e) => {
+              if (e.currentTarget.validity.valid)
+                patch({
+                  default: e.currentTarget.value
+                    ? e.currentTarget.valueAsNumber
+                    : undefined,
+                });
+            }}
+          />
+        {:else if field.kind === "textarea"}
+          <textarea
+            class={input}
+            value={String(property.default ?? "")}
+            oninput={(e) =>
+              patch({ default: e.currentTarget.value || undefined })}
+          ></textarea>
+        {:else}
+          <input
+            class={input}
+            value={String(property.default ?? "")}
+            oninput={(e) =>
+              patch({ default: e.currentTarget.value || undefined })}
+          />
+        {/if}
+      </label>
+    {/if}
     {#if field.kind === "date"}
       <label class="block">
         {t("designer.field.suggested")}
@@ -317,7 +381,7 @@
             type="date"
             required
             max="9999-12-31"
-            value={field.defaultDate ?? ""}
+            value={field.defaultValue ?? ""}
             onchange={(e) => patch({ default: e.currentTarget.value })}
           />
         </label>
@@ -443,6 +507,18 @@
         >
           {#each pools as name}<option>{name}</option>{/each}
         </select>
+      </label>
+    {/if}
+    {#if field.kind !== "people" && field.kind !== "person"}
+      <label class="flex min-h-11 items-center gap-2">
+        <input
+          type="checkbox"
+          checked={property["x-pw-read-only"] === true}
+          disabled={property.default === undefined || property.default === ""}
+          onchange={(e) =>
+            patch({ "x-pw-read-only": e.currentTarget.checked || undefined })}
+        />
+        {t("designer.field.readOnly")}
       </label>
     {/if}
   {/key}

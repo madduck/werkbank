@@ -28,7 +28,10 @@ export interface Field {
   label: string;
   description?: string;
   kind: FieldKind;
-  defaultDate?: string;
+  /** The static default (JSON Schema `default`). A read-only field always submits it. */
+  defaultValue?: string | number | boolean;
+  /** Fixed to `defaultValue` for every run (`x-pw-read-only`). */
+  readOnly?: boolean;
   required: boolean;
   numeric: boolean;
   integer?: boolean;
@@ -82,7 +85,7 @@ export function initialValues(form: ParsedForm): Record<string, unknown> {
   return Object.fromEntries(
     form.ok
       ? form.fields.flatMap((f) =>
-          f.defaultDate ? [[f.name, f.defaultDate]] : [],
+          f.defaultValue !== undefined ? [[f.name, f.defaultValue]] : [],
         )
       : [],
   );
@@ -100,6 +103,10 @@ export function earlierValues(
   if (!form.ok) return {};
   const values: Record<string, unknown> = {};
   for (const field of form.fields) {
+    if (field.readOnly) {
+      values[field.name] = field.defaultValue;
+      continue;
+    }
     const value = previous[field.name];
     if (value === undefined) continue;
     values[field.name] =
@@ -113,6 +120,55 @@ export function earlierValues(
 }
 
 function parseField(
+  name: string,
+  prop: unknown,
+  required: boolean,
+): Field | null {
+  const field = parseKind(name, prop, required);
+  if (!field || !isRecord(prop)) return field;
+  if (field.kind !== "date" && prop.default !== undefined) {
+    if (!fitsKind(field, prop.default)) return null;
+    field.defaultValue = prop.default;
+  }
+  return {
+    ...field,
+    // Without a static default there is nothing to fix the field to.
+    readOnly:
+      prop["x-pw-read-only"] === true &&
+      field.defaultValue !== undefined &&
+      field.defaultValue !== "",
+  };
+}
+
+/** A default must have the field's own type and fit its limits, or the field is unsupported. */
+function fitsKind(
+  field: Field,
+  value: unknown,
+): value is string | number | boolean {
+  switch (field.kind) {
+    case "text":
+    case "textarea":
+    case "link":
+      return (
+        typeof value === "string" && [...value].length <= (field.maxLength ?? 0)
+      );
+    case "number":
+      return (
+        typeof value === "number" && (!field.integer || Number.isInteger(value))
+      );
+    case "checkbox":
+      return typeof value === "boolean";
+    case "select":
+      return (
+        typeof value === "string" &&
+        field.options.some((o) => o.value === value)
+      );
+    default:
+      return false;
+  }
+}
+
+function parseKind(
   name: string,
   prop: unknown,
   required: boolean,
@@ -170,7 +226,7 @@ function parseField(
         /^(?!0000)\d{4}-\d\d-\d\d$/.test(day) &&
         Number.isFinite(Date.parse(day)) &&
         new Date(day).toISOString().startsWith(day);
-      return { ...base, kind: "date", defaultDate: valid ? day : undefined };
+      return { ...base, kind: "date", defaultValue: valid ? day : undefined };
     }
     if (prop.format !== undefined && prop.format !== "uri") return null;
     // The engine requires an explicit maxLength on every string (threat T-07).
@@ -193,7 +249,8 @@ export function buildData(
 ): Record<string, unknown> {
   const data: Record<string, unknown> = {};
   for (const field of fields) {
-    const raw = values[field.name];
+    // A read-only field submits its static default, whatever the form holds.
+    const raw = field.readOnly ? field.defaultValue : values[field.name];
     if (field.kind === "checkbox") {
       data[field.name] = raw === true;
       continue;

@@ -15,7 +15,6 @@ it("suggests only valid dates and lets the actor clear them", () => {
     properties: {
       due: { ...date, default: "2028-02-29" },
       invalid: { ...date, default: "2027-02-29" },
-      note: { type: "string", maxLength: 10, default: "2028-02-29" },
     },
   });
   if (!form.ok) throw new Error(form.reason);
@@ -23,6 +22,67 @@ it("suggests only valid dates and lets the actor clear them", () => {
   expect(buildData(form.fields, values)).toEqual({ due: "2028-02-29" });
   values.due = "";
   expect(buildData(form.fields, values)).toEqual({});
+});
+
+it("prefills static defaults, and a read-only field always submits its default", () => {
+  const form = parseForm({
+    type: "object",
+    properties: {
+      note: { type: "string", maxLength: 10, default: "hello" },
+      count: { type: "integer", default: 3, "x-pw-read-only": true },
+      ok: { type: "boolean", default: false, "x-pw-read-only": true },
+      kind: { type: "string", enum: ["a", "b"], default: "b" },
+      free: { type: "string", maxLength: 10, "x-pw-read-only": true },
+    },
+  });
+  if (!form.ok) throw new Error(form.reason);
+  const byName = Object.fromEntries(form.fields.map((f) => [f.name, f]));
+  expect(byName.count.readOnly).toBe(true);
+  expect(byName.free.readOnly).toBe(false);
+  const values = initialValues(form);
+  expect(values).toEqual({ note: "hello", count: 3, ok: false, kind: "b" });
+  values.count = 9;
+  values.ok = true;
+  expect(buildData(form.fields, values)).toEqual({
+    note: "hello",
+    count: 3,
+    ok: false,
+    kind: "b",
+  });
+});
+
+it("keeps earlier answers, except for read-only fields", () => {
+  const form = parseForm({
+    type: "object",
+    properties: {
+      note: { type: "string", maxLength: 10 },
+      count: { type: "integer", default: 3, "x-pw-read-only": true },
+    },
+  });
+  if (!form.ok) throw new Error(form.reason);
+  expect(earlierValues(form, { note: "kept", count: 7 }, {})).toEqual({
+    note: "kept",
+    count: 3,
+  });
+});
+
+it("refuses a default that does not fit its field, rather than guessing", () => {
+  const bad = [
+    { type: "string", maxLength: 3, default: "four" },
+    { type: "integer", default: 1.5 },
+    { type: "string", enum: ["a"], default: "b" },
+    { type: "boolean", default: "yes" },
+    {
+      type: "array",
+      "x-pw-people": "f",
+      items: { type: "string" },
+      default: [],
+    },
+  ];
+  for (const prop of bad)
+    expect(parseForm({ type: "object", properties: { f: prop } }).ok).toBe(
+      false,
+    );
 });
 
 const pooled = {

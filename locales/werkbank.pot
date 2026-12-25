@@ -2322,6 +2322,22 @@ msgctxt "designer.field.required"
 msgid "Required"
 msgstr ""
 
+msgctxt "designer.field.defaultValue"
+msgid "Default value"
+msgstr ""
+
+msgctxt "designer.field.checked"
+msgid "Checked"
+msgstr ""
+
+msgctxt "designer.field.unchecked"
+msgid "Not checked"
+msgstr ""
+
+msgctxt "designer.field.readOnly"
+msgid "Read-only: always the default value"
+msgstr ""
+
 msgctxt "designer.field.daysRequest"
 msgid "Days from the request"
 msgstr ""
