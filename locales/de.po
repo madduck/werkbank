@@ -74,7 +74,7 @@ msgstr "Live-Aktualisierung: {state}"
 
 msgctxt "nav.unreadTasks"
 msgid "New tasks for you"
-msgstr "Neue Aufgaben für dich"
+msgstr "Neue Aufgaben für Dich"
 
 msgctxt "nav.runs"
 msgid "Runs"
@@ -130,7 +130,7 @@ msgstr "Wie im Browser"
 
 msgctxt "settings.saveFailed"
 msgid "Your choice was not saved to your account. It may be lost when you reload."
-msgstr "Deine Auswahl wurde nicht in deinem Konto gespeichert. Beim Neuladen kann sie verloren gehen."
+msgstr "Deine Auswahl wurde nicht in Deinem Konto gespeichert. Beim Neuladen kann sie verloren gehen."
 
 msgctxt "nav.sidePanel.legend"
 msgid "Side panel"
