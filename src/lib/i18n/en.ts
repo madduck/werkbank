@@ -38,6 +38,7 @@ export const en = {
   "settings.sidePanel": "Side panel",
   "settings.sidePanelHover": "Show on hover",
   "settings.sidePanelPinned": "Pinned",
+  "theme.system": "Follow system",
   "theme.dark": "Dark gray",
   "theme.light": "Black on white",
   "theme.midnight": "White on black",

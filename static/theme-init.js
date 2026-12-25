@@ -3,6 +3,8 @@
 (function () {
   try {
     var t = localStorage.getItem("werkbank-theme");
+    if (t === "system")
+      t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     if (t) document.documentElement.dataset.theme = t;
   } catch (e) {}
 })();

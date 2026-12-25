@@ -42,6 +42,7 @@ export const de: Record<MessageKey, string> = {
   "settings.sidePanel": "Seitenleiste",
   "settings.sidePanelHover": "Bei Zeigen einblenden",
   "settings.sidePanelPinned": "Angeheftet",
+  "theme.system": "Systemeinstellung folgen",
   "theme.dark": "Dunkelgrau",
   "theme.light": "Schwarz auf Weiß",
   "theme.midnight": "Weiß auf Schwarz",

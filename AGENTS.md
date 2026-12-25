@@ -136,7 +136,9 @@ directly.
 
 ## 6. Themes
 
-Three themes, set with `data-theme` on `<html>` (`src/app.css`):
+Three themes, plus **Follow system**, which applies dark or light as the
+operating system prefers. It sets `data-theme` on `<html>` to the resolved theme
+(`src/app.css`):
 
 | id         | Label          | Surface   | Text                |
 | ---------- | -------------- | --------- | ------------------- |
@@ -149,7 +151,7 @@ Three themes, set with `data-theme` on `<html>` (`src/app.css`):
   `text-danger`).
 - Each text/surface pair must meet WCAG AA (4.5:1). Check any change.
 - The choice is stored under `werkbank-theme`. `static/theme-init.js` applies it
-  before paint.
+  before paint, and resolves `system` there too.
 
 ## 7. Stack and conventions
 
