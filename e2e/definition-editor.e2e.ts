@@ -126,11 +126,13 @@ test("a new process is filled in, drawn and deployed", async ({ page }) => {
     .getByLabel("Who does it")
     .selectOption({ label: "Participant team" });
   await page.getByLabel("When it is finished").selectOption("Quorum:all");
-  await enter(
-    page,
-    "Form",
-    '{"type":"object","properties":{"note":{"type":"string","maxLength":9}}}',
-  );
+  await page.getByRole("button", { name: "Edit form…" }).click();
+  await page
+    .getByLabel("JSON Schema")
+    .fill(
+      '{"type":"object","properties":{"note":{"type":"string","maxLength":9}}}',
+    );
+  await page.getByRole("button", { name: "Apply" }).click();
   await page.getByRole("button", { name: "Add deliverable" }).click();
   await page.getByLabel("Field of deliverable 1").selectOption("note");
   await page.getByLabel("Recipient of deliverable 1").selectOption("starter");
@@ -154,16 +156,42 @@ test("a new process is filled in, drawn and deployed", async ({ page }) => {
     expect(xml).toContain(part);
 });
 
+test("preview edits stay local until Apply", async ({ page }) => {
+  await stubEngine(page);
+  await page.goto("/definitions/d1/edit");
+  await ready(page);
+  await step(page, "write").click();
+  const open = page.getByRole("button", { name: "Edit form…" });
+  await open.click();
+  const dialog = page.getByRole("dialog");
+  const source = dialog.getByLabel("JSON Schema");
+  await source.fill("{");
+  await expect(dialog.getByRole("button", { name: "Apply" })).toBeDisabled();
+  await source.fill(
+    '{"type":"object","properties":{"nested":{"type":"object"}}}',
+  );
+  await expect(dialog.getByRole("alert")).toContainText("nested");
+  await source.fill('{"type":"object","properties":{"ok":{"type":"boolean"}}}');
+  await dialog.getByLabel("ok").check();
+  await dialog.getByRole("button", { name: "Reset preview" }).click();
+  await expect(dialog.getByLabel("ok")).not.toBeChecked();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await open.click();
+  await expect(source).toHaveValue("");
+});
+
 test("a step can use the start form", async ({ page }) => {
   const engine = await stubEngine(page);
   await page.goto("/definitions/d1/edit");
   await ready(page);
   await step(page, "start").click();
-  await enter(
-    page,
-    "Start form",
-    '{"type":"object","required":["who"],"properties":{"who":{"type":"array","maxItems":1,"items":{"type":"string","maxLength":36},"x-pw-people":"team"},"note":{"type":"string","maxLength":9}}}',
-  );
+  await page.getByRole("button", { name: "Edit start form…" }).click();
+  await page
+    .getByLabel("JSON Schema")
+    .fill(
+      '{"type":"object","required":["who"],"properties":{"who":{"type":"array","maxItems":1,"items":{"type":"string","maxLength":36},"x-pw-people":"team"},"note":{"type":"string","maxLength":9}}}',
+    );
+  await page.getByRole("button", { name: "Apply" }).click();
   await step(page, "write").click();
   await page
     .getByLabel("Who does it")

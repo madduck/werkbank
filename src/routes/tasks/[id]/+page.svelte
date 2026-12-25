@@ -138,7 +138,9 @@
   {#if task.status !== "waiting"}
     <p class="mt-4 text-muted">This task is no longer waiting for you.</p>
   {:else if form && !form.ok}
-    <p role="alert" class="mt-4 text-danger">{form.reason}</p>
+    <p role="alert" class="mt-4 text-danger">
+      {form.reason} Submit this step with the CLI: prozesswerk tasks submit.
+    </p>
   {:else}
     <form onsubmit={submit} class="mt-6 space-y-6">
       {#if form?.ok}

@@ -4,6 +4,7 @@
   import { formFields, type ExtensionType, type Values } from "./extensions";
   import type { Editor } from "./modeler";
   import WebhookSettings from "./WebhookSettings.svelte";
+  import FormEditor from "./FormEditor.svelte";
 
   let {
     editor,
@@ -160,23 +161,11 @@
 {/snippet}
 
 {#snippet formField(type: "Form" | "StartForm", label: string)}
-  <label class="block">
-    <span class="mb-1 block font-medium">{label}</span>
-    <textarea
-      class="{control} py-2 font-mono text-xs"
-      rows="10"
-      spellcheck="false"
-      aria-describedby="form-help"
-      value={first(type).text ?? ""}
-      onchange={(e) => setOnly(type, { text: e.currentTarget.value.trim() })}
-    ></textarea>
-  </label>
-  <p id="form-help" class="text-muted">
-    JSON Schema. Leave it empty for no form. Example:
-    <code class="break-all">
-      {'{"type": "object", "required": ["note"], "properties": {"note": {"type": "string", "maxLength": 500}}}'}
-    </code>
-  </p>
+  <FormEditor
+    {label}
+    source={first(type).text ?? ""}
+    apply={(text) => setOnly(type, { text })}
+  />
 {/snippet}
 
 <section

@@ -66,7 +66,7 @@ export function parseForm(schema: Record<string, unknown> | null): ParsedForm {
     if (!field) {
       return {
         ok: false,
-        reason: `The field “${name}” uses a type Werkbank cannot show yet. Submit this step with the CLI: prozesswerk tasks submit.`,
+        reason: `The field “${name}” uses a type Werkbank cannot show yet.`,
       };
     }
     fields.push(field);
@@ -116,7 +116,8 @@ function parseField(
   if (prop.type === "string") {
     if (
       Array.isArray(prop.enum) &&
-      prop.enum.every((v) => typeof v === "string")
+      prop.enum.every((v) => typeof v === "string") &&
+      new Set(prop.enum).size === prop.enum.length
     ) {
       const options = (prop.enum as string[]).map((value) => ({
         value,
