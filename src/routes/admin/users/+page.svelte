@@ -121,6 +121,8 @@
       return true;
     } catch (e) {
       fail(e);
+      // The picker shows its own change before the server answers, so reload to undo it.
+      await load();
       return false;
     } finally {
       busy = false;
@@ -421,7 +423,7 @@
               selected={u.groups
                 .filter((m) => m.source === "local")
                 .map((m) => ({ label: m.name, value: m.name }))}
-              disabled={busy || !u.is_active}
+              disabled={!u.is_active}
               onadd={({ option }) => change(u.id, option.value, true)}
               onremove={({ option }) => change(u.id, option.value, false)}
             />
@@ -654,7 +656,6 @@
                     : `${m.display_name} (deactivated)`,
                   value: m.user_id,
                 }))}
-              disabled={busy}
               onadd={({ option }) => change(option.value, g.name, true)}
               onremove={({ option }) => change(option.value, g.name, false)}
             />
