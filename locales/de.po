@@ -120,6 +120,10 @@ msgctxt "settings.toastSeconds"
 msgid "{seconds} s messages"
 msgstr "Meldungen {seconds} s"
 
+msgctxt "settings.startableNav"
+msgid "Show processes I can start"
+msgstr "Prozesse zum Starten anzeigen"
+
 msgctxt "settings.language"
 msgid "Language"
 msgstr "Sprache"

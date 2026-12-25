@@ -2,6 +2,8 @@
   import { avatarColour, initials } from "#lib/avatar";
   import LocaleSwitcher from "#lib/i18n/LocaleSwitcher.svelte";
   import { t } from "#lib/i18n/i18n.svelte";
+  import { startableNav } from "#lib/nav/startable-nav.svelte";
+  import { chooseStartableNav } from "#lib/synced-settings";
   import ThemeSwitcher from "#lib/theme/ThemeSwitcher.svelte";
   import ToastDuration from "#lib/ToastDuration.svelte";
 
@@ -59,6 +61,16 @@
       <span>{t("settings.toastDuration")}</span>
       <ToastDuration />
     </div>
+    {#if name}
+      <label class="flex min-h-11 items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={startableNav.show}
+          onchange={(e) => chooseStartableNav(e.currentTarget.checked)}
+        />
+        <span>{t("settings.startableNav")}</span>
+      </label>
+    {/if}
     {#if canChangePassword}
       <a
         href="/account/password"

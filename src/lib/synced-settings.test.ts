@@ -25,8 +25,9 @@ async function openPage(saved: Record<string, string> = {}) {
   const { i18n } = await import("#lib/i18n/i18n.svelte");
   const { theme } = await import("#lib/theme/theme.svelte");
   const { toastSettings, toasts } = await import("#lib/toast.svelte");
+  const { startableNav } = await import("#lib/nav/startable-nav.svelte");
   const shown = () => [i18n.override, theme.current, toastSettings.seconds];
-  return { ...settings, shown, toasts };
+  return { ...settings, shown, toasts, startableNav };
 }
 
 const me = (locale: string | null = null): CurrentUser => ({
@@ -128,6 +129,22 @@ describe("choosing a setting", () => {
       [{ toastSeconds: 3 }],
     ]);
     expect(api.saveLocale).toHaveBeenCalledWith(null);
+  });
+
+  it("saves the choice of processes to start to the account", async () => {
+    const page = await openPage();
+    await page.loadSettings(me());
+    api.savePreferences.mockClear();
+    await page.chooseStartableNav(true);
+    expect(api.savePreferences).toHaveBeenCalledWith({ startableNav: true });
+    expect(page.startableNav.show).toBe(true);
+  });
+
+  it("reads the choice of processes to start from the account", async () => {
+    api.getPreferences.mockResolvedValue({ startableNav: true });
+    const page = await openPage();
+    await page.loadSettings(me());
+    expect(page.startableNav.show).toBe(true);
   });
 
   it("says so when saving fails", async () => {

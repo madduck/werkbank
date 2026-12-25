@@ -31,6 +31,7 @@ export const de: Record<MessageKey, string> = {
   "settings.theme": "Design",
   "settings.toastDuration": "Dauer der Meldungen",
   "settings.toastSeconds": "Meldungen {seconds} s",
+  "settings.startableNav": "Prozesse zum Starten anzeigen",
   "settings.language": "Sprache",
   "settings.browserLanguage": "Wie im Browser",
   "settings.saveFailed": "Deine Auswahl wurde nicht in Deinem Konto gespeichert. Beim Neuladen kann sie verloren gehen.",

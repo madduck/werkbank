@@ -3,9 +3,12 @@
   import { page } from "$app/state";
   import type { CurrentUser } from "#lib/api/types";
   import type { MessageKey } from "#lib/i18n/en";
+  import { listStartable } from "#lib/api/endpoints";
+  import type { DefinitionView } from "#lib/api/types";
   import { t } from "#lib/i18n/i18n.svelte";
   import { connectionLabel, type ConnectionState } from "#lib/live/connection";
   import NavIcon from "./NavIcon.svelte";
+  import { startableNav } from "./startable-nav.svelte";
   import { isCurrent, navItems, type NavItem } from "./nav-items";
   import {
     SIDE_PANEL_MODES,
@@ -26,6 +29,18 @@
   let open = $state(false);
   let aside: HTMLElement | undefined = $state();
   const items = $derived(navItems(user));
+  /** The three most recent processes the user may start, when the user has chosen to see them. */
+  let starts = $state<DefinitionView[]>([]);
+  $effect(() => {
+    if (!startableNav.show) {
+      starts = [];
+      return;
+    }
+    // The list is optional, so a failed read leaves it empty.
+    listStartable()
+      .then((d) => (starts = d.items.slice(0, 3)))
+      .catch(() => (starts = []));
+  });
 
   // Touch and mouse both send pointerdown. A press outside the pane closes it on narrow screens.
   function closeOnOutsidePress(event: PointerEvent) {
@@ -154,6 +169,31 @@
       {#each items as item (item.labelKey)}
         {@render entry(item)}
       {/each}
+      {#if starts.length > 0}
+        <p
+          class="mt-3 flex min-h-11 items-center gap-3 overflow-hidden border-l-2 border-transparent pr-2 pl-2 text-xs font-medium tracking-wide whitespace-nowrap text-muted uppercase"
+        >
+          <span>{t("dashboard.start")}</span>
+        </p>
+        {#each starts as d (d.id)}
+          <a
+            href="/start/{d.id}"
+            onclick={() => (open = false)}
+            aria-current={isCurrent(`/start/${d.id}`, page.url.pathname)
+              ? "page"
+              : undefined}
+            class="flex min-h-11 items-center gap-3 overflow-hidden rounded-md border-l-2 border-transparent pr-2 pl-2 whitespace-nowrap {isCurrent(
+              `/start/${d.id}`,
+              page.url.pathname,
+            )
+              ? 'bg-accent/15 font-medium text-fg'
+              : 'text-muted hover:text-fg'}"
+          >
+            <NavIcon name="play" />
+            <span>{d.name}</span>
+          </a>
+        {/each}
+      {/if}
     </nav>
     <!-- Narrow screens use the menu button only, so the mode choice is hidden there. -->
     <fieldset class="flex min-w-0 flex-col gap-1 px-1 pt-2 pb-2 max-md:hidden">
