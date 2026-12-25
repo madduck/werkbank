@@ -37,7 +37,7 @@ export const de: Record<MessageKey, string> = {
   "settings.saveFailed": "Deine Auswahl wurde nicht in Deinem Konto gespeichert. Beim Neuladen kann sie verloren gehen.",
   "nav.sidePanel.legend": "Seitenleiste",
   "nav.sidePanel.collapsed": "Eingeklappt",
-  "nav.sidePanel.hover": "Beim Überfahren ausklappen",
+  "nav.sidePanel.hover": "Bei Bedarf ausklappen",
   "nav.sidePanel.expanded": "Ausgeklappt",
   "theme.system": "Systemeinstellung folgen",
   "theme.dark": "Dunkelgrau",
