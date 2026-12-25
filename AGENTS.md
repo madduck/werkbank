@@ -177,13 +177,14 @@ Three themes, set with `data-theme` on `<html>` (`src/app.css`):
   `npm run check`. Placeholders are written `{name}` and must match in both
   files. Engine text (problem titles, field labels, process names) is shown as
   the engine sends it.
-- The language is the user's choice in the header, saved in `localStorage` as
+- The language is set in the Preferences menu in the header, next to theme and
+  toast duration. It is saved in `localStorage` as
   `werkbank-locale`. Without a choice, the first supported language in
   `navigator.languages` is used, and English otherwise. The engine stores no
   preference, so the choice stays in this browser.
-- The BPMN designer (`/definitions`, `/webhooks`, `src/lib/bpmn/`) is still
-  English. Convert it in a later change. Its diagram errors in
-  `src/lib/bpmn/errors.ts` are also English.
+- The BPMN designer (`/definitions`, `/webhooks`, `src/lib/bpmn/`) and the
+  diagram errors in `src/lib/bpmn/errors.ts` are still English. They wait for an
+  upstream decision on how the designer’s copy is translated.
 
 ## 8. Accessibility
 

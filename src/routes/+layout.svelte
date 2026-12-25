@@ -10,11 +10,9 @@
   import type { CurrentUser } from "#lib/api/types";
   import { connectionLabel } from "#lib/live/connection";
   import { i18n, t } from "#lib/i18n/i18n.svelte";
-  import LocaleSwitcher from "#lib/i18n/LocaleSwitcher.svelte";
   import { connection } from "#lib/live/connection.svelte";
   import { startUpdates, stopUpdates } from "#lib/live/socket";
-  import ThemeSwitcher from "#lib/theme/ThemeSwitcher.svelte";
-  import ToastDuration from "#lib/ToastDuration.svelte";
+  import Preferences from "#lib/Preferences.svelte";
   import Toaster from "#lib/Toaster.svelte";
 
   let { children }: { children: Snippet } = $props();
@@ -56,9 +54,7 @@
     Werkbank
   </a>
   <div class="flex flex-wrap items-center gap-3">
-    <ThemeSwitcher />
-    <LocaleSwitcher />
-    <ToastDuration />
+    <Preferences />
     {#if me}
       {#if canEditDefinitions(me)}<a
           href="/definitions"

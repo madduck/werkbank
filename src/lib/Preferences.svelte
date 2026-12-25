@@ -1,0 +1,30 @@
+<script lang="ts">
+  import LocaleSwitcher from "#lib/i18n/LocaleSwitcher.svelte";
+  import { t } from "#lib/i18n/i18n.svelte";
+  import ThemeSwitcher from "#lib/theme/ThemeSwitcher.svelte";
+  import ToastDuration from "#lib/ToastDuration.svelte";
+</script>
+
+<details class="relative">
+  <summary
+    class="inline-flex min-h-11 cursor-pointer items-center text-sm underline underline-offset-2"
+  >
+    {t("settings.menu")}
+  </summary>
+  <div
+    class="absolute right-0 z-40 mt-1 grid w-64 gap-3 rounded-md border border-border bg-surface p-3 shadow-lg"
+  >
+    <div class="grid gap-1 text-sm">
+      <span>{t("settings.language")}</span>
+      <LocaleSwitcher />
+    </div>
+    <div class="grid gap-1 text-sm">
+      <span>{t("settings.theme")}</span>
+      <ThemeSwitcher />
+    </div>
+    <div class="grid gap-1 text-sm">
+      <span>{t("settings.toastDuration")}</span>
+      <ToastDuration />
+    </div>
+  </div>
+</details>

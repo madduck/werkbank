@@ -24,6 +24,7 @@ export const en = {
   "connection.connected": "Connected",
   "connection.disconnected": "Disconnected",
 
+  "settings.menu": "Preferences",
   "settings.theme": "Theme",
   "settings.toastDuration": "Toast duration",
   "settings.toastSeconds": "{seconds} s messages",

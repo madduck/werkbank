@@ -10,6 +10,7 @@ test("follows the browser language, and the switcher overrides it", async ({
   await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "de");
 
+  await page.getByText("Einstellungen", { exact: true }).click();
   await page.getByLabel("Sprache").selectOption("en");
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -19,6 +20,7 @@ test("follows the browser language, and the switcher overrides it", async ({
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 
   // Back to the browser's language.
+  await page.getByText("Preferences", { exact: true }).click();
   await page.getByLabel("Language").selectOption("");
   await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "de");

@@ -28,6 +28,7 @@ export const de: Record<MessageKey, string> = {
   "connection.connected": "Verbunden",
   "connection.disconnected": "Getrennt",
 
+  "settings.menu": "Einstellungen",
   "settings.theme": "Design",
   "settings.toastDuration": "Dauer der Meldungen",
   "settings.toastSeconds": "Meldungen {seconds} s",
