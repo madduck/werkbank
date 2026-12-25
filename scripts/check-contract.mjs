@@ -175,6 +175,7 @@ need(
 // Paged list routes take `limit` and `cursor`, so the client can read every page.
 // The cursor is an opaque string: the client sends it back unchanged, so it must not be a UUID.
 for (const path of [
+  "/api/v1/runs",
   "/api/v1/tasks",
   "/api/v1/runs/{id}/tasks",
   "/api/v1/webhook-declarations",
@@ -193,6 +194,13 @@ for (const path of [
     `GET ${path} cursor is no longer an opaque string`,
   );
 }
+
+need(
+  spec.paths?.["/api/v1/runs"]?.get?.parameters?.some(
+    (p) => p.name === "status" && p.in === "query",
+  ),
+  "GET /api/v1/runs no longer takes status",
+);
 
 // The editor names the version it started from, so an outdated edit is refused.
 for (const path of ["/api/v1/definitions", "/api/v1/definitions/validate"]) {

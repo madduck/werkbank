@@ -6,10 +6,6 @@ that need a decision first are in
 
 ## Ready
 
-- **Page the run lists.** `/runs` and `/admin/runs` read only the first 50 runs.
-  `/runs` also splits them into current and completed in the browser, so either
-  tab can look emptier than it is. `listWaitingInRun` reads only the first 50
-  tasks of a run.
 - **Show a team's runs.** `GET /runs?team=<group>` filters the runs that the
   caller can already see (engine ADR-0075). No page uses it.
 - **Show links as links.** A form field with `format: uri` is meant for an

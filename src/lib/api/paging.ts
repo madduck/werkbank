@@ -12,3 +12,23 @@ export function appendPage<T>(rows: T[], page: { items: T[] }): T[] {
 export function hasMore(cursor: string | null): boolean {
   return cursor !== null;
 }
+
+export interface Page<T> {
+  items: T[];
+  next_cursor: string | null;
+}
+
+/** Reads pages from the start until there are `count` rows or no more pages. Reads at least one. */
+export async function readPages<T>(
+  read: (cursor: string | null) => Promise<Page<T>>,
+  count: () => number,
+): Promise<Page<T>> {
+  const items: T[] = [];
+  let cursor: string | null = null;
+  do {
+    const page: Page<T> = await read(cursor);
+    items.push(...page.items);
+    cursor = page.next_cursor;
+  } while (cursor !== null && items.length < count());
+  return { items, next_cursor: cursor };
+}

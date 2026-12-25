@@ -1,0 +1,68 @@
+import { expect, test } from "@playwright/test";
+
+const run = (id: string, status: string) => ({
+  id,
+  definition_id: "d1",
+  starter_id: "u1",
+  name: `Run ${id}`,
+  status,
+  head_seq: 3,
+  started_at: "2026-12-01T09:00:00Z",
+  completed_at: null,
+  active_steps: [],
+});
+
+for (const path of ["/runs", "/admin/runs"]) {
+  test(`${path} shows later pages, and each tab has its own runs`, async ({
+    page,
+  }) => {
+    await page.route("**/api/v1/**", (route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname === "/api/v1/auth/me")
+        return route.fulfill({
+          json: {
+            id: "u1",
+            display_name: "Ops",
+            email: null,
+            groups: ["Administrators"],
+            is_admin: true,
+            has_local_password: false,
+            locale: null,
+          },
+        });
+      if (url.pathname === "/api/v1/definitions/d1")
+        return route.fulfill({ json: { id: "d1", name: "Sign-off" } });
+      if (url.pathname !== "/api/v1/runs")
+        return route.fulfill({ json: { items: [], next_cursor: null } });
+      const current = url.searchParams.getAll("status").includes("running");
+      const second = url.searchParams.get("cursor") === "k/2=";
+      return route.fulfill({
+        json: current
+          ? {
+              items: [run(second ? "bbbbbbbb" : "aaaaaaaa", "running")],
+              next_cursor: second ? null : "k/2=",
+            }
+          : { items: [run("cccccccc", "completed")], next_cursor: null },
+      });
+    });
+    await page.goto(path);
+    const row = (id: string) => page.getByRole("link", { name: id });
+    await expect(row("aaaaaaaa")).toBeVisible();
+    await expect(row("bbbbbbbb")).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Load more" }).click();
+    await expect(row("bbbbbbbb")).toBeVisible();
+    await expect(row("aaaaaaaa")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Load more" })).toHaveCount(
+      0,
+    );
+
+    await page
+      .getByRole("navigation", { name: "Run lists" })
+      .getByRole("link")
+      .last()
+      .click();
+    await expect(row("cccccccc")).toBeVisible();
+    await expect(row("aaaaaaaa")).toHaveCount(0);
+  });
+}

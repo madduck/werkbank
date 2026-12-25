@@ -57,7 +57,7 @@
   async function load() {
     loading = true;
     try {
-      const [list, r] = await Promise.all([listTasks(), listRuns()]);
+      const [list, r] = await Promise.all([listTasks(), listRuns("current")]);
       tasks = list.items;
       tasksCursor = list.next_cursor;
       runs = r.items;

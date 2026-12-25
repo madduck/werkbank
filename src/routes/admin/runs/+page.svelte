@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { page } from "$app/state";
   import { ApiError, AuthRequiredError } from "#lib/api/client";
   import { redirectToLogin } from "#lib/api/auth";
   import { listRuns } from "#lib/api/endpoints";
-  import type { RunView } from "#lib/api/types";
+  import { RunList } from "#lib/api/run-list.svelte";
   import { subscribe } from "#lib/live/socket";
   import { coalesce } from "#lib/live/updates";
   import { showToast } from "#lib/toast.svelte";
@@ -12,22 +12,34 @@
   import { t } from "#lib/i18n/i18n.svelte";
   import { runStatusLabel } from "#lib/run-names";
 
-  let runs = $state<RunView[]>([]);
   /** `?archived=true` lists archived runs only. The default list leaves them out (ADR-0087). */
   const archived = $derived(page.url.searchParams.get("archived") === "true");
 
+  const list = new RunList((cursor) =>
+    listRuns(archived ? "archived" : "current", cursor),
+  );
+
+  function fail(e: unknown) {
+    if (e instanceof AuthRequiredError) return redirectToLogin();
+    showToast(
+      e instanceof ApiError ? e.message : t("runs.loadFailed"),
+      "error",
+    );
+  }
+
   async function load() {
     try {
-      // The first page of runs you can see, newest activity first. The current list keeps running
-      // and cancelled runs, and hides completed ones as this page always has.
-      const items = (await listRuns(archived)).items;
-      runs = archived ? items : items.filter((r) => r.status !== "completed");
+      await list.load();
     } catch (e) {
-      if (e instanceof AuthRequiredError) return redirectToLogin();
-      showToast(
-        e instanceof ApiError ? e.message : t("runs.loadFailed"),
-        "error",
-      );
+      fail(e);
+    }
+  }
+
+  async function more() {
+    try {
+      await list.more();
+    } catch (e) {
+      fail(e);
     }
   }
 
@@ -36,7 +48,7 @@
   // Changing list starts empty, so rows from the other list do not show under this tab.
   $effect(() => {
     void archived;
-    runs = [];
+    untrack(() => list.clear());
     reload();
   });
 
@@ -67,13 +79,13 @@
   </a>
 </nav>
 
-{#if runs.length === 0}
+{#if list.runs.length === 0}
   <p class="text-muted">
     {archived ? t("runs.noArchived") : t("runs.noCurrent")}
   </p>
 {:else}
   <ul class="space-y-3">
-    {#each runs as r (r.id)}
+    {#each list.runs as r (r.id)}
       <li class="border-b border-border pb-3 text-sm">
         <div class="flex justify-between gap-3">
           <a
@@ -108,4 +120,13 @@
       </li>
     {/each}
   </ul>
+  {#if list.cursor}
+    <button
+      type="button"
+      onclick={more}
+      class="mt-4 min-h-11 text-sm underline underline-offset-2"
+    >
+      {t("common.loadMore")}
+    </button>
+  {/if}
 {/if}

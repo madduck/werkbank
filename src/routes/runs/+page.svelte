@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { page } from "$app/state";
   import { SvelteMap } from "svelte/reactivity";
   import { ApiError, AuthRequiredError } from "#lib/api/client";
   import { redirectToLogin } from "#lib/api/auth";
   import { getDefinition, listRuns } from "#lib/api/endpoints";
-  import type { RunView } from "#lib/api/types";
+  import { RunList } from "#lib/api/run-list.svelte";
   import { t } from "#lib/i18n/i18n.svelte";
   import { subscribe } from "#lib/live/socket";
   import { coalesce } from "#lib/live/updates";
@@ -14,43 +14,63 @@
 
   /** Process name by definition id. A definition never changes, so each one is read once. */
   const processNames = new SvelteMap<string, string>();
-  let runs = $state<RunView[]>([]);
   let loading = $state(true);
   /** `?runs=completed` lists completed runs. The default tab lists the others. */
   const completedTab = $derived(
     page.url.searchParams.get("runs") === "completed",
   );
-  const shownRuns = $derived(
-    runs.filter((r) => (r.status === "completed") === completedTab),
+  const list = new RunList((cursor) =>
+    listRuns(completedTab ? "completed" : "current", cursor),
   );
+
+  async function nameProcesses() {
+    const unnamed = [...new Set(list.runs.map((r) => r.definition_id))].filter(
+      (id) => !processNames.has(id),
+    );
+    for (const d of await Promise.all(unnamed.map((id) => getDefinition(id))))
+      processNames.set(d.id, d.name);
+  }
+
+  function fail(e: unknown) {
+    if (e instanceof AuthRequiredError) return redirectToLogin();
+    showToast(
+      e instanceof ApiError ? e.message : t("runs.loadFailed"),
+      "error",
+    );
+  }
 
   async function load() {
     loading = true;
     try {
-      runs = (await listRuns()).items;
-      const unnamed = [...new Set(runs.map((r) => r.definition_id))].filter(
-        (id) => !processNames.has(id),
-      );
-      for (const d of await Promise.all(unnamed.map((id) => getDefinition(id))))
-        processNames.set(d.id, d.name);
+      await list.load();
+      await nameProcesses();
     } catch (e) {
-      if (e instanceof AuthRequiredError) return redirectToLogin();
-      showToast(
-        e instanceof ApiError ? e.message : t("runs.loadFailed"),
-        "error",
-      );
+      fail(e);
     } finally {
       loading = false;
+    }
+  }
+
+  async function more() {
+    try {
+      await list.more();
+      await nameProcesses();
+    } catch (e) {
+      fail(e);
     }
   }
 
   /** Any notice may change the run list, so it is read again. */
   const reload = coalesce(load);
 
-  onMount(() => {
+  // Changing tab starts empty, so runs from the other tab do not show under this one.
+  $effect(() => {
+    void completedTab;
+    untrack(() => list.clear());
     reload();
-    return subscribe({ onConnect: reload, onNotice: reload });
   });
+
+  onMount(() => subscribe({ onConnect: reload, onNotice: reload }));
 </script>
 
 <h1 class="mb-6 text-xl font-semibold">{t("runs.title")}</h1>
@@ -79,13 +99,13 @@
   </a>
 </nav>
 
-{#if shownRuns.length === 0 && !loading}
+{#if list.runs.length === 0 && !loading}
   <p class="text-muted">
     {completedTab ? t("runs.noCompleted") : t("runs.noCurrent")}
   </p>
 {:else}
   <ul>
-    {#each shownRuns as r (r.id)}
+    {#each list.runs as r (r.id)}
       <li
         class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border py-3"
       >
@@ -100,4 +120,13 @@
       </li>
     {/each}
   </ul>
+  {#if list.cursor}
+    <button
+      type="button"
+      onclick={more}
+      class="mt-4 min-h-11 text-sm underline underline-offset-2"
+    >
+      {t("common.loadMore")}
+    </button>
+  {/if}
 {/if}

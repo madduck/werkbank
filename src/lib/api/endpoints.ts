@@ -1,5 +1,6 @@
 import { API_ORIGIN } from "#lib/config";
 import { createClient } from "./client";
+import { readPages } from "./paging";
 import type {
   CancelRun,
   CurrentUser,
@@ -63,10 +64,9 @@ export const listTasks = (cursor?: string | null) =>
 
 export const getTask = (id: string) => api.request<TaskView>(`/tasks/${q(id)}`);
 
-/** The caller's waiting tasks in one run, so an open step can link to its task.
- * shortcut: reads only the first 50 tasks of the run, upgrade by paging like listTasks if a run exceeds that. */
+/** All of the caller's waiting tasks in one run, so an open step can link to its task. */
 export const listWaitingInRun = (runId: string) =>
-  api.request<TaskPage>(`/tasks?limit=50&run=${q(runId)}`);
+  all<TaskView>(`/tasks?run=${q(runId)}`);
 
 export const submitTask = (
   id: string,
@@ -80,11 +80,22 @@ export const submitTask = (
   });
 
 /**
- * Runs the caller can see: runs they started or act in. Archived runs only when `archived` is set,
- * and then only those (ADR-0087).
+ * One page of the runs the caller can see, latest activity first. `current` runs are running or
+ * cancelled. Archived runs are only in their own list (ADR-0087).
  */
-export const listRuns = (archived = false) =>
-  api.request<RunPage>(`/runs?limit=50${archived ? "&archived=true" : ""}`);
+export const listRuns = (
+  list: "current" | "completed" | "archived",
+  cursor?: string | null,
+) =>
+  api.request<RunPage>(
+    `/runs?limit=50&${RUN_LISTS[list]}${cursor ? `&cursor=${q(cursor)}` : ""}`,
+  );
+
+const RUN_LISTS = {
+  current: "status=running&status=cancelled",
+  completed: "status=completed",
+  archived: "archived=true",
+};
 
 export const getRun = (id: string) => api.request<RunView>(`/runs/${q(id)}`);
 
@@ -127,15 +138,11 @@ export const listRunTasks = (runId: string, cursor?: string | null) =>
 
 /** Reads every page of a list. */
 async function all<T>(path: string): Promise<T[]> {
-  const items: T[] = [];
-  let cursor: string | null = null;
-  do {
-    const page: { items: T[]; next_cursor: string | null } = await api.request(
-      `${path}?limit=200${cursor ? `&cursor=${q(cursor)}` : ""}`,
-    );
-    items.push(...page.items);
-    cursor = page.next_cursor;
-  } while (cursor);
+  const start = `${path}${path.includes("?") ? "&" : "?"}limit=200`;
+  const { items } = await readPages<T>(
+    (cursor) => api.request(`${start}${cursor ? `&cursor=${q(cursor)}` : ""}`),
+    () => Infinity,
+  );
   return items;
 }
 

@@ -54,7 +54,7 @@
       }
       loadedFor = who.id;
       run = await getRun(page.params.id ?? "");
-      myTasks = (await listWaitingInRun(page.params.id ?? "")).items;
+      myTasks = await listWaitingInRun(page.params.id ?? "");
       await loadDeliverables();
     } catch (e) {
       fail(e);

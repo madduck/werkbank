@@ -46,7 +46,7 @@ describe("listWaitingInRun", () => {
   it("filters the caller’s waiting tasks by run", async () => {
     const calls = stubFetch(200, '{"items":[],"next_cursor":null}');
     await listWaitingInRun("0b1f");
-    expect(calls[0].url).toBe("/api/v1/tasks?limit=50&run=0b1f");
+    expect(calls[0].url).toBe("/api/v1/tasks?run=0b1f&limit=200");
   });
 });
 
@@ -96,16 +96,16 @@ describe("archiveRun", () => {
 });
 
 describe("listRuns", () => {
-  it("asks for the default list, which leaves archived runs out", async () => {
+  it("lets the engine choose the runs of each list, page by page", async () => {
     const calls = stubFetch(200, '{"items":[],"next_cursor":null}');
-    await listRuns();
-    expect(calls[0].url).toBe("/api/v1/runs?limit=50");
-  });
-
-  it("asks for archived runs only when asked", async () => {
-    const calls = stubFetch(200, '{"items":[],"next_cursor":null}');
-    await listRuns(true);
-    expect(calls[0].url).toBe("/api/v1/runs?limit=50&archived=true");
+    await listRuns("current");
+    await listRuns("completed", "k/1=");
+    await listRuns("archived");
+    expect(calls.map((c) => c.url)).toEqual([
+      "/api/v1/runs?limit=50&status=running&status=cancelled",
+      "/api/v1/runs?limit=50&status=completed&cursor=k%2F1%3D",
+      "/api/v1/runs?limit=50&archived=true",
+    ]);
   });
 });
 
