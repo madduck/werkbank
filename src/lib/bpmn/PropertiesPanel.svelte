@@ -69,6 +69,8 @@
   let invalid = $state<number | null>(null);
   /** The row whose typed name another participant already has. */
   let taken = $state<number | null>(null);
+  /** The row whose typed name is empty after trimming. */
+  let blank = $state<number | null>(null);
   /** One record per participant row, in the same order. A blank row has no attribute to keep its kind, so the record does. */
   let rows = $state<Row[]>([]);
   const choices = $derived(directory ? choicesFor(directory) : []);
@@ -138,18 +140,23 @@
     setParticipants(all);
   }
 
-  /** Renames a participant and every reference to its old name. A name that another participant has is refused. */
+  /** Renames a participant and every reference to its old name. A blank name or one that another participant has is refused. */
   function changeName(i: number, name: string) {
-    if (name && participants.some((p, n) => n !== i && p.name === name)) {
+    if (!name) {
+      taken = null;
+      blank = i;
+      return;
+    }
+    blank = null;
+    if (participants.some((p, n) => n !== i && p.name === name)) {
       taken = i;
       return;
     }
     taken = null;
     const from = participants[i].name;
     const all = [...participants];
-    all[i] = { ...all[i], name: name || undefined };
-    // A cleared name leaves its references as they are, so the check reports them.
-    if (!from || !name) {
+    all[i] = { ...all[i], name };
+    if (!from) {
       setParticipants(all);
       return;
     }
@@ -192,6 +199,7 @@
         rowsLoaded = load;
         rows = participants.map((): Row => ({ kind: "choice" }));
         taken = null;
+        blank = null;
       }
     });
   });
@@ -388,9 +396,18 @@
             aria-label={`Name of participant ${i + 1}`}
             placeholder="Name in this process"
             value={p.name ?? ""}
-            aria-describedby={taken === i ? `name-taken-${i}` : undefined}
+            aria-describedby={blank === i
+              ? `name-blank-${i}`
+              : taken === i
+                ? `name-taken-${i}`
+                : undefined}
             onchange={(e) => changeName(i, e.currentTarget.value.trim())}
           />
+          {#if blank === i}
+            <p id={`name-blank-${i}`} role="alert" class="text-danger">
+              Enter a name for this participant.
+            </p>
+          {/if}
           {#if taken === i}
             <p id={`name-taken-${i}`} role="alert" class="text-danger">
               Another participant already has this name.

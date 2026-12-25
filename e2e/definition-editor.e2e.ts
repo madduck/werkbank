@@ -733,6 +733,33 @@ test("a participant cannot take the name of another, and nothing changes", async
   expect(xml).toContain('<pw:participant name="second" />');
 });
 
+test("a participant cannot lose its name, and nothing changes", async ({
+  page,
+}) => {
+  const engine = await stubEngine(page);
+  await page.goto("/definitions/d1/edit");
+  await ready(page);
+  await enter(page, "Name of participant 1", "");
+
+  const name = page.getByLabel("Name of participant 1", { exact: true });
+  await expect(name).toHaveAccessibleDescription(
+    "Enter a name for this participant.",
+  );
+  await expect(
+    page.getByRole("alert").filter({
+      hasText: "Enter a name for this participant.",
+    }),
+  ).toBeVisible();
+  await enter(page, "Process time zone", "Europe/Berlin");
+  await page.getByRole("button", { name: "Deploy" }).click();
+
+  await expect(page).toHaveURL(/\/definitions$/);
+  const { xml } = engine.deployed[0];
+  expect(xml).toContain('<pw:participant name="team" group="Finance" />');
+  expect(xml).toContain('<pw:startRule kind="group" ref="team" />');
+  expect(xml).toContain('<pw:actor source="participant" ref="team" />');
+});
+
 test("only elements that the engine accepts are offered", async ({ page }) => {
   await stubEngine(page);
   await page.goto("/definitions/d1/edit");
