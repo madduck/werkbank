@@ -232,6 +232,22 @@ msgctxt "login.failed"
 msgid "Sign-in failed. Try again."
 msgstr "Anmeldung fehlgeschlagen. Versuche es erneut."
 
+msgctxt "login.cancelled"
+msgid "You cancelled the sign-in."
+msgstr "Du hast die Anmeldung abgebrochen."
+
+msgctxt "login.refused"
+msgid "The identity provider did not accept the sign-in, or your account is not active. If this happens again, ask an administrator."
+msgstr "Der Identitätsanbieter hat die Anmeldung nicht akzeptiert, oder Dein Konto ist nicht aktiv. Wenn das wieder passiert, frage die Administration."
+
+msgctxt "login.unavailable"
+msgid "The identity provider cannot be reached. Try again in a few minutes."
+msgstr "Der Identitätsanbieter ist nicht erreichbar. Versuche es in ein paar Minuten noch einmal."
+
+msgctxt "login.expired"
+msgid "The sign-in took too long. Start it again."
+msgstr "Die Anmeldung hat zu lange gedauert. Beginne noch einmal."
+
 msgctxt "login.signedOut"
 msgid "You have signed out."
 msgstr "Du bist abgemeldet."

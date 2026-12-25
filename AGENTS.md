@@ -43,6 +43,9 @@ token.
 - Never show Werkbank users the engine's own chooser. The engine shows it for
   `all=1`, and for any login when OIDC is not configured.
 - `/login` shows the methods that `GET /auth/methods` reports (ADR-0076).
+- **A failed single sign-on** comes back to `/login?login_error=<code>`, because
+  `loginUrl()` sends `failure_to` (ADR-0122). Show an unknown code as a general
+  failure. Never show text from the address.
 - On a failed local login, do not suggest which usernames exist. The engine does
   not reveal it.
 - **Session:** the engine sets two `HttpOnly` cookies, `__Host-pw-access` (5

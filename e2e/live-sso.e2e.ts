@@ -79,3 +79,17 @@ test("live: an account that the provider has disabled is signed out at the next 
   await page.reload();
   await expect(page).toHaveURL(/\/login\?next=%2Fruns$/);
 });
+
+test("live: cancelling at the provider leads back to the sign-in page, which still knows the way", async ({
+  page,
+}) => {
+  await openProvider(page, "/runs");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByText("You cancelled the sign-in.")).toBeVisible();
+  await expect(page).toHaveURL("/login?next=%2Fruns");
+
+  await link(page).click();
+  await page.getByLabel("Account", { exact: true }).fill("live-sso");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL("/runs");
+});

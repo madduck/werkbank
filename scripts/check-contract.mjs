@@ -196,6 +196,13 @@ for (const path of [
   );
 }
 
+need(
+  spec.paths?.["/api/v1/auth/login"]?.get?.parameters?.some(
+    (p) => p.name === "failure_to",
+  ),
+  "GET /api/v1/auth/login no longer takes failure_to",
+);
+
 for (const name of ["status", "team"]) {
   need(
     spec.paths?.["/api/v1/runs"]?.get?.parameters?.some(

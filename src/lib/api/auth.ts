@@ -36,7 +36,8 @@ export interface LoginOptions {
  * The engine's sign-in redirect for single sign-on. It answers with a 303 to the identity
  * provider and renders nothing. Werkbank links to it from /login.
  * Same-origin: `return_to` is a path. Sibling: an absolute URL on the UI origin, which the engine
- * accepts only if that origin is on its allow-list.
+ * accepts only if that origin is on its allow-list. `failure_to` follows the same rules: a failed
+ * sign-on leads to /login with a `login_error` (ADR-0122).
  * `callback` is the engine's callback as the browser reaches it. The identity provider sends the
  * code only to a URL it has registered (ADR-0104).
  */
@@ -48,6 +49,7 @@ export function loginUrl(returnTo: string, options: LoginOptions = {}): string {
   const callback = `${apiOrigin || window.location.origin}${API_PATH}/auth/callback`;
   const params = new URLSearchParams({
     return_to: `${uiOrigin}${path}`,
+    failure_to: `${uiOrigin}${signInPath(path)}`,
     callback,
   });
   return `${apiOrigin}${API_PATH}/auth/login?${params.toString()}`;

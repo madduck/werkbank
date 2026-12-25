@@ -40,3 +40,27 @@ test("says so when no method is enabled, or when it cannot ask", async ({
   await expect(page.getByRole("alert")).toHaveText(/Could not reach/);
   await expect(password(page)).toHaveCount(0);
 });
+
+for (const [code, message] of [
+  ["cancelled", "You cancelled the sign-in."],
+  ["refused", /did not accept/],
+  ["unavailable", /cannot be reached/],
+  ["expired", /took too long/],
+  ["something_new", "Sign-in failed. Try again."],
+] as const)
+  test(`a failed single sign-on as ${code} is explained once, and can be repeated`, async ({
+    page,
+  }) => {
+    await page.route("**/api/v1/auth/methods", (route) =>
+      route.fulfill({
+        json: { oidc: true, local: false, password_min_length: 12 },
+      }),
+    );
+    await page.goto(`/login?next=%2Fruns&login_error=${code}`);
+    await expect(page.getByText(message)).toBeVisible();
+    await expect(page).toHaveURL("/login?next=%2Fruns");
+    const link = await sso(page).getAttribute("href");
+    expect(new URLSearchParams(link!.split("?")[1]).get("return_to")).toBe(
+      "/runs",
+    );
+  });

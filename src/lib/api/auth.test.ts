@@ -18,16 +18,16 @@ describe("loginUrl, same origin", () => {
 
   it("returns to a same-origin path and names the callback on the page origin", () => {
     expect(loginUrl("/tasks/abc", opts)).toBe(
-      `/api/v1/auth/login?return_to=%2Ftasks%2Fabc&callback=${callback}`,
+      `/api/v1/auth/login?return_to=%2Ftasks%2Fabc&failure_to=%2Flogin%3Fnext%3D%252Ftasks%252Fabc&callback=${callback}`,
     );
   });
 
   it("refuses protocol-relative and absolute targets", () => {
     expect(loginUrl("//evil.example", opts)).toBe(
-      `/api/v1/auth/login?return_to=%2F&callback=${callback}`,
+      `/api/v1/auth/login?return_to=%2F&failure_to=%2Flogin%3Fnext%3D%252F&callback=${callback}`,
     );
     expect(loginUrl("https://evil.example", opts)).toBe(
-      `/api/v1/auth/login?return_to=%2F&callback=${callback}`,
+      `/api/v1/auth/login?return_to=%2F&failure_to=%2Flogin%3Fnext%3D%252F&callback=${callback}`,
     );
   });
 });
@@ -39,7 +39,7 @@ describe("loginUrl, sibling origin", () => {
       uiOrigin: "https://ui.example.org",
     });
     expect(url).toBe(
-      "https://api.example.org/api/v1/auth/login?return_to=https%3A%2F%2Fui.example.org%2Ftasks%2Fabc&callback=https%3A%2F%2Fapi.example.org%2Fapi%2Fv1%2Fauth%2Fcallback",
+      "https://api.example.org/api/v1/auth/login?return_to=https%3A%2F%2Fui.example.org%2Ftasks%2Fabc&failure_to=https%3A%2F%2Fui.example.org%2Flogin%3Fnext%3D%252Ftasks%252Fabc&callback=https%3A%2F%2Fapi.example.org%2Fapi%2Fv1%2Fauth%2Fcallback",
     );
   });
 });
