@@ -163,6 +163,8 @@
 {#snippet formField(type: "Form" | "StartForm", label: string)}
   <FormEditor
     {label}
+    start={type === "StartForm"}
+    zone={process?.timeZone}
     source={first(type).text ?? ""}
     participants={participants.map((p) => p.name).filter(Boolean)}
     references={[
@@ -191,6 +193,18 @@
         : "The name identifies the process. It cannot change after the first deployment.",
     )}
 
+    <label class="block font-medium">
+      Process time zone
+      <input
+        class={control}
+        value={item.timeZone ?? ""}
+        aria-describedby="zone-help"
+        onchange={(e) => editor.setTimeZone(e.currentTarget.value)}
+      />
+    </label>
+    <p id="zone-help" class="text-muted">
+      For relative dates, use an IANA name such as Europe/Berlin or UTC.
+    </p>
     <fieldset class="space-y-3">
       <legend class="mb-2 font-medium">Participants</legend>
       <p class="text-muted">

@@ -1,17 +1,21 @@
 <script lang="ts">
   import FormRenderer from "#lib/forms/FormRenderer.svelte";
-  import { parseForm } from "#lib/forms/schema";
+  import { initialValues, parseForm } from "#lib/forms/schema";
   import FormDesigner from "./FormDesigner.svelte";
-  import { canDesign } from "./form-design";
+  import { canDesign, previewDate } from "./form-design";
 
   let {
     label,
+    start,
+    zone,
     source,
     participants,
     references,
     apply,
   }: {
     label: string;
+    start: boolean;
+    zone?: string;
     source: string;
     participants: string[];
     references: string[];
@@ -34,6 +38,35 @@
   });
   const preview = $derived(schema === undefined ? null : parseForm(schema));
   const design = $derived(schema ?? { type: "object", properties: {} });
+  let anchor = $state("");
+  let deadline = $state("");
+  const relative = $derived(
+    preview?.ok
+      ? preview.fields.filter(
+          (f) =>
+            f.kind === "date" &&
+            design.properties[f.name]["x-pw-default-date"] != null,
+        )
+      : [],
+  );
+  const needsDeadline = $derived(
+    relative.some((f) =>
+      Object.hasOwn(
+        design.properties[f.name]["x-pw-default-date"],
+        "days_before_deadline",
+      ),
+    ),
+  );
+  function suggestions() {
+    const values = preview ? initialValues(preview) : {};
+    for (const f of relative)
+      values[f.name] = previewDate(
+        design.properties[f.name]["x-pw-default-date"],
+        anchor,
+        deadline,
+      );
+    return values;
+  }
   const editable = $derived(preview?.ok && canDesign(design, preview.fields));
   const lost = $derived(
     references.filter(
@@ -58,6 +91,8 @@
     "min-h-11 rounded-md border border-border px-3 disabled:opacity-60";
 
   function open() {
+    anchor = new Date().toISOString().slice(0, 10);
+    deadline = "";
     draft = source;
     active = true;
     visual = !!editable;
@@ -109,6 +144,7 @@
       {#if active && visual && preview?.ok && editable}
         <FormDesigner
           schema={design}
+          {start}
           fields={preview.fields}
           {participants}
           {references}
@@ -156,8 +192,35 @@
         {#if pools.length}<p class="text-muted">
             The preview uses fictional people.
           </p>{/if}
-        {#key [draft, reset]}
-          {let values = $state<Record<string, unknown>>({})}
+        {#if relative.length}
+          {#if !zone}<p class="text-muted">
+              Set the time zone in Process before deploying this form.
+            </p>{/if}
+          <label class="block">
+            {start ? "Sample request date" : "Sample step start"}
+            {zone ?? ""}
+            <input
+              class="{button} block w-full bg-surface"
+              type="date"
+              bind:value={anchor}
+            />
+          </label>
+        {/if}
+        {#if needsDeadline}
+          <label class="block">
+            Sample deadline<input
+              class="{button} block w-full bg-surface"
+              type="date"
+              bind:value={deadline}
+            />
+          </label>
+          <p role="alert" class="text-danger">
+            Deadlines are for preview only. Choose another suggestion before
+            applying the form.
+          </p>
+        {/if}
+        {#key [draft, reset, anchor, deadline]}
+          {let values = $state(suggestions())}
           <FormRenderer fields={preview.fields} bind:values {candidates} />
         {/key}
       {:else if preview}
@@ -172,7 +235,7 @@
     <button
       type="button"
       class="{button} border-accent"
-      disabled={!preview}
+      disabled={!preview || needsDeadline}
       onclick={() => {
         if (!controls.reportValidity()) return;
         if (draft.trim() !== source) apply(draft.trim());

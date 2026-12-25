@@ -116,6 +116,7 @@ test("a new process is filled in, drawn and deployed", async ({ page }) => {
   await expect(page.locator(".djs-connection")).toHaveCount(2);
 
   await enter(page, "Name", "Purchase");
+  await enter(page, "Process time zone", "Europe/Berlin");
   await page.getByRole("button", { name: "Add participant" }).click();
   await enter(page, "Name of participant 1", "team");
   await enter(page, "Group or username of participant 1", "Finance");
@@ -154,6 +155,7 @@ test("a new process is filled in, drawn and deployed", async ({ page }) => {
   expect(key).toBeTruthy();
   for (const part of [
     'name="Purchase"',
+    'pw:timeZone="Europe/Berlin"',
     '<pw:participant name="team" group="Finance" />',
     '<pw:startRule kind="group" ref="team" />',
     '<pw:actor source="participant" ref="team" />',
@@ -237,7 +239,22 @@ for (const theme of ["dark", "light", "midnight"]) {
     await button("Remove").click();
     await button("Add field").click();
     await dialog.getByLabel("Field type").selectOption("date");
-    await expect(preview.locator('input[type="date"]')).toHaveCount(1);
+    const suggestion = dialog.getByLabel("Suggested date");
+    const date = preview.getByLabel("field3");
+    await suggestion.selectOption("fixed");
+    await dialog.getByLabel("Fixed date", { exact: true }).fill("2028-02-29");
+    await expect(date).toHaveValue("2028-02-29");
+    await suggestion.selectOption("days_before_deadline");
+    await preview.getByLabel("Sample deadline").fill("2028-03-01");
+    await dialog.getByLabel("Calendar days").fill("1");
+    await expect(date).toHaveValue("2028-02-29");
+    await expect(button("Apply")).toBeDisabled();
+    await suggestion.selectOption("days_from_activation");
+    await preview.getByLabel("Sample step start").fill("2026-03-26");
+    await dialog.getByLabel("Calendar days").fill("5");
+    await expect(date).toHaveValue("2026-03-31");
+    await suggestion.selectOption("next_weekday");
+    await expect(date).toHaveValue("2026-04-02");
     expect(
       await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
     ).toBe(true);
@@ -251,6 +268,9 @@ for (const theme of ["dark", "light", "midnight"]) {
       "field3",
     ]);
     expect(schema.required).toEqual(["reviewers"]);
+    expect(schema.properties.field3["x-pw-default-date"]).toEqual({
+      next_weekday: "thursday",
+    });
     expect(schema.properties.field2["x-pw-person"]).toBe("reviewers");
     await button("Apply").click();
     await page.getByRole("button", { name: "Undo" }).click();

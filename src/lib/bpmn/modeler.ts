@@ -133,6 +133,7 @@ export interface Item {
   /** The BPMN type, such as `bpmn:UserTask`. */
   type: string;
   name: string;
+  timeZone?: string;
   /** The extensions of one type, in file order. */
   extensions: (type: ExtensionType) => Values[];
 }
@@ -173,6 +174,7 @@ export interface Editor {
   read: (elementId: string | null) => Item | null;
   /** Reads the start event and every user task, which are the elements that can have a form. */
   steps: () => Item[];
+  setTimeZone: (zone: string) => void;
   rename: (elementId: string | null, name: string) => void;
   /** Replaces all extensions of one type. Undo restores them in one step. */
   setExtensions: (
@@ -232,6 +234,7 @@ export function createEditor(
     return {
       id: owner.id,
       type: owner.$type,
+      timeZone: owner.get("pw:timeZone") as string | undefined,
       name: (owner.get("name") as string | undefined) ?? "",
       extensions(type) {
         const values = extensionValues(owner);
@@ -257,6 +260,11 @@ export function createEditor(
           ["bpmn:StartEvent", "bpmn:UserTask"].includes((e as Element).type),
         )
         .map((e) => item(e as Element)),
+    setTimeZone(zone) {
+      modeling.updateProperties(find(null)!, {
+        "pw:timeZone": zone.trim() || undefined,
+      });
+    },
     rename(elementId, name) {
       const element = find(elementId);
       if (element)

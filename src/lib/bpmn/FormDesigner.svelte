@@ -4,6 +4,7 @@
     editFields,
     kinds,
     newProperty,
+    weekdays,
     type Design,
     type Kind,
     type Property,
@@ -12,12 +13,14 @@
   let {
     schema,
     fields,
+    start,
     participants,
     references,
     update,
   }: {
     schema: Design;
     fields: Field[];
+    start: boolean;
     participants: string[];
     references: string[];
     update: (schema: Design) => void;
@@ -29,6 +32,16 @@
     fields.filter((f) => f.kind === "people").map((f) => f.name),
   );
   const property = $derived(field && schema.properties[field.name]);
+  const rule = $derived(
+    property?.["x-pw-default-date"] as Property | undefined,
+  );
+  const mode = $derived(
+    rule
+      ? Object.keys(rule)[0]
+      : property?.default !== undefined
+        ? "fixed"
+        : "none",
+  );
   const linked = $derived(field && references.includes(field.name));
   const extra = $derived.by(() => {
     if (!field) return false;
@@ -42,6 +55,10 @@
         (key) =>
           key !== "title" &&
           key !== "description" &&
+          !(
+            field.kind === "date" &&
+            ["default", "x-pw-default-date"].includes(key)
+          ) &&
           !Object.hasOwn(template, key),
       ) ||
       (field.kind === "people" &&
@@ -261,7 +278,85 @@
         {/each}
       </select>
     </label>
-    {#if field.kind === "text" || field.kind === "textarea"}
+    {#if field.kind === "date"}
+      <label class="block">
+        Suggested date
+        <select
+          class={input}
+          value={mode}
+          onchange={(e) => {
+            const key = e.currentTarget.value;
+            patch({
+              default: key === "fixed" ? "" : undefined,
+              "x-pw-default-date":
+                key === "fixed" || key === "none"
+                  ? undefined
+                  : { [key]: key === "next_weekday" ? "thursday" : 0 },
+            });
+          }}
+        >
+          <option value="none">None</option>
+          <option value="fixed">Fixed date</option>
+          <option value="days_from_activation">
+            {start ? "Days from the request" : "Days from step start"}
+          </option>
+          <option value="next_weekday">Next weekday</option>
+          {#if !start}<option value="days_before_deadline">
+              Days before deadline (preview only)
+            </option>{/if}
+        </select>
+      </label>
+      {#if mode === "fixed"}
+        <label class="block">
+          Fixed date<input
+            class={input}
+            type="date"
+            required
+            max="9999-12-31"
+            value={field.defaultDate ?? ""}
+            onchange={(e) => patch({ default: e.currentTarget.value })}
+          />
+        </label>
+      {:else if mode === "next_weekday"}
+        <label class="block">
+          Weekday<select
+            class={input}
+            value={rule?.[mode]}
+            onchange={(e) =>
+              patch({ "x-pw-default-date": { [mode]: e.currentTarget.value } })}
+          >
+            {#each weekdays as day}<option value={day}>
+                {day[0].toUpperCase() + day.slice(1)}
+              </option>{/each}
+          </select>
+        </label>
+      {:else if mode === "days_from_activation" || mode === "days_before_deadline"}
+        <label class="block">
+          Calendar days<input
+            class={input}
+            type="number"
+            required
+            min={mode === "days_before_deadline" ? 0 : -365000}
+            max="365000"
+            value={Number(rule?.[mode])}
+            aria-describedby="days-help"
+            oninput={(e) => {
+              if (e.currentTarget.validity.valid)
+                patch({
+                  "x-pw-default-date": {
+                    [mode]: e.currentTarget.valueAsNumber,
+                  },
+                });
+            }}
+          />
+        </label>
+        <p id="days-help" class="text-muted">
+          {mode === "days_before_deadline"
+            ? "Zero means the deadline date."
+            : "Use zero for the same day or a negative number for an earlier date."}
+        </p>
+      {/if}
+    {:else if field.kind === "text" || field.kind === "textarea"}
       <label class="block">
         Maximum length
         <input

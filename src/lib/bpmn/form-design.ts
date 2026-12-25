@@ -1,6 +1,45 @@
 import type { Field, FieldKind } from "#lib/forms/schema";
 
 export type Property = Record<string, unknown>;
+
+export const weekdays = [
+  "sunday",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+];
+
+/** Preview uses simulated local calendar dates, never the actor’s clock. */
+export function previewDate(
+  rule: unknown,
+  anchor: string,
+  deadline: string,
+): string | undefined {
+  if (!rule || typeof rule !== "object" || Object.keys(rule).length !== 1)
+    return;
+  const [key, value] = Object.entries(rule)[0];
+  const date = new Date(key === "days_before_deadline" ? deadline : anchor);
+  if (!Number.isFinite(date.getTime())) return;
+  let days: number;
+  if (key === "next_weekday" && weekdays.includes(value))
+    days = (weekdays.indexOf(value) - date.getUTCDay() + 7) % 7 || 7;
+  else if (key === "days_from_activation" && Number.isInteger(value))
+    days = value;
+  else if (
+    key === "days_before_deadline" &&
+    Number.isInteger(value) &&
+    value >= 0
+  )
+    days = -value;
+  else return;
+  if (Math.abs(days) > 365000) return;
+  date.setUTCDate(date.getUTCDate() + days);
+  if (date.getUTCFullYear() > 0 && date.getUTCFullYear() <= 9999)
+    return date.toISOString().slice(0, 10);
+}
 export interface Design {
   type: "object";
   properties: Record<string, Property>;
