@@ -1,0 +1,10 @@
+FROM docker.io/library/node:24-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN PUBLIC_AUTH_LOCAL=true npm run build
+
+FROM docker.io/library/caddy:2
+COPY deploy/Caddyfile /etc/caddy/Caddyfile
+COPY --from=build /app/build /srv/werkbank

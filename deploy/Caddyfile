@@ -1,0 +1,32 @@
+{
+    admin off
+    # The proxy in front terminates TLS. Believe its X-Forwarded-For only.
+    servers {
+        trusted_proxies static {$TRUSTED_PROXIES}
+        trusted_proxies_strict
+    }
+    # Sign-in callbacks carry a code in the query. Keep it out of error logs.
+    log {
+        format filter {
+            wrap json
+            fields {
+                request>uri regexp \?.* ""
+            }
+        }
+    }
+}
+
+:41414 {
+    @engine path /api/* /healthz
+    handle @engine {
+        reverse_proxy api:8000 {
+            # The engine takes the first address here for its login limits.
+            header_up X-Forwarded-For {client_ip}
+        }
+    }
+    handle {
+        root * /srv/werkbank
+        try_files {path} /index.html
+        file_server
+    }
+}

@@ -1,0 +1,23 @@
+# Werkbank, the engine and PostgreSQL behind one HTTP port, 41414.
+# A TLS proxy must stand in front. Setup: docs/deployment.md, "Compose".
+name: werkbank
+
+include:
+  - path:
+      - ../../prozesswerk/compose.yaml
+      - ../../prozesswerk/compose.engine.yaml
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Containerfile
+    image: werkbank
+    restart: unless-stopped
+    environment:
+      TRUSTED_PROXIES: ${PWK_TRUSTED_PROXIES:-private_ranges}
+    ports:
+      - "${PWK_BIND:-0.0.0.0}:41414:41414"
+    depends_on:
+      api:
+        condition: service_healthy

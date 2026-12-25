@@ -22,6 +22,49 @@ everything except the engine's paths, which go to the engine.
         }
     }
 
+## Compose
+
+`deploy/compose.yaml` runs PostgreSQL, the engine and Caddy with the Werkbank
+build. It publishes one port, 41414, over plain HTTP. A TLS proxy must stand in
+front of it, because browsers do not keep the engine's cookies over HTTP.
+
+You need Docker Compose 2.30 or later, and a checkout of the engine next to this
+one, at `../prozesswerk`. With Podman, use `docker compose` and set `DOCKER_HOST`
+to Podman's socket.
+
+1. In `deploy/`, copy `.env.example` to `.env`, and `.env.engine.example` to
+   `.env.engine`. Run `chmod 600` on both, then fill them in. Unset any `PWK_*`
+   variables in your shell, because they override `.env`.
+2. Start the stack:
+
+       docker compose up --build --detach
+
+3. Create the first administrator:
+
+       docker compose exec api pwk admin bootstrap jane
+
+4. Point the TLS proxy at port 41414. It must:
+   - set `X-Forwarded-For` to the client's address;
+   - pass WebSocket upgrades;
+   - leave query strings out of its logs, because sign-in callbacks carry a
+     code;
+   - set HSTS and a request size limit.
+
+If the TLS proxy runs on the same host, set `PWK_BIND=127.0.0.1`. Otherwise
+allow only that proxy to reach port 41414.
+
+Caddy believes `X-Forwarded-For` from private networks. Set
+`PWK_TRUSTED_PROXIES` to the address of your proxy to narrow this. If a container
+engine hides client addresses, as some rootless setups do, all direct
+connections seem to come from a private address. Port 41414 must then not be
+reachable by anyone but the proxy.
+
+For single sign-on, register `PWK_ORIGIN` plus `/api/v1/auth/callback` with the
+provider. The build shows both sign-in methods.
+
+To upgrade, back up the database, update both checkouts and run step 2 again.
+`docker compose down` keeps the data. `down --volumes` deletes it.
+
 ## Notes
 
 - Sets no `Content-Security-Policy` yet. Add one at the proxy once the set of

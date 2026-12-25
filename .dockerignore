@@ -1,0 +1,11 @@
+# Allowlist, so .env files never reach a build.
+*
+!deploy/Caddyfile
+!locales
+!package.json
+!package-lock.json
+!scripts
+!src
+!static
+!tsconfig.json
+!vite.config.ts
