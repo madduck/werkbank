@@ -183,8 +183,9 @@ Three themes, set with `data-theme` on `<html>` (`src/app.css`):
   `navigator.languages` is used, and English otherwise. The engine stores no
   preference, so the choice stays in this browser.
 - The BPMN designer (`/definitions`, `/webhooks`, `src/lib/bpmn/`) and the
-  diagram errors in `src/lib/bpmn/errors.ts` are still English. Translating them would mean changing the bpmn-js setup, which
-  needs a dependency decision first. Upstream is not involved.
+  diagram errors in `src/lib/bpmn/errors.ts` are still English. Translating
+  them would mean changing the bpmn-js setup, which needs a dependency decision
+  first. Upstream is not involved.
 
 ## 8. Accessibility
 
