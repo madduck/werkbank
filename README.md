@@ -9,8 +9,9 @@ It is served from the engine's origin (the baseline). A sibling host under the
 same registrable domain is optional: set `PUBLIC_API_ORIGIN`, and see ADR-0064,
 which is proposed and not yet implemented.
 
-See [AGENTS.md](./AGENTS.md) for the rules and the open decisions, and
-[docs/deployment.md](./docs/deployment.md) for how to serve it.
+See [AGENTS.md](./AGENTS.md) for the rules, [docs/TODO.md](./docs/TODO.md) for
+open work, [docs/notes-to-future-self.md](./docs/notes-to-future-self.md) for
+open decisions, and [docs/deployment.md](./docs/deployment.md) for how to serve it.
 
 ## Develop
 

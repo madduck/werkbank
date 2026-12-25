@@ -12,8 +12,8 @@ export const API_ORIGIN = (import.meta.env.PUBLIC_API_ORIGIN ?? "").replace(
 export const IS_SIBLING = API_ORIGIN !== "";
 
 /**
- * Which sign-in methods /login offers. The engine has no endpoint that reports them yet
- * (see AGENTS.md §16), so these are build-time flags that must match the engine's settings.
+ * Which sign-in methods /login offers. These build-time flags must match the engine's settings.
+ * The engine also reports them at `GET /auth/methods`, but /login does not read that yet.
  */
 export const AUTH_SSO = (import.meta.env.PUBLIC_AUTH_SSO ?? "true") !== "false";
 export const AUTH_LOCAL = import.meta.env.PUBLIC_AUTH_LOCAL === "true";
