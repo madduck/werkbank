@@ -101,6 +101,7 @@ export const de: Record<MessageKey, string> = {
   "task.failed": "Das Senden ist fehlgeschlagen. Versuche es erneut.",
   "task.notFound": "Diese Aufgabe wurde nicht gefunden, oder Du kannst sie nicht sehen.",
   "task.loadFailed": "Diese Aufgabe konnte nicht geladen werden.",
+  "task.inputFrom": "{field} aus {step}",
   "task.inputsUnavailable": "Die Eingaben sind vorübergehend nicht verfügbar. Versuche es gleich noch einmal.",
   "task.inputsFailed": "Die Eingaben für diese Aufgabe konnten nicht geladen werden.",
   "start.title": "{name} starten",

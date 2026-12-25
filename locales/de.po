@@ -400,6 +400,10 @@ msgctxt "task.loadFailed"
 msgid "Could not load this task."
 msgstr "Diese Aufgabe konnte nicht geladen werden."
 
+msgctxt "task.inputFrom"
+msgid "{field} from {step}"
+msgstr "{field} aus {step}"
+
 msgctxt "task.inputsUnavailable"
 msgid "The inputs are temporarily unavailable. Try again shortly."
 msgstr "Die Eingaben sind vorübergehend nicht verfügbar. Versuche es gleich noch einmal."

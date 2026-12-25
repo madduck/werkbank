@@ -99,6 +99,7 @@ export const en = {
   "task.failed": "Submission failed. Try again.",
   "task.notFound": "This task was not found, or you cannot see it.",
   "task.loadFailed": "Could not load this task.",
+  "task.inputFrom": "{field} from {step}",
   "task.inputsUnavailable": "The inputs are temporarily unavailable. Try again shortly.",
   "task.inputsFailed": "Could not load the inputs for this task.",
   "start.title": "Start {name}",

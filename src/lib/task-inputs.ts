@@ -1,5 +1,6 @@
 import type { Deliverables, InputRef } from "./api/types";
 import { fieldText } from "./deliverables";
+import { t } from "./i18n/i18n.svelte";
 
 export interface TaskInput {
   step: string;
@@ -28,7 +29,12 @@ export function taskInputs(
         field,
         // A title says enough without the step's internal ID. A bare field name does not.
         heading:
-          label && !name ? label : `${label ?? field} from ${name ?? step}`,
+          label && !name
+            ? label
+            : t("task.inputFrom", {
+                field: label ?? field,
+                step: name ?? step,
+              }),
         value: fieldText(value),
       },
     ];

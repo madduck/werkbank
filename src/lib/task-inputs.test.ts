@@ -1,7 +1,21 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { i18n } from "./i18n/i18n.svelte";
 import { taskInputs } from "./task-inputs";
 
 describe("taskInputs", () => {
+  afterEach(() => i18n.set(null));
+
+  it("names the step in the chosen language", () => {
+    i18n.set("de");
+    const [input] = taskInputs([{ step: "draft", field: "summary" }], {
+      steps: { draft: { summary: "Q4" } },
+      names: { draft: "Entwurf" },
+      labels: {},
+      head_seq: 3,
+    });
+    expect(input.heading).toBe("summary aus Entwurf");
+  });
+
   it("gives the value of each input the task may read, in the order the engine sent them", () => {
     const inputs = taskInputs(
       [
