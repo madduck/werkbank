@@ -1,10 +1,12 @@
+import type { MessageKey } from "#lib/i18n/en";
+
 const KEY = "werkbank-theme";
 
 export const THEMES = [
-  { id: "dark", label: "Dark gray" },
-  { id: "light", label: "Black on white" },
-  { id: "midnight", label: "White on black" },
-] as const;
+  { id: "dark", labelKey: "theme.dark" },
+  { id: "light", labelKey: "theme.light" },
+  { id: "midnight", labelKey: "theme.midnight" },
+] as const satisfies readonly { id: string; labelKey: MessageKey }[];
 
 export type ThemeId = (typeof THEMES)[number]["id"];
 

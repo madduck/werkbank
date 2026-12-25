@@ -5,6 +5,8 @@
   import { loginUrl, safeNext } from "#lib/api/auth";
   import { localLogin, type LocalLoginResult } from "#lib/api/local-login";
   import { AUTH_LOCAL, AUTH_SSO } from "#lib/config";
+  import type { MessageKey } from "#lib/i18n/en";
+  import { t } from "#lib/i18n/i18n.svelte";
   import { showToast } from "#lib/toast.svelte";
 
   const next = $derived(safeNext(page.url.searchParams.get("next")));
@@ -14,10 +16,10 @@
   let password = $state("");
   let busy = $state(false);
 
-  const messages: Record<Exclude<LocalLoginResult, "ok">, string> = {
-    invalid: "The username or password is not correct.",
-    rate_limited: "Too many attempts. Wait a few minutes, then try again.",
-    failed: "Sign-in failed. Try again.",
+  const messages: Record<Exclude<LocalLoginResult, "ok">, MessageKey> = {
+    invalid: "login.invalid",
+    rate_limited: "login.rateLimited",
+    failed: "login.failed",
   };
 
   async function submit(event: SubmitEvent) {
@@ -31,14 +33,14 @@
       // A full load, so the application reads the new session from scratch.
       window.location.assign(next);
     } else {
-      showToast(messages[result], "error");
+      showToast(t(messages[result]), "error");
     }
   }
 
   // Shown once, on mount. As an effect it would loop, for the same reason as the dashboard.
   onMount(() => {
     if (!signedOut) return;
-    showToast("You have signed out.");
+    showToast(t("login.signedOut"));
     const url = new URL(page.url.href);
     url.searchParams.delete("signed_out");
     replaceState(url, page.state);
@@ -46,21 +48,21 @@
 </script>
 
 <div class="mx-auto max-w-sm space-y-6">
-  <h1 class="text-xl font-semibold">Sign in</h1>
+  <h1 class="text-xl font-semibold">{t("login.title")}</h1>
 
   {#if AUTH_SSO}
     <a
       href={loginUrl(next)}
       class="block rounded-md border border-border px-4 py-2 text-center font-medium"
     >
-      Sign in with single sign-on
+      {t("login.sso")}
     </a>
   {/if}
 
   {#if AUTH_LOCAL}
     <form onsubmit={submit} class="space-y-4">
       <label class="block text-sm font-medium">
-        Username
+        {t("login.username")}
         <input
           name="username"
           bind:value={username}
@@ -71,7 +73,7 @@
         />
       </label>
       <label class="block text-sm font-medium">
-        Password
+        {t("login.password")}
         <input
           name="password"
           type="password"
@@ -87,14 +89,14 @@
         disabled={busy}
         class="w-full rounded-md bg-accent px-4 py-2 font-medium text-surface disabled:opacity-50"
       >
-        {busy ? "Signing in…" : "Sign in"}
+        {busy ? t("login.signingIn") : t("login.submit")}
       </button>
     </form>
   {/if}
 
   {#if !AUTH_SSO && !AUTH_LOCAL}
     <p role="alert" class="text-danger">
-      No sign-in method is configured for this installation.
+      {t("login.noMethod")}
     </p>
   {/if}
 </div>

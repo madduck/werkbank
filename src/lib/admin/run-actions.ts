@@ -1,3 +1,5 @@
+import { t } from "#lib/i18n/i18n.svelte";
+
 /** The longest cancel reason the engine accepts, in characters (ADR-0087). */
 export const REASON_MAX = 1024;
 
@@ -6,11 +8,10 @@ export const REASON_MAX = 1024;
  * so an emoji counts once.
  */
 export function checkReason(reason: string): string | null {
-  if (reason.trim() === "") return "Enter a reason.";
+  if (reason.trim() === "") return t("reason.required");
   if ([...reason].length > REASON_MAX)
-    return `Use ${REASON_MAX} characters or fewer.`;
-  if (reason.includes("\u0000"))
-    return "The reason cannot contain a NUL character.";
+    return t("reason.tooLong", { max: REASON_MAX });
+  if (reason.includes("\u0000")) return t("reason.nul");
   return null;
 }
 

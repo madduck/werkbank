@@ -1,15 +1,16 @@
 <script lang="ts">
+  import { t } from "#lib/i18n/i18n.svelte";
   import { THEMES, theme, type ThemeId } from "./theme.svelte.js";
 </script>
 
 <select
-  aria-label="Theme"
+  aria-label={t("settings.theme")}
   class="rounded-md border border-border bg-surface px-2 py-1 text-sm text-fg"
   value={theme.current}
   onchange={(e) =>
     theme.set((e.currentTarget as HTMLSelectElement).value as ThemeId)}
 >
-  {#each THEMES as t (t.id)}
-    <option value={t.id}>{t.label}</option>
+  {#each THEMES as option (option.id)}
+    <option value={option.id}>{t(option.labelKey)}</option>
   {/each}
 </select>

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { t } from "#lib/i18n/i18n.svelte";
+
   /** A destructive step waiting for confirmation. `run` returns true when it succeeded. */
   export interface Pending {
     title: string;
@@ -78,7 +80,7 @@
           onclick={() => (pending = null)}
           class="min-h-11 rounded-md border border-border px-4 disabled:opacity-50"
         >
-          Cancel
+          {t("common.cancel")}
         </button>
         <button
           type="submit"
@@ -87,7 +89,7 @@
             (!!pending.reasonLabel && !reason.trim())}
           class="min-h-11 rounded-md bg-accent px-4 font-medium text-surface disabled:opacity-50"
         >
-          {busy ? "Working…" : pending.confirmLabel}
+          {busy ? t("common.working") : pending.confirmLabel}
         </button>
       </div>
     </form>

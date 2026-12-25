@@ -13,6 +13,8 @@
   import { attemptFor, type Attempt } from "#lib/api/idempotency";
   import { toRows, type DeliverableRow } from "#lib/deliverables";
   import { formatTime } from "#lib/time";
+  import { t } from "#lib/i18n/i18n.svelte";
+  import { runStatusLabel } from "#lib/run-names";
   import { mustClear } from "#lib/session-scope";
   import { subscribe } from "#lib/live/socket";
   import { showToast } from "#lib/toast.svelte";
@@ -36,8 +38,8 @@
     if (e instanceof AuthRequiredError) return redirectToLogin();
     showToast(
       e instanceof ApiError && e.status === 404
-        ? "This run was not found, or you cannot see it."
-        : "Could not load this run.",
+        ? t("run.notFound")
+        : t("run.loadFailed"),
       "error",
     );
   }
@@ -70,14 +72,11 @@
       // The engine answers 404 when the caller has no grant yet, such as the starter before the step completes.
       if (e instanceof ApiError && e.status === 404) return;
       if (e instanceof ApiError && e.status === 403) {
-        showToast("You cannot see the reference data for this run.", "error");
+        showToast(t("run.refForbidden"), "error");
       } else if (e instanceof ApiError && e.status === 503) {
-        showToast(
-          "Reference data is temporarily unavailable. Try again shortly.",
-          "error",
-        );
+        showToast(t("run.refUnavailable"), "error");
       } else {
-        showToast("Could not load reference data.", "error");
+        showToast(t("run.refFailed"), "error");
       }
     }
   }
@@ -97,10 +96,10 @@
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
       if (e instanceof ApiError && e.status === 422)
-        renameError = "Enter 1 to 120 characters that are not blank.";
+        renameError = t("run.nameRule");
       else if (e instanceof ApiError && e.status === 403)
-        renameError = "Only the starter can rename this run.";
-      else renameError = "Could not rename the run. Try again.";
+        renameError = t("run.onlyStarter");
+      else renameError = t("run.renameFailed");
     } finally {
       renaming = false;
     }
@@ -125,23 +124,23 @@
   });
 </script>
 
-<h1 class="mb-4 text-xl font-semibold">Run</h1>
+<h1 class="mb-4 text-xl font-semibold">{t("run.title")}</h1>
 
 {#if loading && !run}
-  <p class="text-muted">Loading…</p>
+  <p class="text-muted">{t("common.loading")}</p>
 {:else if run}
   <dl class="mb-8 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
-    <dt class="text-muted">Name</dt>
-    <dd>{run.name ?? "None"}</dd>
-    <dt class="text-muted">Status</dt>
-    <dd>{run.status}</dd>
-    <dt class="text-muted">Started</dt>
+    <dt class="text-muted">{t("run.name")}</dt>
+    <dd>{run.name ?? t("run.noName")}</dd>
+    <dt class="text-muted">{t("run.status")}</dt>
+    <dd>{runStatusLabel(run.status)}</dd>
+    <dt class="text-muted">{t("run.started")}</dt>
     <dd>
       <time datetime={run.started_at} title={run.started_at}>
         {formatTime(run.started_at) ?? run.started_at}
       </time>
     </dd>
-    {#if run.completed_at}<dt class="text-muted">Completed</dt>
+    {#if run.completed_at}<dt class="text-muted">{t("run.completed")}</dt>
       <dd>
         <time datetime={run.completed_at} title={run.completed_at}>
           {formatTime(run.completed_at) ?? run.completed_at}
@@ -150,9 +149,11 @@
   </dl>
 
   <section aria-labelledby="steps-heading" class="mb-8">
-    <h2 id="steps-heading" class="mb-2 text-lg font-medium">Open steps</h2>
+    <h2 id="steps-heading" class="mb-2 text-lg font-medium">
+      {t("run.openSteps")}
+    </h2>
     {#if run.active_steps.length === 0}
-      <p class="text-muted">No open steps.</p>
+      <p class="text-muted">{t("run.noOpenSteps")}</p>
     {:else}
       <ul class="space-y-3">
         {#each run.active_steps as step (step.id)}
@@ -170,9 +171,9 @@
             {/if}
             {#if step.waiting_on.length}
               <p class="text-sm text-muted">
-                Waiting on {step.waiting_on
-                  .map((p) => p.display_name)
-                  .join(", ")}
+                {t("run.waitingOn", {
+                  names: step.waiting_on.map((p) => p.display_name).join(", "),
+                })}
               </p>
             {/if}
           </li>
@@ -185,7 +186,9 @@
     <form onsubmit={rename} class="mb-8 space-y-2">
       <div class="flex flex-wrap items-end gap-3">
         <div class="space-y-1">
-          <label for="run-name" class="text-sm font-medium">New name</label>
+          <label for="run-name" class="text-sm font-medium">
+            {t("run.newName")}
+          </label>
           <input
             id="run-name"
             type="text"
@@ -201,7 +204,7 @@
           disabled={renaming || newName.trim() === ""}
           class="min-h-11 rounded-md border border-border px-4 disabled:opacity-50"
         >
-          {renaming ? "Saving…" : "Save name"}
+          {renaming ? t("run.saving") : t("run.save")}
         </button>
       </div>
       {#if renameError}<p
@@ -215,19 +218,19 @@
   {/if}
 
   <section aria-labelledby="ref-heading">
-    <h2 id="ref-heading" class="mb-1 text-lg font-medium">Reference data</h2>
-    <p class="mb-4 text-sm text-muted">
-      For reading only. Values are not filled into any form.
-    </p>
+    <h2 id="ref-heading" class="mb-1 text-lg font-medium">
+      {t("run.refTitle")}
+    </h2>
+    <p class="mb-4 text-sm text-muted">{t("run.refHint")}</p>
 
     {#if rows.length === 0}
-      <p class="text-muted">Nothing to show.</p>
+      <p class="text-muted">{t("run.nothingToShow")}</p>
     {:else}
       {#each rows as row (row.step)}
         <div class="mb-4 border-b border-border pb-3">
           <h3 class="text-sm font-medium">{row.name}</h3>
           {#if !row.present}
-            <p class="text-sm text-muted">No record for this step.</p>
+            <p class="text-sm text-muted">{t("run.noRecord")}</p>
           {:else}
             <dl
               class="mt-1 grid grid-cols-[fit-content(50%)_1fr] gap-x-4 gap-y-1 text-sm"

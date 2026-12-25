@@ -4,15 +4,17 @@
   import { AuthRequiredError } from "#lib/api/client";
   import { redirectToLogin } from "#lib/api/auth";
   import { getMe } from "#lib/api/endpoints";
+  import type { MessageKey } from "#lib/i18n/en";
+  import { t } from "#lib/i18n/i18n.svelte";
   import { showToast } from "#lib/toast.svelte";
 
   let { children }: { children: Snippet } = $props();
   let isAdmin = $state<boolean | null>(null);
 
-  const tabs = [
-    { href: "/admin/users", label: "Users & Groups" },
-    { href: "/admin/definitions", label: "Definitions" },
-    { href: "/admin/runs", label: "Runs" },
+  const tabs: { href: string; labelKey: MessageKey }[] = [
+    { href: "/admin/users", labelKey: "admin.tabUsers" },
+    { href: "/admin/definitions", labelKey: "admin.tabDefinitions" },
+    { href: "/admin/runs", labelKey: "admin.tabRuns" },
   ];
 
   onMount(async () => {
@@ -20,18 +22,18 @@
       isAdmin = (await getMe()).is_admin;
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
-      showToast("Could not check your access. Try again shortly.", "error");
+      showToast(t("common.accessCheck"), "error");
     }
   });
 </script>
 
-<h1 class="mb-6 text-xl font-semibold">Administration</h1>
+<h1 class="mb-6 text-xl font-semibold">{t("admin.title")}</h1>
 
 {#if isAdmin === false}
-  <p class="text-muted">Administrators only.</p>
+  <p class="text-muted">{t("admin.onlyAdmins")}</p>
 {:else if isAdmin === true}
   <nav
-    aria-label="Administration"
+    aria-label={t("admin.title")}
     class="mb-6 flex flex-wrap gap-x-6 border-b border-border"
   >
     {#each tabs as tab (tab.href)}
@@ -43,7 +45,7 @@
           ? 'border-accent font-medium'
           : 'border-transparent text-muted'}"
       >
-        {tab.label}
+        {t(tab.labelKey)}
       </a>
     {/each}
   </nav>

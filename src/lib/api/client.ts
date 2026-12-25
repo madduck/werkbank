@@ -1,3 +1,4 @@
+import { t } from "#lib/i18n/i18n.svelte";
 import type { ProblemDetails } from "./types";
 import {
   browserLock,
@@ -183,6 +184,6 @@ async function toApiError(res: Response): Promise<ApiError> {
   const message =
     typeof body?.title === "string"
       ? body.title
-      : `Request failed (${res.status})`;
+      : t("error.requestFailed", { status: res.status });
   return new ApiError(res.status, problem, fields, message, body ?? {});
 }

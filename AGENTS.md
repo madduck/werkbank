@@ -171,9 +171,19 @@ Three themes, set with `data-theme` on `<html>` (`src/app.css`):
 - Files: `kebab-case.ts`, `PascalCase.svelte`. API wire types live in
   `src/lib/api/types.ts` and must match the engine's `schemas.py`. They are
   hand-written, not generated.
-- Copy is English for now. Keep user-visible text in one place per screen so
-  translation is possible later. The engine's rule is that user-visible text is
-  translatable.
+- Copy goes through `t()` (`src/lib/i18n/i18n.svelte.ts`). English is the
+  source in `src/lib/i18n/en.ts`, and German is in `src/lib/i18n/de.ts`. The type
+  of `de.ts` requires every key, so a new key without a German text fails
+  `npm run check`. Placeholders are written `{name}` and must match in both
+  files. Engine text (problem titles, field labels, process names) is shown as
+  the engine sends it.
+- The language is the user's choice in the header, saved in `localStorage` as
+  `werkbank-locale`. Without a choice, the first supported language in
+  `navigator.languages` is used, and English otherwise. The engine stores no
+  preference, so the choice stays in this browser.
+- The BPMN designer (`/definitions`, `/webhooks`, `src/lib/bpmn/`) is still
+  English. Convert it in a later change. Its diagram errors in
+  `src/lib/bpmn/errors.ts` are also English.
 
 ## 8. Accessibility
 

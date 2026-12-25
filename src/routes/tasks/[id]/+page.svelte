@@ -12,6 +12,8 @@
   } from "#lib/api/endpoints";
   import { attemptFor, type Attempt } from "#lib/api/idempotency";
   import { formatDeadline } from "#lib/deadline";
+  import { t } from "#lib/i18n/i18n.svelte";
+  import { runStatusLabel } from "#lib/run-names";
   import FormRenderer from "#lib/forms/FormRenderer.svelte";
   import {
     buildData,
@@ -47,8 +49,8 @@
       failed = true;
       showToast(
         e instanceof ApiError && e.status === 404
-          ? "This task was not found, or you cannot see it."
-          : "Could not load this task.",
+          ? t("task.notFound")
+          : t("task.loadFailed"),
         "error",
       );
     }
@@ -62,9 +64,7 @@
     } catch (e) {
       if (!(e instanceof ApiError)) throw e;
       showToast(
-        e.status === 503
-          ? "The inputs are temporarily unavailable. Try again shortly."
-          : "Could not load the inputs for this task.",
+        e.status === 503 ? t("task.inputsUnavailable") : t("task.inputsFailed"),
         "error",
       );
       return [];
@@ -85,24 +85,21 @@
       await submitTask(task.id, body, attempt.key);
       attempt = null;
       await goto(
-        `/?done=${encodeURIComponent(task.done_label ?? "Submitted.")}`,
+        `/?done=${encodeURIComponent(task.done_label ?? t("task.doneDefault"))}`,
       );
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
       if (e instanceof ApiError && e.fields) {
         errors = e.fields;
-        showToast("Please fix the highlighted fields.", "error");
+        showToast(t("common.fixFields"), "error");
       } else if (e instanceof ApiError && e.status === 409) {
-        showToast(
-          "The task changed, or this submission conflicts with an earlier one. It has been reloaded; check it and submit again.",
-          "error",
-        );
+        showToast(t("task.conflict"), "error");
         await load();
       } else if (e instanceof ApiError && e.status === 403) {
-        showToast("You are not an actor on this task.", "error");
+        showToast(t("task.notActor"), "error");
       } else {
         showToast(
-          e instanceof ApiError ? e.message : "Submission failed. Try again.",
+          e instanceof ApiError ? e.message : t("task.failed"),
           "error",
         );
       }
@@ -115,21 +112,28 @@
 </script>
 
 {#if !task}
-  {#if !failed}<p class="text-muted">Loading…</p>{/if}
+  {#if !failed}<p class="text-muted">{t("common.loading")}</p>{/if}
 {:else}
   {let due = $derived(formatDeadline(task.deadline_at))}
-  <h1 class="text-xl font-semibold">{task.step_name ?? "Task"}</h1>
+  <h1 class="text-xl font-semibold">
+    {task.step_name ?? t("task.fallbackName")}
+  </h1>
   {#if run}<p class="mt-1 text-sm text-muted">
-      Run {run.id.slice(0, 8)} · {run.status}
+      {t("task.runLine", {
+        id: run.id.slice(0, 8),
+        status: runStatusLabel(run.status),
+      })}
     </p>{/if}
-  {#if due}<p class="mt-1 text-sm text-muted">Due {due}</p>{/if}
+  {#if due}<p class="mt-1 text-sm text-muted">
+      {t("task.due", { date: due })}
+    </p>{/if}
 
   {#if inputs.length > 0}
     <section class="mt-6" aria-labelledby="inputs-heading">
-      <h2 id="inputs-heading" class="text-lg font-medium">Inputs</h2>
-      <p class="mt-1 text-sm text-muted">
-        Earlier answers, for reading only. They are not filled into the form.
-      </p>
+      <h2 id="inputs-heading" class="text-lg font-medium">
+        {t("task.inputs")}
+      </h2>
+      <p class="mt-1 text-sm text-muted">{t("task.inputsHint")}</p>
       <dl class="mt-3 space-y-3 text-sm">
         {#each inputs as input (`${input.step}/${input.field}`)}
           <div>
@@ -142,10 +146,10 @@
   {/if}
 
   {#if task.status !== "waiting"}
-    <p class="mt-4 text-muted">This task is no longer waiting for you.</p>
+    <p class="mt-4 text-muted">{t("task.notWaiting")}</p>
   {:else if form && !form.ok}
     <p role="alert" class="mt-4 text-danger">
-      {form.reason} Submit this step with the CLI: prozesswerk tasks submit.
+      {t("task.useCli", { reason: form.reason })}
     </p>
   {:else}
     <form onsubmit={submit} class="mt-6 space-y-6">
@@ -163,7 +167,7 @@
         disabled={busy}
         class="rounded-md bg-accent px-4 py-2 font-medium text-surface disabled:opacity-50"
       >
-        {busy ? "Submitting…" : (task.action_label ?? "Submit")}
+        {busy ? t("task.submitting") : (task.action_label ?? t("task.submit"))}
       </button>
     </form>
   {/if}

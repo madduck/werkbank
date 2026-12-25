@@ -9,6 +9,7 @@
     getDefinitionXml,
   } from "#lib/api/endpoints";
   import { diagramFailure } from "#lib/bpmn/errors";
+  import { t } from "#lib/i18n/i18n.svelte";
   import StartRunForm from "#lib/StartRunForm.svelte";
   import type { DefinitionView } from "#lib/api/types";
   import { showToast } from "#lib/toast.svelte";
@@ -51,7 +52,7 @@
   function fileFailure(e: unknown): void {
     if (e instanceof AuthRequiredError) return redirectToLogin();
     showToast(
-      e instanceof ApiError ? e.message : "Could not load the file.",
+      e instanceof ApiError ? e.message : t("definitions.fileFailed"),
       "error",
     );
   }
@@ -85,8 +86,8 @@
       failed = true;
       showToast(
         e instanceof ApiError && e.status === 404
-          ? "This definition was not found."
-          : "Could not load this definition.",
+          ? t("definitions.notFound")
+          : t("definitions.loadOneFailed"),
         "error",
       );
       return;
@@ -106,24 +107,27 @@
 </script>
 
 {#if !definition}
-  {#if !failed}<p class="text-muted">Loading…</p>{/if}
+  {#if !failed}<p class="text-muted">{t("common.loading")}</p>{/if}
 {:else}
   <h2 class="text-lg font-medium">
-    {definition.name} · version {definition.version}
+    {t("definitions.version", {
+      name: definition.name,
+      version: definition.version,
+    })}
   </h2>
   <dl class="mt-3 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
-    <dt class="text-muted">Start</dt>
+    <dt class="text-muted">{t("definitions.start")}</dt>
     <dd>
       {definition.start_kind}{definition.start_ref
         ? ` · ${definition.start_ref}`
         : ""}
     </dd>
-    <dt class="text-muted">Bundle</dt>
+    <dt class="text-muted">{t("definitions.bundle")}</dt>
     <dd class="font-mono">{definition.bundle_hash.slice(0, 12)}</dd>
-    <dt class="text-muted">Participants</dt>
+    <dt class="text-muted">{t("definitions.participants")}</dt>
     <dd>
       {#if Object.keys(definition.participants).length === 0}
-        None declared
+        {t("definitions.noneDeclared")}
       {:else}
         <ul>
           {#each Object.entries(definition.participants) as [name, kind] (name)}
@@ -135,14 +139,16 @@
   </dl>
 
   <section class="mt-8" aria-labelledby="diagram-heading">
-    <h3 id="diagram-heading" class="mb-3 font-medium">Process diagram</h3>
+    <h3 id="diagram-heading" class="mb-3 font-medium">
+      {t("definitions.diagramHeading")}
+    </h3>
     <p class="mb-3 text-sm text-muted">
-      Read only. The BPMN text is under Stored files. To change it,
+      {t("definitions.readOnlyPrefix")}
       <a
         href={`/definitions/${definition.id}/edit`}
         class="underline underline-offset-2"
       >
-        edit this process
+        {t("definitions.editProcess")}
       </a>.
     </p>
     <div
@@ -153,26 +159,28 @@
       ]}
     ></div>
     {#if !diagramReady && !diagramFailed}
-      <p class="mt-3 text-sm text-muted">Loading diagram…</p>
+      <p class="mt-3 text-sm text-muted">{t("definitions.loadingDiagram")}</p>
     {/if}
   </section>
 
   <section class="mt-8" aria-labelledby="files-heading">
-    <h3 id="files-heading" class="mb-3 font-medium">Stored files</h3>
+    <h3 id="files-heading" class="mb-3 font-medium">
+      {t("definitions.storedFiles")}
+    </h3>
     <div class="flex flex-wrap gap-3">
       <button
         type="button"
         onclick={saveBundle}
         class="min-h-11 rounded-md border border-border px-4"
       >
-        Download bundle (.zip)
+        {t("definitions.downloadBundle")}
       </button>
       <button
         type="button"
         onclick={showXml}
         class="min-h-11 rounded-md border border-border px-4"
       >
-        Show BPMN
+        {t("definitions.showBpmn")}
       </button>
     </div>
     {#if xml !== null}
@@ -182,7 +190,9 @@
   </section>
 
   <section class="mt-8" aria-labelledby="start-heading">
-    <h3 id="start-heading" class="mb-3 font-medium">Start a run</h3>
+    <h3 id="start-heading" class="mb-3 font-medium">
+      {t("definitions.startRun")}
+    </h3>
     <StartRunForm {definition} runsPath="/admin/runs" />
   </section>
 {/if}

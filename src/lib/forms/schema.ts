@@ -3,6 +3,8 @@
 // The engine validates every submission; this module only shapes the inputs.
 
 import type { Person } from "#lib/api/types";
+import type { MessageKey } from "#lib/i18n/en";
+import { t } from "#lib/i18n/i18n.svelte";
 
 /** `people` is an array drawn from a pool (`x-pw-people`); `person` names one of those people. */
 export type FieldKind =
@@ -53,7 +55,7 @@ export function parseForm(schema: Record<string, unknown> | null): ParsedForm {
   if (schema.type !== "object" || !isRecord(schema.properties)) {
     return {
       ok: false,
-      reason: "This form has a layout Werkbank cannot show yet.",
+      reason: t("form.unsupportedLayout"),
     };
   }
   const required = new Set(
@@ -67,7 +69,7 @@ export function parseForm(schema: Record<string, unknown> | null): ParsedForm {
     if (!field) {
       return {
         ok: false,
-        reason: `The field “${name}” uses a type Werkbank cannot show yet.`,
+        reason: t("form.unsupportedField", { name }),
       };
     }
     fields.push(field);
@@ -209,20 +211,20 @@ export function personOptions(
     .map((p) => ({ value: p.id, label: p.display_name }));
 }
 
-const ERROR_TEXT: Record<string, string> = {
-  required: "This field is required.",
-  maxLength: "This value is too long.",
-  minimum: "This value is too small.",
-  maximum: "This value is too large.",
-  enum: "Choose one of the listed options.",
-  type: "Enter a valid value.",
-  format: "Enter a valid value.",
-  not_member:
-    "Someone chosen here is no longer available. Reload the page and choose again.",
-  unexpected: "This field is not part of the form.",
+const ERROR_KEY: Record<string, MessageKey> = {
+  required: "form.error.required",
+  maxLength: "form.error.maxLength",
+  minimum: "form.error.minimum",
+  maximum: "form.error.maximum",
+  enum: "form.error.enum",
+  type: "form.error.enter",
+  format: "form.error.enter",
+  not_member: "form.error.notMember",
+  unexpected: "form.error.unexpected",
 };
 
 /** Maps an engine validator code to text. The engine never sends the submitted value back. */
 export function describeFieldError(code: string): string {
-  return ERROR_TEXT[code] ?? "This value is not valid.";
+  const key = ERROR_KEY[code];
+  return key ? t(key) : t("form.error.invalid");
 }

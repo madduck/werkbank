@@ -4,6 +4,7 @@
   import { redirectToLogin } from "#lib/api/auth";
   import { getMe } from "#lib/api/endpoints";
   import { canEditDefinitions } from "#lib/definitions";
+  import { t } from "#lib/i18n/i18n.svelte";
   import { showToast } from "#lib/toast.svelte";
 
   let { children }: { children: Snippet } = $props();
@@ -14,7 +15,7 @@
       allowed = canEditDefinitions(await getMe());
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
-      showToast("Could not check your access. Try again shortly.", "error");
+      showToast(t("common.accessCheck"), "error");
     }
   });
 </script>

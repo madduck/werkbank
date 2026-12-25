@@ -15,6 +15,8 @@
     setPassword,
   } from "#lib/api/endpoints";
   import { AUTH_LOCAL } from "#lib/config";
+  import type { MessageKey } from "#lib/i18n/en";
+  import { t } from "#lib/i18n/i18n.svelte";
   import {
     loadPasswordMinimum,
     passwordPolicy,
@@ -60,27 +62,18 @@
   let renameAttempt: Attempt | null = null;
 
   /** The engine's problem slug, in words a person can act on. */
-  const REASONS: Record<string, string> = {
-    group_in_use:
-      "A deployed definition names this group, so it cannot be deleted.",
-    group_protected: "The Administrators group cannot be deleted.",
-    user_has_waiting_tasks:
-      "This person still has waiting tasks. Finish or reassign them first.",
-    last_active_administrator: "This is the last active administrator.",
+  const REASONS: Record<string, MessageKey> = {
+    group_in_use: "users.reason.group_in_use",
+    group_protected: "users.reason.group_protected",
+    user_has_waiting_tasks: "users.reason.user_has_waiting_tasks",
+    last_active_administrator: "users.reason.last_active_administrator",
   };
-
-  /** Copy for the display-name form on this screen. */
-  const NAME_RULE =
-    "The name must be 1 to 255 characters and cannot contain control or invisible characters.";
-  const NO_LOCAL_LOGIN =
-    "This account has no local login, so its name comes from the identity provider.";
 
   function fail(e: unknown): void {
     if (e instanceof AuthRequiredError) return redirectToLogin();
+    const key = e instanceof ApiError ? REASONS[e.problem ?? ""] : undefined;
     showToast(
-      e instanceof ApiError
-        ? (REASONS[e.problem ?? ""] ?? e.message)
-        : "Something went wrong.",
+      e instanceof ApiError ? (key ? t(key) : e.message) : t("error.generic"),
       "error",
     );
   }
@@ -113,9 +106,9 @@
       showToast(
         result.changed
           ? add
-            ? `Added to ${group}.`
-            : `Removed from ${group}.`
-          : "No change.",
+            ? t("users.added", { group })
+            : t("users.removed", { group })
+          : t("users.noChange"),
       );
       await load();
       return true;
@@ -131,11 +124,10 @@
 
   function confirmDeactivate(user: UserView) {
     pending = {
-      title: `Deactivate ${user.display_name}?`,
-      message:
-        "Their sessions end, and they cannot sign in again. Their history stays in every run. The account cannot be deleted, because its history must stay.",
-      confirmLabel: "Deactivate",
-      reasonLabel: "Reason, kept with the account",
+      title: t("users.deactivateTitle", { name: user.display_name }),
+      message: t("users.deactivateMessage"),
+      confirmLabel: t("users.deactivateConfirm"),
+      reasonLabel: t("users.deactivateReason"),
       run: async (reason) => {
         deactivateAttempt = attemptFor(
           deactivateAttempt,
@@ -144,7 +136,7 @@
         try {
           await deactivateUser(user.id, reason, deactivateAttempt.key);
           deactivateAttempt = null;
-          showToast(`Deactivated ${user.display_name}.`);
+          showToast(t("users.deactivatedDone", { name: user.display_name }));
           await load();
           return true;
         } catch (e) {
@@ -161,7 +153,7 @@
     try {
       await reactivateUser(user.id, reactivateAttempt.key);
       reactivateAttempt = null;
-      showToast(`Reactivated ${user.display_name}.`);
+      showToast(t("users.reactivated", { name: user.display_name }));
       await load();
     } catch (e) {
       fail(e);
@@ -193,7 +185,7 @@
     renameError = "";
     // Only the empty check trims. The engine trims the stored value and is the authority.
     if (!newName.trim()) {
-      renameError = NAME_RULE;
+      renameError = t("users.nameRule");
       return;
     }
     busy = true;
@@ -205,12 +197,13 @@
       await setDisplayName(user.id, newName, renameAttempt.key);
       renameAttempt = null;
       closeRename();
-      showToast("Changed the display name.");
+      showToast(t("users.renamed"));
       await load();
     } catch (e) {
-      if (e instanceof ApiError && e.status === 422) renameError = NAME_RULE;
+      if (e instanceof ApiError && e.status === 422)
+        renameError = t("users.nameRule");
       else if (e instanceof ApiError && e.status === 404)
-        renameError = NO_LOCAL_LOGIN;
+        renameError = t("users.noLocalLogin");
       else fail(e);
     } finally {
       busy = false;
@@ -248,7 +241,7 @@
     try {
       await setPassword(user.id, newPassword, passwordAttempt.key);
       closePassword();
-      showToast(`Changed the password of ${user.display_name}.`);
+      showToast(t("users.passwordChanged", { name: user.display_name }));
     } catch (e) {
       fail(e);
     } finally {
@@ -257,14 +250,20 @@
   }
 
   function confirmDeleteGroup(group: GroupView) {
+    const count = group.members.length;
     pending = {
-      title: `Delete ${group.name}?`,
-      message: `This removes the group and its ${group.members.length} membership${group.members.length === 1 ? "" : "s"}. It cannot be undone.`,
-      confirmLabel: "Delete group",
+      title: t("users.deleteTitle", { name: group.name }),
+      message: t("users.deleteMessage", {
+        memberships:
+          count === 1
+            ? t("users.membershipOne")
+            : t("users.membershipMany", { count }),
+      }),
+      confirmLabel: t("users.deleteConfirm"),
       run: async () => {
         try {
           await deleteGroup(group.name);
-          showToast(`Deleted ${group.name}.`);
+          showToast(t("users.deleted", { name: group.name }));
           await load();
           return true;
         } catch (e) {
@@ -288,7 +287,7 @@
     try {
       await createUser(body, userAttempt.key);
       userAttempt = null;
-      showToast(`Created ${username}.`);
+      showToast(t("users.created", { name: username }));
       username = "";
       password = "";
       await load();
@@ -305,7 +304,7 @@
     try {
       await createGroup(groupName, groupAttempt.key);
       groupAttempt = null;
-      showToast(`Created group ${groupName}.`);
+      showToast(t("users.groupCreated", { name: groupName }));
       groupName = "";
       await load();
     } catch (e) {
@@ -320,19 +319,27 @@
 </script>
 
 <section class="mb-10" aria-labelledby="users-heading">
-  <h2 id="users-heading" class="mb-3 text-lg font-medium">Users</h2>
+  <h2 id="users-heading" class="mb-3 text-lg font-medium">
+    {t("users.usersHeading")}
+  </h2>
   <div
     role="table"
-    aria-label="Users and their groups"
+    aria-label={t("users.usersTable")}
     class="w-full text-left text-sm"
   >
     <div
       role="row"
       class="hidden gap-4 border-b border-border py-2 text-muted sm:flex"
     >
-      <span role="columnheader" class="w-48 shrink-0 font-medium">Name</span>
-      <span role="columnheader" class="min-w-0 flex-1 font-medium">Groups</span>
-      <span role="columnheader" class="w-36 shrink-0 font-medium">Account</span>
+      <span role="columnheader" class="w-48 shrink-0 font-medium">
+        {t("users.colName")}
+      </span>
+      <span role="columnheader" class="min-w-0 flex-1 font-medium">
+        {t("users.colGroups")}
+      </span>
+      <span role="columnheader" class="w-36 shrink-0 font-medium">
+        {t("users.colAccount")}
+      </span>
     </div>
     <div role="rowgroup">
       {#each users as u (u.id)}
@@ -350,15 +357,16 @@
                   maxlength="255"
                   autocomplete="off"
                   disabled={busy}
-                  aria-label={`Display name of ${u.display_name}`}
+                  aria-label={t("users.displayNameOf", {
+                    name: u.display_name,
+                  })}
                   aria-describedby={renameError
                     ? `name-help-${u.id} name-error-${u.id}`
                     : `name-help-${u.id}`}
                   class="min-h-11 w-full rounded-md border border-border bg-surface px-2 font-medium"
                 />
                 <p id={`name-help-${u.id}`} class="text-xs text-muted">
-                  Enter saves. Escape cancels. 1 to 255 characters, no control
-                  or invisible characters.
+                  {t("users.nameHelp")}
                 </p>
                 {#if renameError}<p
                     id={`name-error-${u.id}`}
@@ -374,7 +382,7 @@
                     onclick={closeRename}
                     class="min-h-11 rounded-md border border-border px-3 disabled:opacity-50"
                   >
-                    Cancel
+                    {t("common.cancel")}
                   </button>
                 </div>
               </form>
@@ -384,7 +392,7 @@
                 id={`rename-${u.id}`}
                 disabled={busy}
                 onclick={() => openRename(u)}
-                title="Click to rename"
+                title={t("users.clickToRename")}
                 class="-my-2.5 block w-fit max-w-full break-words rounded-md py-2.5 text-left font-medium underline-offset-4 hover:underline disabled:opacity-50"
               >
                 {u.display_name}
@@ -399,13 +407,13 @@
           <div role="cell" class="min-w-0 sm:flex-1">
             <div class="flex flex-wrap">
               {#each u.groups.filter((m) => m.source !== "local") as m (m.name)}
-                <Pill label={m.name} note="from sign-in" />
+                <Pill label={m.name} note={t("users.fromSignIn")} />
               {/each}
             </div>
             <MultiSelect
               id={`groups-${u.id}`}
-              aria-label={`Groups of ${u.display_name}`}
-              placeholder="Add a group"
+              aria-label={t("users.groupsOf", { name: u.display_name })}
+              placeholder={t("users.addGroup")}
               options={addableGroups(u).map((g) => ({
                 label: g.name,
                 value: g.name,
@@ -423,7 +431,7 @@
                 class="mt-3 grid gap-2 sm:grid-cols-[1fr_auto_auto] sm:items-end"
               >
                 <label class="text-sm">
-                  New password for {u.display_name}
+                  {t("users.newPasswordFor", { name: u.display_name })}
                   <input
                     type="password"
                     bind:value={newPassword}
@@ -441,7 +449,7 @@
                   disabled={busy}
                   class="min-h-11 rounded-md bg-accent px-3 text-surface disabled:opacity-50"
                 >
-                  Save password
+                  {t("users.savePassword")}
                 </button>
                 <button
                   type="button"
@@ -449,7 +457,7 @@
                   onclick={closePassword}
                   class="min-h-11 rounded-md border border-border px-3 disabled:opacity-50"
                 >
-                  Cancel
+                  {t("common.cancel")}
                 </button>
                 <p
                   id={`password-help-${u.id}`}
@@ -477,8 +485,10 @@
                   type="button"
                   disabled={busy}
                   onclick={() => openPassword(u)}
-                  aria-label={`Change password of ${u.display_name}`}
-                  title={`Change password of ${u.display_name}`}
+                  aria-label={t("users.changePassword", {
+                    name: u.display_name,
+                  })}
+                  title={t("users.changePassword", { name: u.display_name })}
                   class="grid h-8 w-8 place-items-center rounded-md border border-border disabled:opacity-50"
                 >
                   <svg
@@ -503,8 +513,8 @@
                 type="button"
                 disabled={busy}
                 onclick={() => confirmDeactivate(u)}
-                aria-label={`Deactivate ${u.display_name}`}
-                title={`Deactivate ${u.display_name}`}
+                aria-label={t("users.deactivate", { name: u.display_name })}
+                title={t("users.deactivate", { name: u.display_name })}
                 class="grid h-8 w-8 place-items-center rounded-md border border-border disabled:opacity-50"
               >
                 <svg
@@ -524,13 +534,13 @@
                 </svg>
               </button>
             {:else}
-              <span class="text-muted">Deactivated</span>
+              <span class="text-muted">{t("users.deactivatedState")}</span>
               <button
                 type="button"
                 disabled={busy}
                 onclick={() => reactivate(u)}
-                aria-label={`Reactivate ${u.display_name}`}
-                title={`Reactivate ${u.display_name}`}
+                aria-label={t("users.reactivate", { name: u.display_name })}
+                title={t("users.reactivate", { name: u.display_name })}
                 class="grid min-h-11 min-w-11 place-items-center rounded-md border border-border disabled:opacity-50"
               >
                 <svg
@@ -556,7 +566,7 @@
   </div>
   <form onsubmit={addUser} class="mt-6 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
     <label class="text-sm">
-      Username<input
+      {t("users.username")}<input
         bind:value={username}
         required
         autocomplete="off"
@@ -564,7 +574,7 @@
       />
     </label>
     <label class="text-sm">
-      Password<input
+      {t("users.password")}<input
         type="password"
         bind:value={password}
         required
@@ -576,7 +586,7 @@
       />
     </label>
     <button class="h-8 self-end rounded-md bg-accent px-3 text-surface">
-      Add user
+      {t("users.addUser")}
     </button>
     <p id="add-password-help" class="text-xs text-muted sm:col-span-3">
       {passwordHint(passwordPolicy.minLength)}
@@ -592,21 +602,27 @@
 </section>
 
 <section aria-labelledby="groups-heading">
-  <h2 id="groups-heading" class="mb-3 text-lg font-medium">Groups</h2>
+  <h2 id="groups-heading" class="mb-3 text-lg font-medium">
+    {t("users.groupsHeading")}
+  </h2>
   <div
     role="table"
-    aria-label="Groups and their members"
+    aria-label={t("users.groupsTable")}
     class="w-full text-left text-sm"
   >
     <div
       role="row"
       class="hidden gap-4 border-b border-border py-2 text-muted sm:flex"
     >
-      <span role="columnheader" class="w-48 shrink-0 font-medium">Name</span>
-      <span role="columnheader" class="min-w-0 flex-1 font-medium">
-        Members
+      <span role="columnheader" class="w-48 shrink-0 font-medium">
+        {t("users.colName")}
       </span>
-      <span role="columnheader" class="w-28 shrink-0 font-medium">Group</span>
+      <span role="columnheader" class="min-w-0 flex-1 font-medium">
+        {t("users.colMembers")}
+      </span>
+      <span role="columnheader" class="w-28 shrink-0 font-medium">
+        {t("users.colGroup")}
+      </span>
     </div>
     <div role="rowgroup">
       {#each groups as g (g.id)}
@@ -625,14 +641,16 @@
               {#each g.members.filter((m) => m.source !== "local") as m (m.user_id)}
                 <Pill
                   label={m.display_name}
-                  note={m.is_active ? "from sign-in" : "deactivated"}
+                  note={m.is_active
+                    ? t("users.fromSignIn")
+                    : t("users.deactivated")}
                 />
               {/each}
             </div>
             <MultiSelect
               id={`members-${g.id}`}
-              aria-label={`Members of ${g.name}`}
-              placeholder="Add a member"
+              aria-label={t("users.membersOf", { name: g.name })}
+              placeholder={t("users.addMember")}
               options={addableUsers(g).map((u) => ({
                 label: u.display_name,
                 value: u.id,
@@ -642,7 +660,7 @@
                 .map((m) => ({
                   label: m.is_active
                     ? m.display_name
-                    : `${m.display_name} (deactivated)`,
+                    : t("users.memberDeactivated", { name: m.display_name }),
                   value: m.user_id,
                 }))}
               on_add={({ option }) => change(option.value, g.name, true)}
@@ -653,10 +671,10 @@
             <button
               type="button"
               disabled={busy || g.name === "Administrators"}
-              aria-label={`Delete ${g.name}`}
+              aria-label={t("users.delete", { name: g.name })}
               title={g.name === "Administrators"
-                ? "The Administrators group cannot be deleted."
-                : `Delete ${g.name}`}
+                ? t("users.administratorsProtected")
+                : t("users.delete", { name: g.name })}
               onclick={() => confirmDeleteGroup(g)}
               class="grid h-8 w-8 place-items-center rounded-md border border-border disabled:opacity-50"
             >
@@ -684,14 +702,14 @@
   </div>
   <form onsubmit={addGroup} class="mt-6 flex gap-2">
     <label class="flex-1 text-sm">
-      Group name<input
+      {t("users.groupName")}<input
         bind:value={groupName}
         required
         class="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-2"
       />
     </label>
     <button class="h-8 self-end rounded-md bg-accent px-3 text-surface">
-      Add group
+      {t("users.addGroupButton")}
     </button>
   </form>
 </section>

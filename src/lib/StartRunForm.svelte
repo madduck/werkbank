@@ -13,6 +13,7 @@
     initialValues,
     parseForm,
   } from "#lib/forms/schema";
+  import { t } from "#lib/i18n/i18n.svelte";
   import { showToast } from "#lib/toast.svelte";
 
   /** `runsPath` is where the started run opens, such as `/runs`. */
@@ -49,19 +50,14 @@
       if (e instanceof AuthRequiredError) return redirectToLogin();
       if (e instanceof ApiError && e.fields) {
         errors = e.fields;
-        showToast("Please fix the highlighted fields.", "error");
+        showToast(t("common.fixFields"), "error");
       } else if (e instanceof ApiError && e.status === 403) {
-        showToast("You are not allowed to start this definition.", "error");
+        showToast(t("start.notAllowed"), "error");
       } else if (e instanceof ApiError && e.status === 409) {
-        showToast(
-          "This submission conflicts with an earlier one. Check the form and start again.",
-          "error",
-        );
+        showToast(t("start.conflict"), "error");
       } else {
         showToast(
-          e instanceof ApiError
-            ? e.message
-            : "Could not start the run. Try again.",
+          e instanceof ApiError ? e.message : t("start.failed"),
           "error",
         );
       }
@@ -73,7 +69,9 @@
 
 <form onsubmit={start} class="space-y-6">
   <div class="space-y-1">
-    <label for="start-name" class="text-sm font-medium">Name (optional)</label>
+    <label for="start-name" class="text-sm font-medium">
+      {t("start.name")}
+    </label>
     <input
       id="start-name"
       type="text"
@@ -91,7 +89,7 @@
   </div>
   {#if form && !form.ok}
     <p role="alert" class="text-danger">
-      {form.reason} Start this definition with the CLI.
+      {t("start.cli", { reason: form.reason })}
     </p>
   {:else if form?.ok}
     <FormRenderer
@@ -108,7 +106,7 @@
       disabled={busy}
       class="min-h-11 rounded-md bg-accent px-4 font-medium text-surface disabled:opacity-50"
     >
-      {busy ? "Starting…" : "Start run"}
+      {busy ? t("start.starting") : t("start.submit")}
     </button>
   {/if}
 </form>

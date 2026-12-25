@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Person } from "#lib/api/types";
+  import { t } from "#lib/i18n/i18n.svelte";
   import { describeFieldError, personOptions, type Field } from "./schema";
 
   let {
@@ -121,7 +122,7 @@
             values[f.name] = id ? [id] : [];
           }}
         >
-          <option value="">Choose…</option>
+          <option value="">{t("common.choose")}</option>
           {#each personOptions(candidates[f.name] ?? []) as o (o.value)}
             <option value={o.value}>{o.label}</option>
           {/each}
@@ -137,7 +138,7 @@
           onchange={(e) =>
             (values[f.name] = (e.currentTarget as HTMLSelectElement).value)}
         >
-          <option value="">Choose…</option>
+          <option value="">{t("common.choose")}</option>
           {#each f.kind === "person" ? personOptions(candidates[f.of ?? ""] ?? [], values[f.of ?? ""]) : f.options as o (o.value)}
             <option value={o.value}>{o.label}</option>
           {/each}

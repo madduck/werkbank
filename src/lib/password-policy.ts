@@ -1,3 +1,5 @@
+import { t } from "#lib/i18n/i18n.svelte";
+
 /**
  * The engine counts a password in code points (Python's `len`), not in UTF-16 units as
  * `String.length` does. Spreading the string counts code points, so emoji count as one.
@@ -14,10 +16,12 @@ export function passwordTooShort(
 /** The help text under a password field. Empty until the minimum has loaded. */
 export function passwordHint(minimum: number | null): string {
   if (minimum === null) return "";
-  return `At least ${minimum} ${minimum === 1 ? "character" : "characters"}.`;
+  return minimum === 1
+    ? t("password.hintOne")
+    : t("password.hint", { count: minimum });
 }
 
 /** The message shown when a password is blocked for being too short. */
 export function passwordTooShortMessage(minimum: number): string {
-  return `The password is too short. ${passwordHint(minimum)}`;
+  return t("password.tooShort", { hint: passwordHint(minimum) });
 }

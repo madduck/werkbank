@@ -9,6 +9,8 @@
   import { coalesce } from "#lib/live/updates";
   import { showToast } from "#lib/toast.svelte";
   import { formatTime } from "#lib/time";
+  import { t } from "#lib/i18n/i18n.svelte";
+  import { runStatusLabel } from "#lib/run-names";
 
   let runs = $state<RunView[]>([]);
   /** `?archived=true` lists archived runs only. The default list leaves them out (ADR-0087). */
@@ -23,7 +25,7 @@
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
       showToast(
-        e instanceof ApiError ? e.message : "Could not load runs.",
+        e instanceof ApiError ? e.message : t("runs.loadFailed"),
         "error",
       );
     }
@@ -42,7 +44,7 @@
 </script>
 
 <nav
-  aria-label="Run lists"
+  aria-label={t("runs.lists")}
   class="mb-4 flex gap-x-6 border-b border-border text-sm"
 >
   <a
@@ -52,7 +54,7 @@
       ? 'border-transparent text-muted'
       : 'border-accent font-medium'}"
   >
-    Current
+    {t("runs.current")}
   </a>
   <a
     href="/admin/runs?archived=true"
@@ -61,13 +63,13 @@
       ? 'border-accent font-medium'
       : 'border-transparent text-muted'}"
   >
-    Archived
+    {t("runs.archived")}
   </a>
 </nav>
 
 {#if runs.length === 0}
   <p class="text-muted">
-    {archived ? "No archived runs." : "No current runs."}
+    {archived ? t("runs.noArchived") : t("runs.noCurrent")}
   </p>
 {:else}
   <ul class="space-y-3">
@@ -81,7 +83,10 @@
             {r.id.slice(0, 8)}
           </a>
           <span class="text-muted">
-            {r.status} · started {formatTime(r.started_at) ?? r.started_at}
+            {t("runs.startedAt", {
+              status: runStatusLabel(r.status),
+              time: formatTime(r.started_at) ?? r.started_at,
+            })}
           </span>
         </div>
         <ul class="mt-1 space-y-0.5">
@@ -89,13 +94,15 @@
             <li>
               {s.name ?? s.id}
               <span class="text-muted">
-                · waiting on {s.waiting_on
-                  .map((p) => p.display_name)
-                  .join(", ") || "nobody"}
+                · {t("runs.waitingOn", {
+                  names:
+                    s.waiting_on.map((p) => p.display_name).join(", ") ||
+                    t("runs.nobody"),
+                })}
               </span>
             </li>
           {:else}
-            <li class="text-muted">No open steps</li>
+            <li class="text-muted">{t("runs.noOpenSteps")}</li>
           {/each}
         </ul>
       </li>

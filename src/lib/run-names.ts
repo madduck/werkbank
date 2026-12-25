@@ -1,4 +1,6 @@
 import type { RunView } from "./api/types";
+import type { MessageKey } from "./i18n/en";
+import { t } from "./i18n/i18n.svelte";
 import { formatTime } from "./time";
 
 /**
@@ -11,5 +13,21 @@ export function runTitle(
   processName: string | undefined,
 ): string {
   if (run.name) return run.name;
-  return `${processName ?? run.id.slice(0, 8)}, started ${formatTime(run.started_at) ?? run.started_at}`;
+  return t("runs.namedStart", {
+    process: processName ?? run.id.slice(0, 8),
+    time: formatTime(run.started_at) ?? run.started_at,
+  });
+}
+
+const STATUS_KEY: Record<string, MessageKey> = {
+  running: "runs.status.running",
+  completed: "runs.status.completed",
+  cancelled: "runs.status.cancelled",
+  archived: "runs.status.archived",
+};
+
+/** The word for a run status. A status the engine adds later is shown as it comes. */
+export function runStatusLabel(status: string): string {
+  const key = STATUS_KEY[status];
+  return key ? t(key) : status;
 }

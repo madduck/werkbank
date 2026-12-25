@@ -9,6 +9,8 @@
   import { redirectToLogin, SIGN_IN_PATH } from "#lib/api/auth";
   import type { CurrentUser } from "#lib/api/types";
   import { connectionLabel } from "#lib/live/connection";
+  import { i18n, t } from "#lib/i18n/i18n.svelte";
+  import LocaleSwitcher from "#lib/i18n/LocaleSwitcher.svelte";
   import { connection } from "#lib/live/connection.svelte";
   import { startUpdates, stopUpdates } from "#lib/live/socket";
   import ThemeSwitcher from "#lib/theme/ThemeSwitcher.svelte";
@@ -19,6 +21,10 @@
   let me = $state<CurrentUser | null>(null);
   /** The editor needs the whole width. */
   const wide = $derived(page.route.id?.startsWith("/definitions/") ?? false);
+  // Keeps the document language, which screen readers use, in step with the chosen language.
+  $effect(() => {
+    document.documentElement.lang = i18n.current;
+  });
 
   onMount(async () => {
     // The sign-in page is public, and must not call `me` and redirect to itself.
@@ -51,25 +57,26 @@
   </a>
   <div class="flex flex-wrap items-center gap-3">
     <ThemeSwitcher />
+    <LocaleSwitcher />
     <ToastDuration />
     {#if me}
       {#if canEditDefinitions(me)}<a
           href="/definitions"
           class="text-sm underline underline-offset-2"
         >
-          Processes
+          {t("nav.processes")}
         </a>
         <a href="/webhooks" class="text-sm underline underline-offset-2">
-          Webhooks
+          {t("nav.webhooks")}
         </a>{/if}
       {#if me.is_admin}<a
           href="/admin"
           class="text-sm underline underline-offset-2"
         >
-          Admin
+          {t("nav.admin")}
         </a>{/if}
       <span class="text-sm text-muted">
-        Live updates: {connectionLabel(connection.state)}
+        {t("nav.liveUpdates", { state: connectionLabel(connection.state) })}
       </span>
       <span class="text-sm text-muted">{me.display_name}</span>
       <button
@@ -77,7 +84,7 @@
         onclick={signOut}
         class="text-sm underline underline-offset-2"
       >
-        Sign out
+        {t("nav.signOut")}
       </button>
     {/if}
   </div>

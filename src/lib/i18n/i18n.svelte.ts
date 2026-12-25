@@ -1,0 +1,78 @@
+import { de } from "./de";
+import { en, type MessageKey } from "./en";
+
+/** Every supported language. To add one: write its catalogue, then add it here and to LOCALE_NAMES. */
+const CATALOGS = { en, de } satisfies Record<
+  string,
+  Record<MessageKey, string>
+>;
+export type Locale = keyof typeof CATALOGS;
+export const LOCALES = Object.keys(CATALOGS) as Locale[];
+
+/** Each language named in itself, so a reader can find theirs whatever the current language is. */
+export const LOCALE_NAMES: Record<Locale, string> = {
+  en: "English",
+  de: "Deutsch",
+};
+
+const KEY = "werkbank-locale";
+
+/**
+ * The first language in the browser's list that the UI supports, matched on its primary subtag
+ * (de-CH counts as de). English when none matches.
+ */
+export function matchLocale(languages: readonly string[]): Locale {
+  for (const tag of languages) {
+    const primary = tag.toLowerCase().split("-")[0];
+    if ((LOCALES as string[]).includes(primary)) return primary as Locale;
+  }
+  return "en";
+}
+
+class I18nState {
+  /** The language the user chose in this browser, or null to follow the browser. */
+  override = $state<Locale | null>(null);
+  readonly browser: Locale;
+
+  constructor() {
+    this.browser = matchLocale(
+      typeof navigator !== "undefined" ? navigator.languages : [],
+    );
+    if (typeof localStorage !== "undefined") {
+      const saved = localStorage.getItem(KEY);
+      if (saved && (LOCALES as string[]).includes(saved))
+        this.override = saved as Locale;
+    }
+  }
+
+  /** The language in use. */
+  get current(): Locale {
+    return this.override ?? this.browser;
+  }
+
+  /** Chooses a language, or null to follow the browser again. Saved in this browser. */
+  set(locale: Locale | null) {
+    this.override = locale;
+    if (typeof localStorage === "undefined") return;
+    if (locale) localStorage.setItem(KEY, locale);
+    else localStorage.removeItem(KEY);
+  }
+}
+
+export const i18n = new I18nState();
+
+/**
+ * The text for a key in the current language. Placeholders {name} are filled from params.
+ * Reading i18n.current inside a template or $derived makes it update when the language changes.
+ * shortcut: no plural rules, so a count gets its own key when the two forms differ; add
+ * Intl.PluralRules when a language needs more forms.
+ */
+export function t(
+  key: MessageKey,
+  params: Record<string, string | number> = {},
+): string {
+  const template: string = CATALOGS[i18n.current][key];
+  return template.replace(/\{(\w+)\}/g, (match, name: string) =>
+    name in params ? String(params[name]) : match,
+  );
+}

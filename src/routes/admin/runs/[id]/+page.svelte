@@ -15,6 +15,7 @@
   import ConfirmDialog, { type Pending } from "#lib/admin/ConfirmDialog.svelte";
   import { checkReason, runAction } from "#lib/admin/run-actions";
   import { formatDeadline } from "#lib/deadline";
+  import { t } from "#lib/i18n/i18n.svelte";
   import { formatTime } from "#lib/time";
   import FormRenderer from "#lib/forms/FormRenderer.svelte";
   import {
@@ -26,6 +27,7 @@
   } from "#lib/forms/schema";
   import { subscribe } from "#lib/live/socket";
   import { coalesce, shouldReadRun } from "#lib/live/updates";
+  import { runStatusLabel } from "#lib/run-names";
   import type { RunTaskView, RunView } from "#lib/api/types";
   import { showToast } from "#lib/toast.svelte";
 
@@ -52,18 +54,18 @@
   async function load() {
     try {
       const id = page.params.id ?? "";
-      const [r, t] = await Promise.all([getRun(id), listRunTasks(id)]);
+      const [r, list] = await Promise.all([getRun(id), listRunTasks(id)]);
       run = r;
-      tasks = t.items;
-      tasksCursor = t.next_cursor;
+      tasks = list.items;
+      tasksCursor = list.next_cursor;
       listVersion += 1;
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
       failed = true;
       showToast(
         e instanceof ApiError && e.status === 404
-          ? "This run was not found, or you cannot see it."
-          : "Could not load this run.",
+          ? t("run.notFound")
+          : t("run.loadFailed"),
         "error",
       );
     }
@@ -82,7 +84,7 @@
       tasksCursor = next.next_cursor;
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
-      showToast("Could not load more tasks. Try again.", "error");
+      showToast(t("adminRun.moreFailed"), "error");
     } finally {
       moreBusy = false;
     }
@@ -116,30 +118,22 @@
       await submitTask(task.id, body, attempt.key);
       attempt = null;
       openTask = null;
-      showToast(`Recorded for ${task.actor.display_name}.`);
+      showToast(t("adminRun.recorded", { name: task.actor.display_name }));
       await load();
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
       if (e instanceof ApiError && e.fields) {
         errors = e.fields;
-        showToast("Please fix the highlighted fields.", "error");
+        showToast(t("common.fixFields"), "error");
       } else if (e instanceof ApiError && e.status === 409) {
-        showToast(
-          "The run changed, or this record conflicts with an earlier one. It has been reloaded; check it and record again.",
-          "error",
-        );
+        showToast(t("adminRun.conflict"), "error");
         openTask = null;
         await load();
       } else if (e instanceof ApiError && e.status === 403) {
-        showToast(
-          "This step does not allow a proxy record, or you are not an administrator.",
-          "error",
-        );
+        showToast(t("adminRun.proxyForbidden"), "error");
       } else {
         showToast(
-          e instanceof ApiError
-            ? e.message
-            : "Could not record the step. Try again.",
+          e instanceof ApiError ? e.message : t("adminRun.recordFailed"),
           "error",
         );
       }
@@ -153,11 +147,10 @@
     const current = run;
     if (!current) return;
     pending = {
-      title: "Cancel this run?",
-      message:
-        "The run stops, and its waiting tasks close. Nobody can record a step in it after this. Cancelling cannot be undone.",
-      confirmLabel: "Cancel run",
-      reasonLabel: "Reason, kept in the run history",
+      title: t("adminRun.cancelTitle"),
+      message: t("adminRun.cancelMessage"),
+      confirmLabel: t("adminRun.cancel"),
+      reasonLabel: t("adminRun.cancelReason"),
       checkReason,
       run: (reason) => {
         const attempt = attemptFor(
@@ -167,7 +160,7 @@
         cancelAttempt = attempt;
         return command(
           () => cancelRun(current.id, { reason }, attempt.key),
-          "Run cancelled.",
+          t("adminRun.cancelled"),
         );
       },
     };
@@ -178,16 +171,15 @@
     const current = run;
     if (!current) return;
     pending = {
-      title: "Archive this run?",
-      message:
-        "The run leaves the default list. Its events are kept, and it shows under Archived on the runs page.",
-      confirmLabel: "Archive run",
+      title: t("adminRun.archiveTitle"),
+      message: t("adminRun.archiveMessage"),
+      confirmLabel: t("adminRun.archive"),
       run: () => {
         const attempt = attemptFor(archiveAttempt, current.id);
         archiveAttempt = attempt;
         return command(
           () => archiveRun(current.id, attempt.key),
-          "Run archived.",
+          t("adminRun.archived"),
         );
       },
     };
@@ -213,22 +205,18 @@
   }
 
   function failure(e: unknown): string {
-    if (!(e instanceof ApiError))
-      return "Could not change this run. Try again.";
+    if (!(e instanceof ApiError)) return t("adminRun.failGeneric");
     if (e.status === 409) {
-      if (e.problem === "run_not_running")
-        return "This run is no longer running, so it cannot be cancelled. It has been reloaded.";
+      if (e.problem === "run_not_running") return t("adminRun.failNotRunning");
       if (e.problem === "run_not_cancelled")
-        return "Only a cancelled run can be archived. This run is not cancelled. It has been reloaded.";
+        return t("adminRun.failNotCancelled");
       if (e.problem === "run_already_archived")
-        return "This run is already archived. It has been reloaded.";
-      return "The run changed, or this request conflicts with an earlier one. It has been reloaded. Check it and try again.";
+        return t("adminRun.failAlreadyArchived");
+      return t("adminRun.failConflict");
     }
-    if (e.status === 403)
-      return "Only administrators can cancel or archive a run.";
-    if (e.status === 404) return "This run was not found.";
-    if (e.status === 422)
-      return "The engine rejected the reason. Check it and try again.";
+    if (e.status === 403) return t("adminRun.failForbidden");
+    if (e.status === 404) return t("run.notFound");
+    if (e.status === 422) return t("adminRun.failRejected");
     return e.message;
   }
 
@@ -254,13 +242,17 @@
 </script>
 
 {#if !run}
-  {#if !failed}<p class="text-muted">Loading…</p>{/if}
+  {#if !failed}<p class="text-muted">{t("common.loading")}</p>{/if}
 {:else}
-  <h2 class="font-mono text-lg font-medium">Run {run.id.slice(0, 8)}</h2>
+  <h2 class="font-mono text-lg font-medium">
+    {t("adminRun.title", { id: run.id.slice(0, 8) })}
+  </h2>
   <p class="mt-1 text-sm text-muted">
-    {run.status} · revision {run.head_seq} · started {formatTime(
-      run.started_at,
-    ) ?? run.started_at}
+    {t("adminRun.meta", {
+      status: runStatusLabel(run.status),
+      revision: run.head_seq,
+      time: formatTime(run.started_at) ?? run.started_at,
+    })}
   </p>
 
   {#if runAction(run.status) === "cancel"}
@@ -269,7 +261,7 @@
       onclick={confirmCancel}
       class="mt-4 min-h-11 rounded-md border border-border px-4 text-danger"
     >
-      Cancel run
+      {t("adminRun.cancel")}
     </button>
   {:else if runAction(run.status) === "archive"}
     <button
@@ -277,47 +269,53 @@
       onclick={confirmArchive}
       class="mt-4 min-h-11 rounded-md border border-border px-4"
     >
-      Archive run
+      {t("adminRun.archive")}
     </button>
   {/if}
 
   <section class="mt-6" aria-labelledby="open-heading">
-    <h3 id="open-heading" class="mb-2 font-medium">Open tasks</h3>
+    <h3 id="open-heading" class="mb-2 font-medium">
+      {t("adminRun.openTasks")}
+    </h3>
     {#if tasks.length === 0}
-      <p class="text-muted">No open tasks.</p>
+      <p class="text-muted">{t("adminRun.noOpenTasks")}</p>
     {:else}
       <ul class="space-y-4">
-        {#each tasks as t (t.id)}
-          {let due = $derived(formatDeadline(t.deadline_at))}
+        {#each tasks as task (task.id)}
+          {let due = $derived(formatDeadline(task.deadline_at))}
           <li class="border-b border-border pb-4 text-sm">
             <div class="flex items-center justify-between gap-3">
               <span>
-                <span class="font-medium">{t.step_name ?? t.step_id}</span>
+                <span class="font-medium">
+                  {task.step_name ?? task.step_id}
+                </span>
                 <span class="text-muted">
-                  · {t.actor.display_name}{due ? ` · due ${due}` : ""}
+                  · {task.actor.display_name}{due
+                    ? ` · ${t("common.due", { date: due })}`
+                    : ""}
                 </span>
               </span>
-              {#if openTask?.id !== t.id}
+              {#if openTask?.id !== task.id}
                 <button
                   type="button"
-                  onclick={() => open(t)}
+                  onclick={() => open(task)}
                   class="min-h-11 rounded-md border border-border px-3 disabled:opacity-50"
                 >
-                  Record as {t.actor.display_name}
+                  {t("adminRun.record", { name: task.actor.display_name })}
                 </button>
               {/if}
             </div>
 
-            {#if openTask?.id === t.id}
+            {#if openTask?.id === task.id}
               <form onsubmit={record} class="mt-3 space-y-4">
                 <p class="text-muted">
-                  This records the step as done by you for {t.actor
-                    .display_name}. {t.actor.display_name} does not sign in or receive
-                  a token for it.
+                  {t("adminRun.recordExplain", {
+                    name: task.actor.display_name,
+                  })}
                 </p>
                 {#if form && !form.ok}
                   <p role="alert" class="text-danger">
-                    {form.reason} Use the CLI for this step.
+                    {t("adminRun.useCli", { reason: form.reason })}
                   </p>
                 {:else if form?.ok}
                   <FormRenderer
@@ -329,7 +327,7 @@
                 {/if}
                 <div class="space-y-1">
                   <label for="proxy-reason" class="block font-medium">
-                    Reason (required)
+                    {t("adminRun.reasonLabel")}
                   </label>
                   <input
                     id="proxy-reason"
@@ -354,7 +352,11 @@
                     disabled={busy || !form?.ok || !reason.trim()}
                     class="min-h-11 rounded-md bg-accent px-4 font-medium text-surface disabled:opacity-50"
                   >
-                    {busy ? "Recording…" : `Record for ${t.actor.display_name}`}
+                    {busy
+                      ? t("adminRun.recording")
+                      : t("adminRun.recordFor", {
+                          name: task.actor.display_name,
+                        })}
                   </button>
                   <button
                     type="button"
@@ -362,7 +364,7 @@
                     onclick={() => (openTask = null)}
                     class="min-h-11 rounded-md border border-border px-4"
                   >
-                    Cancel
+                    {t("common.cancel")}
                   </button>
                 </div>
               </form>
@@ -377,7 +379,7 @@
           disabled={moreBusy}
           class="mt-4 min-h-11 rounded-md border border-border px-4 disabled:opacity-50"
         >
-          {moreBusy ? "Loading…" : "Load more"}
+          {moreBusy ? t("common.loading") : t("common.loadMore")}
         </button>
       {/if}
     {/if}

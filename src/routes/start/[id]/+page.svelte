@@ -6,6 +6,7 @@
   import { getDefinition } from "#lib/api/endpoints";
   import type { DefinitionView } from "#lib/api/types";
   import StartRunForm from "#lib/StartRunForm.svelte";
+  import { t } from "#lib/i18n/i18n.svelte";
   import { showToast } from "#lib/toast.svelte";
 
   let definition = $state<DefinitionView | null>(null);
@@ -19,8 +20,8 @@
       failed = true;
       showToast(
         e instanceof ApiError && e.status === 404
-          ? "This process was not found."
-          : "Could not load this process.",
+          ? t("start.notFound")
+          : t("start.loadFailed"),
         "error",
       );
     }
@@ -28,8 +29,10 @@
 </script>
 
 {#if definition}
-  <h1 class="mb-6 text-xl font-semibold">Start {definition.name}</h1>
+  <h1 class="mb-6 text-xl font-semibold">
+    {t("start.title", { name: definition.name })}
+  </h1>
   <StartRunForm {definition} runsPath="/runs" />
 {:else if !failed}
-  <p class="text-muted">Loading…</p>
+  <p class="text-muted">{t("common.loading")}</p>
 {/if}

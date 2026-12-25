@@ -14,9 +14,10 @@
   import { redirectToLogin } from "#lib/api/auth";
   import type { DefinitionView, RunView, TaskView } from "#lib/api/types";
   import { formatDeadline } from "#lib/deadline";
+  import { t } from "#lib/i18n/i18n.svelte";
   import { coalesce } from "#lib/live/updates";
   import { subscribe } from "#lib/live/socket";
-  import { runTitle } from "#lib/run-names";
+  import { runStatusLabel, runTitle } from "#lib/run-names";
   import { showToast } from "#lib/toast.svelte";
 
   /** Process name by definition id. A definition never changes, so each one is read once. */
@@ -41,7 +42,7 @@
   /** Reads what is still missing to name the runs of these tasks and the listed runs. */
   async function nameRuns(items: TaskView[]) {
     for (const r of runs) knownRuns.set(r.id, r);
-    const missing = [...new Set(items.map((t) => t.run_id))].filter(
+    const missing = [...new Set(items.map((x) => x.run_id))].filter(
       (id) => !knownRuns.has(id),
     );
     for (const r of await Promise.all(missing.map((id) => getRun(id))))
@@ -56,7 +57,7 @@
   function fail(e: unknown) {
     if (e instanceof AuthRequiredError) return redirectToLogin();
     showToast(
-      e instanceof ApiError ? e.message : "Could not load your dashboard.",
+      e instanceof ApiError ? e.message : t("dashboard.loadFailed"),
       "error",
     );
   }
@@ -64,11 +65,11 @@
   async function load() {
     loading = true;
     try {
-      const [t, r] = await Promise.all([listTasks(), listRuns()]);
-      tasks = t.items;
-      tasksCursor = t.next_cursor;
+      const [list, r] = await Promise.all([listTasks(), listRuns()]);
+      tasks = list.items;
+      tasksCursor = list.next_cursor;
       runs = r.items;
-      await nameRuns(t.items);
+      await nameRuns(list.items);
     } catch (e) {
       fail(e);
     } finally {
@@ -82,10 +83,10 @@
   async function more() {
     if (!tasksCursor) return;
     try {
-      const t = await listTasks(tasksCursor);
-      tasks = [...tasks, ...t.items];
-      tasksCursor = t.next_cursor;
-      await nameRuns(t.items);
+      const list = await listTasks(tasksCursor);
+      tasks = [...tasks, ...list.items];
+      tasksCursor = list.next_cursor;
+      await nameRuns(list.items);
     } catch (e) {
       fail(e);
     }
@@ -118,43 +119,47 @@
   });
 </script>
 
-<h1 class="mb-6 text-xl font-semibold">Dashboard</h1>
+<h1 class="mb-6 text-xl font-semibold">{t("dashboard.title")}</h1>
 
 <section class="mb-8" aria-labelledby="waiting-heading">
   <div class="mb-2 flex items-baseline justify-between">
-    <h2 id="waiting-heading" class="text-lg font-medium">Waiting on you</h2>
+    <h2 id="waiting-heading" class="text-lg font-medium">
+      {t("dashboard.waiting")}
+    </h2>
     <button
       type="button"
       onclick={reload}
       class="text-sm underline underline-offset-2"
       disabled={loading}
     >
-      Refresh
+      {t("dashboard.refresh")}
     </button>
   </div>
 
   {#if loading && tasks.length === 0}
-    <p class="text-muted">Loading…</p>
+    <p class="text-muted">{t("common.loading")}</p>
   {:else if tasks.length === 0}
-    <p class="text-muted">Nothing is waiting on you.</p>
+    <p class="text-muted">{t("dashboard.nothingWaiting")}</p>
   {:else}
     <ul>
-      {#each tasks as t (t.id)}
-        {let due = $derived(formatDeadline(t.deadline_at))}
-        {let run = $derived(knownRuns.get(t.run_id))}
+      {#each tasks as task (task.id)}
+        {let due = $derived(formatDeadline(task.deadline_at))}
+        {let run = $derived(knownRuns.get(task.run_id))}
         <li
           class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border py-3"
         >
           <a
-            href="/tasks/{t.id}"
+            href="/tasks/{task.id}"
             class="font-medium underline underline-offset-2"
           >
-            {t.step_name ?? "Task"}
+            {task.step_name ?? t("task.fallbackName")}
           </a>
           <span class="text-sm text-muted">
             {run
               ? `${runTitle(run, processNames.get(run.definition_id))} · `
-              : ""}{t.action_label ?? ""}{due ? ` · due ${due}` : ""}
+              : ""}{task.action_label ?? ""}{due
+              ? ` · ${t("common.due", { date: due })}`
+              : ""}
           </span>
         </li>
       {/each}
@@ -165,7 +170,7 @@
         onclick={more}
         class="mt-4 text-sm underline underline-offset-2"
       >
-        Load more
+        {t("common.loadMore")}
       </button>
     {/if}
   {/if}
@@ -173,7 +178,9 @@
 
 {#if startable.length > 0}
   <section class="mb-8" aria-labelledby="start-heading">
-    <h2 id="start-heading" class="mb-2 text-lg font-medium">Start a process</h2>
+    <h2 id="start-heading" class="mb-2 text-lg font-medium">
+      {t("dashboard.start")}
+    </h2>
     <ul>
       {#each startable as d (d.id)}
         <li class="border-b border-border">
@@ -192,16 +199,18 @@
         onclick={moreStartable}
         class="mt-4 text-sm underline underline-offset-2"
       >
-        Load more
+        {t("common.loadMore")}
       </button>
     {/if}
   </section>
 {/if}
 
 <section aria-labelledby="runs-heading">
-  <h2 id="runs-heading" class="mb-2 text-lg font-medium">Runs you can see</h2>
+  <h2 id="runs-heading" class="mb-2 text-lg font-medium">
+    {t("dashboard.runs")}
+  </h2>
   <nav
-    aria-label="Run lists"
+    aria-label={t("runs.lists")}
     class="mb-4 flex gap-x-6 border-b border-border text-sm"
   >
     <a
@@ -211,7 +220,7 @@
         ? 'border-transparent text-muted'
         : 'border-accent font-medium'}"
     >
-      Current
+      {t("runs.current")}
     </a>
     <a
       href="/?runs=completed"
@@ -220,12 +229,12 @@
         ? 'border-accent font-medium'
         : 'border-transparent text-muted'}"
     >
-      Completed
+      {t("runs.completed")}
     </a>
   </nav>
   {#if shownRuns.length === 0 && !loading}
     <p class="text-muted">
-      {completedTab ? "No completed runs." : "No current runs."}
+      {completedTab ? t("runs.noCompleted") : t("runs.noCurrent")}
     </p>
   {:else}
     <ul>
@@ -237,7 +246,7 @@
             {runTitle(r, processNames.get(r.definition_id))}
           </a>
           <span class="text-sm text-muted">
-            {r.status}{r.active_steps.length
+            {runStatusLabel(r.status)}{r.active_steps.length
               ? ` · ${r.active_steps.map((s) => s.name ?? s.id).join(", ")}`
               : ""}
           </span>
