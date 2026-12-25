@@ -96,6 +96,19 @@
     if (item === "hover" || mode === "expanded") return "";
     return "invisible md:group-hover:visible md:group-has-focus-visible:visible";
   }
+  // A highlight shows only while the pane is open: always in expanded mode, while the pointer or
+  // focus is on the pane in hover mode, and after a click in collapsed mode.
+  function selectedClass(
+    item: SidePanelMode,
+    mode: SidePanelMode,
+    pinned: boolean,
+  ): string {
+    if (item !== mode) return "text-muted hover:text-fg";
+    if (mode === "expanded" || (mode === "collapsed" && pinned))
+      return "bg-accent/15 text-fg";
+    if (mode === "collapsed") return "text-muted hover:text-fg";
+    return "text-muted hover:text-fg md:group-hover:bg-accent/15 md:group-hover:text-fg md:group-has-focus-visible:bg-accent/15 md:group-has-focus-visible:text-fg";
+  }
 </script>
 
 {#snippet entry(item: NavItem)}
@@ -265,9 +278,7 @@
             mode,
             sidePanel.mode,
             pinned,
-          )} {sidePanel.mode === mode && (mode !== 'collapsed' || pinned)
-            ? 'bg-accent/15 text-fg'
-            : 'text-muted hover:text-fg'}"
+          )} {selectedClass(mode, sidePanel.mode, pinned)}"
         >
           <input
             type="radio"

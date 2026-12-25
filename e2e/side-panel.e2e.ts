@@ -54,6 +54,11 @@ test("ordinary users see only runs", async ({ page }) => {
   await expect(link(page, "Admin")).toHaveCount(0);
 });
 
+// The computed background of a mode label; a highlight is not transparent.
+const background = (loc: ReturnType<Page["locator"]>) =>
+  loc.evaluate((el) => getComputedStyle(el).backgroundColor);
+const TRANSPARENT = "rgba(0, 0, 0, 0)";
+
 test("expand on hover overlays the page and pulls back in", async ({
   page,
 }) => {
@@ -62,8 +67,14 @@ test("expand on hover overlays the page and pulls back in", async ({
   await expect(radio(page, "Expand on hover")).toBeChecked();
   const pageLeft = await page.locator("main").boundingBox();
   expect(await panelWidth(page)).toBeLessThan(60);
+  await expect
+    .poll(() => background(modeLabel(page, "Expand on hover")))
+    .toBe(TRANSPARENT);
   await panel(page).hover();
   await expect.poll(() => panelWidth(page)).toBeGreaterThan(200);
+  await expect
+    .poll(() => background(modeLabel(page, "Expand on hover")))
+    .not.toBe(TRANSPARENT);
   // The page does not move when the panel opens.
   expect((await page.locator("main").boundingBox())?.x).toBe(pageLeft?.x);
   await link(page, "Processes").click();
