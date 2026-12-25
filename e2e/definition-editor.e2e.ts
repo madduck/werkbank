@@ -76,6 +76,28 @@ const PEOPLE_XML = `<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MO
   </process>
 </definitions>`;
 
+/** The stored process with the participant named by an actor, a deliverable and a form, and the start rule. */
+const REFERENCES_XML = `<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:pw="https://prozesswerk.example/ns">
+  <process id="draft" name="Draft">
+    <extensionElements>
+      <pw:participants><pw:participant name="team" group="Finance"/></pw:participants>
+      <pw:startRule kind="group" ref="team"/>
+    </extensionElements>
+    <startEvent id="start"/>
+    <sequenceFlow id="a" sourceRef="start" targetRef="write"/>
+    <userTask id="write" name="Write">
+      <extensionElements>
+        <pw:actor source="participant" ref="team"/>
+        <pw:deliverable recipient="team"/>
+        <pw:form>{"type":"object","properties":{"who":{"type":"array","items":{"type":"string"},"x-pw-people":"team"}}}</pw:form>
+        <pw:proxy/>
+      </extensionElements>
+    </userTask>
+    <sequenceFlow id="b" sourceRef="write" targetRef="end"/>
+    <endEvent id="end"/>
+  </process>
+</definitions>`;
+
 /** A process with one participant row that has no attributes, as a blank row is written. */
 const BLANK_ROW_XML = `<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:pw="https://prozesswerk.example/ns">
   <process id="draft" name="Draft">
@@ -635,6 +657,80 @@ test("a people list opens and is deployed with its members intact", async ({
     '<pw:member person="ben" provider="oidc:https://example.org" />',
   );
   expect(xml).toContain('<pw:startRule kind="people" ref="party" />');
+});
+
+test("renaming a participant renames every reference to it", async ({
+  page,
+}) => {
+  const engine = await stubEngine(page, ["Designers"], REFERENCES_XML);
+  await page.goto("/definitions/d1/edit");
+  await ready(page);
+  await enter(page, "Name of participant 1", "crew");
+  await page.getByRole("button", { name: "Deploy" }).click();
+
+  await expect(page).toHaveURL(/\/definitions$/);
+  const { xml } = engine.deployed[0];
+  for (const part of [
+    '<pw:participant name="crew" group="Finance" />',
+    '<pw:startRule kind="group" ref="crew" />',
+    '<pw:actor source="participant" ref="crew" />',
+    '<pw:deliverable recipient="crew" />',
+    '"x-pw-people": "crew"',
+  ])
+    expect(xml).toContain(part);
+  expect(xml).not.toContain("team");
+});
+
+test("one undo restores a renamed participant and its references", async ({
+  page,
+}) => {
+  const engine = await stubEngine(page, ["Designers"], REFERENCES_XML);
+  await page.goto("/definitions/d1/edit");
+  await ready(page);
+  await enter(page, "Name of participant 1", "crew");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(
+    page.getByLabel("Name of participant 1", { exact: true }),
+  ).toHaveValue("team");
+  await page.getByRole("button", { name: "Deploy" }).click();
+
+  await expect(page).toHaveURL(/\/definitions$/);
+  const { xml } = engine.deployed[0];
+  expect(xml).toContain('<pw:participant name="team" group="Finance" />');
+  expect(xml).toContain('<pw:startRule kind="group" ref="team" />');
+  expect(xml).toContain('<pw:actor source="participant" ref="team" />');
+  expect(xml).not.toContain("crew");
+});
+
+test("a participant cannot take the name of another, and nothing changes", async ({
+  page,
+}) => {
+  const engine = await stubEngine(page);
+  await page.goto("/definitions/new");
+  await ready(page);
+  await enter(page, "Name", "Purchase");
+  await page.getByRole("button", { name: "Add participant" }).click();
+  await enter(page, "Name of participant 1", "first");
+  await page.getByRole("button", { name: "Add participant" }).click();
+  await enter(page, "Name of participant 2", "second");
+  await enter(page, "Name of participant 2", "first");
+
+  const name = page.getByLabel("Name of participant 2", { exact: true });
+  await expect(name).toHaveAccessibleDescription(
+    "Another participant already has this name.",
+  );
+  await expect(
+    page.getByRole("alert").filter({
+      hasText: "Another participant already has this name.",
+    }),
+  ).toBeVisible();
+  await enter(page, "Process time zone", "Europe/Berlin");
+  await page.getByRole("button", { name: "Deploy" }).click();
+
+  await expect(page).toHaveURL(/\/definitions$/);
+  const { xml } = engine.deployed[0];
+  expect(xml).toContain('<pw:participant name="first" />');
+  expect(xml).toContain('<pw:participant name="second" />');
 });
 
 test("only elements that the engine accepts are offered", async ({ page }) => {

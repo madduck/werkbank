@@ -173,6 +173,47 @@ function plain(type: string, value: Moddle): Values {
   );
 }
 
+/** The command that renames a participant. Its changes run before it is recorded, so one undo reverts them all. */
+const RENAME = "pw:renameParticipant";
+
+/** A rename: the participants after it, and the start rule if it names the participant. */
+interface Rename {
+  from: string;
+  to: string;
+  items: Participant[];
+  startRule?: Values;
+}
+
+interface CommandStack {
+  execute: (command: string, context: Rename) => void;
+  register: (
+    command: string,
+    handler: { preExecute: (context: Rename) => void },
+  ) => void;
+}
+
+/** The form with each people field that names `from` changed to `to`, or undefined when none does. */
+function renameInForm(
+  values: Values,
+  from: string,
+  to: string,
+): Values | undefined {
+  let form: {
+    properties?: Record<string, Record<string, unknown> | null>;
+  } | null;
+  try {
+    form = JSON.parse(values.text ?? "");
+  } catch {
+    return undefined;
+  }
+  const fields = Object.values(form?.properties ?? {}).filter(
+    (f): f is Record<string, unknown> => f?.["x-pw-people"] === from,
+  );
+  if (fields.length === 0) return undefined;
+  for (const field of fields) field["x-pw-people"] = to;
+  return { ...values, text: JSON.stringify(form, null, 2) };
+}
+
 /** One open definition. `load` replaces it. */
 export interface Editor {
   /** Opens a definition. Returns warnings about content that could not be read. */
@@ -200,6 +241,17 @@ export interface Editor {
    */
   setParticipants: (
     elementId: string | null,
+    items: Participant[],
+    startRule?: Values,
+  ) => void;
+  /**
+   * Replaces the participants and renames every reference to the participant `from`, which is now
+   * `to`: actors, the start rule, deliverable recipients and form fields. Undo restores all of them
+   * in one step.
+   */
+  renameParticipant: (
+    from: string,
+    to: string,
     items: Participant[],
     startRule?: Values,
   ) => void;
@@ -268,6 +320,84 @@ export function createEditor(
     });
   }
 
+  /** Replaces the participants, each with its members, and the start rule if one is given. */
+  function setParticipants(
+    elementId: string | null,
+    items: Participant[],
+    startRule?: Values,
+  ) {
+    const created = items.map(({ members, ...attributes }) =>
+      moddle.create("pw:Participant", {
+        ...Object.fromEntries(
+          Object.entries(attributes).filter(([, v]) => v !== undefined),
+        ),
+        members: members.map((m) => moddle.create("pw:Member", m)),
+      }),
+    );
+    replace(elementId, {
+      "pw:Participants":
+        created.length > 0
+          ? [moddle.create("pw:Participants", { items: created })]
+          : [],
+      ...(startRule
+        ? { "pw:StartRule": [moddle.create("pw:StartRule", startRule)] }
+        : {}),
+    });
+  }
+
+  /** The start event and the user tasks, which are the elements that can have a form. */
+  const stepElements = () =>
+    registry.filter((e) =>
+      ["bpmn:StartEvent", "bpmn:UserTask"].includes((e as Element).type),
+    ) as Element[];
+
+  /** The extensions of one type that `rename` changes, in file order. Undefined when none changes. */
+  function renamedValues(
+    owner: Moddle,
+    type: ExtensionType,
+    rename: (v: Values) => Values | undefined,
+  ): Moddle[] | undefined {
+    const values = extensionValues(owner).filter(
+      (v) => v.$type === `pw:${type}`,
+    );
+    const next = values.map((v) => {
+      const changed = rename(plain(type, v));
+      return changed ? moddle.create(`pw:${type}`, changed) : v;
+    });
+    return next.some((v, n) => v !== values[n]) ? next : undefined;
+  }
+
+  function renameAll({ from, to, items, startRule }: Rename) {
+    setParticipants(null, items, startRule);
+    const renames: [ExtensionType, (v: Values) => Values | undefined][] = [
+      [
+        "Actor",
+        (v) =>
+          v.source === "participant" && v.ref === from
+            ? { ...v, ref: to }
+            : undefined,
+      ],
+      [
+        "Deliverable",
+        (v) => (v.recipient === from ? { ...v, recipient: to } : undefined),
+      ],
+      ["Form", (v) => renameInForm(v, from, to)],
+      ["StartForm", (v) => renameInForm(v, from, to)],
+    ];
+    for (const element of stepElements()) {
+      const owner = element.businessObject as Moddle;
+      const containers: Record<string, Moddle[]> = {};
+      for (const [type, rename] of renames) {
+        const values = renamedValues(owner, type, rename);
+        if (values) containers[`pw:${type}`] = values;
+      }
+      if (Object.keys(containers).length > 0) replace(element.id, containers);
+    }
+  }
+
+  const commands = modeler.get<CommandStack>("commandStack");
+  commands.register(RENAME, { preExecute: renameAll });
+
   function item(element: Element): Item {
     const owner = element.businessObject as Moddle & { id: string };
     return {
@@ -295,12 +425,7 @@ export function createEditor(
       const element = find(elementId);
       return element ? item(element) : null;
     },
-    steps: () =>
-      registry
-        .filter((e) =>
-          ["bpmn:StartEvent", "bpmn:UserTask"].includes((e as Element).type),
-        )
-        .map((e) => item(e as Element)),
+    steps: () => stepElements().map((e) => item(e)),
     setTimeZone(zone) {
       modeling.updateProperties(find(null)!, {
         "pw:timeZone": zone.trim() || undefined,
@@ -318,24 +443,9 @@ export function createEditor(
         ),
       });
     },
-    setParticipants(elementId, items, startRule) {
-      const created = items.map(({ members, ...attributes }) =>
-        moddle.create("pw:Participant", {
-          ...Object.fromEntries(
-            Object.entries(attributes).filter(([, v]) => v !== undefined),
-          ),
-          members: members.map((m) => moddle.create("pw:Member", m)),
-        }),
-      );
-      replace(elementId, {
-        "pw:Participants":
-          created.length > 0
-            ? [moddle.create("pw:Participants", { items: created })]
-            : [],
-        ...(startRule
-          ? { "pw:StartRule": [moddle.create("pw:StartRule", startRule)] }
-          : {}),
-      });
+    setParticipants,
+    renameParticipant(from, to, items, startRule) {
+      commands.execute(RENAME, { from, to, items, startRule });
     },
     async load(xml) {
       marked = null;

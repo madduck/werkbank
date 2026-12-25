@@ -67,6 +67,8 @@
   let directoryFailed = $state(false);
   /** The row whose typed text is not on the list. */
   let invalid = $state<number | null>(null);
+  /** The row whose typed name another participant already has. */
+  let taken = $state<number | null>(null);
   /** One record per participant row, in the same order. A blank row has no attribute to keep its kind, so the record does. */
   let rows = $state<Row[]>([]);
   const choices = $derived(directory ? choicesFor(directory) : []);
@@ -136,10 +138,28 @@
     setParticipants(all);
   }
 
+  /** Renames a participant and every reference to its old name. A name that another participant has is refused. */
   function changeName(i: number, name: string) {
+    if (name && participants.some((p, n) => n !== i && p.name === name)) {
+      taken = i;
+      return;
+    }
+    taken = null;
+    const from = participants[i].name;
     const all = [...participants];
     all[i] = { ...all[i], name: name || undefined };
-    setParticipants(all);
+    // A cleared name leaves its references as they are, so the check reports them.
+    if (!from || !name) {
+      setParticipants(all);
+      return;
+    }
+    const ref = first("StartRule").ref;
+    editor.renameParticipant(
+      from,
+      name,
+      all,
+      ref === from ? { kind: kindOf(all[i]), ref: name } : undefined,
+    );
   }
 
   function setMembers(i: number, members: Values[]) {
@@ -171,6 +191,7 @@
       if (rows.length !== count || load !== rowsLoaded) {
         rowsLoaded = load;
         rows = participants.map((): Row => ({ kind: "choice" }));
+        taken = null;
       }
     });
   });
@@ -367,8 +388,14 @@
             aria-label={`Name of participant ${i + 1}`}
             placeholder="Name in this process"
             value={p.name ?? ""}
+            aria-describedby={taken === i ? `name-taken-${i}` : undefined}
             onchange={(e) => changeName(i, e.currentTarget.value.trim())}
           />
+          {#if taken === i}
+            <p id={`name-taken-${i}`} role="alert" class="text-danger">
+              Another participant already has this name.
+            </p>
+          {/if}
           <label class="block">
             <span class="mb-1 block font-medium">
               Kind of participant {i + 1}
