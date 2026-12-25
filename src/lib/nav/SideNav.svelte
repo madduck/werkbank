@@ -46,12 +46,12 @@
       aria-current={isCurrent(item.href, page.url.pathname)
         ? "page"
         : undefined}
-      class="flex min-h-11 items-center gap-3 overflow-hidden border-l-2 pr-2 pl-2 whitespace-nowrap {isCurrent(
+      class="flex min-h-11 items-center gap-3 overflow-hidden rounded-md border-l-2 border-transparent pr-2 pl-2 whitespace-nowrap {isCurrent(
         item.href,
         page.url.pathname,
       )
-        ? 'border-accent font-medium'
-        : 'border-transparent text-muted hover:text-fg'}"
+        ? 'bg-accent/15 font-medium text-fg'
+        : 'text-muted hover:text-fg'}"
     >
       <NavIcon name={item.icon} />
       <span>{t(item.labelKey)}</span>
