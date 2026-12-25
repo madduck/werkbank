@@ -154,7 +154,7 @@
     {:else}
       <ul class="space-y-3">
         {#each run.active_steps as step (step.id)}
-          {@const mine = myTasks.find((t) => t.step_id === step.id)}
+          {let mine = $derived(myTasks.find((t) => t.step_id === step.id))}
           <li class="border-b border-border pb-3">
             {#if mine}
               <a

@@ -234,7 +234,7 @@
     <p class="py-3 text-danger">
       {fault.message}
       {#if fault.elementId}
-        {@const step = fault.elementId}
+        {let step = $derived(fault.elementId)}
         <button
           type="button"
           class="underline"

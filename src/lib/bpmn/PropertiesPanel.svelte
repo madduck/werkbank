@@ -221,7 +221,7 @@
         by their username.
       </p>
       {#each participants as p, i (i)}
-        {@const kind = p.person === undefined ? "group" : "person"}
+        {let kind = $derived(p.person === undefined ? "group" : "person")}
         <div class="space-y-2 rounded-md border border-border p-3">
           <input
             class={control}

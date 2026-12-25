@@ -286,7 +286,7 @@
     {:else}
       <ul class="space-y-4">
         {#each tasks as t (t.id)}
-          {@const due = formatDeadline(t.deadline_at)}
+          {let due = $derived(formatDeadline(t.deadline_at))}
           <li class="border-b border-border pb-4 text-sm">
             <div class="flex items-center justify-between gap-3">
               <span>

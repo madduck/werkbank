@@ -35,7 +35,7 @@
     class="mb-6 flex flex-wrap gap-x-6 border-b border-border"
   >
     {#each tabs as tab (tab.href)}
-      {@const current = page.url.pathname.startsWith(tab.href)}
+      {let current = $derived(page.url.pathname.startsWith(tab.href))}
       <a
         href={tab.href}
         aria-current={current ? "page" : undefined}

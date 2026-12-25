@@ -147,8 +147,10 @@
     </p>
     <div
       bind:this={canvas}
-      class:hidden={diagramFailed}
-      class="bpmn-canvas h-[28rem] w-full overflow-hidden rounded-md border border-border bg-paper"
+      class={[
+        "bpmn-canvas h-[28rem] w-full overflow-hidden rounded-md border border-border bg-paper",
+        { hidden: diagramFailed },
+      ]}
     ></div>
     {#if !diagramReady && !diagramFailed}
       <p class="mt-3 text-sm text-muted">Loading diagram…</p>

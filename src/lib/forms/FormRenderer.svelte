@@ -35,12 +35,14 @@
 </script>
 
 {#each fields as f (f.name)}
-  {@const described = [
-    f.description ? helpFor(f.name) : "",
-    errors[f.name] ? errorFor(f.name) : "",
-  ]
-    .filter(Boolean)
-    .join(" ")}
+  {let described = $derived(
+    [
+      f.description ? helpFor(f.name) : "",
+      errors[f.name] ? errorFor(f.name) : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
+  )}
   <div class="space-y-1">
     {#if f.kind === "checkbox"}
       <label class="flex items-center gap-2">

@@ -140,8 +140,8 @@
   {:else}
     <ul>
       {#each tasks as t (t.id)}
-        {@const due = formatDeadline(t.deadline_at)}
-        {@const run = knownRuns.get(t.run_id)}
+        {let due = $derived(formatDeadline(t.deadline_at))}
+        {let run = $derived(knownRuns.get(t.run_id))}
         <li
           class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border py-3"
         >

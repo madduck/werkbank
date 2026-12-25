@@ -111,7 +111,7 @@
 {#if !task}
   {#if !failed}<p class="text-muted">Loading…</p>{/if}
 {:else}
-  {@const due = formatDeadline(task.deadline_at)}
+  {let due = $derived(formatDeadline(task.deadline_at))}
   <h1 class="text-xl font-semibold">{task.step_name ?? "Task"}</h1>
   {#if run}<p class="mt-1 text-sm text-muted">
       Run {run.id.slice(0, 8)} · {run.status}
