@@ -572,6 +572,10 @@ msgctxt "form.unsupportedField"
 msgid "The field “{name}” uses a type Werkbank cannot show yet."
 msgstr "Das Feld „{name}“ verwendet einen Typ, den Werkbank noch nicht anzeigen kann."
 
+msgctxt "form.required"
+msgid "required"
+msgstr "erforderlich"
+
 msgctxt "form.error.required"
 msgid "This field is required."
 msgstr "Dieses Feld ist erforderlich."

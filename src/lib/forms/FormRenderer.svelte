@@ -27,7 +27,7 @@
   };
 
   const control =
-    "w-full rounded-md border border-border bg-surface px-3 py-2 text-fg disabled:opacity-60";
+    "min-h-11 w-full rounded-md border border-border bg-surface px-3 py-2 text-fg disabled:opacity-60";
   const idFor = (name: string) => `field-${name.replace(/[^\w-]/g, "_")}`;
   const helpFor = (name: string) => `${idFor(name)}-help`;
   const errorFor = (name: string) => `${idFor(name)}-error`;
@@ -44,9 +44,10 @@
       .filter(Boolean)
       .join(" "),
   )}
+  {let invalid = $derived(errors[f.name] ? true : undefined)}
   <div class="space-y-1">
     {#if f.kind === "checkbox"}
-      <label class="flex items-center gap-2">
+      <label class="flex min-h-11 items-center gap-2">
         <input
           id={idFor(f.name)}
           type="checkbox"
@@ -54,13 +55,12 @@
           checked={values[f.name] === true}
           {disabled}
           aria-describedby={described || undefined}
+          aria-invalid={invalid}
           onchange={(e) =>
             (values[f.name] = (e.currentTarget as HTMLInputElement).checked)}
         />
         <span class="text-sm font-medium">
-          {f.label}{#if f.required}<span class="text-danger" aria-hidden="true">
-              *
-            </span>{/if}
+          {f.label}
         </span>
       </label>
     {:else if f.kind === "people" && !f.single}
@@ -68,7 +68,7 @@
         <legend class="text-sm font-medium">
           {f.label}{#if f.required}<span class="text-danger" aria-hidden="true">
               *
-            </span>{/if}
+            </span><span class="sr-only">({t("form.required")})</span>{/if}
         </legend>
         {#each personOptions(candidates[f.name] ?? []) as o (o.value)}
           <label class="flex min-h-11 items-center gap-2">
@@ -77,6 +77,7 @@
               class="h-4 w-4 accent-accent"
               value={o.value}
               checked={chosen(f.name).includes(o.value)}
+              aria-invalid={invalid}
               {disabled}
               onchange={(e) =>
                 toggle(
@@ -105,6 +106,7 @@
           maxlength={f.maxLength}
           {disabled}
           aria-describedby={described || undefined}
+          aria-invalid={invalid}
           value={text(values[f.name])}
           oninput={(e) =>
             (values[f.name] = (e.currentTarget as HTMLTextAreaElement).value)}
@@ -116,6 +118,7 @@
           required={f.required}
           {disabled}
           aria-describedby={described || undefined}
+          aria-invalid={invalid}
           value={chosen(f.name)[0] ?? ""}
           onchange={(e) => {
             const id = (e.currentTarget as HTMLSelectElement).value;
@@ -134,6 +137,7 @@
           required={f.required}
           {disabled}
           aria-describedby={described || undefined}
+          aria-invalid={invalid}
           value={text(values[f.name])}
           onchange={(e) =>
             (values[f.name] = (e.currentTarget as HTMLSelectElement).value)}
@@ -161,6 +165,7 @@
           required={f.required}
           {disabled}
           aria-describedby={described || undefined}
+          aria-invalid={invalid}
           value={text(values[f.name])}
           oninput={(e) =>
             (values[f.name] = (e.currentTarget as HTMLInputElement).value)}

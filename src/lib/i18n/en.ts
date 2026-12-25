@@ -142,6 +142,7 @@ export const en = {
   "run.refFailed": "Could not load reference data.",
   "form.unsupportedLayout": "This form has a layout Werkbank cannot show yet.",
   "form.unsupportedField": "The field “{name}” uses a type Werkbank cannot show yet.",
+  "form.required": "required",
   "form.error.required": "This field is required.",
   "form.error.maxLength": "This value is too long.",
   "form.error.minimum": "This value is too small.",

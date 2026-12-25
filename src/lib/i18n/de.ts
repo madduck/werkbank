@@ -144,6 +144,7 @@ export const de: Record<MessageKey, string> = {
   "run.refFailed": "Die Referenzdaten konnten nicht geladen werden.",
   "form.unsupportedLayout": "Dieses Formular hat einen Aufbau, den Werkbank noch nicht anzeigen kann.",
   "form.unsupportedField": "Das Feld „{name}“ verwendet einen Typ, den Werkbank noch nicht anzeigen kann.",
+  "form.required": "erforderlich",
   "form.error.required": "Dieses Feld ist erforderlich.",
   "form.error.maxLength": "Dieser Wert ist zu lang.",
   "form.error.minimum": "Dieser Wert ist zu klein.",

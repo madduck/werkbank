@@ -6,6 +6,7 @@
   import { startRun } from "#lib/api/endpoints";
   import { attemptFor, type Attempt } from "#lib/api/idempotency";
   import type { DefinitionView } from "#lib/api/types";
+  import { focusAfterRefusal } from "#lib/forms/focus";
   import FormRenderer from "#lib/forms/FormRenderer.svelte";
   import {
     buildData,
@@ -28,6 +29,7 @@
   let values = $state(untrack(() => initialValues(form)));
   let errors = $state<Record<string, string>>({});
   let busy = $state(false);
+  let formElement = $state<HTMLFormElement>();
   let attempt: Attempt | null = null;
 
   async function start(event: SubmitEvent) {
@@ -45,7 +47,7 @@
     try {
       const run = await startRun(body, attempt.key);
       attempt = null;
-      await goto(`${runsPath}/${run.id}`);
+      return await goto(`${runsPath}/${run.id}`);
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
       if (e instanceof ApiError && e.fields) {
@@ -64,10 +66,11 @@
     } finally {
       busy = false;
     }
+    await focusAfterRefusal(() => formElement);
   }
 </script>
 
-<form onsubmit={start} class="space-y-6">
+<form bind:this={formElement} onsubmit={start} class="space-y-6">
   <div class="space-y-1">
     <label for="start-name" class="text-sm font-medium">
       {t("start.name")}
@@ -79,7 +82,8 @@
       bind:value={name}
       disabled={busy}
       aria-describedby={errors.name ? "start-name-error" : undefined}
-      class="w-full rounded-md border border-border bg-surface px-3 py-2 text-fg disabled:opacity-60"
+      aria-invalid={errors.name ? true : undefined}
+      class="min-h-11 w-full rounded-md border border-border bg-surface px-3 py-2 text-fg disabled:opacity-60"
     />
     {#if errors.name}
       <p id="start-name-error" role="alert" class="text-sm text-danger">

@@ -189,6 +189,8 @@ Language, theme and toast duration belong to the user's account.
 - Every input has a visible label. Help and error text are linked with
   `aria-describedby`. Errors use `role="alert"`.
 - Each text/surface pair meets WCAG AA (4.5:1) in every theme.
+- An invalid control has `aria-invalid`. After a refused form, the focus goes to
+  the first one, or stays with the form (`src/lib/forms/focus.ts`).
 - Focus is visible in every theme. Touch targets are at least 44 px.
 - Layout works down to 360 px wide.
 

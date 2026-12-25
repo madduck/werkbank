@@ -574,6 +574,10 @@ msgctxt "form.unsupportedField"
 msgid "The field “{name}” uses a type Werkbank cannot show yet."
 msgstr ""
 
+msgctxt "form.required"
+msgid "required"
+msgstr ""
+
 msgctxt "form.error.required"
 msgid "This field is required."
 msgstr ""

@@ -16,6 +16,7 @@
   import { t } from "#lib/i18n/i18n.svelte";
   import { runStatusLabel } from "#lib/run-names";
   import FieldValue from "#lib/FieldValue.svelte";
+  import { focusAfterRefusal } from "#lib/forms/focus";
   import FormRenderer from "#lib/forms/FormRenderer.svelte";
   import {
     buildData,
@@ -35,6 +36,8 @@
   let errors = $state<Record<string, string>>({});
   let failed = $state(false);
   let busy = $state(false);
+  let formElement = $state<HTMLFormElement>();
+  let heading = $state<HTMLElement>();
   let attempt: Attempt | null = null;
 
   /** Why the engine refused a submission with 409 (engine ADR-0073). */
@@ -94,7 +97,7 @@
     try {
       await submitTask(task.id, body, attempt.key);
       attempt = null;
-      await goto(
+      return await goto(
         `/?done=${encodeURIComponent(task.done_label ?? t("task.doneDefault"))}`,
       );
     } catch (e) {
@@ -116,6 +119,10 @@
     } finally {
       busy = false;
     }
+    await focusAfterRefusal(
+      () => formElement,
+      () => heading,
+    );
   }
 
   onMount(load);
@@ -125,7 +132,7 @@
   {#if !failed}<p class="text-muted">{t("common.loading")}</p>{/if}
 {:else}
   {let due = $derived(formatDeadline(task.deadline_at))}
-  <h1 class="text-xl font-semibold">
+  <h1 bind:this={heading} tabindex="-1" class="text-xl font-semibold">
     {task.step_name ?? t("task.fallbackName")}
   </h1>
   {#if run}<p class="mt-1 text-sm text-muted">
@@ -164,7 +171,7 @@
       {t("task.useCli", { reason: form.reason })}
     </p>
   {:else}
-    <form onsubmit={submit} class="mt-6 space-y-6">
+    <form bind:this={formElement} onsubmit={submit} class="mt-6 space-y-6">
       {#if form?.ok}
         <FormRenderer
           fields={form.fields}
@@ -177,7 +184,7 @@
       <button
         type="submit"
         disabled={busy}
-        class="rounded-md bg-accent px-4 py-2 font-medium text-surface disabled:opacity-50"
+        class="min-h-11 rounded-md bg-accent px-4 py-2 font-medium text-surface disabled:opacity-50"
       >
         {busy ? t("task.submitting") : (task.action_label ?? t("task.submit"))}
       </button>
