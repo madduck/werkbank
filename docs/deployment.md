@@ -85,8 +85,7 @@ reachable by anyone but the proxy.
 
 Local accounts are on. For single sign-on, fill in that part of `.env.engine`
 and register `PWK_ORIGIN` plus `/api/v1/auth/callback` with the provider. The
-build shows both methods. Without a provider, the single sign-on link opens the
-engine's own sign-in page.
+sign-in page shows the methods that the engine reports.
 
 ### Database
 

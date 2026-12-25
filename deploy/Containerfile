@@ -3,7 +3,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN PUBLIC_AUTH_LOCAL=true npm run build
+RUN npm run build
 
 FROM docker.io/library/caddy:2
 COPY deploy/Caddyfile /etc/caddy/Caddyfile
