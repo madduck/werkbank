@@ -40,7 +40,9 @@
     "bpmn-js": "18.33.1",
     "svelte-widgets": "1.14.0"
   },
-  "pre-commit": ["i18n:check"],
+  "pre-commit": [
+    "i18n:check"
+  ],
   "allowScripts": {
     "pre-commit@2.0.0": true
   }
