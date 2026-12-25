@@ -8,10 +8,6 @@ that need a decision first are in
 
 - **Show a team's runs.** `GET /runs?team=<group>` filters the runs that the
   caller can already see (engine ADR-0075). No page uses it.
-- **Show links as links.** A form field with `format: uri` is meant for an
-  `https` link to an external document (engine ADR-0082). Werkbank shows it as
-  plain text. The engine must first check the value and say which deliverables
-  are links. Link only `https` values, with `rel="noopener noreferrer"`.
 - **Translate the BPMN designer.** `/definitions`, `/webhooks` and
   `src/lib/bpmn/` are English only. bpmn-js takes its texts from a `translate`
   module that can be replaced without a new dependency.

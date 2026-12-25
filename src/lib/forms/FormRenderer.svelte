@@ -151,11 +151,13 @@
             ? "number"
             : f.kind === "date"
               ? "date"
-              : "text"}
+              : f.kind === "link"
+                ? "url"
+                : "text"}
           step={f.kind === "number" ? (f.integer ? 1 : "any") : undefined}
           min={f.minimum}
           max={f.maximum}
-          maxlength={f.kind === "text" ? f.maxLength : undefined}
+          maxlength={f.maxLength}
           required={f.required}
           {disabled}
           aria-describedby={described || undefined}
@@ -171,7 +173,7 @@
       </p>{/if}
     {#if errors[f.name]}
       <p id={errorFor(f.name)} class="text-sm text-danger" role="alert">
-        {describeFieldError(errors[f.name])}
+        {describeFieldError(errors[f.name], f.kind)}
       </p>
     {/if}
   </div>

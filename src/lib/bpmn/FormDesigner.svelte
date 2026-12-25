@@ -356,7 +356,7 @@
             : "Use zero for the same day or a negative number for an earlier date."}
         </p>
       {/if}
-    {:else if field.kind === "text" || field.kind === "textarea"}
+    {:else if ["text", "textarea", "link"].includes(field.kind)}
       <label class="block">
         Maximum length
         <input
@@ -371,9 +371,11 @@
           }}
         />
       </label>
-      <p class="text-muted">
-        Above 255 characters, the field shows several lines.
-      </p>
+      {#if field.kind !== "link"}
+        <p class="text-muted">
+          Above 255 characters, the field shows several lines.
+        </p>
+      {/if}
     {:else if field.kind === "number"}
       {#each ["minimum", "maximum"] as bound}
         <label class="block">

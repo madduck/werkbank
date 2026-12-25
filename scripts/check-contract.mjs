@@ -140,7 +140,7 @@ const expectRequired = {
   CurrentUser: ["id", "display_name", "email", "groups", "is_admin", "locale"],
   SignInMethods: ["oidc", "local", "password_min_length"],
   LocaleChange: ["locale"],
-  Deliverables: ["steps", "names", "labels", "head_seq"],
+  Deliverables: ["steps", "names", "labels", "links", "head_seq"],
   CancelRun: ["reason"],
   RenameRun: ["name"],
   UserView: ["id", "display_name", "is_active", "groups"],

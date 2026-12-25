@@ -15,6 +15,7 @@
   import type { MessageKey } from "#lib/i18n/en";
   import { t } from "#lib/i18n/i18n.svelte";
   import { runStatusLabel } from "#lib/run-names";
+  import FieldValue from "#lib/FieldValue.svelte";
   import FormRenderer from "#lib/forms/FormRenderer.svelte";
   import {
     buildData,
@@ -147,7 +148,9 @@
         {#each inputs as input (`${input.step}/${input.field}`)}
           <div>
             <dt class="text-muted">{input.heading}</dt>
-            <dd class="whitespace-pre-wrap break-words">{input.value}</dd>
+            <dd class="whitespace-pre-wrap break-words">
+              <FieldValue value={input.value} link={input.link} />
+            </dd>
           </div>
         {/each}
       </dl>

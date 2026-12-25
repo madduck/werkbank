@@ -52,6 +52,7 @@ export const kinds = {
   integer: "Whole number",
   number: "Decimal number",
   date: "Date",
+  link: "Link",
   checkbox: "Checkbox",
   select: "Choice",
   people: "People",
@@ -71,6 +72,8 @@ export function newProperty(
       return { type: "string", maxLength: 1000 };
     case "date":
       return { type: "string", format: "date", maxLength: 10 };
+    case "link":
+      return { type: "string", format: "uri", maxLength: 2048 };
     case "checkbox":
       return { type: "boolean" };
     case "integer":
@@ -123,7 +126,9 @@ export function canDesign(schema: Design, fields: Field[]): boolean {
     return (
       field.name &&
       !/^\d+$/.test(field.name) &&
-      (!prop.format || prop.format === "date") &&
+      (!prop.format ||
+        prop.format === "date" ||
+        (prop.format === "uri" && field.kind === "link")) &&
       !["oneOf", "anyOf", "allOf", "if", "not"].some((key) => key in prop) &&
       (!("enum" in prop) ||
         (field.kind === "select" &&

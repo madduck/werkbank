@@ -191,6 +191,11 @@ describe("personOptions", () => {
 });
 
 describe("describeFieldError", () => {
+  it("says what a link needs", () => {
+    expect(describeFieldError("format", "link")).toMatch(/https/);
+    expect(describeFieldError("format", "date")).not.toMatch(/https/);
+  });
+
   it("translates known codes and falls back for others", () => {
     expect(describeFieldError("required")).toBe("This field is required.");
     expect(describeFieldError("something_new")).toBe(

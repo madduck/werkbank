@@ -15,6 +15,7 @@ describe("toRows", () => {
         alice_task: {},
         draft: {},
       },
+      links: { joe_task: [], draft: ["amount"] },
       head_seq: 3,
     });
     expect(rows).toEqual([
@@ -22,7 +23,9 @@ describe("toRows", () => {
         step: "joe_task",
         name: "Joe’s task",
         present: true,
-        fields: [["Your result", "Joe’s contribution"]],
+        fields: [
+          { label: "Your result", value: "Joe’s contribution", link: false },
+        ],
       },
       { step: "alice_task", name: "alice_task", present: false, fields: [] },
       {
@@ -30,16 +33,32 @@ describe("toRows", () => {
         name: "Draft",
         present: true,
         fields: [
-          ["amount", "12"],
-          ["approved", "false"],
+          { label: "amount", value: "12", link: false },
+          { label: "approved", value: "false", link: false },
         ],
       },
     ]);
   });
 
+  it("links only what the engine names as a link, and only https", () => {
+    const url = "https://example.org/doc";
+    const [row] = toRows({
+      steps: { draft: { doc: url, note: url, old: "javascript:alert(1)" } },
+      names: { draft: "Draft" },
+      labels: {},
+      links: { draft: ["doc", "old"] },
+      head_seq: 3,
+    });
+    expect(row.fields.map((f) => [f.label, f.link])).toEqual([
+      ["doc", true],
+      ["note", false],
+      ["old", false],
+    ]);
+  });
+
   it("returns no rows when the user may see no steps", () => {
-    expect(toRows({ steps: {}, names: {}, labels: {}, head_seq: 3 })).toEqual(
-      [],
-    );
+    expect(
+      toRows({ steps: {}, names: {}, labels: {}, links: {}, head_seq: 3 }),
+    ).toEqual([]);
   });
 });

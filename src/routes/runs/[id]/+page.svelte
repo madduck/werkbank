@@ -15,6 +15,7 @@
   import { formatTime } from "#lib/time";
   import { t } from "#lib/i18n/i18n.svelte";
   import { runStatusLabel } from "#lib/run-names";
+  import FieldValue from "#lib/FieldValue.svelte";
   import { mustClear } from "#lib/session-scope";
   import { subscribe } from "#lib/live/socket";
   import { showToast } from "#lib/toast.svelte";
@@ -235,9 +236,11 @@
             <dl
               class="mt-1 grid grid-cols-[fit-content(50%)_1fr] gap-x-4 gap-y-1 text-sm"
             >
-              {#each row.fields as [label, value], i (i)}
+              {#each row.fields as { label, value, link }, i (i)}
                 <dt class="break-words text-muted">{label}</dt>
-                <dd class="whitespace-pre-wrap break-words">{value}</dd>
+                <dd class="whitespace-pre-wrap break-words">
+                  <FieldValue {value} {link} />
+                </dd>
               {/each}
             </dl>
           {/if}

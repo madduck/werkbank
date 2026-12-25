@@ -588,6 +588,10 @@ msgctxt "form.error.unexpected"
 msgid "This field is not part of the form."
 msgstr "Dieses Feld gehört nicht zum Formular."
 
+msgctxt "form.error.link"
+msgid "Enter a link that starts with https:// and has no user name."
+msgstr "Gib einen Link ein, der mit https:// beginnt und keinen Benutzernamen enthält."
+
 msgctxt "form.error.invalid"
 msgid "This value is not valid."
 msgstr "Dieser Wert ist nicht gültig."

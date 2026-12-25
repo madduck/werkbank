@@ -11,6 +11,7 @@ describe("taskInputs", () => {
       steps: { draft: { summary: "Q4" } },
       names: { draft: "Entwurf" },
       labels: {},
+      links: {},
       head_seq: 3,
     });
     expect(input.heading).toBe("summary aus Entwurf");
@@ -26,6 +27,7 @@ describe("taskInputs", () => {
         steps: { draft: { summary: "Q4 summary", amount: 12 } },
         names: { draft: "Draft" },
         labels: { draft: { summary: "Your summary" } },
+        links: {},
         head_seq: 3,
       },
     );
@@ -35,12 +37,14 @@ describe("taskInputs", () => {
         field: "summary",
         heading: "Your summary from Draft",
         value: "Q4 summary",
+        link: false,
       },
       {
         step: "draft",
         field: "amount",
         heading: "amount from Draft",
         value: "12",
+        link: false,
       },
     ]);
   });
@@ -56,6 +60,7 @@ describe("taskInputs", () => {
         steps: { draft: { summary: "Q4 summary" }, review: null },
         names: { draft: null, review: "Review" },
         labels: { draft: {}, review: {} },
+        links: {},
         head_seq: 3,
       },
     );
@@ -65,6 +70,7 @@ describe("taskInputs", () => {
         field: "summary",
         heading: "summary from draft",
         value: "Q4 summary",
+        link: false,
       },
     ]);
   });
@@ -74,6 +80,7 @@ describe("taskInputs", () => {
       steps: { start: { note: "Draft the agenda" } },
       names: { start: null },
       labels: { start: { note: "What to do" } },
+      links: {},
       head_seq: 1,
     });
     expect(input.heading).toBe("What to do");
@@ -81,7 +88,13 @@ describe("taskInputs", () => {
 
   it("gives nothing for a task with no inputs", () => {
     expect(
-      taskInputs([], { steps: {}, names: {}, labels: {}, head_seq: 3 }),
+      taskInputs([], {
+        steps: {},
+        names: {},
+        labels: {},
+        links: {},
+        head_seq: 3,
+      }),
     ).toEqual([]);
   });
 });

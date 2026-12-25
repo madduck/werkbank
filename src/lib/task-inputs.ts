@@ -1,5 +1,5 @@
 import type { Deliverables, InputRef } from "./api/types";
-import { fieldText } from "./deliverables";
+import { fieldText, isLink } from "./deliverables";
 import { t } from "./i18n/i18n.svelte";
 
 export interface TaskInput {
@@ -8,6 +8,7 @@ export interface TaskInput {
   /** What the reader sees above the value, such as “Summary from Draft”. */
   heading: string;
   value: string;
+  link: boolean;
 }
 
 /**
@@ -36,6 +37,7 @@ export function taskInputs(
                 step: name ?? step,
               }),
         value: fieldText(value),
+        link: isLink(deliverables, step, field),
       },
     ];
   });

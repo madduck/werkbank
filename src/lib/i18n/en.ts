@@ -146,6 +146,7 @@ export const en = {
   "form.error.enter": "Enter a valid value.",
   "form.error.notMember": "Someone chosen here is no longer available. Reload the page and choose again.",
   "form.error.unexpected": "This field is not part of the form.",
+  "form.error.link": "Enter a link that starts with https:// and has no user name.",
   "form.error.invalid": "This value is not valid.",
   "password.hint": "At least {count} characters.",
   "password.hintOne": "At least 1 character.",

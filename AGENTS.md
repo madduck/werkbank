@@ -103,6 +103,9 @@ must not start a refresh.
   objects, `$ref`, unions) is reported as unsupported, and the step points the
   user to the CLI. Do not guess. Widening the subset is a deliberate change: add
   a test and update this list.
+- A `format: uri` field is a link. Show a submitted value as a link only when
+  the deliverables name it in `links` and it is `https` (ADR-0082). Use
+  `src/lib/FieldValue.svelte`, which shows the whole address.
 - Date inputs use a valid `default` as an editable suggestion (ADR-0113). The
   engine resolves relative dates. Clearing a suggestion leaves it unanswered.
 - Blank values are **unanswered**: empty strings, null and empty lists are left

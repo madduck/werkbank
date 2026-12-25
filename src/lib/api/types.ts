@@ -180,6 +180,8 @@ export interface Deliverables {
   names: Record<string, string | null>;
   /** The form's title of each field in `steps` that has one (ADR-0101). */
   labels: Record<string, Record<string, string>>;
+  /** The fields of each step in `steps` that hold a link the engine checked (ADR-0082). */
+  links: Record<string, string[]>;
   head_seq: number;
 }
 

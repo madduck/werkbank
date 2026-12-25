@@ -12,6 +12,7 @@ export type FieldKind =
   | "textarea"
   | "number"
   | "date"
+  | "link"
   | "checkbox"
   | "select"
   | "people"
@@ -151,6 +152,7 @@ function parseField(
     // The engine requires an explicit maxLength on every string (threat T-07).
     const maxLength = num(prop.maxLength);
     if (maxLength === undefined) return null;
+    if (prop.format === "uri") return { ...base, kind: "link", maxLength };
     return { ...base, kind: maxLength > 255 ? "textarea" : "text", maxLength };
   }
 
@@ -225,7 +227,8 @@ const ERROR_KEY: Record<string, MessageKey> = {
 };
 
 /** Maps an engine validator code to text. The engine never sends the submitted value back. */
-export function describeFieldError(code: string): string {
+export function describeFieldError(code: string, kind?: FieldKind): string {
+  if (code === "format" && kind === "link") return t("form.error.link");
   const key = ERROR_KEY[code];
   return key ? t(key) : t("form.error.invalid");
 }
