@@ -2,7 +2,7 @@ import type { MessageKey } from "./en";
 
 /**
  * German catalogue. The type requires every key of en.ts, so a missing translation fails the check.
- * Uses the formal „Sie“, the usual form for business software. Terms: Lauf (run), Aufgabe (task),
+ * Addresses the reader as „Du“, with a capital D. Terms: Lauf (run), Aufgabe (task),
  * Schritt (step), Prozess (process).
  */
 export const de: Record<MessageKey, string> = {
@@ -12,9 +12,9 @@ export const de: Record<MessageKey, string> = {
   "common.choose": "Auswählen…",
   "common.loadMore": "Mehr laden",
   "common.due": "fällig bis {date}",
-  "common.fixFields": "Bitte korrigieren Sie die markierten Felder.",
+  "common.fixFields": "Bitte korrigiere die markierten Felder.",
   "common.accessCheck":
-    "Ihr Zugriff konnte nicht geprüft werden. Versuchen Sie es gleich noch einmal.",
+    "Dein Zugriff konnte nicht geprüft werden. Versuche es gleich noch einmal.",
 
   "error.generic": "Etwas ist schiefgelaufen.",
   "error.requestFailed": "Anfrage fehlgeschlagen ({status})",
@@ -48,17 +48,17 @@ export const de: Record<MessageKey, string> = {
     "Für diese Installation ist keine Anmeldemethode eingerichtet.",
   "login.invalid": "Benutzername oder Passwort sind nicht korrekt.",
   "login.rateLimited":
-    "Zu viele Versuche. Warten Sie einige Minuten und versuchen Sie es dann erneut.",
-  "login.failed": "Anmeldung fehlgeschlagen. Versuchen Sie es erneut.",
-  "login.signedOut": "Sie sind abgemeldet.",
+    "Zu viele Versuche. Warte einige Minuten und versuche es dann erneut.",
+  "login.failed": "Anmeldung fehlgeschlagen. Versuche es erneut.",
+  "login.signedOut": "Du bist abgemeldet.",
 
   "dashboard.title": "Übersicht",
-  "dashboard.waiting": "Wartet auf Sie",
+  "dashboard.waiting": "Wartet auf Dich",
   "dashboard.refresh": "Aktualisieren",
-  "dashboard.nothingWaiting": "Nichts wartet auf Sie.",
+  "dashboard.nothingWaiting": "Nichts wartet auf Dich.",
   "dashboard.start": "Einen Prozess starten",
-  "dashboard.runs": "Läufe, die Sie sehen",
-  "dashboard.loadFailed": "Ihre Übersicht konnte nicht geladen werden.",
+  "dashboard.runs": "Läufe, die Du siehst",
+  "dashboard.loadFailed": "Deine Übersicht konnte nicht geladen werden.",
 
   "runs.lists": "Listen der Läufe",
   "runs.current": "Aktuell",
@@ -69,8 +69,8 @@ export const de: Record<MessageKey, string> = {
   "runs.noArchived": "Keine archivierten Läufe.",
   "runs.startedAt": "{status} · gestartet {time}",
   "runs.namedStart": "{process}, gestartet {time}",
-  "reason.required": "Geben Sie eine Begründung ein.",
-  "reason.tooLong": "Verwenden Sie höchstens {max} Zeichen.",
+  "reason.required": "Gib eine Begründung ein.",
+  "reason.tooLong": "Verwende höchstens {max} Zeichen.",
   "reason.nul": "Die Begründung darf kein NUL-Zeichen enthalten.",
   "runs.noOpenSteps": "Keine offenen Schritte",
   "runs.waitingOn": "wartet auf {names}",
@@ -86,22 +86,22 @@ export const de: Record<MessageKey, string> = {
   "task.due": "Fällig bis {date}",
   "task.inputs": "Eingaben",
   "task.inputsHint":
-    "Frühere Antworten, nur zum Lesen. Sie werden nicht in das Formular übernommen.",
-  "task.notWaiting": "Diese Aufgabe wartet nicht mehr auf Sie.",
+    "Frühere Antworten, nur zum Lesen. Die werden nicht in das Formular übernommen.",
+  "task.notWaiting": "Diese Aufgabe wartet nicht mehr auf Dich.",
   "task.useCli":
-    "{reason} Senden Sie diesen Schritt mit der Kommandozeile: prozesswerk tasks submit.",
+    "{reason} Sende diesen Schritt mit der Kommandozeile: prozesswerk tasks submit.",
   "task.submit": "Absenden",
   "task.submitting": "Wird gesendet…",
   "task.doneDefault": "Gesendet.",
   "task.conflict":
-    "Die Aufgabe hat sich geändert, oder diese Eingabe steht im Widerspruch zu einer früheren. Sie wurde neu geladen. Prüfen Sie sie und senden Sie sie erneut.",
-  "task.notActor": "Sie sind für diese Aufgabe nicht vorgesehen.",
-  "task.failed": "Das Senden ist fehlgeschlagen. Versuchen Sie es erneut.",
+    "Die Aufgabe hat sich geändert, oder diese Eingabe steht im Widerspruch zu einer früheren. Die Aufgabe wurde neu geladen. Prüfe sie und sende sie erneut.",
+  "task.notActor": "Du bist für diese Aufgabe nicht vorgesehen.",
+  "task.failed": "Das Senden ist fehlgeschlagen. Versuche es erneut.",
   "task.notFound":
-    "Diese Aufgabe wurde nicht gefunden, oder Sie können sie nicht sehen.",
+    "Diese Aufgabe wurde nicht gefunden, oder Du kannst sie nicht sehen.",
   "task.loadFailed": "Diese Aufgabe konnte nicht geladen werden.",
   "task.inputsUnavailable":
-    "Die Eingaben sind vorübergehend nicht verfügbar. Versuchen Sie es gleich noch einmal.",
+    "Die Eingaben sind vorübergehend nicht verfügbar. Versuche es gleich noch einmal.",
   "task.inputsFailed":
     "Die Eingaben für diese Aufgabe konnten nicht geladen werden.",
 
@@ -109,12 +109,11 @@ export const de: Record<MessageKey, string> = {
   "start.name": "Name (optional)",
   "start.submit": "Lauf starten",
   "start.starting": "Wird gestartet…",
-  "start.cli": "{reason} Starten Sie diese Definition mit der Kommandozeile.",
-  "start.notAllowed": "Sie dürfen diese Definition nicht starten.",
+  "start.cli": "{reason} Starte diese Definition mit der Kommandozeile.",
+  "start.notAllowed": "Du darfst diese Definition nicht starten.",
   "start.conflict":
-    "Diese Eingabe steht im Widerspruch zu einer früheren. Prüfen Sie das Formular und starten Sie erneut.",
-  "start.failed":
-    "Der Lauf konnte nicht gestartet werden. Versuchen Sie es erneut.",
+    "Diese Eingabe steht im Widerspruch zu einer früheren. Prüfe das Formular und starte erneut.",
+  "start.failed": "Der Lauf konnte nicht gestartet werden. Versuche es erneut.",
   "start.notFound": "Dieser Prozess wurde nicht gefunden.",
   "start.loadFailed": "Dieser Prozess konnte nicht geladen werden.",
 
@@ -130,22 +129,22 @@ export const de: Record<MessageKey, string> = {
   "run.newName": "Neuer Name",
   "run.save": "Name speichern",
   "run.saving": "Wird gespeichert…",
-  "run.nameRule": "Geben Sie 1 bis 120 Zeichen ein, die nicht leer sind.",
+  "run.nameRule": "Gib 1 bis 120 Zeichen ein, die nicht leer sind.",
   "run.onlyStarter":
     "Nur die Person, die den Lauf gestartet hat, kann ihn umbenennen.",
   "run.renameFailed":
-    "Der Lauf konnte nicht umbenannt werden. Versuchen Sie es erneut.",
+    "Der Lauf konnte nicht umbenannt werden. Versuche es erneut.",
   "run.refTitle": "Referenzdaten",
   "run.refHint": "Nur zum Lesen. Die Werte werden in kein Formular übernommen.",
   "run.nothingToShow": "Nichts anzuzeigen.",
   "run.noRecord": "Für diesen Schritt gibt es keinen Eintrag.",
   "run.notFound":
-    "Dieser Lauf wurde nicht gefunden, oder Sie können ihn nicht sehen.",
+    "Dieser Lauf wurde nicht gefunden, oder Du kannst ihn nicht sehen.",
   "run.loadFailed": "Dieser Lauf konnte nicht geladen werden.",
   "run.refForbidden":
-    "Sie können die Referenzdaten für diesen Lauf nicht sehen.",
+    "Du kannst die Referenzdaten für diesen Lauf nicht sehen.",
   "run.refUnavailable":
-    "Die Referenzdaten sind vorübergehend nicht verfügbar. Versuchen Sie es gleich noch einmal.",
+    "Die Referenzdaten sind vorübergehend nicht verfügbar. Versuche es gleich noch einmal.",
   "run.refFailed": "Die Referenzdaten konnten nicht geladen werden.",
 
   "form.unsupportedLayout":
@@ -156,10 +155,10 @@ export const de: Record<MessageKey, string> = {
   "form.error.maxLength": "Dieser Wert ist zu lang.",
   "form.error.minimum": "Dieser Wert ist zu klein.",
   "form.error.maximum": "Dieser Wert ist zu groß.",
-  "form.error.enum": "Wählen Sie eine der aufgeführten Optionen.",
-  "form.error.enter": "Geben Sie einen gültigen Wert ein.",
+  "form.error.enum": "Wähle eine der aufgeführten Optionen.",
+  "form.error.enter": "Gib einen gültigen Wert ein.",
   "form.error.notMember":
-    "Die hier gewählte Person ist nicht mehr verfügbar. Laden Sie die Seite neu und wählen Sie erneut.",
+    "Die hier gewählte Person ist nicht mehr verfügbar. Lade die Seite neu und wähle erneut.",
   "form.error.unexpected": "Dieses Feld gehört nicht zum Formular.",
   "form.error.invalid": "Dieser Wert ist nicht gültig.",
 
@@ -168,7 +167,7 @@ export const de: Record<MessageKey, string> = {
   "password.tooShort": "Das Passwort ist zu kurz. {hint}",
 
   "admin.title": "Verwaltung",
-  "admin.onlyAdmins": "Nur für Administratorinnen und Administratoren.",
+  "admin.onlyAdmins": "Nur für Administratoren.",
   "admin.tabUsers": "Benutzer und Gruppen",
   "admin.tabDefinitions": "Definitionen",
   "admin.tabRuns": "Läufe",
@@ -193,32 +192,31 @@ export const de: Record<MessageKey, string> = {
   "adminRun.failAlreadyArchived":
     "Dieser Lauf ist bereits archiviert. Er wurde neu geladen.",
   "adminRun.failConflict":
-    "Der Lauf hat sich geändert, oder diese Anfrage steht im Widerspruch zu einer früheren. Er wurde neu geladen. Prüfen Sie ihn und versuchen Sie es erneut.",
+    "Der Lauf hat sich geändert, oder diese Anfrage steht im Widerspruch zu einer früheren. Er wurde neu geladen. Prüfe ihn und versuche es erneut.",
   "adminRun.failForbidden":
-    "Nur Administratorinnen und Administratoren können einen Lauf abbrechen oder archivieren.",
+    "Nur Administratoren können einen Lauf abbrechen oder archivieren.",
   "adminRun.failRejected":
-    "Die Begründung wurde vom Server abgelehnt. Prüfen Sie sie und versuchen Sie es erneut.",
+    "Die Begründung wurde vom Server abgelehnt. Prüfe sie und versuche es erneut.",
   "adminRun.failGeneric":
-    "Dieser Lauf konnte nicht geändert werden. Versuchen Sie es erneut.",
+    "Dieser Lauf konnte nicht geändert werden. Versuche es erneut.",
   "adminRun.openTasks": "Offene Aufgaben",
   "adminRun.noOpenTasks": "Keine offenen Aufgaben.",
   "adminRun.record": "Erfassen als {name}",
   "adminRun.recordExplain":
-    "Dieser Schritt wird in Ihrem Namen für {name} als erledigt erfasst. {name} meldet sich dafür nicht an und erhält kein Token.",
-  "adminRun.useCli":
-    "{reason} Verwenden Sie für diesen Schritt die Kommandozeile.",
+    "Dieser Schritt wird in Deinem Namen für {name} als erledigt erfasst. {name} meldet sich dafür nicht an und erhält kein Token.",
+  "adminRun.useCli": "{reason} Verwende für diesen Schritt die Kommandozeile.",
   "adminRun.reasonLabel": "Begründung (erforderlich)",
   "adminRun.recording": "Wird erfasst…",
   "adminRun.recordFor": "Erfassen für {name}",
   "adminRun.recorded": "Für {name} erfasst.",
   "adminRun.conflict":
-    "Der Lauf hat sich geändert, oder diese Erfassung steht im Widerspruch zu einer früheren. Er wurde neu geladen. Prüfen Sie ihn und erfassen Sie erneut.",
+    "Der Lauf hat sich geändert, oder diese Erfassung steht im Widerspruch zu einer früheren. Er wurde neu geladen. Prüfe ihn und erfasse erneut.",
   "adminRun.proxyForbidden":
-    "Dieser Schritt erlaubt keine Erfassung für andere, oder Sie sind keine Administratorin bzw. kein Administrator.",
+    "Dieser Schritt erlaubt keine Erfassung für andere, oder Du bist kein Administrator.",
   "adminRun.recordFailed":
-    "Der Schritt konnte nicht erfasst werden. Versuchen Sie es erneut.",
+    "Der Schritt konnte nicht erfasst werden. Versuche es erneut.",
   "adminRun.moreFailed":
-    "Weitere Aufgaben konnten nicht geladen werden. Versuchen Sie es erneut.",
+    "Weitere Aufgaben konnten nicht geladen werden. Versuche es erneut.",
 
   "users.usersHeading": "Benutzer",
   "users.usersTable": "Benutzer und ihre Gruppen",
@@ -262,7 +260,7 @@ export const de: Record<MessageKey, string> = {
   "users.membershipMany": "{count} Mitgliedschaften",
   "users.deactivateTitle": "{name} deaktivieren?",
   "users.deactivateMessage":
-    "Die Sitzungen enden, und die Person kann sich nicht mehr anmelden. Ihr Verlauf bleibt in jedem Lauf erhalten. Das Konto kann nicht gelöscht werden, weil der Verlauf erhalten bleiben muss.",
+    "Die Sitzungen enden, und die Person kann sich nicht mehr anmelden. Der Verlauf bleibt in jedem Lauf erhalten. Das Konto kann nicht gelöscht werden, weil der Verlauf erhalten bleiben muss.",
   "users.deactivateReason": "Begründung, wird beim Konto gespeichert",
   "users.deactivateConfirm": "Deaktivieren",
   "users.deactivatedDone": "{name} deaktiviert.",
@@ -284,9 +282,9 @@ export const de: Record<MessageKey, string> = {
   "users.reason.group_protected":
     "Die Gruppe Administratoren kann nicht gelöscht werden.",
   "users.reason.user_has_waiting_tasks":
-    "Diese Person hat noch wartende Aufgaben. Schließen Sie diese zuerst ab oder übertragen Sie sie.",
+    "Diese Person hat noch wartende Aufgaben. Schließe sie zuerst ab oder übertrage sie.",
   "users.reason.last_active_administrator":
-    "Dies ist die letzte aktive Administratorin bzw. der letzte aktive Administrator.",
+    "Dies ist der letzte aktive Administrator.",
   "definitions.none": "Es sind noch keine Definitionen bereitgestellt.",
   "definitions.inspect": "Ansehen oder starten",
   "definitions.loadFailed": "Definitionen konnten nicht geladen werden.",
