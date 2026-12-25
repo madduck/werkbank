@@ -51,13 +51,14 @@ interface Timer {
 const timers = new Map<number, Timer>();
 let nextId = 0;
 
-/** Shows a message. A status or warning is removed after the time chosen in toastSettings; an error stays until dismissed. */
+/** Shows a message and returns its id. A status or warning is removed after the time chosen in toastSettings; an error stays until dismissed. */
 export function showToast(message: string, kind: ToastKind = "status") {
   const id = ++nextId;
   toasts.push({ id, message, kind });
-  if (kind === "error") return;
+  if (kind === "error") return id;
   timers.set(id, { left: toastSettings.seconds * 1000, startedAt: 0 });
   resumeToast(id);
+  return id;
 }
 
 /** Stops the countdown while the pointer or keyboard focus is on the toast. */

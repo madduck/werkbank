@@ -25,6 +25,7 @@ export const en = {
   "connection.connecting": "Connecting",
   "connection.connected": "Connected",
   "connection.disconnected": "Disconnected",
+  "connection.lost": "Connection to the server lost. Reconnecting.",
   "settings.menu": "Preferences",
   "settings.theme": "Theme",
   "settings.toastDuration": "Toast duration",

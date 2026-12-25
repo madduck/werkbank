@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { toasts } from "#lib/toast.svelte";
 import { connection } from "./connection.svelte";
 import { startUpdates, stopUpdates, subscribe } from "./socket";
 
@@ -89,6 +90,24 @@ describe("live socket dispatch", () => {
     expect(connection.state).toBe("disconnected");
     stopUpdates();
     expect(connection.state).toBe("disconnected");
+  });
+
+  it("shows one error toast while the socket is down, and removes it on reconnect", () => {
+    vi.useFakeTimers();
+    startUpdates();
+    const ws = FakeSocket.instances[0];
+    ws.onopen?.();
+    expect(toasts).toHaveLength(0);
+
+    ws.onclose?.({ code: 1006 });
+    vi.advanceTimersByTime(60_000);
+    // A failed retry closes its socket again. It must not add a second toast.
+    FakeSocket.instances.at(-1)?.onclose?.({ code: 1006 });
+    expect(toasts).toHaveLength(1);
+    expect(toasts[0].kind).toBe("error");
+
+    FakeSocket.instances.at(-1)?.onopen?.();
+    expect(toasts).toHaveLength(0);
   });
 
   it("drops a message that is not a notice", () => {

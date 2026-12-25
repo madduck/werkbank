@@ -106,6 +106,10 @@ msgctxt "connection.disconnected"
 msgid "Disconnected"
 msgstr ""
 
+msgctxt "connection.lost"
+msgid "Connection to the server lost. Reconnecting."
+msgstr ""
+
 msgctxt "settings.menu"
 msgid "Preferences"
 msgstr ""
