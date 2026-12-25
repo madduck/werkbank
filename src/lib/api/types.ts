@@ -206,11 +206,6 @@ export interface UserEntry extends UserView {
   local_login: boolean;
 }
 
-export interface UserPage {
-  items: UserEntry[];
-  next_cursor: string | null;
-}
-
 export interface MemberRef {
   user_id: string;
   display_name: string;
@@ -290,11 +285,6 @@ export interface DirectoryGroup {
 export interface Directory {
   people: DirectoryPerson[];
   groups: DirectoryGroup[];
-}
-
-export interface GroupPage {
-  items: GroupView[];
-  next_cursor: string | null;
 }
 
 export interface MembershipResult {

@@ -9,7 +9,6 @@ import type {
   DefinitionView,
   Deliverables,
   Directory,
-  GroupPage,
   GroupView,
   LocalCredentials,
   MembershipResult,
@@ -22,7 +21,7 @@ import type {
   Submission,
   TaskPage,
   TaskView,
-  UserPage,
+  UserEntry,
   UserView,
   WebhookChange,
   WebhookDeclaration,
@@ -228,18 +227,13 @@ export const getDirectory = () => api.request<Directory>("/directory");
 export const getDeliverables = (runId: string) =>
   api.request<Deliverables>(`/runs/${q(runId)}/deliverables`);
 
-export const listUsers = (cursor?: string | null) =>
-  api.request<UserPage>(
-    `/users?limit=50${cursor ? `&cursor=${q(cursor)}` : ""}`,
-  );
+/** Every account. The group pickers offer them, so a missing page would hide people. */
+export const listAllUsers = () => all<UserEntry>("/users");
 
 export const createUser = (body: LocalCredentials, idempotencyKey: string) =>
   api.request<UserView>("/users", { method: "POST", body, idempotencyKey });
 
-export const listGroups = (cursor?: string | null) =>
-  api.request<GroupPage>(
-    `/groups?limit=50${cursor ? `&cursor=${q(cursor)}` : ""}`,
-  );
+export const listAllGroups = () => all<GroupView>("/groups");
 
 export const createGroup = (name: string, idempotencyKey: string) =>
   api.request<GroupView>("/groups", {

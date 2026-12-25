@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { ApiError, AuthRequiredError } from "#lib/api/client";
   import { redirectToLogin } from "#lib/api/auth";
-  import { listDefinitions } from "#lib/api/endpoints";
+  import { listAllDefinitions } from "#lib/api/endpoints";
   import type { DefinitionView } from "#lib/api/types";
   import { t } from "#lib/i18n/i18n.svelte";
   import { showToast } from "#lib/toast.svelte";
@@ -11,7 +11,7 @@
 
   onMount(async () => {
     try {
-      definitions = (await listDefinitions()).items;
+      definitions = await listAllDefinitions();
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
       showToast(

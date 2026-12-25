@@ -7,8 +7,8 @@
     createUser,
     deactivateUser,
     deleteGroup,
-    listGroups,
-    listUsers,
+    listAllGroups,
+    listAllUsers,
     reactivateUser,
     setDisplayName,
     setMembership,
@@ -80,9 +80,7 @@
 
   async function load() {
     try {
-      const [u, g] = await Promise.all([listUsers(), listGroups()]);
-      users = u.items;
-      groups = g.items;
+      [users, groups] = await Promise.all([listAllUsers(), listAllGroups()]);
     } catch (e) {
       fail(e);
     }
