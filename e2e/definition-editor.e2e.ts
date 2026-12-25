@@ -17,16 +17,21 @@ const VERSION = {
   start_form: null,
   candidates: {},
 };
+const JANE = {
+  provider: "local",
+  subject: "jane",
+  display_name: "Jane",
+  is_active: true,
+};
+const BEN = {
+  provider: "local",
+  subject: "ben",
+  display_name: "Ben",
+  is_active: true,
+};
 const DIRECTORY = {
-  people: [
-    {
-      provider: "local",
-      subject: "jane",
-      display_name: "Jane",
-      is_active: true,
-    },
-  ],
-  groups: [{ name: "Finance" }],
+  people: [JANE, BEN],
+  groups: [{ name: "Finance", members: [JANE, BEN] }],
 };
 const XML = `<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:pw="https://prozesswerk.example/ns">
   <process id="draft" name="Draft">
@@ -47,6 +52,26 @@ const XML = `<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xm
   </process>
 </definitions>`;
 
+/** The stored process with a people list, which names a member on another provider. */
+const PEOPLE_XML = `<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:pw="https://prozesswerk.example/ns">
+  <process id="draft" name="Draft">
+    <extensionElements>
+      <pw:participants><pw:participant name="party"><pw:member person="jane"/><pw:member person="ben" provider="oidc:https://example.org"/></pw:participant></pw:participants>
+      <pw:startRule kind="people" ref="party"/>
+    </extensionElements>
+    <startEvent id="start"/>
+    <sequenceFlow id="a" sourceRef="start" targetRef="write"/>
+    <userTask id="write" name="Write">
+      <extensionElements>
+        <pw:actor source="participant" ref="party"/>
+        <pw:proxy/>
+      </extensionElements>
+    </userTask>
+    <sequenceFlow id="b" sourceRef="write" targetRef="end"/>
+    <endEvent id="end"/>
+  </process>
+</definitions>`;
+
 interface Upload {
   base: string | null;
   key: string | null;
@@ -59,7 +84,7 @@ interface Refusal {
 }
 
 /** Answers as the engine, with one stored process. `refusal` makes it refuse every upload. */
-async function stubEngine(page: Page, groups = ["Designers"]) {
+async function stubEngine(page: Page, groups = ["Designers"], xml = XML) {
   const engine = {
     deployed: [] as Upload[],
     refusal: null as Refusal | null,
@@ -101,7 +126,7 @@ async function stubEngine(page: Page, groups = ["Designers"]) {
       return json({ items: [VERSION], next_cursor: null });
     if (path === "/definitions/d1") return json(VERSION);
     if (path === "/definitions/d1/xml")
-      return route.fulfill({ contentType: "application/xml", body: XML });
+      return route.fulfill({ contentType: "application/xml", body: xml });
     return json({ type: "about:blank" }, 404);
   });
   return engine;
@@ -365,6 +390,61 @@ test("an edit keeps what it does not touch and can be undone", async ({
   expect(xml).toContain('<pw:label action="Send" />');
   expect(xml).toContain("<pw:proxy />");
   expect(xml).toContain('<pw:participant name="team" group="Finance" />');
+});
+
+test("a people list takes a group's members and is deployed", async ({
+  page,
+}) => {
+  const engine = await stubEngine(page);
+  await page.goto("/definitions/new");
+  await ready(page);
+
+  await enter(page, "Name", "Purchase");
+  await page.getByRole("button", { name: "Add participant" }).click();
+  await enter(page, "Name of participant 1", "party");
+  await page.getByLabel("Kind of participant 1").selectOption("people");
+  await page
+    .getByRole("combobox", { name: "Group", exact: true })
+    .selectOption("Finance");
+  await page.getByRole("button", { name: "Add everyone in group" }).click();
+  await page.getByRole("button", { name: "Remove Jane (jane)" }).click();
+  await page.getByLabel("Who may start it").selectOption("party");
+
+  await step(page, "first_step").click();
+  await page
+    .getByLabel("Who does it")
+    .selectOption({ label: "Participant party" });
+  await page.getByRole("button", { name: "Deploy" }).click();
+
+  await expect(page).toHaveURL(/\/definitions$/);
+  const { xml } = engine.deployed[0];
+  expect(xml).toContain('<pw:member person="ben" />');
+  expect(xml).not.toContain("jane");
+  expect(xml).toMatch(/<pw:participant name="party">/);
+  expect(xml).toContain('<pw:startRule kind="people" ref="party" />');
+});
+
+test("a people list opens and is deployed with its members intact", async ({
+  page,
+}) => {
+  const engine = await stubEngine(page, ["Designers"], PEOPLE_XML);
+  await page.goto("/definitions/d1/edit");
+  await ready(page);
+  await expect(page.getByLabel("Kind of participant 1")).toHaveValue("people");
+  await expect(
+    page.getByRole("button", { name: "Remove Jane (jane)" }),
+  ).toBeVisible();
+  await step(page, "write").click();
+  await enter(page, "Button text", "Send");
+  await page.getByRole("button", { name: "Deploy" }).click();
+
+  await expect(page).toHaveURL(/\/definitions$/);
+  const { xml } = engine.deployed[0];
+  expect(xml).toContain('<pw:member person="jane" />');
+  expect(xml).toContain(
+    '<pw:member person="ben" provider="oidc:https://example.org" />',
+  );
+  expect(xml).toContain('<pw:startRule kind="people" ref="party" />');
 });
 
 test("only elements that the engine accepts are offered", async ({ page }) => {

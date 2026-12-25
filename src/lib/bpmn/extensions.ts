@@ -20,7 +20,11 @@ export const PROZESSWERK = {
     type("Participants", [
       { name: "items", type: "Participant", isMany: true },
     ]),
-    type("Participant", attributes("name", "person", "provider", "group")),
+    type("Participant", [
+      ...attributes("name", "person", "provider", "group"),
+      { name: "members", type: "Member", isMany: true },
+    ]),
+    type("Member", attributes("person", "provider")),
     type("StartRule", attributes("kind", "ref")),
     type("Webhook", attributes("name", "events")),
     type("StartForm", text),
@@ -35,8 +39,8 @@ export const PROZESSWERK = {
   ],
 };
 
+/** Participants are read and written with their members, by `Item.participants` and `Editor.setParticipants`. */
 export type ExtensionType =
-  | "Participant"
   | "StartRule"
   | "Webhook"
   | "StartForm"
@@ -51,6 +55,18 @@ export type ExtensionType =
 
 /** The attributes of one extension. A form keeps its JSON in `text`. */
 export type Values = Record<string, string>;
+
+/**
+ * A participant: a person or a group, or a people list with its members. A people list has no
+ * person or group, and its members are `Values` with `person` and an optional `provider`.
+ */
+export interface Participant {
+  name?: string;
+  person?: string;
+  provider?: string;
+  group?: string;
+  members: Values[];
+}
 
 export interface FormField {
   name: string;

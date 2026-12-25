@@ -4,8 +4,21 @@
   import { onMount } from "svelte";
   import { getDirectory } from "#lib/api/endpoints";
   import type { Directory } from "#lib/api/types";
-  import { choiceOf, choicesFor, refOf } from "./directory";
-  import { formFields, type ExtensionType, type Values } from "./extensions";
+  import { MultiSelect } from "svelte-widgets";
+  import {
+    addMembers,
+    choiceOf,
+    choicesFor,
+    memberKey,
+    memberOf,
+    refOf,
+  } from "./directory";
+  import {
+    formFields,
+    type ExtensionType,
+    type Participant,
+    type Values,
+  } from "./extensions";
   import type { Editor } from "./modeler";
   import WebhookSettings from "./WebhookSettings.svelte";
   import FormEditor from "./FormEditor.svelte";
@@ -43,13 +56,30 @@
   const process = $derived(current.process);
   const item = $derived(current.item);
   const steps = $derived(current.steps);
-  const participants = $derived(process?.extensions("Participant") ?? []);
+  const participants = $derived(process?.participants() ?? []);
 
   let directory = $state<Directory | null>(null);
   let directoryFailed = $state(false);
   /** The row whose typed text is not on the list. */
   let invalid = $state<number | null>(null);
+  /** The group that the next "Add everyone in group" adds. Shared by the rows. */
+  let groupName = $state("");
   const choices = $derived(directory ? choicesFor(directory) : []);
+  const people = $derived(choices.filter((c) => c.kind === "person"));
+  const memberOptions = $derived(
+    people.map((c) => ({ label: c.label, value: memberKey(refOf(c)) })),
+  );
+  const labelOf = (member: Values) =>
+    people.find((c) => memberKey(refOf(c)) === memberKey(member))?.label ??
+    member.person;
+  /** A people list has no person or group attribute of its own. */
+  const isPeople = (p: Participant) =>
+    p.person === undefined && p.group === undefined;
+  /** A typed choice that the list does not have. */
+  const problemOf = (p: Participant, i: number) =>
+    directory !== null &&
+    (invalid === i || (!choiceOf(p, choices) && Boolean(p.group || p.person)));
+  const groups = $derived(directory?.groups ?? []);
 
   onMount(() => {
     getDirectory()
@@ -64,8 +94,45 @@
     if (!choice) return;
     const { name } = participants[i];
     const all = [...participants];
-    all[i] = { ...(name ? { name } : {}), ...refOf(choice) };
-    set("Participant", all);
+    all[i] = { ...(name ? { name } : {}), ...refOf(choice), members: [] };
+    setParticipants(all);
+  }
+
+  function setParticipants(items: Participant[]) {
+    editor.setParticipants(selected, items);
+  }
+
+  /** Switches a row between a person or group and a people list, which starts with no members. */
+  function setKind(i: number, kind: string) {
+    const { name } = participants[i];
+    const named = name ? { name } : {};
+    const all = [...participants];
+    all[i] =
+      kind === "people"
+        ? { ...named, members: [] }
+        : { ...named, group: "", members: [] };
+    setParticipants(all);
+  }
+
+  function changeName(i: number, name: string) {
+    const all = [...participants];
+    all[i] = { ...all[i], name: name || undefined };
+    setParticipants(all);
+  }
+
+  function setMembers(i: number, members: Values[]) {
+    const all = [...participants];
+    all[i] = { ...all[i], members };
+    setParticipants(all);
+  }
+
+  function addGroup(i: number) {
+    const group = groups.find((g) => g.name === groupName);
+    if (!group) return;
+    setMembers(
+      i,
+      addMembers(participants[i].members, group.members.map(memberOf)),
+    );
   }
 
   function title(id: string): string {
@@ -120,7 +187,7 @@
   const actors = $derived([
     { key: actorKey({ source: "starter" }), label: "Whoever started the run" },
     ...participants
-      .filter((p) => p.name)
+      .filter((p): p is Participant & { name: string } => p.name !== undefined)
       .map((p) => ({
         key: actorKey({ source: "participant", ref: p.name }),
         label: `Participant ${p.name}`,
@@ -250,33 +317,104 @@
         {/each}
       </datalist>
       {#each participants as p, i (i)}
-        {@const problem =
-          directory !== null &&
-          (invalid === i ||
-            (!choiceOf(p, choices) && Boolean(p.group || p.person)))}
         <div class="space-y-2 rounded-md border border-border p-3">
           <input
             class={control}
             aria-label={`Name of participant ${i + 1}`}
             placeholder="Name in this process"
             value={p.name ?? ""}
-            onchange={(e) =>
-              change("Participant", i, { name: e.currentTarget.value.trim() })}
+            onchange={(e) => changeName(i, e.currentTarget.value.trim())}
           />
-          <input
-            class={control}
-            list="participant-choices"
-            aria-label={`Person or group of participant ${i + 1}`}
-            aria-describedby={problem ? `participant-problem-${i}` : undefined}
-            placeholder="Type to filter people and groups"
-            disabled={directory === null}
-            value={choiceOf(p, choices)?.label ?? p.group ?? p.person ?? ""}
-            onchange={(e) => pick(i, e.currentTarget.value.trim())}
-          />
-          {#if problem}
-            <p id={`participant-problem-${i}`} role="alert" class="text-danger">
-              Choose a person or group from the list.
-            </p>
+          <label class="block">
+            <span class="mb-1 block font-medium">
+              Kind of participant {i + 1}
+            </span>
+            <select
+              class={control}
+              value={isPeople(p) ? "people" : "choice"}
+              onchange={(e) => setKind(i, e.currentTarget.value)}
+            >
+              <option value="choice">Person or group</option>
+              <option value="people">People list</option>
+            </select>
+          </label>
+          {#if isPeople(p)}
+            <span class="mb-1 block font-medium">
+              Members of participant {i + 1}
+            </span>
+            <MultiSelect
+              id={`members-${i}`}
+              aria-label={`Members of participant ${i + 1}`}
+              placeholder="Type to filter people"
+              disabled={directory === null}
+              options={memberOptions}
+              value={p.members.map((m) => ({
+                label: labelOf(m),
+                value: memberKey(m),
+              }))}
+              on_add={({ option }) => {
+                const choice = people.find(
+                  (c) => memberKey(refOf(c)) === option.value,
+                );
+                if (choice)
+                  setMembers(i, addMembers(p.members, [refOf(choice)]));
+              }}
+              on_remove={({ option }) =>
+                setMembers(
+                  i,
+                  p.members.filter((m) => memberKey(m) !== option.value),
+                )}
+              on_remove_all={() => setMembers(i, [])}
+            />
+            <div class="flex flex-wrap gap-2">
+              <label class="block min-w-0 flex-1">
+                <span class="mb-1 block font-medium">Group</span>
+                <select
+                  class={control}
+                  value={groupName}
+                  disabled={directory === null}
+                  onchange={(e) => (groupName = e.currentTarget.value)}
+                >
+                  <option value="" disabled>Choose a group</option>
+                  {#each groups as g (g.name)}
+                    <option value={g.name}>{g.name}</option>
+                  {/each}
+                </select>
+              </label>
+              <button
+                type="button"
+                class={small}
+                disabled={directory === null || groupName === ""}
+                onclick={() => addGroup(i)}
+              >
+                Add everyone in group
+              </button>
+            </div>
+            {#if p.members.length === 0}
+              <p role="alert" class="text-danger">Add at least one person.</p>
+            {/if}
+          {:else}
+            <input
+              class={control}
+              list="participant-choices"
+              aria-label={`Person or group of participant ${i + 1}`}
+              aria-describedby={problemOf(p, i)
+                ? `participant-problem-${i}`
+                : undefined}
+              placeholder="Type to filter people and groups"
+              disabled={directory === null}
+              value={choiceOf(p, choices)?.label ?? p.group ?? p.person ?? ""}
+              onchange={(e) => pick(i, e.currentTarget.value.trim())}
+            />
+            {#if problemOf(p, i)}
+              <p
+                id={`participant-problem-${i}`}
+                role="alert"
+                class="text-danger"
+              >
+                Choose a person or group from the list.
+              </p>
+            {/if}
           {/if}
           <button
             type="button"
@@ -284,7 +422,7 @@
             aria-label={`Remove participant ${p.name ?? i + 1}`}
             onclick={() => {
               invalid = null;
-              remove("Participant", i);
+              setParticipants(participants.filter((_, n) => n !== i));
             }}
           >
             Remove
@@ -294,7 +432,8 @@
       <button
         type="button"
         class={small}
-        onclick={() => set("Participant", [...participants, { group: "" }])}
+        onclick={() =>
+          setParticipants([...participants, { group: "", members: [] }])}
       >
         Add participant
       </button>
@@ -309,7 +448,11 @@
           const ref = e.currentTarget.value;
           const chosen = participants.find((p) => p.name === ref);
           setOnly("StartRule", {
-            kind: chosen?.person === undefined ? "group" : "person",
+            kind: chosen?.members.length
+              ? "people"
+              : chosen?.person === undefined
+                ? "group"
+                : "person",
             ref,
           });
         }}

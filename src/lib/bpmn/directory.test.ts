@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Directory } from "#lib/api/types";
-import { choiceOf, choicesFor, refOf } from "./directory";
+import {
+  addMembers,
+  choiceOf,
+  choicesFor,
+  memberKey,
+  memberOf,
+  refOf,
+} from "./directory";
 
 const DIRECTORY: Directory = {
   people: [
@@ -65,5 +72,33 @@ describe("choiceOf and refOf", () => {
       provider: "oidc:https://example.org",
     });
     expect(refOf(choices[2])).toEqual({ group: "Finance" });
+  });
+});
+
+describe("people list members", () => {
+  const jane = { person: "jane" };
+  const ben = { person: "ben-sub", provider: "oidc:https://example.org" };
+
+  it("writes a local person without a provider and an OIDC person with one", () => {
+    expect(memberOf(DIRECTORY.people[0])).toEqual(jane);
+    expect(memberOf(DIRECTORY.people[1])).toEqual(ben);
+  });
+
+  it("names a local member the same with or without its provider", () => {
+    expect(memberKey({ person: "jane", provider: "local" })).toBe(
+      memberKey(jane),
+    );
+    expect(memberKey(ben)).not.toBe(memberKey({ person: "ben-sub" }));
+  });
+
+  it("adds members in order and skips those already listed", () => {
+    const members = addMembers([jane], [ben, jane, { person: "jane" }]);
+    expect(members).toEqual([jane, ben]);
+  });
+
+  it("does not change the list it is given", () => {
+    const members = [jane];
+    addMembers(members, [ben]);
+    expect(members).toEqual([jane]);
   });
 });

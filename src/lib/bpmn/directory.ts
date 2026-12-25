@@ -1,4 +1,4 @@
-import type { Directory } from "#lib/api/types";
+import type { Directory, DirectoryPerson } from "#lib/api/types";
 import type { Values } from "./extensions";
 
 const LOCAL = "local";
@@ -36,7 +36,7 @@ export function choicesFor(directory: Directory): Choice[] {
 
 /** The choice that a participant's stored reference names, if the list has it. */
 export function choiceOf(
-  participant: Values,
+  participant: { person?: string; provider?: string; group?: string },
   choices: Choice[],
 ): Choice | undefined {
   return choices.find((c) =>
@@ -50,7 +50,30 @@ export function choiceOf(
 /** The participant attributes that name a choice. Local people need no provider. */
 export function refOf(choice: Choice): Values {
   if (choice.kind === "group") return { group: choice.ref };
-  return choice.provider === LOCAL
-    ? { person: choice.ref }
-    : { person: choice.ref, provider: choice.provider };
+  return personRef(choice.ref, choice.provider);
+}
+
+const personRef = (subject: string, provider: string): Values =>
+  provider === LOCAL
+    ? { person: subject }
+    : { person: subject, provider: provider };
+
+/** A person as a member of a people list. */
+export const memberOf = (person: DirectoryPerson): Values =>
+  personRef(person.subject, person.provider);
+
+/** Identifies a member. Attribute order differs between files, so the key is fixed. */
+export const memberKey = (member: Values): string =>
+  JSON.stringify([member.provider ?? LOCAL, member.person]);
+
+/** The members plus those of `added` that are not listed yet, in order. */
+export function addMembers(members: Values[], added: Values[]): Values[] {
+  const keys = new Set(members.map(memberKey));
+  const result = [...members];
+  for (const member of added) {
+    if (keys.has(memberKey(member))) continue;
+    keys.add(memberKey(member));
+    result.push(member);
+  }
+  return result;
 }

@@ -14,7 +14,12 @@ import type ElementFactory from "bpmn-js/lib/features/modeling/ElementFactory";
 import type Canvas from "diagram-js/lib/core/Canvas";
 import type ElementRegistry from "diagram-js/lib/core/ElementRegistry";
 import type Selection from "diagram-js/lib/features/selection/Selection";
-import { PROZESSWERK, type ExtensionType, type Values } from "./extensions";
+import {
+  PROZESSWERK,
+  type ExtensionType,
+  type Participant,
+  type Values,
+} from "./extensions";
 import { withPositions } from "./layout";
 
 /** The elements the engine accepts, and that bpmn-js does not offer directly. */
@@ -136,6 +141,8 @@ export interface Item {
   timeZone?: string;
   /** The extensions of one type, in file order. */
   extensions: (type: ExtensionType) => Values[];
+  /** The participants, in file order, with the members of a people list. */
+  participants: () => Participant[];
 }
 
 interface Moddle {
@@ -150,12 +157,17 @@ const extensionValues = (owner: Moddle): Moddle[] =>
   ((owner.get("extensionElements") as Moddle | undefined)?.get("values") as
     Moddle[] | undefined) ?? [];
 
-/** Reads the attributes and text that the descriptor declares for an extension. */
-function plain(type: ExtensionType, value: Moddle): Values {
+const participantsOf = (owner: Moddle): Moddle[] =>
+  extensionValues(owner)
+    .filter((v) => v.$type === "pw:Participants")
+    .flatMap((v) => v.get("items") as Moddle[]);
+
+/** Reads the attributes and text that the descriptor declares for an extension, not its child lists. */
+function plain(type: string, value: Moddle): Values {
   const declared = PROZESSWERK.types.find((t) => t.name === type);
-  const entries = (declared?.properties as { name: string }[]).map(
-    ({ name }) => [name, value.get(name)] as const,
-  );
+  const entries = (declared?.properties as { name: string; isMany?: boolean }[])
+    .filter(({ isMany }) => !isMany)
+    .map(({ name }) => [name, value.get(name)] as const);
   return Object.fromEntries(
     entries.filter((entry): entry is [string, string] => entry[1] != null),
   );
@@ -182,6 +194,8 @@ export interface Editor {
     type: ExtensionType,
     items: Values[],
   ) => void;
+  /** Replaces the participants, each with its members. Undo restores them in one step. */
+  setParticipants: (elementId: string | null, items: Participant[]) => void;
   undo: () => void;
   redo: () => void;
   destroy: () => void;
@@ -229,6 +243,25 @@ export function createEditor(
     (elementId === null ? canvas.getRootElement() : registry.get(elementId)) as
       Element | undefined;
 
+  /** Replaces the extensions of one container, and keeps every other extension. */
+  function replace(
+    elementId: string | null,
+    container: string,
+    created: Moddle[],
+  ) {
+    const element = find(elementId);
+    if (!element) return;
+    const kept = extensionValues(element.businessObject).filter(
+      (v) => v.$type !== container,
+    );
+    const values = [...kept, ...created];
+    modeling.updateProperties(element, {
+      extensionElements: values.length
+        ? moddle.create("bpmn:ExtensionElements", { values })
+        : undefined,
+    });
+  }
+
   function item(element: Element): Item {
     const owner = element.businessObject as Moddle & { id: string };
     return {
@@ -237,15 +270,17 @@ export function createEditor(
       timeZone: owner.get("pw:timeZone") as string | undefined,
       name: (owner.get("name") as string | undefined) ?? "",
       extensions(type) {
-        const values = extensionValues(owner);
-        const found =
-          type === "Participant"
-            ? values
-                .filter((v) => v.$type === "pw:Participants")
-                .flatMap((v) => v.get("items") as Moddle[])
-            : values.filter((v) => v.$type === `pw:${type}`);
-        return found.map((value) => plain(type, value));
+        return extensionValues(owner)
+          .filter((v) => v.$type === `pw:${type}`)
+          .map((value) => plain(type, value));
       },
+      participants: () =>
+        participantsOf(owner).map((value) => ({
+          ...plain("Participant", value),
+          members: (value.get("members") as Moddle[]).map((m) =>
+            plain("Member", m),
+          ),
+        })),
     };
   }
 
@@ -271,27 +306,28 @@ export function createEditor(
         modeling.updateProperties(element, { name: name.trim() || undefined });
     },
     setExtensions(elementId, type, items) {
-      const element = find(elementId);
-      if (!element) return;
-      const container =
-        type === "Participant" ? "pw:Participants" : `pw:${type}`;
-      const created = items.map((values) =>
-        moddle.create(`pw:${type}`, values),
+      replace(
+        elementId,
+        `pw:${type}`,
+        items.map((values) => moddle.create(`pw:${type}`, values)),
       );
-      const kept = extensionValues(element.businessObject).filter(
-        (v) => v.$type !== container,
+    },
+    setParticipants(elementId, items) {
+      const created = items.map(({ members, ...attributes }) =>
+        moddle.create("pw:Participant", {
+          ...Object.fromEntries(
+            Object.entries(attributes).filter(([, v]) => v !== undefined),
+          ),
+          members: members.map((m) => moddle.create("pw:Member", m)),
+        }),
       );
-      const values = [
-        ...kept,
-        ...(type === "Participant" && created.length > 0
-          ? [moddle.create(container, { items: created })]
-          : created),
-      ];
-      modeling.updateProperties(element, {
-        extensionElements: values.length
-          ? moddle.create("bpmn:ExtensionElements", { values })
-          : undefined,
-      });
+      replace(
+        elementId,
+        "pw:Participants",
+        created.length > 0
+          ? [moddle.create("pw:Participants", { items: created })]
+          : [],
+      );
     },
     async load(xml) {
       marked = null;
