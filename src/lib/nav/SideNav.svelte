@@ -33,7 +33,7 @@
   } = $props();
   /** Opened by the menu button on narrow screens, where hovering is not possible. */
   let open = $state(false);
-  /** Set by clicking the collapsed icon: opens the pane so another mode can be chosen. */
+  /** Set by clicking the collapsed icon: the pane expands as if hovered, until the mouse leaves it. */
   let pinned = $state(false);
   let aside: HTMLElement | undefined = $state();
   const items = $derived(navItems(user));
@@ -83,15 +83,16 @@
     hover: "nav.sidePanel.hover",
     expanded: "nav.sidePanel.expanded",
   };
-  // Collapsed shows only the collapsed icon. Hover shows the hover icon, which is in the middle
-  // of the row, so it is the one showing on a narrow pane. The others show once the pane is wide.
+  // Collapsed shows only the collapsed icon. Its hidden neighbours leave the row, so the icon stays
+  // centred in the 3rem pane. Hover shows the hover icon, which is in the middle of the row, so it
+  // is the one showing on a narrow pane. The others show once the pane is wide.
   function itemVisibility(
     item: SidePanelMode,
     mode: SidePanelMode,
     pinned: boolean,
   ): string {
     if (mode === "collapsed")
-      return item === "collapsed" || pinned ? "" : "invisible";
+      return item === "collapsed" || pinned ? "" : "hidden!";
     if (item === "hover" || mode === "expanded") return "";
     return "invisible md:group-hover:visible md:group-has-focus-visible:visible";
   }
@@ -137,6 +138,9 @@
   class="group sticky top-0 z-40 h-dvh w-12 shrink-0 self-start {RAIL[
     sidePanel.mode
   ]}"
+  onpointerleave={(event) => {
+    if (event.pointerType === "mouse") pinned = false;
+  }}
 >
   <!-- Hover and focus widen the panel over the page. It is not in the flow, so the page does not move. -->
   <div

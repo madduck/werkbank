@@ -92,6 +92,11 @@ test("collapsed shows the collapsed icon and no highlight", async ({
   await modeLabel(page, "Collapsed").click();
   await expect.poll(() => panelWidth(page)).toBeGreaterThan(200);
   await expect(modeLabel(page, "Expand on hover")).toBeVisible();
+  // The pane is open only while the mouse is on it.
+  await page.mouse.move(600, 400);
+  await expect.poll(() => panelWidth(page)).toBeLessThan(60);
+  await modeLabel(page, "Collapsed").click();
+  await expect.poll(() => panelWidth(page)).toBeGreaterThan(200);
   await modeLabel(page, "Expand on hover").click();
   await expect(radio(page, "Expand on hover")).toBeChecked();
   await page.mouse.move(600, 400);
@@ -103,25 +108,25 @@ test("the hover icon keeps its height and stays centred across modes", async ({
 }) => {
   await stubEngine(page, { groups: [], is_admin: true });
   await page.goto("/");
-  const measure = async (mode: string) => {
+  const measure = async (mode: string, icon: string) => {
     await page.evaluate(
       (m) => localStorage.setItem("werkbank-side-panel-mode", m),
       mode,
     );
     await page.mouse.move(600, 400);
     await page.reload();
-    await expect(radio(page, "Expand on hover")).toBeAttached();
-    const icon = await modeLabel(page, "Expand on hover").boundingBox();
+    await expect(modeLabel(page, icon)).toBeVisible();
+    const box = await modeLabel(page, icon).boundingBox();
     const pane = await panel(page).boundingBox();
     return {
-      top: icon?.y,
-      centre: (icon?.x ?? 0) + (icon?.width ?? 0) / 2 - (pane?.x ?? 0),
+      top: box?.y,
+      centre: (box?.x ?? 0) + (box?.width ?? 0) / 2 - (pane?.x ?? 0),
       paneCentre: (pane?.width ?? 0) / 2,
     };
   };
-  const collapsed = await measure("collapsed");
-  const hover = await measure("hover");
-  const expanded = await measure("expanded");
+  const collapsed = await measure("collapsed", "Collapsed");
+  const hover = await measure("hover", "Expand on hover");
+  const expanded = await measure("expanded", "Expand on hover");
   expect(hover.top).toBeCloseTo(collapsed.top ?? 0, 0);
   expect(expanded.top).toBeCloseTo(collapsed.top ?? 0, 0);
   // The panel border makes the centres differ by subpixels.
