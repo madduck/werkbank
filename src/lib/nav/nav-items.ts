@@ -14,7 +14,6 @@ export interface NavItem {
 /** The side panel's items for this account. Design is for designers and administrators; Admin for administrators. */
 export function navItems(user: CurrentUser): NavItem[] {
   return [
-    { labelKey: "dashboard.title", icon: "home", href: "/" },
     { labelKey: "nav.runs", icon: "play", href: "/runs" },
     ...(canEditDefinitions(user)
       ? [

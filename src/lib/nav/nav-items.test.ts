@@ -15,9 +15,8 @@ function user(groups: string[], is_admin = false): CurrentUser {
 }
 
 describe("navItems", () => {
-  it("offers only the dashboard and runs to an ordinary user", () => {
+  it("offers only runs to an ordinary user", () => {
     expect(navItems(user(["Finance"])).map((i) => i.labelKey)).toEqual([
-      "dashboard.title",
       "nav.runs",
     ]);
   });
@@ -35,7 +34,6 @@ describe("navItems", () => {
 
   it("adds Admin for administrators, who may also design", () => {
     expect(navItems(user([], true)).map((i) => i.labelKey)).toEqual([
-      "dashboard.title",
       "nav.runs",
       "nav.design",
       "nav.admin",
