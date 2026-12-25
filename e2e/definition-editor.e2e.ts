@@ -405,6 +405,28 @@ test("a people list with no members is the start rule, and says so", async ({
   );
 });
 
+test("an empty people list describes its members input with the error", async ({
+  page,
+}) => {
+  await stubEngine(page);
+  await page.goto("/definitions/new");
+  await ready(page);
+  await page.getByRole("button", { name: "Add participant" }).click();
+  await enter(page, "Name of participant 1", "party");
+  await page.getByLabel("Kind of participant 1").selectOption("people");
+  const members = page.getByRole("combobox", {
+    name: "Members of participant 1",
+    exact: true,
+  });
+  await expect(members).toHaveAccessibleDescription("Add at least one person.");
+
+  await page
+    .getByRole("combobox", { name: "Group", exact: true })
+    .selectOption("Finance");
+  await page.getByRole("button", { name: "Add everyone in group" }).click();
+  await expect(members).not.toHaveAttribute("aria-describedby");
+});
+
 test("a start rule takes the new kind when its participant changes shape", async ({
   page,
 }) => {

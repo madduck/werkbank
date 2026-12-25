@@ -84,6 +84,14 @@
     directory !== null &&
     (invalid === i || (!choiceOf(p, choices) && Boolean(p.group || p.person)));
   const groups = $derived(directory?.groups ?? []);
+  /** The shown errors that describe a people list's input. */
+  const membersDescribedBy = (p: Participant, i: number) =>
+    [
+      directoryFailed && "directory-failed",
+      p.members.length === 0 && `members-error-${i}`,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   onMount(() => {
     getDirectory()
@@ -328,7 +336,7 @@
         The people and groups who can take part. Type to filter the list.
       </p>
       {#if directoryFailed}
-        <p role="alert" class="text-danger">
+        <p id="directory-failed" role="alert" class="text-danger">
           Could not load people and groups.
         </p>
       {:else if directory === null}
@@ -368,6 +376,7 @@
             <MultiSelect
               id={`members-${i}`}
               aria-label={`Members of participant ${i + 1}`}
+              aria-describedby={membersDescribedBy(p, i)}
               placeholder="Type to filter people"
               disabled={directory === null}
               options={memberOptions}
@@ -414,7 +423,9 @@
               </button>
             </div>
             {#if p.members.length === 0}
-              <p role="alert" class="text-danger">Add at least one person.</p>
+              <p id={`members-error-${i}`} role="alert" class="text-danger">
+                Add at least one person.
+              </p>
             {/if}
           {:else}
             <input
