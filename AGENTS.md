@@ -153,16 +153,16 @@ Three themes, set with `data-theme` on `<html>` (`src/app.css`):
   `$:`, `on:` or `<slot>`.
 - Tailwind CSS v4, CSS-first. No `tailwind.config.js`.
 - TypeScript strict. No `any` without a comment.
-- **No runtime dependencies beyond Svelte and SvelteKit.** Ask before adding
-  one: the engine's rule is that runtime dependencies need approval. `bpmn-js`
-  (exact 18.33.1) is the approved exception: `NavigatedViewer` for the read-only
-  diagram, and `Modeler` for the process editor (engine ADR-0033). The editor's
-  properties panel is our own. Switch to `bpmn-js-properties-panel` only when
-  standard BPMN fields are needed, and ask first. `bpmn-auto-layout` (exact
-  1.3.0) is approved for one job: generating positions for a file that has none.
-  Its published package has no type declarations, so
-  `src/lib/bpmn/bpmn-auto-layout.d.ts` declares the one function used. Ask
-  before adding another.
+- **Runtime dependencies are recorded in `package.json`.** That file is the
+  register of approved packages, so this section does not repeat them. Do not
+  add a runtime dependency without the user's approval. After approval, add it
+  with `npm install --save-exact` in the same commit as its first use, so
+  `package.json` and `package-lock.json` record it. The commit message names the
+  approver. Usage limits still apply to listed packages: `bpmn-js` only through
+  `NavigatedViewer` (diagram) and `Modeler` (process editor), per engine
+  ADR-0033. The properties panel is ours. Switching to
+  `bpmn-js-properties-panel` needs approval. `bpmn-auto-layout` only generates
+  positions. `src/lib/bpmn/bpmn-auto-layout.d.ts` declares its one function.
 - Pin exact versions (`npm install --save-exact`) and commit
   `package-lock.json`.
 - Files: `kebab-case.ts`, `PascalCase.svelte`. API wire types live in
