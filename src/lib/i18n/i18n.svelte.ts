@@ -15,7 +15,13 @@ export const LOCALE_NAMES: Record<Locale, string> = {
   de: "Deutsch",
 };
 
-const KEY = "werkbank-locale";
+export const LOCALE_KEY = "werkbank-locale";
+
+/** The supported language of a tag, by primary subtag, or null. */
+export function supportedLocale(tag: string): Locale | null {
+  const primary = tag.toLowerCase().split("-")[0];
+  return (LOCALES as string[]).includes(primary) ? (primary as Locale) : null;
+}
 
 /**
  * The first language in the browser's list that the UI supports, matched on its primary subtag
@@ -23,14 +29,14 @@ const KEY = "werkbank-locale";
  */
 export function matchLocale(languages: readonly string[]): Locale {
   for (const tag of languages) {
-    const primary = tag.toLowerCase().split("-")[0];
-    if ((LOCALES as string[]).includes(primary)) return primary as Locale;
+    const locale = supportedLocale(tag);
+    if (locale) return locale;
   }
   return "en";
 }
 
 class I18nState {
-  /** The language the user chose in this browser, or null to follow the browser. */
+  /** The language the user chose, or null to follow the browser. */
   override = $state<Locale | null>(null);
   readonly browser: Locale;
 
@@ -39,7 +45,7 @@ class I18nState {
       typeof navigator !== "undefined" ? navigator.languages : [],
     );
     if (typeof localStorage !== "undefined") {
-      const saved = localStorage.getItem(KEY);
+      const saved = localStorage.getItem(LOCALE_KEY);
       if (saved && (LOCALES as string[]).includes(saved))
         this.override = saved as Locale;
     }
@@ -50,12 +56,12 @@ class I18nState {
     return this.override ?? this.browser;
   }
 
-  /** Chooses a language, or null to follow the browser again. Saved in this browser. */
+  /** Chooses a language, or null to follow the browser again. Cached in this browser; see synced-settings.ts. */
   set(locale: Locale | null) {
     this.override = locale;
     if (typeof localStorage === "undefined") return;
-    if (locale) localStorage.setItem(KEY, locale);
-    else localStorage.removeItem(KEY);
+    if (locale) localStorage.setItem(LOCALE_KEY, locale);
+    else localStorage.removeItem(LOCALE_KEY);
   }
 }
 

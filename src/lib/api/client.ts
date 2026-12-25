@@ -44,7 +44,7 @@ export type FetchLike = (
 ) => Promise<Response>;
 
 export interface RequestOptions {
-  method?: "GET" | "POST" | "PUT" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   /** Sent as JSON, unless `contentType` is set. */
   body?: unknown;
   /** The media type of a string `body`, which is then sent unchanged. */

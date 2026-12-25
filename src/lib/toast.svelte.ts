@@ -1,4 +1,5 @@
-const KEY = "werkbank-toast-seconds";
+export const TOAST_KEY = "werkbank-toast-seconds";
+const DEFAULT_SECONDS = 5;
 
 /** The durations the user can choose, in seconds. */
 export const TOAST_CHOICES = [3, 5, 10, 20] as const;
@@ -13,24 +14,26 @@ export interface Toast {
 }
 
 class ToastSettings {
-  seconds = $state(5);
+  seconds = $state(DEFAULT_SECONDS);
 
   constructor() {
     if (typeof localStorage !== "undefined") {
-      const saved = Number(localStorage.getItem(KEY));
+      const saved = Number(localStorage.getItem(TOAST_KEY));
       if ((TOAST_CHOICES as readonly number[]).includes(saved))
         this.seconds = saved;
     }
   }
 
-  set(seconds: number) {
-    this.seconds = seconds;
-    if (typeof localStorage !== "undefined")
-      localStorage.setItem(KEY, String(seconds));
+  /** Chooses a duration, or null for the default. */
+  set(seconds: number | null) {
+    this.seconds = seconds ?? DEFAULT_SECONDS;
+    if (typeof localStorage === "undefined") return;
+    if (seconds === null) localStorage.removeItem(TOAST_KEY);
+    else localStorage.setItem(TOAST_KEY, String(seconds));
   }
 }
 
-/** How long a toast stays on screen. Saved in this browser. */
+/** How long a toast stays on screen. Cached in this browser; see synced-settings.ts. */
 export const toastSettings = new ToastSettings();
 
 /** The toasts on screen, oldest first. Shown by Toaster.svelte. */

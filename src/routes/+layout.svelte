@@ -11,6 +11,7 @@
   import { connection } from "#lib/live/connection.svelte";
   import { startUpdates, stopUpdates } from "#lib/live/socket";
   import Preferences from "#lib/Preferences.svelte";
+  import { forgetSettings, loadSettings } from "#lib/synced-settings";
   import SideNav from "#lib/nav/SideNav.svelte";
   import Toaster from "#lib/Toaster.svelte";
 
@@ -29,6 +30,7 @@
     try {
       me = await getMe();
       startUpdates();
+      void loadSettings(me);
     } catch (e) {
       if (e instanceof AuthRequiredError) redirectToLogin();
     }
@@ -41,6 +43,7 @@
     } catch {
       // The cookies may already be gone. Either way the sign-in page is shown next.
     }
+    forgetSettings();
     window.location.assign(`${SIGN_IN_PATH}?signed_out=1`);
   }
 </script>

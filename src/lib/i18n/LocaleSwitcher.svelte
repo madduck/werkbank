@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { chooseLocale } from "#lib/synced-settings";
   import {
     i18n,
     LOCALE_NAMES,
@@ -14,7 +15,7 @@
   value={i18n.override ?? ""}
   onchange={(e) => {
     const value = (e.currentTarget as HTMLSelectElement).value;
-    i18n.set(value === "" ? null : (value as Locale));
+    chooseLocale(value === "" ? null : (value as Locale));
   }}
 >
   <option value="">{t("settings.browserLanguage")}</option>

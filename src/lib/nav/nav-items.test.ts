@@ -10,6 +10,7 @@ function user(groups: string[], is_admin = false): CurrentUser {
     groups,
     is_admin,
     has_local_password: false,
+    locale: null,
   };
 }
 

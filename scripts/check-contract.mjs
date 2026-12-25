@@ -14,6 +14,9 @@ function need(condition, message) {
 // Operations used by src/lib/api/endpoints.ts and the auth helpers.
 const operations = [
   ["get", "/api/v1/auth/me"],
+  ["put", "/api/v1/auth/me/locale"],
+  ["get", "/api/v1/auth/me/preferences/{client}"],
+  ["patch", "/api/v1/auth/me/preferences/{client}"],
   ["post", "/api/v1/auth/logout"],
   ["post", "/api/v1/auth/refresh"],
   ["get", "/api/v1/tasks"],
@@ -133,7 +136,8 @@ const expectRequired = {
     "unbound_webhooks",
   ],
   ActiveStep: ["id", "name", "waiting_on"],
-  CurrentUser: ["id", "display_name", "email", "groups", "is_admin"],
+  CurrentUser: ["id", "display_name", "email", "groups", "is_admin", "locale"],
+  LocaleChange: ["locale"],
   Deliverables: ["steps", "names", "labels", "head_seq"],
   CancelRun: ["reason"],
   RenameRun: ["name"],

@@ -17,6 +17,7 @@ import type {
   RunView,
   SignInMethods,
   StartRun,
+  StoredPreferences,
   Submission,
   TaskPage,
   TaskView,
@@ -32,6 +33,20 @@ const api = createClient({ origin: API_ORIGIN });
 const q = encodeURIComponent;
 
 export const getMe = () => api.request<CurrentUser>("/auth/me");
+
+/** Stores the user's language, or null for no choice. */
+export const saveLocale = (locale: string | null) =>
+  api.request<void>("/auth/me/locale", { method: "PUT", body: { locale } });
+
+export const getPreferences = () =>
+  api.request<StoredPreferences>("/auth/me/preferences/werkbank");
+
+/** Changes only the keys it is given. */
+export const savePreferences = (changes: StoredPreferences) =>
+  api.request<StoredPreferences>("/auth/me/preferences/werkbank", {
+    method: "PATCH",
+    body: changes,
+  });
 
 export const logout = () =>
   api.request<void>("/auth/logout", { method: "POST" });

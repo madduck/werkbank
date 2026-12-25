@@ -39,6 +39,8 @@ export const de: Record<MessageKey, string> = {
   "settings.toastSeconds": "Meldungen {seconds} s",
   "settings.language": "Sprache",
   "settings.browserLanguage": "Wie im Browser",
+  "settings.saveFailed":
+    "Deine Auswahl wurde nicht in deinem Konto gespeichert. Beim Neuladen kann sie verloren gehen.",
   "nav.sidePanel.legend": "Seitenleiste",
   "nav.sidePanel.collapsed": "Eingeklappt",
   "nav.sidePanel.hover": "Beim Überfahren ausklappen",

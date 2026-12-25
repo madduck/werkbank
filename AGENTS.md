@@ -150,8 +150,25 @@ operating system prefers. It sets `data-theme` on `<html>` to the resolved theme
   (`bg-surface`, `text-fg`, `text-muted`, `bg-accent`, `border-border`,
   `text-danger`).
 - Each text/surface pair must meet WCAG AA (4.5:1). Check any change.
-- The choice is stored under `werkbank-theme`. `static/theme-init.js` applies it
-  before paint, and resolves `system` there too.
+- The choice is cached under `werkbank-theme`. `static/theme-init.js` applies it
+  before paint, and resolves `system` there too. See "Settings" below.
+
+### Settings
+
+Language, theme and toast duration belong to the user's account.
+`src/lib/synced-settings.ts` is the only place that saves them:
+
+- The language is `CurrentUser.locale`, saved with `PUT /auth/me/locale` (engine
+  ADR-0118). Theme and toast duration are in
+  `/auth/me/preferences/werkbank` (engine ADR-0119). The engine does not check
+  those values, so Werkbank ignores any it does not know.
+- `localStorage` is a cache, so the page starts in the right theme and language.
+  After sign-in, the engine's values win. `werkbank-settings-user` names the
+  user whose settings are cached. Choices made before sign-in are stored for the
+  user where they have none.
+- Sign-out removes the cached settings.
+- The side panel mode depends on the screen, so it stays in the browser
+  (`werkbank-side-panel-mode`).
 
 ## 7. Stack and conventions
 
@@ -182,10 +199,9 @@ operating system prefers. It sets `data-theme` on `<html>` to the resolved theme
   files. Engine text (problem titles, field labels, process names) is shown as
   the engine sends it.
 - The language is set in the Preferences menu in the header, next to theme and
-  toast duration. It is saved in `localStorage` as
-  `werkbank-locale`. Without a choice, the first supported language in
-  `navigator.languages` is used, and English otherwise. The engine stores no
-  preference, so the choice stays in this browser.
+  toast duration, and saved to the account (section 6, Settings). Without a
+  choice, or with one Werkbank does not support, the first supported language in
+  `navigator.languages` is used, and English otherwise.
 - The BPMN designer (`/definitions`, `/webhooks`, `src/lib/bpmn/`) and the
   diagram errors in `src/lib/bpmn/errors.ts` are still English. Translating
   them would mean changing the bpmn-js setup, which needs a dependency decision
@@ -379,7 +395,7 @@ Verified:
 Werkbank status:
 
 - **Authentication.** Built. Cookies, `credentials: 'include'`, the request
-  header on POST, PUT and DELETE, and tab-coordinated refresh.
+  header on POST, PUT, PATCH and DELETE, and tab-coordinated refresh.
 - **Tasks.** Built. Vocabulary comes from the definition, forms are optional,
   and submission returns a `RunView`. On 409 the task page reloads the task and
   the run. On 422 it reads `fields`. Idempotency keys are per operation.

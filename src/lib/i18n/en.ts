@@ -35,6 +35,8 @@ export const en = {
   "settings.toastSeconds": "{seconds} s messages",
   "settings.language": "Language",
   "settings.browserLanguage": "Browser default",
+  "settings.saveFailed":
+    "Your choice was not saved to your account. It may be lost when you reload.",
   "nav.sidePanel.legend": "Side panel",
   "nav.sidePanel.collapsed": "Collapsed",
   "nav.sidePanel.hover": "Expand on hover",
