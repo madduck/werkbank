@@ -48,12 +48,17 @@
     { expired }: { expired?: boolean },
   ): TransitionConfig {
     if (!expired) return fade(node, { duration: pace(150) });
+    // Pin the current top: once absolute, the toast would otherwise fall back to the container's top.
+    const box = (el: Element) => el.getBoundingClientRect().top;
+    const top = box(node) - box(node.parentElement!);
+    const tilt = Math.random() * 30 - 15;
     return {
       duration: pace(700),
-      // Outros run t from 1 to 0, so p runs 0 to 1. Squaring p gives gravity's acceleration.
+      // Outros run t from 1 to 0, so p runs 0 to 1. The toast tilts first, then falls with gravity.
       css: (s) => {
         const p = 1 - s;
-        return `transform: translateY(${p * p * 120}vh)`;
+        const f = Math.max(0, (p - 0.3) / 0.7);
+        return `top: ${top}px; transform: rotate(${tilt * Math.min(1, p / 0.3)}deg) translateY(${f * f * 120}vh)`;
       },
     };
   }
