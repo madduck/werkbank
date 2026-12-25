@@ -72,7 +72,7 @@ test("expand on hover overlays the page and pulls back in", async ({
   await expect.poll(() => panelWidth(page)).toBeLessThan(60);
 });
 
-test("collapsed shows one button that turns on expand on hover", async ({
+test("collapsed shows the collapsed icon and no highlight", async ({
   page,
 }) => {
   await page.addInitScript(() =>
@@ -80,8 +80,18 @@ test("collapsed shows one button that turns on expand on hover", async ({
   );
   await stubEngine(page, { groups: [], is_admin: false });
   await page.goto("/");
+  await expect(modeLabel(page, "Collapsed")).toBeVisible();
+  await expect(modeLabel(page, "Expand on hover")).toBeHidden();
   await expect(modeLabel(page, "Expanded")).toBeHidden();
-  await expect(modeLabel(page, "Expand on hover")).not.toHaveClass(/bg-accent/);
+  await expect(modeLabel(page, "Collapsed")).not.toHaveClass(/bg-accent/);
+  await panel(page).hover();
+  await page.waitForTimeout(300);
+  await expect(modeLabel(page, "Collapsed")).not.toHaveClass(/bg-accent/);
+  expect(await panelWidth(page)).toBeLessThan(60);
+  // Clicking the collapsed icon opens the pane and offers the other modes.
+  await modeLabel(page, "Collapsed").click();
+  await expect.poll(() => panelWidth(page)).toBeGreaterThan(200);
+  await expect(modeLabel(page, "Expand on hover")).toBeVisible();
   await modeLabel(page, "Expand on hover").click();
   await expect(radio(page, "Expand on hover")).toBeChecked();
   await page.mouse.move(600, 400);

@@ -33,6 +33,8 @@
   } = $props();
   /** Opened by the menu button on narrow screens, where hovering is not possible. */
   let open = $state(false);
+  /** Set by clicking the collapsed icon: opens the pane so another mode can be chosen. */
+  let pinned = $state(false);
   let aside: HTMLElement | undefined = $state();
   const items = $derived(navItems(user));
   /** The processes the user may start, when the user has chosen to see them. */
@@ -59,7 +61,10 @@
 
   // Touch and mouse both send pointerdown. A press outside the pane closes it on narrow screens.
   function closeOnOutsidePress(event: PointerEvent) {
-    if (open && aside && !aside.contains(event.target as Node)) open = false;
+    if (aside && !aside.contains(event.target as Node)) {
+      open = false;
+      pinned = false;
+    }
   }
 
   // Tailwind only sees whole class names, so each mode lists its own.
@@ -78,11 +83,16 @@
     hover: "nav.sidePanel.hover",
     expanded: "nav.sidePanel.expanded",
   };
-  // The hover icon is always in the middle of the row, so it is the one showing on a narrow pane.
-  // The others show only once the pane is wide.
-  function itemVisibility(item: SidePanelMode, mode: SidePanelMode): string {
+  // Collapsed shows only the collapsed icon. Hover shows the hover icon, which is in the middle
+  // of the row, so it is the one showing on a narrow pane. The others show once the pane is wide.
+  function itemVisibility(
+    item: SidePanelMode,
+    mode: SidePanelMode,
+    pinned: boolean,
+  ): string {
+    if (mode === "collapsed")
+      return item === "collapsed" || pinned ? "" : "invisible";
     if (item === "hover" || mode === "expanded") return "";
-    if (mode === "collapsed") return "invisible";
     return "invisible md:group-hover:visible md:group-has-focus-visible:visible";
   }
 </script>
@@ -133,7 +143,9 @@
     id="side-panel"
     class="absolute inset-y-0 left-0 flex w-12 flex-col overflow-hidden border-r border-border bg-surface text-sm transition-[width] duration-200 ease-out {PANEL[
       sidePanel.mode
-    ]} {open ? 'max-md:w-56' : ''}"
+    ]} {open ? 'max-md:w-56' : ''} {pinned && sidePanel.mode === 'collapsed'
+      ? 'md:w-56'
+      : ''}"
   >
     <button
       type="button"
@@ -248,6 +260,7 @@
           class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md transition-[opacity,visibility] duration-200 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent {itemVisibility(
             mode,
             sidePanel.mode,
+            pinned,
           )} {sidePanel.mode === mode && mode !== 'collapsed'
             ? 'bg-accent/15 text-fg'
             : 'text-muted hover:text-fg'}"
@@ -257,7 +270,14 @@
             name="side-panel-mode"
             value={mode}
             checked={sidePanel.mode === mode}
-            onchange={() => sidePanel.set(mode)}
+            onclick={() => {
+              if (mode === "collapsed" && sidePanel.mode === "collapsed")
+                pinned = !pinned;
+            }}
+            onchange={() => {
+              pinned = false;
+              sidePanel.set(mode);
+            }}
             class="sr-only"
           />
           <NavIcon name={mode} />
