@@ -33,9 +33,17 @@
   const errorFor = (name: string) => `${idFor(name)}-error`;
   const text = (value: unknown) =>
     value === undefined || value === null ? "" : String(value);
+
+  const main = $derived(fields.filter((f) => !f.internal));
+  const internals = $derived(fields.filter((f) => f.internal));
+  // Refused fields in the folded section must show, or the refusal has no visible cause.
+  let internalsOpen = $state(false);
+  $effect(() => {
+    if (internals.some((f) => errors[f.name])) internalsOpen = true;
+  });
 </script>
 
-{#each fields as f (f.name)}
+{#snippet input(f: Field)}
   {let described = $derived(
     [
       f.description ? helpFor(f.name) : "",
@@ -182,4 +190,24 @@
       </p>
     {/if}
   </div>
+{/snippet}
+
+{#each main as f (f.name)}
+  {@render input(f)}
 {/each}
+{#if internals.length}
+  <details
+    class="rounded-md border border-border p-3"
+    bind:open={internalsOpen}
+    oninvalidcapture={(e) => (e.currentTarget.open = true)}
+  >
+    <summary class="flex min-h-11 cursor-pointer items-center font-medium">
+      {t("form.internals")}
+    </summary>
+    <div class="space-y-6 pt-3">
+      {#each internals as f (f.name)}
+        {@render input(f)}
+      {/each}
+    </div>
+  </details>
+{/if}

@@ -85,6 +85,17 @@ it("refuses a default that does not fit its field, rather than guessing", () => 
     );
 });
 
+it("marks fields for the internals section", () => {
+  const form = parseForm({
+    type: "object",
+    properties: {
+      token: { type: "string", maxLength: 9, "x-pw-internal": true },
+    },
+  });
+  if (!form.ok) throw new Error(form.reason);
+  expect(form.fields[0].internal).toBe(true);
+});
+
 const pooled = {
   type: "object",
   properties: {

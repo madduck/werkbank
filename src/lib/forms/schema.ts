@@ -32,6 +32,8 @@ export interface Field {
   defaultValue?: string | number | boolean;
   /** Fixed to `defaultValue` for every run (`x-pw-read-only`). */
   readOnly?: boolean;
+  /** Kept in the folded "internals" section (`x-pw-internal`). */
+  internal?: boolean;
   required: boolean;
   numeric: boolean;
   integer?: boolean;
@@ -132,6 +134,7 @@ function parseField(
   }
   return {
     ...field,
+    internal: prop["x-pw-internal"] === true,
     // Without a static default there is nothing to fix the field to.
     readOnly:
       prop["x-pw-read-only"] === true &&

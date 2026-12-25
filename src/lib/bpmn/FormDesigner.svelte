@@ -51,7 +51,7 @@
       "",
       "",
     );
-    const known = ["title", "description"];
+    const known = ["title", "description", "x-pw-internal"];
     if (!["people", "person"].includes(field.kind))
       known.push("default", "x-pw-read-only");
     if (field.kind === "date") known.push("x-pw-default-date");
@@ -521,5 +521,14 @@
         {t("designer.field.readOnly")}
       </label>
     {/if}
+    <label class="flex min-h-11 items-center gap-2">
+      <input
+        type="checkbox"
+        checked={property["x-pw-internal"] === true}
+        onchange={(e) =>
+          patch({ "x-pw-internal": e.currentTarget.checked || undefined })}
+      />
+      {t("designer.field.internal")}
+    </label>
   {/key}
 {/if}

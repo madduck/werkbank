@@ -732,6 +732,10 @@ msgctxt "form.required"
 msgid "required"
 msgstr "erforderlich"
 
+msgctxt "form.internals"
+msgid "internals"
+msgstr "internals"
+
 msgctxt "form.error.required"
 msgid "This field is required."
 msgstr "Dieses Feld ist erforderlich."
@@ -2335,6 +2339,10 @@ msgstr "Nicht angekreuzt"
 msgctxt "designer.field.readOnly"
 msgid "Read-only: always the default value"
 msgstr "Nur lesbar: immer der Standardwert"
+
+msgctxt "designer.field.internal"
+msgid "Put in the internals section, folded by default"
+msgstr "Im Abschnitt internals, standardmäßig eingeklappt"
 
 msgctxt "designer.field.daysRequest"
 msgid "Days from the request"
