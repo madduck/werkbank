@@ -1,7 +1,14 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
+import { buildCatalogues } from "../../../scripts/po.mjs";
 import { de } from "./de";
 import { en, type MessageKey } from "./en";
 import { i18n, matchLocale, t } from "./i18n.svelte";
+
+const read = (url: URL) => readFileSync(url, "utf8");
+const poDir = new URL("./po/", import.meta.url);
+const template = read(new URL("werkbank.pot", poDir));
+const german = read(new URL("de.po", poDir));
 
 describe("matchLocale", () => {
   it("takes the first browser language the UI supports, by primary subtag", () => {
@@ -30,6 +37,32 @@ describe("t", () => {
     expect(t("nav.signOut")).toBe("Abmelden");
     i18n.set(null);
     expect(i18n.current).toBe(i18n.browser);
+  });
+});
+
+describe("generated catalogues", () => {
+  it("match the PO files; run npm run i18n after an edit", () => {
+    expect({
+      en: read(new URL("en.ts", import.meta.url)),
+      de: read(new URL("de.ts", import.meta.url)),
+    }).toEqual(buildCatalogues(template, german));
+  });
+
+  it("refuse a fuzzy translation", () => {
+    const fuzzy = german.replace(
+      'msgctxt "common.cancel"',
+      '#, fuzzy\nmsgctxt "common.cancel"',
+    );
+    expect(() => buildCatalogues(template, fuzzy)).toThrow(
+      "fuzzy, check and remove the flag: common.cancel",
+    );
+  });
+
+  it("refuse a translation whose English text is out of date", () => {
+    const stale = german.replace('msgid "Cancel"', 'msgid "Stop"');
+    expect(() => buildCatalogues(template, stale)).toThrow(
+      "English text changed, run msgmerge: common.cancel",
+    );
   });
 });
 

@@ -1,0 +1,1065 @@
+# German translation of werkbank.pot. Addresses the reader as „Du“, with a capital D.
+# Terms: Lauf (run), Aufgabe (task), Schritt (step), Prozess (process).
+msgid ""
+msgstr ""
+"Project-Id-Version: werkbank\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "common.loading"
+msgid "Loading…"
+msgstr "Wird geladen…"
+
+msgctxt "common.working"
+msgid "Working…"
+msgstr "Wird bearbeitet…"
+
+msgctxt "common.cancel"
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgctxt "common.choose"
+msgid "Choose…"
+msgstr "Auswählen…"
+
+msgctxt "common.loadMore"
+msgid "Load more"
+msgstr "Mehr laden"
+
+msgctxt "common.due"
+msgid "due {date}"
+msgstr "fällig bis {date}"
+
+msgctxt "common.fixFields"
+msgid "Please fix the highlighted fields."
+msgstr "Bitte korrigiere die markierten Felder."
+
+msgctxt "common.accessCheck"
+msgid "Could not check your access. Try again shortly."
+msgstr "Dein Zugriff konnte nicht geprüft werden. Versuche es gleich noch einmal."
+
+msgctxt "error.generic"
+msgid "Something went wrong."
+msgstr "Etwas ist schiefgelaufen."
+
+msgctxt "error.requestFailed"
+msgid "Request failed ({status})"
+msgstr "Anfrage fehlgeschlagen ({status})"
+
+msgctxt "nav.processes"
+msgid "Processes"
+msgstr "Prozesse"
+
+msgctxt "nav.webhooks"
+msgid "Webhooks"
+msgstr "Webhooks"
+
+msgctxt "nav.admin"
+msgid "Admin"
+msgstr "Verwaltung"
+
+msgctxt "nav.password"
+msgid "Change password"
+msgstr "Passwort ändern"
+
+msgctxt "nav.signOut"
+msgid "Sign out"
+msgstr "Abmelden"
+
+msgctxt "nav.liveUpdates"
+msgid "Live updates: {state}"
+msgstr "Live-Aktualisierung: {state}"
+
+msgctxt "nav.runs"
+msgid "Runs"
+msgstr "Läufe"
+
+msgctxt "nav.design"
+msgid "Design"
+msgstr "Design"
+
+msgctxt "nav.menu"
+msgid "Menu"
+msgstr "Menü"
+
+msgctxt "nav.main"
+msgid "Main"
+msgstr "Hauptnavigation"
+
+msgctxt "connection.connecting"
+msgid "Connecting"
+msgstr "Verbinde"
+
+msgctxt "connection.connected"
+msgid "Connected"
+msgstr "Verbunden"
+
+msgctxt "connection.disconnected"
+msgid "Disconnected"
+msgstr "Getrennt"
+
+msgctxt "settings.menu"
+msgid "Preferences"
+msgstr "Einstellungen"
+
+msgctxt "settings.theme"
+msgid "Theme"
+msgstr "Design"
+
+msgctxt "settings.toastDuration"
+msgid "Toast duration"
+msgstr "Dauer der Meldungen"
+
+msgctxt "settings.toastSeconds"
+msgid "{seconds} s messages"
+msgstr "Meldungen {seconds} s"
+
+msgctxt "settings.language"
+msgid "Language"
+msgstr "Sprache"
+
+msgctxt "settings.browserLanguage"
+msgid "Browser default"
+msgstr "Wie im Browser"
+
+msgctxt "settings.saveFailed"
+msgid "Your choice was not saved to your account. It may be lost when you reload."
+msgstr "Deine Auswahl wurde nicht in deinem Konto gespeichert. Beim Neuladen kann sie verloren gehen."
+
+msgctxt "nav.sidePanel.legend"
+msgid "Side panel"
+msgstr "Seitenleiste"
+
+msgctxt "nav.sidePanel.collapsed"
+msgid "Collapsed"
+msgstr "Eingeklappt"
+
+msgctxt "nav.sidePanel.hover"
+msgid "Expand on hover"
+msgstr "Beim Überfahren ausklappen"
+
+msgctxt "nav.sidePanel.expanded"
+msgid "Expanded"
+msgstr "Ausgeklappt"
+
+msgctxt "theme.system"
+msgid "Follow system"
+msgstr "Systemeinstellung folgen"
+
+msgctxt "theme.dark"
+msgid "Dark gray"
+msgstr "Dunkelgrau"
+
+msgctxt "theme.light"
+msgid "Black on white"
+msgstr "Schwarz auf Weiß"
+
+msgctxt "theme.midnight"
+msgid "White on black"
+msgstr "Weiß auf Schwarz"
+
+msgctxt "toast.dismiss"
+msgid "Dismiss"
+msgstr "Schließen"
+
+msgctxt "login.title"
+msgid "Sign in"
+msgstr "Anmelden"
+
+msgctxt "login.sso"
+msgid "Sign in with single sign-on"
+msgstr "Mit Single Sign-on anmelden"
+
+msgctxt "login.username"
+msgid "Username"
+msgstr "Benutzername"
+
+msgctxt "login.password"
+msgid "Password"
+msgstr "Passwort"
+
+msgctxt "login.signingIn"
+msgid "Signing in…"
+msgstr "Anmeldung läuft…"
+
+msgctxt "login.submit"
+msgid "Sign in"
+msgstr "Anmelden"
+
+msgctxt "login.noMethod"
+msgid "No sign-in method is configured for this installation."
+msgstr "Für diese Installation ist keine Anmeldemethode eingerichtet."
+
+msgctxt "login.invalid"
+msgid "The username or password is not correct."
+msgstr "Benutzername oder Passwort sind nicht korrekt."
+
+msgctxt "login.rateLimited"
+msgid "Too many attempts. Wait a few minutes, then try again."
+msgstr "Zu viele Versuche. Warte einige Minuten und versuche es dann erneut."
+
+msgctxt "login.failed"
+msgid "Sign-in failed. Try again."
+msgstr "Anmeldung fehlgeschlagen. Versuche es erneut."
+
+msgctxt "login.signedOut"
+msgid "You have signed out."
+msgstr "Du bist abgemeldet."
+
+msgctxt "dashboard.title"
+msgid "Dashboard"
+msgstr "Übersicht"
+
+msgctxt "dashboard.waiting"
+msgid "Waiting on you"
+msgstr "Wartet auf Dich"
+
+msgctxt "dashboard.refresh"
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+msgctxt "dashboard.nothingWaiting"
+msgid "Nothing is waiting on you."
+msgstr "Nichts wartet auf Dich."
+
+msgctxt "dashboard.start"
+msgid "Start a process"
+msgstr "Einen Prozess starten"
+
+msgctxt "dashboard.loadFailed"
+msgid "Could not load your dashboard."
+msgstr "Deine Übersicht konnte nicht geladen werden."
+
+msgctxt "runs.title"
+msgid "Runs"
+msgstr "Läufe"
+
+msgctxt "runs.lists"
+msgid "Run lists"
+msgstr "Listen der Läufe"
+
+msgctxt "runs.current"
+msgid "Current"
+msgstr "Aktuell"
+
+msgctxt "runs.completed"
+msgid "Completed"
+msgstr "Abgeschlossen"
+
+msgctxt "runs.archived"
+msgid "Archived"
+msgstr "Archiviert"
+
+msgctxt "runs.noCurrent"
+msgid "No current runs."
+msgstr "Keine aktuellen Läufe."
+
+msgctxt "runs.noCompleted"
+msgid "No completed runs."
+msgstr "Keine abgeschlossenen Läufe."
+
+msgctxt "runs.noArchived"
+msgid "No archived runs."
+msgstr "Keine archivierten Läufe."
+
+msgctxt "runs.startedAt"
+msgid "{status} · started {time}"
+msgstr "{status} · gestartet {time}"
+
+msgctxt "runs.namedStart"
+msgid "{process}, started {time}"
+msgstr "{process}, gestartet {time}"
+
+msgctxt "reason.required"
+msgid "Enter a reason."
+msgstr "Gib eine Begründung ein."
+
+msgctxt "reason.tooLong"
+msgid "Use {max} characters or fewer."
+msgstr "Verwende höchstens {max} Zeichen."
+
+msgctxt "reason.nul"
+msgid "The reason cannot contain a NUL character."
+msgstr "Die Begründung darf kein NUL-Zeichen enthalten."
+
+msgctxt "runs.noOpenSteps"
+msgid "No open steps"
+msgstr "Keine offenen Schritte"
+
+msgctxt "runs.waitingOn"
+msgid "waiting on {names}"
+msgstr "wartet auf {names}"
+
+msgctxt "runs.nobody"
+msgid "nobody"
+msgstr "niemand"
+
+msgctxt "runs.loadFailed"
+msgid "Could not load runs."
+msgstr "Läufe konnten nicht geladen werden."
+
+msgctxt "runs.status.running"
+msgid "Running"
+msgstr "Läuft"
+
+msgctxt "runs.status.completed"
+msgid "Completed"
+msgstr "Abgeschlossen"
+
+msgctxt "runs.status.cancelled"
+msgid "Cancelled"
+msgstr "Abgebrochen"
+
+msgctxt "runs.status.archived"
+msgid "Archived"
+msgstr "Archiviert"
+
+msgctxt "task.fallbackName"
+msgid "Task"
+msgstr "Aufgabe"
+
+msgctxt "task.runLine"
+msgid "Run {id} · {status}"
+msgstr "Lauf {id} · {status}"
+
+msgctxt "task.due"
+msgid "Due {date}"
+msgstr "Fällig bis {date}"
+
+msgctxt "task.inputs"
+msgid "Inputs"
+msgstr "Eingaben"
+
+msgctxt "task.inputsHint"
+msgid "Earlier answers, for reading only. They are not filled into the form."
+msgstr "Frühere Antworten, nur zum Lesen. Die werden nicht in das Formular übernommen."
+
+msgctxt "task.notWaiting"
+msgid "This task is no longer waiting for you."
+msgstr "Diese Aufgabe wartet nicht mehr auf Dich."
+
+msgctxt "task.useCli"
+msgid "{reason} Submit this step with the CLI: prozesswerk tasks submit."
+msgstr "{reason} Sende diesen Schritt mit der Kommandozeile: prozesswerk tasks submit."
+
+msgctxt "task.submit"
+msgid "Submit"
+msgstr "Absenden"
+
+msgctxt "task.submitting"
+msgid "Submitting…"
+msgstr "Wird gesendet…"
+
+msgctxt "task.doneDefault"
+msgid "Submitted."
+msgstr "Gesendet."
+
+msgctxt "task.conflict"
+msgid "The task changed, or this submission conflicts with an earlier one. It has been reloaded; check it and submit again."
+msgstr "Die Aufgabe hat sich geändert, oder diese Eingabe steht im Widerspruch zu einer früheren. Die Aufgabe wurde neu geladen. Prüfe sie und sende sie erneut."
+
+msgctxt "task.notActor"
+msgid "You are not an actor on this task."
+msgstr "Du bist für diese Aufgabe nicht vorgesehen."
+
+msgctxt "task.failed"
+msgid "Submission failed. Try again."
+msgstr "Das Senden ist fehlgeschlagen. Versuche es erneut."
+
+msgctxt "task.notFound"
+msgid "This task was not found, or you cannot see it."
+msgstr "Diese Aufgabe wurde nicht gefunden, oder Du kannst sie nicht sehen."
+
+msgctxt "task.loadFailed"
+msgid "Could not load this task."
+msgstr "Diese Aufgabe konnte nicht geladen werden."
+
+msgctxt "task.inputsUnavailable"
+msgid "The inputs are temporarily unavailable. Try again shortly."
+msgstr "Die Eingaben sind vorübergehend nicht verfügbar. Versuche es gleich noch einmal."
+
+msgctxt "task.inputsFailed"
+msgid "Could not load the inputs for this task."
+msgstr "Die Eingaben für diese Aufgabe konnten nicht geladen werden."
+
+msgctxt "start.title"
+msgid "Start {name}"
+msgstr "{name} starten"
+
+msgctxt "start.name"
+msgid "Name (optional)"
+msgstr "Name (optional)"
+
+msgctxt "start.submit"
+msgid "Start run"
+msgstr "Lauf starten"
+
+msgctxt "start.starting"
+msgid "Starting…"
+msgstr "Wird gestartet…"
+
+msgctxt "start.cli"
+msgid "{reason} Start this definition with the CLI."
+msgstr "{reason} Starte diese Definition mit der Kommandozeile."
+
+msgctxt "start.notAllowed"
+msgid "You are not allowed to start this definition."
+msgstr "Du darfst diese Definition nicht starten."
+
+msgctxt "start.conflict"
+msgid "This submission conflicts with an earlier one. Check the form and start again."
+msgstr "Diese Eingabe steht im Widerspruch zu einer früheren. Prüfe das Formular und starte erneut."
+
+msgctxt "start.failed"
+msgid "Could not start the run. Try again."
+msgstr "Der Lauf konnte nicht gestartet werden. Versuche es erneut."
+
+msgctxt "start.notFound"
+msgid "This process was not found."
+msgstr "Dieser Prozess wurde nicht gefunden."
+
+msgctxt "start.loadFailed"
+msgid "Could not load this process."
+msgstr "Dieser Prozess konnte nicht geladen werden."
+
+msgctxt "run.title"
+msgid "Run"
+msgstr "Lauf"
+
+msgctxt "run.name"
+msgid "Name"
+msgstr "Name"
+
+msgctxt "run.noName"
+msgid "None"
+msgstr "Keiner"
+
+msgctxt "run.status"
+msgid "Status"
+msgstr "Status"
+
+msgctxt "run.started"
+msgid "Started"
+msgstr "Gestartet"
+
+msgctxt "run.completed"
+msgid "Completed"
+msgstr "Abgeschlossen"
+
+msgctxt "run.openSteps"
+msgid "Open steps"
+msgstr "Offene Schritte"
+
+msgctxt "run.noOpenSteps"
+msgid "No open steps."
+msgstr "Keine offenen Schritte."
+
+msgctxt "run.waitingOn"
+msgid "Waiting on {names}"
+msgstr "Wartet auf {names}"
+
+msgctxt "run.newName"
+msgid "New name"
+msgstr "Neuer Name"
+
+msgctxt "run.save"
+msgid "Save name"
+msgstr "Name speichern"
+
+msgctxt "run.saving"
+msgid "Saving…"
+msgstr "Wird gespeichert…"
+
+msgctxt "run.nameRule"
+msgid "Enter 1 to 120 characters that are not blank."
+msgstr "Gib 1 bis 120 Zeichen ein, die nicht leer sind."
+
+msgctxt "run.onlyStarter"
+msgid "Only the starter can rename this run."
+msgstr "Nur die Person, die den Lauf gestartet hat, kann ihn umbenennen."
+
+msgctxt "run.renameFailed"
+msgid "Could not rename the run. Try again."
+msgstr "Der Lauf konnte nicht umbenannt werden. Versuche es erneut."
+
+msgctxt "run.refTitle"
+msgid "Reference data"
+msgstr "Referenzdaten"
+
+msgctxt "run.refHint"
+msgid "For reading only. Values are not filled into any form."
+msgstr "Nur zum Lesen. Die Werte werden in kein Formular übernommen."
+
+msgctxt "run.nothingToShow"
+msgid "Nothing to show."
+msgstr "Nichts anzuzeigen."
+
+msgctxt "run.noRecord"
+msgid "No record for this step."
+msgstr "Für diesen Schritt gibt es keinen Eintrag."
+
+msgctxt "run.notFound"
+msgid "This run was not found, or you cannot see it."
+msgstr "Dieser Lauf wurde nicht gefunden, oder Du kannst ihn nicht sehen."
+
+msgctxt "run.loadFailed"
+msgid "Could not load this run."
+msgstr "Dieser Lauf konnte nicht geladen werden."
+
+msgctxt "run.refForbidden"
+msgid "You cannot see the reference data for this run."
+msgstr "Du kannst die Referenzdaten für diesen Lauf nicht sehen."
+
+msgctxt "run.refUnavailable"
+msgid "Reference data is temporarily unavailable. Try again shortly."
+msgstr "Die Referenzdaten sind vorübergehend nicht verfügbar. Versuche es gleich noch einmal."
+
+msgctxt "run.refFailed"
+msgid "Could not load reference data."
+msgstr "Die Referenzdaten konnten nicht geladen werden."
+
+msgctxt "form.unsupportedLayout"
+msgid "This form has a layout Werkbank cannot show yet."
+msgstr "Dieses Formular hat einen Aufbau, den Werkbank noch nicht anzeigen kann."
+
+msgctxt "form.unsupportedField"
+msgid "The field “{name}” uses a type Werkbank cannot show yet."
+msgstr "Das Feld „{name}“ verwendet einen Typ, den Werkbank noch nicht anzeigen kann."
+
+msgctxt "form.error.required"
+msgid "This field is required."
+msgstr "Dieses Feld ist erforderlich."
+
+msgctxt "form.error.maxLength"
+msgid "This value is too long."
+msgstr "Dieser Wert ist zu lang."
+
+msgctxt "form.error.minimum"
+msgid "This value is too small."
+msgstr "Dieser Wert ist zu klein."
+
+msgctxt "form.error.maximum"
+msgid "This value is too large."
+msgstr "Dieser Wert ist zu groß."
+
+msgctxt "form.error.enum"
+msgid "Choose one of the listed options."
+msgstr "Wähle eine der aufgeführten Optionen."
+
+msgctxt "form.error.enter"
+msgid "Enter a valid value."
+msgstr "Gib einen gültigen Wert ein."
+
+msgctxt "form.error.notMember"
+msgid "Someone chosen here is no longer available. Reload the page and choose again."
+msgstr "Die hier gewählte Person ist nicht mehr verfügbar. Lade die Seite neu und wähle erneut."
+
+msgctxt "form.error.unexpected"
+msgid "This field is not part of the form."
+msgstr "Dieses Feld gehört nicht zum Formular."
+
+msgctxt "form.error.invalid"
+msgid "This value is not valid."
+msgstr "Dieser Wert ist nicht gültig."
+
+msgctxt "password.hint"
+msgid "At least {count} characters."
+msgstr "Mindestens {count} Zeichen."
+
+msgctxt "password.hintOne"
+msgid "At least 1 character."
+msgstr "Mindestens 1 Zeichen."
+
+msgctxt "password.tooShort"
+msgid "The password is too short. {hint}"
+msgstr "Das Passwort ist zu kurz. {hint}"
+
+msgctxt "account.password.title"
+msgid "Change password"
+msgstr "Passwort ändern"
+
+msgctxt "account.password.current"
+msgid "Current password"
+msgstr "Aktuelles Passwort"
+
+msgctxt "account.password.new"
+msgid "New password"
+msgstr "Neues Passwort"
+
+msgctxt "account.password.repeat"
+msgid "Repeat new password"
+msgstr "Neues Passwort wiederholen"
+
+msgctxt "account.password.save"
+msgid "Change password"
+msgstr "Passwort ändern"
+
+msgctxt "account.password.mismatch"
+msgid "The two new passwords do not match."
+msgstr "Die beiden neuen Passwörter stimmen nicht überein."
+
+msgctxt "account.password.currentWrong"
+msgid "The current password is not correct."
+msgstr "Das aktuelle Passwort ist nicht korrekt."
+
+msgctxt "account.password.saved"
+msgid "Password changed. Your other sessions have ended."
+msgstr "Passwort geändert. Deine anderen Sitzungen wurden beendet."
+
+msgctxt "account.password.unavailable"
+msgid "This account has no local password, so it cannot be changed here."
+msgstr "Für dieses Konto gibt es kein lokales Passwort. Es lässt sich hier nicht ändern."
+
+msgctxt "admin.title"
+msgid "Administration"
+msgstr "Verwaltung"
+
+msgctxt "admin.onlyAdmins"
+msgid "Administrators only."
+msgstr "Nur für Administratoren."
+
+msgctxt "admin.tabUsers"
+msgid "Users & Groups"
+msgstr "Benutzer und Gruppen"
+
+msgctxt "admin.tabDefinitions"
+msgid "Definitions"
+msgstr "Definitionen"
+
+msgctxt "admin.tabRuns"
+msgid "Runs"
+msgstr "Läufe"
+
+msgctxt "adminRun.title"
+msgid "Run {id}"
+msgstr "Lauf {id}"
+
+msgctxt "adminRun.meta"
+msgid "{status} · revision {revision} · started {time}"
+msgstr "{status} · Version {revision} · gestartet {time}"
+
+msgctxt "adminRun.cancel"
+msgid "Cancel run"
+msgstr "Lauf abbrechen"
+
+msgctxt "adminRun.archive"
+msgid "Archive run"
+msgstr "Lauf archivieren"
+
+msgctxt "adminRun.cancelTitle"
+msgid "Cancel this run?"
+msgstr "Diesen Lauf abbrechen?"
+
+msgctxt "adminRun.cancelMessage"
+msgid "The run stops, and its waiting tasks close. Nobody can record a step in it after this. Cancelling cannot be undone."
+msgstr "Der Lauf wird beendet, und seine wartenden Aufgaben werden geschlossen. Danach kann kein Schritt mehr darin erfasst werden. Ein Abbruch kann nicht rückgängig gemacht werden."
+
+msgctxt "adminRun.cancelReason"
+msgid "Reason, kept in the run history"
+msgstr "Begründung, wird im Verlauf des Laufs gespeichert"
+
+msgctxt "adminRun.cancelled"
+msgid "Run cancelled."
+msgstr "Lauf abgebrochen."
+
+msgctxt "adminRun.archiveTitle"
+msgid "Archive this run?"
+msgstr "Diesen Lauf archivieren?"
+
+msgctxt "adminRun.archiveMessage"
+msgid "The run leaves the default list. Its events are kept, and it shows under Archived on the runs page."
+msgstr "Der Lauf verschwindet aus der Standardliste. Seine Ereignisse bleiben erhalten, und er erscheint auf der Seite der Läufe unter „Archiviert“."
+
+msgctxt "adminRun.archived"
+msgid "Run archived."
+msgstr "Lauf archiviert."
+
+msgctxt "adminRun.failNotRunning"
+msgid "This run is no longer running, so it cannot be cancelled. It has been reloaded."
+msgstr "Dieser Lauf läuft nicht mehr und kann daher nicht abgebrochen werden. Er wurde neu geladen."
+
+msgctxt "adminRun.failNotCancelled"
+msgid "Only a cancelled run can be archived. This run is not cancelled. It has been reloaded."
+msgstr "Nur ein abgebrochener Lauf kann archiviert werden. Dieser Lauf ist nicht abgebrochen. Er wurde neu geladen."
+
+msgctxt "adminRun.failAlreadyArchived"
+msgid "This run is already archived. It has been reloaded."
+msgstr "Dieser Lauf ist bereits archiviert. Er wurde neu geladen."
+
+msgctxt "adminRun.failConflict"
+msgid "The run changed, or this request conflicts with an earlier one. It has been reloaded. Check it and try again."
+msgstr "Der Lauf hat sich geändert, oder diese Anfrage steht im Widerspruch zu einer früheren. Er wurde neu geladen. Prüfe ihn und versuche es erneut."
+
+msgctxt "adminRun.failForbidden"
+msgid "Only administrators can cancel or archive a run."
+msgstr "Nur Administratoren können einen Lauf abbrechen oder archivieren."
+
+msgctxt "adminRun.failRejected"
+msgid "The engine rejected the reason. Check it and try again."
+msgstr "Die Begründung wurde vom Server abgelehnt. Prüfe sie und versuche es erneut."
+
+msgctxt "adminRun.failGeneric"
+msgid "Could not change this run. Try again."
+msgstr "Dieser Lauf konnte nicht geändert werden. Versuche es erneut."
+
+msgctxt "adminRun.openTasks"
+msgid "Open tasks"
+msgstr "Offene Aufgaben"
+
+msgctxt "adminRun.noOpenTasks"
+msgid "No open tasks."
+msgstr "Keine offenen Aufgaben."
+
+msgctxt "adminRun.record"
+msgid "Record as {name}"
+msgstr "Erfassen als {name}"
+
+msgctxt "adminRun.recordExplain"
+msgid "This records the step as done by you for {name}. {name} does not sign in or receive a token for it."
+msgstr "Dieser Schritt wird in Deinem Namen für {name} als erledigt erfasst. {name} meldet sich dafür nicht an und erhält kein Token."
+
+msgctxt "adminRun.useCli"
+msgid "{reason} Use the CLI for this step."
+msgstr "{reason} Verwende für diesen Schritt die Kommandozeile."
+
+msgctxt "adminRun.reasonLabel"
+msgid "Reason (required)"
+msgstr "Begründung (erforderlich)"
+
+msgctxt "adminRun.recording"
+msgid "Recording…"
+msgstr "Wird erfasst…"
+
+msgctxt "adminRun.recordFor"
+msgid "Record for {name}"
+msgstr "Erfassen für {name}"
+
+msgctxt "adminRun.recorded"
+msgid "Recorded for {name}."
+msgstr "Für {name} erfasst."
+
+msgctxt "adminRun.conflict"
+msgid "The run changed, or this record conflicts with an earlier one. It has been reloaded; check it and record again."
+msgstr "Der Lauf hat sich geändert, oder diese Erfassung steht im Widerspruch zu einer früheren. Er wurde neu geladen. Prüfe ihn und erfasse erneut."
+
+msgctxt "adminRun.proxyForbidden"
+msgid "This step does not allow a proxy record, or you are not an administrator."
+msgstr "Dieser Schritt erlaubt keine Erfassung für andere, oder Du bist kein Administrator."
+
+msgctxt "adminRun.recordFailed"
+msgid "Could not record the step. Try again."
+msgstr "Der Schritt konnte nicht erfasst werden. Versuche es erneut."
+
+msgctxt "adminRun.moreFailed"
+msgid "Could not load more tasks. Try again."
+msgstr "Weitere Aufgaben konnten nicht geladen werden. Versuche es erneut."
+
+msgctxt "users.usersHeading"
+msgid "Users"
+msgstr "Benutzer"
+
+msgctxt "users.usersTable"
+msgid "Users and their groups"
+msgstr "Benutzer und ihre Gruppen"
+
+msgctxt "users.colName"
+msgid "Name"
+msgstr "Name"
+
+msgctxt "users.colGroups"
+msgid "Groups"
+msgstr "Gruppen"
+
+msgctxt "users.colAccount"
+msgid "Account"
+msgstr "Konto"
+
+msgctxt "users.nameRule"
+msgid "The name must be 1 to 255 characters and cannot contain control or invisible characters."
+msgstr "Der Name muss 1 bis 255 Zeichen lang sein und darf keine Steuer- oder unsichtbaren Zeichen enthalten."
+
+msgctxt "users.nameHelp"
+msgid "Enter saves. Escape cancels. 1 to 255 characters, no control or invisible characters."
+msgstr "Enter speichert. Escape bricht ab. 1 bis 255 Zeichen, keine Steuer- oder unsichtbaren Zeichen."
+
+msgctxt "users.noLocalLogin"
+msgid "This account has no local login, so its name comes from the identity provider."
+msgstr "Dieses Konto hat keine lokale Anmeldung, daher stammt der Name vom Identitätsanbieter."
+
+msgctxt "users.clickToRename"
+msgid "Click to rename"
+msgstr "Klicken, um umzubenennen"
+
+msgctxt "users.displayNameOf"
+msgid "Display name of {name}"
+msgstr "Anzeigename von {name}"
+
+msgctxt "users.groupsOf"
+msgid "Groups of {name}"
+msgstr "Gruppen von {name}"
+
+msgctxt "users.addGroup"
+msgid "Add a group"
+msgstr "Gruppe hinzufügen"
+
+msgctxt "users.fromSignIn"
+msgid "from sign-in"
+msgstr "aus der Anmeldung"
+
+msgctxt "users.deactivated"
+msgid "deactivated"
+msgstr "deaktiviert"
+
+msgctxt "users.deactivatedState"
+msgid "Deactivated"
+msgstr "Deaktiviert"
+
+msgctxt "users.reactivate"
+msgid "Reactivate {name}"
+msgstr "{name} reaktivieren"
+
+msgctxt "users.deactivate"
+msgid "Deactivate {name}"
+msgstr "{name} deaktivieren"
+
+msgctxt "users.changePassword"
+msgid "Change password of {name}"
+msgstr "Passwort von {name} ändern"
+
+msgctxt "users.newPasswordFor"
+msgid "New password for {name}"
+msgstr "Neues Passwort für {name}"
+
+msgctxt "users.savePassword"
+msgid "Save password"
+msgstr "Passwort speichern"
+
+msgctxt "users.username"
+msgid "Username"
+msgstr "Benutzername"
+
+msgctxt "users.password"
+msgid "Password"
+msgstr "Passwort"
+
+msgctxt "users.addUser"
+msgid "Add user"
+msgstr "Benutzer hinzufügen"
+
+msgctxt "users.groupsHeading"
+msgid "Groups"
+msgstr "Gruppen"
+
+msgctxt "users.groupsTable"
+msgid "Groups and their members"
+msgstr "Gruppen und ihre Mitglieder"
+
+msgctxt "users.colMembers"
+msgid "Members"
+msgstr "Mitglieder"
+
+msgctxt "users.colGroup"
+msgid "Group"
+msgstr "Gruppe"
+
+msgctxt "users.membersOf"
+msgid "Members of {name}"
+msgstr "Mitglieder von {name}"
+
+msgctxt "users.addMember"
+msgid "Add a member"
+msgstr "Mitglied hinzufügen"
+
+msgctxt "users.memberDeactivated"
+msgid "{name} (deactivated)"
+msgstr "{name} (deaktiviert)"
+
+msgctxt "users.administratorsProtected"
+msgid "The Administrators group cannot be deleted."
+msgstr "Die Gruppe Administratoren kann nicht gelöscht werden."
+
+msgctxt "users.delete"
+msgid "Delete {name}"
+msgstr "{name} löschen"
+
+msgctxt "users.groupName"
+msgid "Group name"
+msgstr "Gruppenname"
+
+msgctxt "users.addGroupButton"
+msgid "Add group"
+msgstr "Gruppe hinzufügen"
+
+msgctxt "users.membershipOne"
+msgid "1 membership"
+msgstr "1 Mitgliedschaft"
+
+msgctxt "users.membershipMany"
+msgid "{count} memberships"
+msgstr "{count} Mitgliedschaften"
+
+msgctxt "users.deactivateTitle"
+msgid "Deactivate {name}?"
+msgstr "{name} deaktivieren?"
+
+msgctxt "users.deactivateMessage"
+msgid "Their sessions end, and they cannot sign in again. Their history stays in every run. The account cannot be deleted, because its history must stay."
+msgstr "Die Sitzungen enden, und die Person kann sich nicht mehr anmelden. Der Verlauf bleibt in jedem Lauf erhalten. Das Konto kann nicht gelöscht werden, weil der Verlauf erhalten bleiben muss."
+
+msgctxt "users.deactivateReason"
+msgid "Reason, kept with the account"
+msgstr "Begründung, wird beim Konto gespeichert"
+
+msgctxt "users.deactivateConfirm"
+msgid "Deactivate"
+msgstr "Deaktivieren"
+
+msgctxt "users.deactivatedDone"
+msgid "Deactivated {name}."
+msgstr "{name} deaktiviert."
+
+msgctxt "users.reactivated"
+msgid "Reactivated {name}."
+msgstr "{name} reaktiviert."
+
+msgctxt "users.added"
+msgid "Added to {group}."
+msgstr "{group} hinzugefügt."
+
+msgctxt "users.removed"
+msgid "Removed from {group}."
+msgstr "Aus {group} entfernt."
+
+msgctxt "users.noChange"
+msgid "No change."
+msgstr "Keine Änderung."
+
+msgctxt "users.renamed"
+msgid "Changed the display name."
+msgstr "Der Anzeigename wurde geändert."
+
+msgctxt "users.passwordChanged"
+msgid "Changed the password of {name}."
+msgstr "Das Passwort von {name} wurde geändert."
+
+msgctxt "users.deleteTitle"
+msgid "Delete {name}?"
+msgstr "{name} löschen?"
+
+msgctxt "users.deleteMessage"
+msgid "This removes the group and its {memberships}. It cannot be undone."
+msgstr "Dies entfernt die Gruppe und ihre {memberships}. Das kann nicht rückgängig gemacht werden."
+
+msgctxt "users.deleteConfirm"
+msgid "Delete group"
+msgstr "Gruppe löschen"
+
+msgctxt "users.deleted"
+msgid "Deleted {name}."
+msgstr "{name} gelöscht."
+
+msgctxt "users.created"
+msgid "Created {name}."
+msgstr "{name} angelegt."
+
+msgctxt "users.groupCreated"
+msgid "Created group {name}."
+msgstr "Gruppe {name} angelegt."
+
+msgctxt "users.reason.group_in_use"
+msgid "A deployed definition names this group, so it cannot be deleted."
+msgstr "Eine bereitgestellte Definition nennt diese Gruppe, daher kann sie nicht gelöscht werden."
+
+msgctxt "users.reason.group_protected"
+msgid "The Administrators group cannot be deleted."
+msgstr "Die Gruppe Administratoren kann nicht gelöscht werden."
+
+msgctxt "users.reason.user_has_waiting_tasks"
+msgid "This person still has waiting tasks. Finish or reassign them first."
+msgstr "Diese Person hat noch wartende Aufgaben. Schließe sie zuerst ab oder übertrage sie."
+
+msgctxt "users.reason.last_active_administrator"
+msgid "This is the last active administrator."
+msgstr "Dies ist der letzte aktive Administrator."
+
+msgctxt "definitions.none"
+msgid "No definitions are deployed yet."
+msgstr "Es sind noch keine Definitionen bereitgestellt."
+
+msgctxt "definitions.inspect"
+msgid "Inspect or start"
+msgstr "Ansehen oder starten"
+
+msgctxt "definitions.loadFailed"
+msgid "Could not load definitions."
+msgstr "Definitionen konnten nicht geladen werden."
+
+msgctxt "definitions.version"
+msgid "{name} · version {version}"
+msgstr "{name} · Version {version}"
+
+msgctxt "definitions.listVersion"
+msgid " · version {version}"
+msgstr " · Version {version}"
+
+msgctxt "definitions.fileFailed"
+msgid "Could not load the file."
+msgstr "Die Datei konnte nicht geladen werden."
+
+msgctxt "definitions.notFound"
+msgid "This definition was not found."
+msgstr "Diese Definition wurde nicht gefunden."
+
+msgctxt "definitions.loadOneFailed"
+msgid "Could not load this definition."
+msgstr "Diese Definition konnte nicht geladen werden."
+
+msgctxt "definitions.start"
+msgid "Start"
+msgstr "Start"
+
+msgctxt "definitions.bundle"
+msgid "Bundle"
+msgstr "Paket"
+
+msgctxt "definitions.participants"
+msgid "Participants"
+msgstr "Beteiligte"
+
+msgctxt "definitions.noneDeclared"
+msgid "None declared"
+msgstr "Keine angegeben"
+
+msgctxt "definitions.diagramHeading"
+msgid "Process diagram"
+msgstr "Prozessdiagramm"
+
+msgctxt "definitions.readOnlyPrefix"
+msgid "Read only. The BPMN text is under Stored files. To change it,"
+msgstr "Nur zum Lesen. Der BPMN-Text steht unter Gespeicherte Dateien. Zum Ändern"
+
+msgctxt "definitions.editProcess"
+msgid "edit this process"
+msgstr "diesen Prozess bearbeiten"
+
+msgctxt "definitions.loadingDiagram"
+msgid "Loading diagram…"
+msgstr "Diagramm wird geladen…"
+
+msgctxt "definitions.storedFiles"
+msgid "Stored files"
+msgstr "Gespeicherte Dateien"
+
+msgctxt "definitions.downloadBundle"
+msgid "Download bundle (.zip)"
+msgstr "Paket herunterladen (.zip)"
+
+msgctxt "definitions.showBpmn"
+msgid "Show BPMN"
+msgstr "BPMN anzeigen"
+
+msgctxt "definitions.startRun"
+msgid "Start a run"
+msgstr "Einen Lauf starten"

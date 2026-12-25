@@ -192,12 +192,15 @@ Language, theme and toast duration belong to the user's account.
 - Files: `kebab-case.ts`, `PascalCase.svelte`. API wire types live in
   `src/lib/api/types.ts` and must match the engine's `schemas.py`. They are
   hand-written, not generated.
-- Copy goes through `t()` (`src/lib/i18n/i18n.svelte.ts`). English is the
-  source in `src/lib/i18n/en.ts`, and German is in `src/lib/i18n/de.ts`. The type
-  of `de.ts` requires every key, so a new key without a German text fails
-  `npm run check`. Placeholders are written `{name}` and must match in both
-  files. Engine text (problem titles, field labels, process names) is shown as
-  the engine sends it.
+- Copy goes through `t()` (`src/lib/i18n/i18n.svelte.ts`). The translators'
+  source is the PO files in `src/lib/i18n/po/`: `werkbank.pot` holds the English
+  (msgid) under a stable key (msgctxt), and `de.po` holds the German. Translators
+  edit `de.po`, for example in Poedit or Weblate. After a change to a PO file,
+  run `npm run i18n` to regenerate `en.ts` and `de.ts`. Both are generated and
+  committed. The generator refuses a missing, fuzzy or out-of-date translation,
+  and the test suite fails when the generated files are stale. Placeholders are
+  written `{name}` and must match in both files. Engine text (problem titles,
+  field labels, process names) is shown as the engine sends it.
 - The language is set in the Preferences menu in the header, next to theme and
   toast duration, and saved to the account (section 6, Settings). Without a
   choice, or with one Werkbank does not support, the first supported language in

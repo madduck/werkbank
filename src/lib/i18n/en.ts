@@ -1,7 +1,5 @@
-/**
- * The source catalogue. English is the reference: every other catalogue must have every key (de.ts
- * is typed to enforce it). Placeholders are written {name}. Keep each key next to its screen.
- */
+// Generated from src/lib/i18n/po/ by scripts/i18n.mjs. Edit the PO files, then run npm run i18n.
+
 export const en = {
   "common.loading": "Loading…",
   "common.working": "Working…",
@@ -11,10 +9,8 @@ export const en = {
   "common.due": "due {date}",
   "common.fixFields": "Please fix the highlighted fields.",
   "common.accessCheck": "Could not check your access. Try again shortly.",
-
   "error.generic": "Something went wrong.",
   "error.requestFailed": "Request failed ({status})",
-
   "nav.processes": "Processes",
   "nav.webhooks": "Webhooks",
   "nav.admin": "Admin",
@@ -28,15 +24,13 @@ export const en = {
   "connection.connecting": "Connecting",
   "connection.connected": "Connected",
   "connection.disconnected": "Disconnected",
-
   "settings.menu": "Preferences",
   "settings.theme": "Theme",
   "settings.toastDuration": "Toast duration",
   "settings.toastSeconds": "{seconds} s messages",
   "settings.language": "Language",
   "settings.browserLanguage": "Browser default",
-  "settings.saveFailed":
-    "Your choice was not saved to your account. It may be lost when you reload.",
+  "settings.saveFailed": "Your choice was not saved to your account. It may be lost when you reload.",
   "nav.sidePanel.legend": "Side panel",
   "nav.sidePanel.collapsed": "Collapsed",
   "nav.sidePanel.hover": "Expand on hover",
@@ -46,7 +40,6 @@ export const en = {
   "theme.light": "Black on white",
   "theme.midnight": "White on black",
   "toast.dismiss": "Dismiss",
-
   "login.title": "Sign in",
   "login.sso": "Sign in with single sign-on",
   "login.username": "Username",
@@ -58,14 +51,12 @@ export const en = {
   "login.rateLimited": "Too many attempts. Wait a few minutes, then try again.",
   "login.failed": "Sign-in failed. Try again.",
   "login.signedOut": "You have signed out.",
-
   "dashboard.title": "Dashboard",
   "dashboard.waiting": "Waiting on you",
   "dashboard.refresh": "Refresh",
   "dashboard.nothingWaiting": "Nothing is waiting on you.",
   "dashboard.start": "Start a process",
   "dashboard.loadFailed": "Could not load your dashboard.",
-
   "runs.title": "Runs",
   "runs.lists": "Run lists",
   "runs.current": "Current",
@@ -87,41 +78,33 @@ export const en = {
   "runs.status.completed": "Completed",
   "runs.status.cancelled": "Cancelled",
   "runs.status.archived": "Archived",
-
   "task.fallbackName": "Task",
   "task.runLine": "Run {id} · {status}",
   "task.due": "Due {date}",
   "task.inputs": "Inputs",
-  "task.inputsHint":
-    "Earlier answers, for reading only. They are not filled into the form.",
+  "task.inputsHint": "Earlier answers, for reading only. They are not filled into the form.",
   "task.notWaiting": "This task is no longer waiting for you.",
-  "task.useCli":
-    "{reason} Submit this step with the CLI: prozesswerk tasks submit.",
+  "task.useCli": "{reason} Submit this step with the CLI: prozesswerk tasks submit.",
   "task.submit": "Submit",
   "task.submitting": "Submitting…",
   "task.doneDefault": "Submitted.",
-  "task.conflict":
-    "The task changed, or this submission conflicts with an earlier one. It has been reloaded; check it and submit again.",
+  "task.conflict": "The task changed, or this submission conflicts with an earlier one. It has been reloaded; check it and submit again.",
   "task.notActor": "You are not an actor on this task.",
   "task.failed": "Submission failed. Try again.",
   "task.notFound": "This task was not found, or you cannot see it.",
   "task.loadFailed": "Could not load this task.",
-  "task.inputsUnavailable":
-    "The inputs are temporarily unavailable. Try again shortly.",
+  "task.inputsUnavailable": "The inputs are temporarily unavailable. Try again shortly.",
   "task.inputsFailed": "Could not load the inputs for this task.",
-
   "start.title": "Start {name}",
   "start.name": "Name (optional)",
   "start.submit": "Start run",
   "start.starting": "Starting…",
   "start.cli": "{reason} Start this definition with the CLI.",
   "start.notAllowed": "You are not allowed to start this definition.",
-  "start.conflict":
-    "This submission conflicts with an earlier one. Check the form and start again.",
+  "start.conflict": "This submission conflicts with an earlier one. Check the form and start again.",
   "start.failed": "Could not start the run. Try again.",
   "start.notFound": "This process was not found.",
   "start.loadFailed": "Could not load this process.",
-
   "run.title": "Run",
   "run.name": "Name",
   "run.noName": "None",
@@ -144,24 +127,19 @@ export const en = {
   "run.notFound": "This run was not found, or you cannot see it.",
   "run.loadFailed": "Could not load this run.",
   "run.refForbidden": "You cannot see the reference data for this run.",
-  "run.refUnavailable":
-    "Reference data is temporarily unavailable. Try again shortly.",
+  "run.refUnavailable": "Reference data is temporarily unavailable. Try again shortly.",
   "run.refFailed": "Could not load reference data.",
-
   "form.unsupportedLayout": "This form has a layout Werkbank cannot show yet.",
-  "form.unsupportedField":
-    "The field “{name}” uses a type Werkbank cannot show yet.",
+  "form.unsupportedField": "The field “{name}” uses a type Werkbank cannot show yet.",
   "form.error.required": "This field is required.",
   "form.error.maxLength": "This value is too long.",
   "form.error.minimum": "This value is too small.",
   "form.error.maximum": "This value is too large.",
   "form.error.enum": "Choose one of the listed options.",
   "form.error.enter": "Enter a valid value.",
-  "form.error.notMember":
-    "Someone chosen here is no longer available. Reload the page and choose again.",
+  "form.error.notMember": "Someone chosen here is no longer available. Reload the page and choose again.",
   "form.error.unexpected": "This field is not part of the form.",
   "form.error.invalid": "This value is not valid.",
-
   "password.hint": "At least {count} characters.",
   "password.hintOne": "At least 1 character.",
   "password.tooShort": "The password is too short. {hint}",
@@ -173,68 +151,51 @@ export const en = {
   "account.password.mismatch": "The two new passwords do not match.",
   "account.password.currentWrong": "The current password is not correct.",
   "account.password.saved": "Password changed. Your other sessions have ended.",
-  "account.password.unavailable":
-    "This account has no local password, so it cannot be changed here.",
-
+  "account.password.unavailable": "This account has no local password, so it cannot be changed here.",
   "admin.title": "Administration",
   "admin.onlyAdmins": "Administrators only.",
   "admin.tabUsers": "Users & Groups",
   "admin.tabDefinitions": "Definitions",
   "admin.tabRuns": "Runs",
-
   "adminRun.title": "Run {id}",
   "adminRun.meta": "{status} · revision {revision} · started {time}",
   "adminRun.cancel": "Cancel run",
   "adminRun.archive": "Archive run",
   "adminRun.cancelTitle": "Cancel this run?",
-  "adminRun.cancelMessage":
-    "The run stops, and its waiting tasks close. Nobody can record a step in it after this. Cancelling cannot be undone.",
+  "adminRun.cancelMessage": "The run stops, and its waiting tasks close. Nobody can record a step in it after this. Cancelling cannot be undone.",
   "adminRun.cancelReason": "Reason, kept in the run history",
   "adminRun.cancelled": "Run cancelled.",
   "adminRun.archiveTitle": "Archive this run?",
-  "adminRun.archiveMessage":
-    "The run leaves the default list. Its events are kept, and it shows under Archived on the runs page.",
+  "adminRun.archiveMessage": "The run leaves the default list. Its events are kept, and it shows under Archived on the runs page.",
   "adminRun.archived": "Run archived.",
-  "adminRun.failNotRunning":
-    "This run is no longer running, so it cannot be cancelled. It has been reloaded.",
-  "adminRun.failNotCancelled":
-    "Only a cancelled run can be archived. This run is not cancelled. It has been reloaded.",
-  "adminRun.failAlreadyArchived":
-    "This run is already archived. It has been reloaded.",
-  "adminRun.failConflict":
-    "The run changed, or this request conflicts with an earlier one. It has been reloaded. Check it and try again.",
+  "adminRun.failNotRunning": "This run is no longer running, so it cannot be cancelled. It has been reloaded.",
+  "adminRun.failNotCancelled": "Only a cancelled run can be archived. This run is not cancelled. It has been reloaded.",
+  "adminRun.failAlreadyArchived": "This run is already archived. It has been reloaded.",
+  "adminRun.failConflict": "The run changed, or this request conflicts with an earlier one. It has been reloaded. Check it and try again.",
   "adminRun.failForbidden": "Only administrators can cancel or archive a run.",
-  "adminRun.failRejected":
-    "The engine rejected the reason. Check it and try again.",
+  "adminRun.failRejected": "The engine rejected the reason. Check it and try again.",
   "adminRun.failGeneric": "Could not change this run. Try again.",
   "adminRun.openTasks": "Open tasks",
   "adminRun.noOpenTasks": "No open tasks.",
   "adminRun.record": "Record as {name}",
-  "adminRun.recordExplain":
-    "This records the step as done by you for {name}. {name} does not sign in or receive a token for it.",
+  "adminRun.recordExplain": "This records the step as done by you for {name}. {name} does not sign in or receive a token for it.",
   "adminRun.useCli": "{reason} Use the CLI for this step.",
   "adminRun.reasonLabel": "Reason (required)",
   "adminRun.recording": "Recording…",
   "adminRun.recordFor": "Record for {name}",
   "adminRun.recorded": "Recorded for {name}.",
-  "adminRun.conflict":
-    "The run changed, or this record conflicts with an earlier one. It has been reloaded; check it and record again.",
-  "adminRun.proxyForbidden":
-    "This step does not allow a proxy record, or you are not an administrator.",
+  "adminRun.conflict": "The run changed, or this record conflicts with an earlier one. It has been reloaded; check it and record again.",
+  "adminRun.proxyForbidden": "This step does not allow a proxy record, or you are not an administrator.",
   "adminRun.recordFailed": "Could not record the step. Try again.",
   "adminRun.moreFailed": "Could not load more tasks. Try again.",
-
   "users.usersHeading": "Users",
   "users.usersTable": "Users and their groups",
   "users.colName": "Name",
   "users.colGroups": "Groups",
   "users.colAccount": "Account",
-  "users.nameRule":
-    "The name must be 1 to 255 characters and cannot contain control or invisible characters.",
-  "users.nameHelp":
-    "Enter saves. Escape cancels. 1 to 255 characters, no control or invisible characters.",
-  "users.noLocalLogin":
-    "This account has no local login, so its name comes from the identity provider.",
+  "users.nameRule": "The name must be 1 to 255 characters and cannot contain control or invisible characters.",
+  "users.nameHelp": "Enter saves. Escape cancels. 1 to 255 characters, no control or invisible characters.",
+  "users.noLocalLogin": "This account has no local login, so its name comes from the identity provider.",
   "users.clickToRename": "Click to rename",
   "users.displayNameOf": "Display name of {name}",
   "users.groupsOf": "Groups of {name}",
@@ -257,16 +218,14 @@ export const en = {
   "users.membersOf": "Members of {name}",
   "users.addMember": "Add a member",
   "users.memberDeactivated": "{name} (deactivated)",
-  "users.administratorsProtected":
-    "The Administrators group cannot be deleted.",
+  "users.administratorsProtected": "The Administrators group cannot be deleted.",
   "users.delete": "Delete {name}",
   "users.groupName": "Group name",
   "users.addGroupButton": "Add group",
   "users.membershipOne": "1 membership",
   "users.membershipMany": "{count} memberships",
   "users.deactivateTitle": "Deactivate {name}?",
-  "users.deactivateMessage":
-    "Their sessions end, and they cannot sign in again. Their history stays in every run. The account cannot be deleted, because its history must stay.",
+  "users.deactivateMessage": "Their sessions end, and they cannot sign in again. Their history stays in every run. The account cannot be deleted, because its history must stay.",
   "users.deactivateReason": "Reason, kept with the account",
   "users.deactivateConfirm": "Deactivate",
   "users.deactivatedDone": "Deactivated {name}.",
@@ -277,19 +236,15 @@ export const en = {
   "users.renamed": "Changed the display name.",
   "users.passwordChanged": "Changed the password of {name}.",
   "users.deleteTitle": "Delete {name}?",
-  "users.deleteMessage":
-    "This removes the group and its {memberships}. It cannot be undone.",
+  "users.deleteMessage": "This removes the group and its {memberships}. It cannot be undone.",
   "users.deleteConfirm": "Delete group",
   "users.deleted": "Deleted {name}.",
   "users.created": "Created {name}.",
   "users.groupCreated": "Created group {name}.",
-  "users.reason.group_in_use":
-    "A deployed definition names this group, so it cannot be deleted.",
+  "users.reason.group_in_use": "A deployed definition names this group, so it cannot be deleted.",
   "users.reason.group_protected": "The Administrators group cannot be deleted.",
-  "users.reason.user_has_waiting_tasks":
-    "This person still has waiting tasks. Finish or reassign them first.",
-  "users.reason.last_active_administrator":
-    "This is the last active administrator.",
+  "users.reason.user_has_waiting_tasks": "This person still has waiting tasks. Finish or reassign them first.",
+  "users.reason.last_active_administrator": "This is the last active administrator.",
   "definitions.none": "No definitions are deployed yet.",
   "definitions.inspect": "Inspect or start",
   "definitions.loadFailed": "Could not load definitions.",
@@ -303,8 +258,7 @@ export const en = {
   "definitions.participants": "Participants",
   "definitions.noneDeclared": "None declared",
   "definitions.diagramHeading": "Process diagram",
-  "definitions.readOnlyPrefix":
-    "Read only. The BPMN text is under Stored files. To change it,",
+  "definitions.readOnlyPrefix": "Read only. The BPMN text is under Stored files. To change it,",
   "definitions.editProcess": "edit this process",
   "definitions.loadingDiagram": "Loading diagram…",
   "definitions.storedFiles": "Stored files",

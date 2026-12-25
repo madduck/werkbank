@@ -1,7 +1,7 @@
 import { de } from "./de";
 import { en, type MessageKey } from "./en";
 
-/** Every supported language. To add one: write its catalogue, then add it here and to LOCALE_NAMES. */
+/** Every supported language. To add one: add its PO file and its generation in scripts/i18n.mjs, then add it here and to LOCALE_NAMES. */
 const CATALOGS = { en, de } satisfies Record<
   string,
   Record<MessageKey, string>

@@ -7,6 +7,9 @@ playwright-report
 .worktrees
 package-lock.json
 contract/openapi.json
+# Generated from the PO files by npm run i18n
+src/lib/i18n/en.ts
+src/lib/i18n/de.ts
 
 # Markdown follows the LazyVim formatter (--prose-wrap always), not this one
 **/*.md
