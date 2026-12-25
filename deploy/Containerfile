@@ -1,6 +1,8 @@
 FROM docker.io/library/node:24-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
+# The postinstall script lives in scripts/, so copy it before npm ci runs.
+COPY scripts ./scripts
 RUN npm ci
 COPY . .
 RUN npm run build
