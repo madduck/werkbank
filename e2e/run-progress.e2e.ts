@@ -12,6 +12,7 @@ const step = (id: string, name: string | null, rest: object) => ({
   deadline_at: null,
   waiting_on: [],
   done_by: [],
+  undoes: null as string[] | null,
   ...rest,
 });
 const DRAFT = step("draft", "Draft", {
@@ -39,6 +40,7 @@ test("a run shows its finished, open and coming steps, and follows a change", as
       }),
     ],
     upcoming: [{ id: "publish", name: null as string | null }],
+    reverts: [],
   };
   await page.route("**/api/v1/**", (route) => {
     const url = new URL(route.request().url());
@@ -106,6 +108,7 @@ test("a run shows its finished, open and coming steps, and follows a change", as
     head_seq: 6,
     items: [DRAFT, step("approve", "Approve", { status: "stopped" })],
     upcoming: [],
+    reverts: [],
   };
   socket!.send(JSON.stringify({ run_id: RUN, head_seq: 6 }));
   await expect(steps).toHaveCount(2);

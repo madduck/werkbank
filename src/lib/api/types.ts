@@ -54,6 +54,10 @@ export interface TaskView {
   /** JSON Schema 2020-12 object, or null for a task without input. */
   form: Record<string, unknown> | null;
   inputs: InputRef[];
+  /** Set if someone sent the run back to this step (ADR-0124). */
+  returned: Returned | null;
+  /** The reader's own earlier answers for a step that opened again. Only when reading one task. */
+  previous: Record<string, unknown> | null;
   /**
    * People the actor may name, keyed by form field: the pool of a `x-pw-people` array and the
    * list of a `x-pw-person` string. Only the assigned actor and administrators get them (ADR-0092).
@@ -80,24 +84,46 @@ export interface ActiveStep {
   waiting_on: Person[];
 }
 
-/** One opening of a step (ADR-0123). `stopped`: the run was cancelled while the step was open. */
+/**
+ * One opening of a step (ADR-0123). `stopped`: the run was cancelled while the step was open.
+ * `reverted`: a revert set this opening aside (ADR-0124).
+ */
 export interface ActivationView {
   id: string;
   step_id: string;
   step_name: string | null;
-  status: "open" | "done" | "stopped";
+  status: "open" | "done" | "stopped" | "reverted";
   activated_at: string;
   closed_at: string | null;
   deadline_at: string | null;
   waiting_on: Person[];
   /** `proxy`: an administrator recorded it for this person (ADR-0083). */
   done_by: (Person & { proxy: boolean })[];
+  /** Set if the reader may send the run back to this step: the IDs of the steps undone with it. */
+  undoes: string[] | null;
+}
+
+/** Who sent a run back. The reason is null for people it does not concern. */
+export interface Returned {
+  by: Person;
+  at: string;
+  reason: string | null;
+}
+
+/** One time that a run was sent back. `discards`: steps whose newer work an undo sets aside. */
+export interface RevertView extends Returned {
+  step_id: string;
+  step_name: string | null;
+  undone_by: Person | null;
+  can_undo: boolean;
+  discards: string[];
 }
 
 /** Every step of a run that has opened, oldest first, and those that have not. */
 export interface RunProgress {
   items: ActivationView[];
   upcoming: { id: string; name: string | null }[];
+  reverts: RevertView[];
   head_seq: number;
 }
 

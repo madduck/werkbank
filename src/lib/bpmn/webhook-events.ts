@@ -55,6 +55,16 @@ export const EVENTS: RunEvent[] = [
     step: false,
     description: "webhooks.event.RunRenamed",
   },
+  {
+    name: "RunReverted",
+    step: false,
+    description: "webhooks.event.RunReverted",
+  },
+  {
+    name: "RevertUndone",
+    step: false,
+    description: "webhooks.event.RevertUndone",
+  },
 ];
 
 /** Stands for every step, including steps added later. No BPMN ID can contain `*`. */

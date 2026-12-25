@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildData,
   describeFieldError,
+  earlierValues,
   initialValues,
   parseForm,
   personOptions,
@@ -220,5 +221,33 @@ describe("a people field for one person", () => {
 
   it("explains that a chosen person is no longer available", () => {
     expect(describeFieldError("not_member")).toMatch(/no longer available/);
+  });
+});
+
+describe("earlierValues", () => {
+  it("starts from earlier answers, without people who cannot be chosen now", () => {
+    const form = parseForm(pooled);
+    const previous = { people: ["u-1", "u-9"], lead: "u-1", unknown: "x" };
+    const values = earlierValues(form, previous, { people });
+    expect(values).toEqual({ people: ["u-1"], lead: "u-1" });
+    if (!form.ok) throw new Error(form.reason);
+    // A lead who left the pool is dropped with it.
+    const gone = earlierValues(
+      form,
+      { people: ["u-1", "u-9"], lead: "u-9" },
+      { people },
+    );
+    expect(buildData(form.fields, gone)).toEqual({ people: ["u-1"] });
+  });
+
+  it("does not suggest a date that was left empty before", () => {
+    const form = parseForm({
+      type: "object",
+      properties: {
+        due: { type: "string", format: "date", default: "2028-02-29" },
+        ok: { type: "boolean" },
+      },
+    });
+    expect(earlierValues(form, { ok: false }, {})).toEqual({ ok: false });
   });
 });

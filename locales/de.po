@@ -412,6 +412,14 @@ msgctxt "task.doneDefault"
 msgid "Submitted."
 msgstr "Gesendet."
 
+msgctxt "task.returned"
+msgid "{name} sent this back"
+msgstr "{name} hat das zurückgeschickt"
+
+msgctxt "task.previous"
+msgid "The form starts with your earlier answers."
+msgstr "Das Formular beginnt mit Deinen früheren Antworten."
+
 msgctxt "task.conflict"
 msgid "The task changed, or this submission conflicts with an earlier one. It has been reloaded; check it and submit again."
 msgstr "Die Aufgabe hat sich geändert, oder diese Eingabe steht im Widerspruch zu einer früheren. Die Aufgabe wurde neu geladen. Prüfe sie und sende sie erneut."
@@ -551,6 +559,102 @@ msgstr "Erledigt von {names}"
 msgctxt "run.step.proxy"
 msgid "{name} (recorded by an administrator)"
 msgstr "{name} (von der Administration eingetragen)"
+
+msgctxt "run.step.reverted"
+msgid "Undone"
+msgstr "Rückgängig gemacht"
+
+msgctxt "run.back.list"
+msgid "Times this run was sent back"
+msgstr "Wann dieser Lauf zurückgeschickt wurde"
+
+msgctxt "run.back.line"
+msgid "{name} sent the run back to {step}."
+msgstr "{name} hat den Lauf zu {step} zurückgeschickt."
+
+msgctxt "run.back.reason"
+msgid "Reason: {reason}"
+msgstr "Begründung: {reason}"
+
+msgctxt "run.back.undoneBy"
+msgid "{name} undid this."
+msgstr "{name} hat das rückgängig gemacht."
+
+msgctxt "run.back.undo"
+msgid "Undo"
+msgstr "Rückgängig machen"
+
+msgctxt "run.back.to"
+msgid "Send back to this step…"
+msgstr "Zu diesem Schritt zurückschicken…"
+
+msgctxt "run.back.toNamed"
+msgid "Send back to {step}…"
+msgstr "Zu {step} zurückschicken…"
+
+msgctxt "run.back.title"
+msgid "Send the run back to {step}?"
+msgstr "Den Lauf zu {step} zurückschicken?"
+
+msgctxt "run.back.undoes"
+msgid "The step opens again. These steps are undone too: {steps}. Everyone starts from their earlier answers."
+msgstr "Der Schritt öffnet sich wieder. Auch diese Schritte werden rückgängig gemacht: {steps}. Alle beginnen mit ihren früheren Antworten."
+
+msgctxt "run.back.undoesNothing"
+msgid "The step opens again. No other step is undone. Everyone starts from their earlier answers."
+msgstr "Der Schritt öffnet sich wieder. Kein anderer Schritt wird rückgängig gemacht. Alle beginnen mit ihren früheren Antworten."
+
+msgctxt "run.back.reasonLabel"
+msgid "Reason, for the people concerned"
+msgstr "Begründung für die Beteiligten"
+
+msgctxt "run.back.confirm"
+msgid "Send back"
+msgstr "Zurückschicken"
+
+msgctxt "run.back.done"
+msgid "The run was sent back."
+msgstr "Der Lauf wurde zurückgeschickt."
+
+msgctxt "run.back.undoTitle"
+msgid "Undo sending the run back?"
+msgstr "Das Zurückschicken rückgängig machen?"
+
+msgctxt "run.back.undoPlain"
+msgid "The run continues as it was before."
+msgstr "Der Lauf geht weiter wie zuvor."
+
+msgctxt "run.back.undoDiscards"
+msgid "The run continues as it was before. Work done since on these steps no longer counts: {steps}."
+msgstr "Der Lauf geht weiter wie zuvor. Was seither in diesen Schritten erledigt wurde, zählt nicht mehr: {steps}."
+
+msgctxt "run.back.undone"
+msgid "The run is back to where it was."
+msgstr "Der Lauf ist wieder dort, wo er war."
+
+msgctxt "run.back.stale"
+msgid "The run has changed in the meantime. Check it and try again."
+msgstr "Der Lauf hat sich inzwischen geändert. Prüfe ihn und versuche es noch einmal."
+
+msgctxt "run.back.nobody"
+msgid "Nobody with an active account could do this step again."
+msgstr "Niemand mit einem aktiven Konto könnte diesen Schritt noch einmal erledigen."
+
+msgctxt "run.back.inactive"
+msgid "A task would go back to someone whose account is not active."
+msgstr "Eine Aufgabe ginge an jemanden zurück, dessen Konto nicht aktiv ist."
+
+msgctxt "run.back.tooLate"
+msgid "Someone has worked on it since. Ask an administrator to undo it."
+msgstr "Inzwischen hat jemand daran gearbeitet. Bitte die Administration, es rückgängig zu machen."
+
+msgctxt "run.back.ended"
+msgid "This run was cancelled, so it cannot go back."
+msgstr "Dieser Lauf wurde abgebrochen und kann nicht zurückgeschickt werden."
+
+msgctxt "run.back.failed"
+msgid "That did not work. Check the run and try again."
+msgstr "Das hat nicht geklappt. Prüfe den Lauf und versuche es noch einmal."
 
 msgctxt "run.waitingOn"
 msgid "Waiting on {names}"
@@ -1375,6 +1479,14 @@ msgstr "Administratoren brechen einen Lauf ab. Enthält die Begründung."
 msgctxt "webhooks.event.RunArchived"
 msgid "An administrator archives a cancelled run."
 msgstr "Administratoren archivieren einen abgebrochenen Lauf."
+
+msgctxt "webhooks.event.RunReverted"
+msgid "Someone sends a run back to an earlier step. The reason is not included."
+msgstr "Jemand schickt einen Lauf zu einem früheren Schritt zurück. Die Begründung ist nicht enthalten."
+
+msgctxt "webhooks.event.RevertUndone"
+msgid "Sending a run back is undone. The reason is not included."
+msgstr "Das Zurückschicken eines Laufs wird rückgängig gemacht. Die Begründung ist nicht enthalten."
 
 msgctxt "webhooks.event.RunRenamed"
 msgid "A run gets a new name. Includes the name."

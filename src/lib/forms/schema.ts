@@ -88,6 +88,30 @@ export function initialValues(form: ParsedForm): Record<string, unknown> {
   );
 }
 
+/**
+ * The reader's own earlier answers as form values, for a step that opened again (ADR-0124). People
+ * who can no longer be chosen are left out, because the form could not show them.
+ */
+export function earlierValues(
+  form: ParsedForm,
+  previous: Record<string, unknown>,
+  candidates: Record<string, Person[]>,
+): Record<string, unknown> {
+  if (!form.ok) return {};
+  const values: Record<string, unknown> = {};
+  for (const field of form.fields) {
+    const value = previous[field.name];
+    if (value === undefined) continue;
+    values[field.name] =
+      field.kind === "people" && Array.isArray(value)
+        ? value.filter((id) =>
+            candidates[field.name]?.some((person) => person.id === id),
+          )
+        : value;
+  }
+  return values;
+}
+
 function parseField(
   name: string,
   prop: unknown,

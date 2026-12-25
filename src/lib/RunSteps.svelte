@@ -1,18 +1,33 @@
 <script lang="ts">
-  import type { ActivationView, RunProgress, TaskView } from "#lib/api/types";
+  import type {
+    ActivationView,
+    RevertView,
+    RunProgress,
+    TaskView,
+  } from "#lib/api/types";
   import type { MessageKey } from "#lib/i18n/en";
   import { t } from "#lib/i18n/i18n.svelte";
   import { formatTime } from "#lib/time";
 
   /** `tasks` are the reader's own waiting tasks. A step that waits for one links to it. */
-  let { progress, tasks }: { progress: RunProgress; tasks: TaskView[] } =
-    $props();
+  let {
+    progress,
+    tasks,
+    onSendBack,
+    onUndo,
+  }: {
+    progress: RunProgress;
+    tasks: TaskView[];
+    onSendBack: (step: ActivationView) => void;
+    onUndo: (revert: RevertView) => void;
+  } = $props();
 
   /** The word for each status. Before a time, it says what happened then. */
   const STATUS: Record<ActivationView["status"], MessageKey> = {
     open: "run.step.open",
     done: "run.step.done",
     stopped: "run.step.stopped",
+    reverted: "run.step.reverted",
   };
 
   const names = (people: ActivationView["done_by"]) =>
@@ -25,15 +40,59 @@
       .join(", ");
 </script>
 
+{#if progress.reverts.length}
+  <ul class="mb-4 space-y-3 text-sm" aria-label={t("run.back.list")}>
+    {#each progress.reverts as revert (revert.at)}
+      <li class="rounded-md border border-border p-3">
+        <p class={{ "text-muted": revert.undone_by }}>
+          {t("run.back.line", {
+            name: revert.by.display_name,
+            step: revert.step_name ?? revert.step_id,
+          })}
+          <time datetime={revert.at} class="text-muted">
+            {formatTime(revert.at) ?? revert.at}
+          </time>
+        </p>
+        {#if revert.reason}
+          <p class="mt-1 whitespace-pre-wrap break-words">
+            {t("run.back.reason", { reason: revert.reason })}
+          </p>
+        {/if}
+        {#if revert.undone_by}
+          <p class="mt-1 text-muted">
+            {t("run.back.undoneBy", { name: revert.undone_by.display_name })}
+          </p>
+        {/if}
+        {#if revert.can_undo}
+          <button
+            type="button"
+            onclick={() => onUndo(revert)}
+            class="mt-2 min-h-11 rounded-md border border-control px-4"
+          >
+            {t("run.back.undo")}
+          </button>
+        {/if}
+      </li>
+    {/each}
+  </ul>
+{/if}
+
 <ol class="space-y-3">
   {#each progress.items as step (step.id)}
     {const mine = $derived(
       tasks.find((task) => task.activation_id === step.id),
     )}
     {const at = $derived(
-      step.status === "stopped" ? null : (step.closed_at ?? step.activated_at),
+      step.status === "open" || step.status === "done"
+        ? (step.closed_at ?? step.activated_at)
+        : null,
     )}
-    <li class="border-b border-border pb-3">
+    <li
+      class={[
+        "border-b border-border pb-3",
+        { "text-muted": step.status === "reverted" },
+      ]}
+    >
       <div class="flex flex-wrap items-baseline justify-between gap-x-4">
         {#if mine}
           <a
@@ -63,6 +122,18 @@
             names: step.waiting_on.map((p) => p.display_name).join(", "),
           })}
         </p>
+      {/if}
+      {#if step.undoes}
+        <button
+          type="button"
+          onclick={() => onSendBack(step)}
+          aria-label={t("run.back.toNamed", {
+            step: step.step_name ?? step.step_id,
+          })}
+          class="mt-1 min-h-11 text-sm underline underline-offset-2"
+        >
+          {t("run.back.to")}
+        </button>
       {/if}
     </li>
   {/each}

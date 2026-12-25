@@ -10,6 +10,8 @@
     getRun,
     listWaitingInRun,
     renameRun,
+    revertRun,
+    undoRevert,
   } from "#lib/api/endpoints";
   import { attemptFor, type Attempt } from "#lib/api/idempotency";
   import { toRows, type DeliverableRow } from "#lib/deliverables";
@@ -21,9 +23,13 @@
   import { subscribe } from "#lib/live/socket";
   import { showToast } from "#lib/toast.svelte";
   import { coalesce, shouldReadRun } from "#lib/live/updates";
+  import ConfirmDialog, { type Pending } from "#lib/admin/ConfirmDialog.svelte";
+  import type { MessageKey } from "#lib/i18n/en";
   import RunSteps from "#lib/RunSteps.svelte";
   import type {
+    ActivationView,
     CurrentUser,
+    RevertView,
     RunProgress,
     RunView,
     TaskView,
@@ -118,6 +124,97 @@
     }
   }
 
+  let pending = $state<Pending | null>(null);
+  let revertAttempt: Attempt | null = null;
+
+  /** Why the engine refused to send the run back, or to undo that (ADR-0124). */
+  const refusals: Record<string, MessageKey> = {
+    stale_revision: "run.back.stale",
+    step_not_done: "run.back.stale",
+    no_revert: "run.back.stale",
+    step_has_no_actor: "run.back.nobody",
+    actor_inactive: "run.back.inactive",
+    work_since_revert: "run.back.tooLate",
+    run_not_running: "run.back.ended",
+  };
+
+  /** The names of steps by ID, in the order of the run. */
+  function stepNames(ids: string[]): string {
+    const names = new Map(
+      progress?.items.map((step) => [
+        step.step_id,
+        step.step_name ?? step.step_id,
+      ]),
+    );
+    return ids.map((id) => names.get(id) ?? id).join(", ");
+  }
+
+  /** Sends a command, says how it went and reads the run again. */
+  async function change(
+    fingerprint: string,
+    send: (key: string) => Promise<RunView>,
+    done: MessageKey,
+  ): Promise<boolean> {
+    revertAttempt = attemptFor(revertAttempt, fingerprint);
+    try {
+      await send(revertAttempt.key);
+      showToast(t(done));
+    } catch (e) {
+      if (e instanceof AuthRequiredError) {
+        redirectToLogin();
+        return true;
+      }
+      const known =
+        e instanceof ApiError ? refusals[e.problem ?? ""] : undefined;
+      showToast(t(known ?? "run.back.failed"), "error");
+    }
+    revertAttempt = null;
+    await load();
+    return true;
+  }
+
+  function confirmSendBack(step: ActivationView) {
+    if (!run || !progress) return;
+    const { id } = run;
+    const { head_seq } = progress;
+    const undoes = step.undoes ?? [];
+    pending = {
+      title: t("run.back.title", { step: step.step_name ?? step.step_id }),
+      message: undoes.length
+        ? t("run.back.undoes", { steps: stepNames(undoes) })
+        : t("run.back.undoesNothing"),
+      confirmLabel: t("run.back.confirm"),
+      reasonLabel: t("run.back.reasonLabel"),
+      run: (reason) =>
+        change(
+          JSON.stringify([id, step.step_id, reason, head_seq]),
+          (key) => revertRun(id, step.step_id, reason, head_seq, key),
+          "run.back.done",
+        ),
+    };
+  }
+
+  function confirmUndo(revert: RevertView) {
+    if (!run || !progress) return;
+    const { id } = run;
+    const { head_seq } = progress;
+    const discards = revert.discards.length > 0;
+    pending = {
+      title: t("run.back.undoTitle"),
+      message: discards
+        ? t("run.back.undoDiscards", { steps: stepNames(revert.discards) })
+        : t("run.back.undoPlain"),
+      confirmLabel: t("run.back.undo"),
+      reasonLabel: discards ? t("run.back.reasonLabel") : undefined,
+      run: (reason) =>
+        change(
+          JSON.stringify([id, "undo", reason, head_seq]),
+          (key) => undoRevert(id, reason || null, head_seq, key),
+          "run.back.undone",
+        ),
+    };
+  }
+
   const reload = coalesce(load);
 
   onMount(() => {
@@ -169,7 +266,12 @@
     <h2 id="steps-heading" class="mb-2 text-lg font-medium">
       {t("run.steps")}
     </h2>
-    {#if progress}<RunSteps {progress} tasks={myTasks} />{/if}
+    {#if progress}<RunSteps
+        {progress}
+        tasks={myTasks}
+        onSendBack={confirmSendBack}
+        onUndo={confirmUndo}
+      />{/if}
   </section>
 
   {#if me && run.starter_id === me.id}
@@ -238,3 +340,5 @@
     {/if}
   </section>
 {/if}
+
+<ConfirmDialog bind:pending />

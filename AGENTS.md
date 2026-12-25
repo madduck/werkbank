@@ -121,10 +121,13 @@ must not start a refresh.
 - The interface hides what a user may not do, but the engine decides. Handle its
   refusal everywhere.
 - Confirm destructive administration first: removing a membership, deleting a
-  group, deactivating a user, and cancelling or archiving a run. Users are
-  deactivated, never deleted. Reactivation needs no confirmation.
+  group, deactivating a user, cancelling or archiving a run, and sending one
+  back. Users are deactivated, never deleted. Reactivation needs no
+  confirmation.
 - Recording a step for an assignee is a proxy submission with a `reason`
   (ADR-0083). The step must declare `pw:proxy`.
+- A step that opened again starts from the reader's own earlier answers, which
+  the engine sends as `previous` (ADR-0124).
 - Deliverables are reference data. Never use them to prefill a form. Keep them
   in memory only, and clear them when the signed-in user changes
   (`src/lib/session-scope.ts`).

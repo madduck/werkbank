@@ -414,6 +414,14 @@ msgctxt "task.doneDefault"
 msgid "Submitted."
 msgstr ""
 
+msgctxt "task.returned"
+msgid "{name} sent this back"
+msgstr ""
+
+msgctxt "task.previous"
+msgid "The form starts with your earlier answers."
+msgstr ""
+
 msgctxt "task.conflict"
 msgid "The task changed, or this submission conflicts with an earlier one. It has been reloaded; check it and submit again."
 msgstr ""
@@ -552,6 +560,102 @@ msgstr ""
 
 msgctxt "run.step.proxy"
 msgid "{name} (recorded by an administrator)"
+msgstr ""
+
+msgctxt "run.step.reverted"
+msgid "Undone"
+msgstr ""
+
+msgctxt "run.back.list"
+msgid "Times this run was sent back"
+msgstr ""
+
+msgctxt "run.back.line"
+msgid "{name} sent the run back to {step}."
+msgstr ""
+
+msgctxt "run.back.reason"
+msgid "Reason: {reason}"
+msgstr ""
+
+msgctxt "run.back.undoneBy"
+msgid "{name} undid this."
+msgstr ""
+
+msgctxt "run.back.undo"
+msgid "Undo"
+msgstr ""
+
+msgctxt "run.back.to"
+msgid "Send back to this step…"
+msgstr ""
+
+msgctxt "run.back.toNamed"
+msgid "Send back to {step}…"
+msgstr ""
+
+msgctxt "run.back.title"
+msgid "Send the run back to {step}?"
+msgstr ""
+
+msgctxt "run.back.undoes"
+msgid "The step opens again. These steps are undone too: {steps}. Everyone starts from their earlier answers."
+msgstr ""
+
+msgctxt "run.back.undoesNothing"
+msgid "The step opens again. No other step is undone. Everyone starts from their earlier answers."
+msgstr ""
+
+msgctxt "run.back.reasonLabel"
+msgid "Reason, for the people concerned"
+msgstr ""
+
+msgctxt "run.back.confirm"
+msgid "Send back"
+msgstr ""
+
+msgctxt "run.back.done"
+msgid "The run was sent back."
+msgstr ""
+
+msgctxt "run.back.undoTitle"
+msgid "Undo sending the run back?"
+msgstr ""
+
+msgctxt "run.back.undoPlain"
+msgid "The run continues as it was before."
+msgstr ""
+
+msgctxt "run.back.undoDiscards"
+msgid "The run continues as it was before. Work done since on these steps no longer counts: {steps}."
+msgstr ""
+
+msgctxt "run.back.undone"
+msgid "The run is back to where it was."
+msgstr ""
+
+msgctxt "run.back.stale"
+msgid "The run has changed in the meantime. Check it and try again."
+msgstr ""
+
+msgctxt "run.back.nobody"
+msgid "Nobody with an active account could do this step again."
+msgstr ""
+
+msgctxt "run.back.inactive"
+msgid "A task would go back to someone whose account is not active."
+msgstr ""
+
+msgctxt "run.back.tooLate"
+msgid "Someone has worked on it since. Ask an administrator to undo it."
+msgstr ""
+
+msgctxt "run.back.ended"
+msgid "This run was cancelled, so it cannot go back."
+msgstr ""
+
+msgctxt "run.back.failed"
+msgid "That did not work. Check the run and try again."
 msgstr ""
 
 msgctxt "run.waitingOn"
@@ -1376,6 +1480,14 @@ msgstr ""
 
 msgctxt "webhooks.event.RunArchived"
 msgid "An administrator archives a cancelled run."
+msgstr ""
+
+msgctxt "webhooks.event.RunReverted"
+msgid "Someone sends a run back to an earlier step. The reason is not included."
+msgstr ""
+
+msgctxt "webhooks.event.RevertUndone"
+msgid "Sending a run back is undone. The reason is not included."
 msgstr ""
 
 msgctxt "webhooks.event.RunRenamed"

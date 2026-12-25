@@ -20,6 +20,7 @@
   import FormRenderer from "#lib/forms/FormRenderer.svelte";
   import {
     buildData,
+    earlierValues,
     initialValues,
     parseForm,
     type ParsedForm,
@@ -52,7 +53,10 @@
     try {
       const next = await getTask(page.params.id ?? "");
       form = parseForm(next.form);
-      if (task?.id !== next.id) values = initialValues(form);
+      if (task?.id !== next.id)
+        values = next.previous
+          ? earlierValues(form, next.previous, next.candidates)
+          : initialValues(form);
       task = next;
       // Reload the run too, so a conflict shows where the run stands now.
       run = await getRun(next.run_id).catch(() => null);
@@ -148,6 +152,23 @@
   {#if due}<p class="mt-1 text-sm text-muted">
       {t("task.due", { date: due })}
     </p>{/if}
+
+  {#if task.returned && task.status === "waiting"}
+    <section
+      aria-labelledby="returned-heading"
+      class="mt-6 space-y-1 rounded-md border border-accent p-4"
+    >
+      <h2 id="returned-heading" class="font-medium">
+        {t("task.returned", { name: task.returned.by.display_name })}
+      </h2>
+      {#if task.returned.reason}<p class="whitespace-pre-wrap break-words">
+          {task.returned.reason}
+        </p>{/if}
+      {#if task.previous}<p class="text-sm text-muted">
+          {t("task.previous")}
+        </p>{/if}
+    </section>
+  {/if}
 
   {#if inputs.length > 0}
     <section class="mt-6" aria-labelledby="inputs-heading">

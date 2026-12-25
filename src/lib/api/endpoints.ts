@@ -129,6 +129,33 @@ export const renameRun = (
     idempotencyKey,
   });
 
+/** Sends a run back to a finished step (ADR-0124). `headSeq` is the revision the reader saw. */
+export const revertRun = (
+  runId: string,
+  step: string,
+  reason: string,
+  headSeq: number,
+  idempotencyKey: string,
+) =>
+  api.request<RunView>(`/runs/${q(runId)}/revert`, {
+    method: "POST",
+    body: { target_step: step, reason, head_seq: headSeq },
+    idempotencyKey,
+  });
+
+/** Undoes the latest revert. A reason is needed if that sets newer work aside. */
+export const undoRevert = (
+  runId: string,
+  reason: string | null,
+  headSeq: number,
+  idempotencyKey: string,
+) =>
+  api.request<RunView>(`/runs/${q(runId)}/revert/undo`, {
+    method: "POST",
+    body: { head_seq: headSeq, reason },
+    idempotencyKey,
+  });
+
 /** Hides a cancelled run from the default list. Refused with 409 for other states (ADR-0087). */
 export const archiveRun = (runId: string, idempotencyKey: string) =>
   api.request<RunView>(`/runs/${q(runId)}/archive`, {
