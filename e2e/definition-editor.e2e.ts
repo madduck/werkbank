@@ -17,6 +17,17 @@ const VERSION = {
   start_form: null,
   candidates: {},
 };
+const DIRECTORY = {
+  people: [
+    {
+      provider: "local",
+      subject: "jane",
+      display_name: "Jane",
+      is_active: true,
+    },
+  ],
+  groups: [{ name: "Finance" }],
+};
 const XML = `<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:pw="https://prozesswerk.example/ns">
   <process id="draft" name="Draft">
     <extensionElements>
@@ -85,6 +96,7 @@ async function stubEngine(page: Page, groups = ["Designers"]) {
       });
       return json({ ...VERSION, version: 2 });
     }
+    if (path === "/directory") return json(DIRECTORY);
     if (path === "/definitions")
       return json({ items: [VERSION], next_cursor: null });
     if (path === "/definitions/d1") return json(VERSION);
@@ -119,7 +131,7 @@ test("a new process is filled in, drawn and deployed", async ({ page }) => {
   await enter(page, "Process time zone", "Europe/Berlin");
   await page.getByRole("button", { name: "Add participant" }).click();
   await enter(page, "Name of participant 1", "team");
-  await enter(page, "Group or username of participant 1", "Finance");
+  await enter(page, "Person or group of participant 1", "Group: Finance");
   await page.getByLabel("Who may start it").selectOption("team");
 
   await step(page, "first_step").click();
@@ -278,6 +290,32 @@ for (const theme of ["dark", "light", "midnight"]) {
     await expect(preview.getByText("No fields yet.")).toBeVisible();
   });
 }
+
+test("a participant is picked from the directory, and other text is refused", async ({
+  page,
+}) => {
+  const engine = await stubEngine(page);
+  await page.goto("/definitions/new");
+  await ready(page);
+  await enter(page, "Name", "Purchase");
+  await page.getByRole("button", { name: "Add participant" }).click();
+  await enter(page, "Name of participant 1", "buyer");
+  await enter(page, "Person or group of participant 1", "Nobody");
+  await expect(
+    page.getByText("Choose a person or group from the list."),
+  ).toBeVisible();
+  await enter(page, "Person or group of participant 1", "Jane (jane)");
+  await expect(
+    page.getByText("Choose a person or group from the list."),
+  ).toHaveCount(0);
+  await page.getByLabel("Who may start it").selectOption("buyer");
+  await page.getByRole("button", { name: "Deploy" }).click();
+
+  await expect(page).toHaveURL(/\/definitions$/);
+  const { xml } = engine.deployed[0];
+  expect(xml).toContain('<pw:participant name="buyer" person="jane" />');
+  expect(xml).not.toContain("provider=");
+});
 
 test("a step can use the start form", async ({ page }) => {
   const engine = await stubEngine(page);

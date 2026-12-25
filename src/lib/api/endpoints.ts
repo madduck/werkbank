@@ -7,6 +7,7 @@ import type {
   DefinitionPage,
   DefinitionView,
   Deliverables,
+  Directory,
   GroupPage,
   GroupView,
   LocalCredentials,
@@ -191,6 +192,9 @@ export const listStartable = (cursor?: string | null) =>
 
 export const getDefinition = (id: string) =>
   api.request<DefinitionView>(`/definitions/${q(id)}`);
+
+/** Active logins and group names a process can name. Designers and administrators only (ADR-0112). */
+export const getDirectory = () => api.request<Directory>("/directory");
 
 /** Authorised reference data for the caller. 403 when not visible to them. */
 export const getDeliverables = (runId: string) =>

@@ -261,6 +261,24 @@ export interface WebhookDeclarationList {
   next_cursor: string | null;
 }
 
+/** A login a process can name. No sign-in data (ADR-0112). */
+export interface DirectoryPerson {
+  provider: string;
+  subject: string;
+  display_name: string;
+  is_active: boolean;
+}
+
+export interface DirectoryGroup {
+  name: string;
+}
+
+/** The logins and groups a designer can name in a process (`GET /directory`). */
+export interface Directory {
+  people: DirectoryPerson[];
+  groups: DirectoryGroup[];
+}
+
 export interface GroupPage {
   items: GroupView[];
   next_cursor: string | null;

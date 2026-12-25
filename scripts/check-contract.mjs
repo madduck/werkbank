@@ -45,6 +45,7 @@ const operations = [
   ["get", "/api/v1/users"],
   ["post", "/api/v1/users"],
   ["get", "/api/v1/groups"],
+  ["get", "/api/v1/directory"],
   ["post", "/api/v1/groups"],
   ["put", "/api/v1/users/{user_id}/local-groups/{group}"],
   ["delete", "/api/v1/users/{user_id}/local-groups/{group}"],

@@ -1,6 +1,10 @@
 <script lang="ts">
   // shortcut: covers only the elements and fields the engine accepts, switch to
   // bpmn-js-properties-panel when standard BPMN fields are needed.
+  import { onMount } from "svelte";
+  import { getDirectory } from "#lib/api/endpoints";
+  import type { Directory } from "#lib/api/types";
+  import { choiceOf, choicesFor, refOf } from "./directory";
   import { formFields, type ExtensionType, type Values } from "./extensions";
   import type { Editor } from "./modeler";
   import WebhookSettings from "./WebhookSettings.svelte";
@@ -40,6 +44,29 @@
   const item = $derived(current.item);
   const steps = $derived(current.steps);
   const participants = $derived(process?.extensions("Participant") ?? []);
+
+  let directory = $state<Directory | null>(null);
+  let directoryFailed = $state(false);
+  /** The row whose typed text is not on the list. */
+  let invalid = $state<number | null>(null);
+  const choices = $derived(directory ? choicesFor(directory) : []);
+
+  onMount(() => {
+    getDirectory()
+      .then((found) => (directory = found))
+      .catch(() => (directoryFailed = true));
+  });
+
+  /** Takes a choice typed or picked. The whole participant is rewritten, so no old kind stays. */
+  function pick(i: number, text: string) {
+    const choice = choices.find((c) => c.label === text);
+    invalid = choice ? null : i;
+    if (!choice) return;
+    const { name } = participants[i];
+    const all = [...participants];
+    all[i] = { ...(name ? { name } : {}), ...refOf(choice) };
+    set("Participant", all);
+  }
 
   function title(id: string): string {
     const step = steps.find((s) => s.id === id);
@@ -208,11 +235,25 @@
     <fieldset class="space-y-3">
       <legend class="mb-2 font-medium">Participants</legend>
       <p class="text-muted">
-        The people and groups who can take part. Groups go by their name, people
-        by their username.
+        The people and groups who can take part. Type to filter the list.
       </p>
+      {#if directoryFailed}
+        <p role="alert" class="text-danger">
+          Could not load people and groups.
+        </p>
+      {:else if directory === null}
+        <p class="text-muted">Loading people and groups…</p>
+      {/if}
+      <datalist id="participant-choices">
+        {#each choices as c (c.label)}
+          <option value={c.label}></option>
+        {/each}
+      </datalist>
       {#each participants as p, i (i)}
-        {let kind = $derived(p.person === undefined ? "group" : "person")}
+        {@const problem =
+          directory !== null &&
+          (invalid === i ||
+            (!choiceOf(p, choices) && Boolean(p.group || p.person)))}
         <div class="space-y-2 rounded-md border border-border p-3">
           <input
             class={control}
@@ -222,54 +263,29 @@
             onchange={(e) =>
               change("Participant", i, { name: e.currentTarget.value.trim() })}
           />
-          <div class="flex gap-2">
-            <select
-              class="{control} w-28"
-              aria-label={`Kind of participant ${i + 1}`}
-              value={kind}
-              onchange={(e) => {
-                const ref = p[kind] ?? "";
-                const all = [...participants];
-                // Kept even when blank, because it says which kind this is.
-                all[i] = {
-                  ...(p.name ? { name: p.name } : {}),
-                  [e.currentTarget.value]: ref,
-                };
-                set("Participant", all);
-              }}
-            >
-              <option value="group">Group</option>
-              <option value="person">Person</option>
-            </select>
-            <input
-              class={control}
-              aria-label={`Group or username of participant ${i + 1}`}
-              placeholder={kind === "group" ? "Group name" : "Username"}
-              value={p[kind] ?? ""}
-              onchange={(e) => {
-                const all = [...participants];
-                all[i] = { ...p, [kind]: e.currentTarget.value.trim() };
-                set("Participant", all);
-              }}
-            />
-          </div>
-          {#if kind === "person"}
-            <input
-              class={control}
-              aria-label={`Sign-in provider of participant ${i + 1}`}
-              placeholder="Sign-in provider (default: local)"
-              value={p.provider ?? ""}
-              onchange={(e) =>
-                change("Participant", i, {
-                  provider: e.currentTarget.value.trim(),
-                })}
-            />
+          <input
+            class={control}
+            list="participant-choices"
+            aria-label={`Person or group of participant ${i + 1}`}
+            aria-describedby={problem ? `participant-problem-${i}` : undefined}
+            placeholder="Type to filter people and groups"
+            disabled={directory === null}
+            value={choiceOf(p, choices)?.label ?? p.group ?? p.person ?? ""}
+            onchange={(e) => pick(i, e.currentTarget.value.trim())}
+          />
+          {#if problem}
+            <p id={`participant-problem-${i}`} role="alert" class="text-danger">
+              Choose a person or group from the list.
+            </p>
           {/if}
           <button
             type="button"
             class={small}
             aria-label={`Remove participant ${p.name ?? i + 1}`}
-            onclick={() => remove("Participant", i)}
+            onclick={() => {
+              invalid = null;
+              remove("Participant", i);
+            }}
           >
             Remove
           </button>
