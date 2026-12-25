@@ -17,7 +17,7 @@
   import { t } from "#lib/i18n/i18n.svelte";
   import { coalesce } from "#lib/live/updates";
   import { subscribe } from "#lib/live/socket";
-  import { runStatusLabel, runTitle } from "#lib/run-names";
+  import { runTitle } from "#lib/run-names";
   import { showToast } from "#lib/toast.svelte";
 
   /** Process name by definition id. A definition never changes, so each one is read once. */
@@ -31,14 +31,6 @@
   let startableCursor = $state<string | null>(null);
   let loading = $state(true);
   const done = $derived(page.url.searchParams.get("done"));
-  /** `?runs=completed` lists completed runs. The default tab lists the others. */
-  const completedTab = $derived(
-    page.url.searchParams.get("runs") === "completed",
-  );
-  const shownRuns = $derived(
-    runs.filter((r) => (r.status === "completed") === completedTab),
-  );
-
   /** Reads what is still missing to name the runs of these tasks and the listed runs. */
   async function nameRuns(items: TaskView[]) {
     for (const r of runs) knownRuns.set(r.id, r);
@@ -204,54 +196,3 @@
     {/if}
   </section>
 {/if}
-
-<section aria-labelledby="runs-heading">
-  <h2 id="runs-heading" class="mb-2 text-lg font-medium">
-    {t("dashboard.runs")}
-  </h2>
-  <nav
-    aria-label={t("runs.lists")}
-    class="mb-4 flex gap-x-6 border-b border-border text-sm"
-  >
-    <a
-      href="/"
-      aria-current={completedTab ? undefined : "page"}
-      class="-mb-px inline-flex min-h-11 items-center border-b-2 px-1 {completedTab
-        ? 'border-transparent text-muted'
-        : 'border-accent font-medium'}"
-    >
-      {t("runs.current")}
-    </a>
-    <a
-      href="/?runs=completed"
-      aria-current={completedTab ? "page" : undefined}
-      class="-mb-px inline-flex min-h-11 items-center border-b-2 px-1 {completedTab
-        ? 'border-accent font-medium'
-        : 'border-transparent text-muted'}"
-    >
-      {t("runs.completed")}
-    </a>
-  </nav>
-  {#if shownRuns.length === 0 && !loading}
-    <p class="text-muted">
-      {completedTab ? t("runs.noCompleted") : t("runs.noCurrent")}
-    </p>
-  {:else}
-    <ul>
-      {#each shownRuns as r (r.id)}
-        <li
-          class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border py-3"
-        >
-          <a href="/runs/{r.id}" class="underline underline-offset-2">
-            {runTitle(r, processNames.get(r.definition_id))}
-          </a>
-          <span class="text-sm text-muted">
-            {runStatusLabel(r.status)}{r.active_steps.length
-              ? ` · ${r.active_steps.map((s) => s.name ?? s.id).join(", ")}`
-              : ""}
-          </span>
-        </li>
-      {/each}
-    </ul>
-  {/if}
-</section>

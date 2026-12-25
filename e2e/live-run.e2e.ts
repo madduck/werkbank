@@ -108,10 +108,9 @@ test("live: a non-admin names and renames a run, and people see input values, st
     await expect(
       page.getByRole("region", { name: "Waiting on you" }),
     ).toContainText(title);
+    await page.goto("/runs");
     await expect(
-      page
-        .getByRole("region", { name: "Runs you can see" })
-        .getByRole("link", { name: title }),
+      page.getByRole("link", { name: title, exact: true }),
     ).toHaveAttribute("href", `/runs/${run.id}`);
     await openTask(page, run.id);
     await expect(

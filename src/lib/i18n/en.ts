@@ -52,9 +52,9 @@ export const en = {
   "dashboard.refresh": "Refresh",
   "dashboard.nothingWaiting": "Nothing is waiting on you.",
   "dashboard.start": "Start a process",
-  "dashboard.runs": "Runs you can see",
   "dashboard.loadFailed": "Could not load your dashboard.",
 
+  "runs.title": "Runs",
   "runs.lists": "Run lists",
   "runs.current": "Current",
   "runs.completed": "Completed",

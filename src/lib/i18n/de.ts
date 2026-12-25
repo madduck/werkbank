@@ -58,9 +58,9 @@ export const de: Record<MessageKey, string> = {
   "dashboard.refresh": "Aktualisieren",
   "dashboard.nothingWaiting": "Nichts wartet auf Dich.",
   "dashboard.start": "Einen Prozess starten",
-  "dashboard.runs": "Läufe, die Du siehst",
   "dashboard.loadFailed": "Deine Übersicht konnte nicht geladen werden.",
 
+  "runs.title": "Läufe",
   "runs.lists": "Listen der Läufe",
   "runs.current": "Aktuell",
   "runs.completed": "Abgeschlossen",
