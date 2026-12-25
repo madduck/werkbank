@@ -166,7 +166,9 @@
             alt=""
             class="size-7 {connectionState === 'connected'
               ? 'logo-heartbeat'
-              : ''}"
+              : connectionState === 'connecting'
+                ? 'logo-pulse'
+                : ''}"
           />
           {#if unreadTasks}
             <span

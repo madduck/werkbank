@@ -101,8 +101,36 @@
   }
 }
 
+/* While the update socket connects, the logo breathes inwards on a sine curve: 15 % smaller at the midpoint of a 2.4 s cycle. Eight linear steps approximate the sine. */
+.logo-pulse {
+  animation: logo-breathe 2.4s linear infinite;
+}
+
+@keyframes logo-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  12.5%,
+  87.5% {
+    transform: scale(0.978);
+  }
+  25%,
+  75% {
+    transform: scale(0.925);
+  }
+  37.5%,
+  62.5% {
+    transform: scale(0.872);
+  }
+  50% {
+    transform: scale(0.85);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .logo-heartbeat {
+  .logo-heartbeat,
+  .logo-pulse {
     animation: none;
   }
 }
