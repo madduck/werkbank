@@ -411,6 +411,8 @@
             </div>
             <MultiSelect
               id={`groups-${u.id}`}
+              aria-label={`Groups of ${u.display_name}`}
+              history={false}
               placeholder="Add a group"
               options={addableGroups(u).map((g) => ({
                 label: g.name,
@@ -637,6 +639,8 @@
             </div>
             <MultiSelect
               id={`members-${g.id}`}
+              aria-label={`Members of ${g.name}`}
+              history={false}
               placeholder="Add a member"
               options={addableUsers(g).map((u) => ({
                 label: u.display_name,
