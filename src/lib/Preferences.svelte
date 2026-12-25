@@ -37,6 +37,7 @@
       <span
         class="grid size-9 place-items-center rounded-full text-sm font-semibold text-white"
         style:background-color={avatarColour(name)}
+        title={name}
         aria-hidden="true"
       >
         {initials(name)}
