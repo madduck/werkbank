@@ -27,7 +27,7 @@
   import { attemptFor, type Attempt } from "#lib/api/idempotency";
   import ConfirmDialog, { type Pending } from "#lib/admin/ConfirmDialog.svelte";
   import Pill from "#lib/admin/Pill.svelte";
-  import MultiSelect from "svelte-multiselect";
+  import { MultiSelect } from "svelte-widgets";
   import type { GroupView, UserEntry, UserView } from "#lib/api/types";
   import { showToast } from "#lib/toast.svelte";
 
@@ -405,18 +405,17 @@
             <MultiSelect
               id={`groups-${u.id}`}
               aria-label={`Groups of ${u.display_name}`}
-              history={false}
               placeholder="Add a group"
               options={addableGroups(u).map((g) => ({
                 label: g.name,
                 value: g.name,
               }))}
-              selected={u.groups
+              value={u.groups
                 .filter((m) => m.source === "local")
                 .map((m) => ({ label: m.name, value: m.name }))}
               disabled={!u.is_active}
-              onadd={({ option }) => change(u.id, option.value, true)}
-              onremove={({ option }) => change(u.id, option.value, false)}
+              on_add={({ option }) => change(u.id, option.value, true)}
+              on_remove={({ option }) => change(u.id, option.value, false)}
             />
             {#if passwordFor?.id === u.id}
               <form
@@ -633,13 +632,12 @@
             <MultiSelect
               id={`members-${g.id}`}
               aria-label={`Members of ${g.name}`}
-              history={false}
               placeholder="Add a member"
               options={addableUsers(g).map((u) => ({
                 label: u.display_name,
                 value: u.id,
               }))}
-              selected={g.members
+              value={g.members
                 .filter((m) => m.source === "local")
                 .map((m) => ({
                   label: m.is_active
@@ -647,8 +645,8 @@
                     : `${m.display_name} (deactivated)`,
                   value: m.user_id,
                 }))}
-              onadd={({ option }) => change(option.value, g.name, true)}
-              onremove={({ option }) => change(option.value, g.name, false)}
+              on_add={({ option }) => change(option.value, g.name, true)}
+              on_remove={({ option }) => change(option.value, g.name, false)}
             />
           </div>
           <div role="cell" class="sm:w-28 sm:shrink-0">
