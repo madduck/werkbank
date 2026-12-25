@@ -7,9 +7,18 @@
 
   /** The signed-in user's name, which labels the menu. Null on the sign-in page. */
   let { name }: { name: string | null } = $props();
+  let menu: HTMLDetailsElement | undefined;
+
+  // A native <details> stays open on outside clicks, so close it here.
+  function closeIfOutside(e: PointerEvent) {
+    if (menu?.open && !menu.contains(e.target as Node)) menu.open = false;
+  }
 </script>
 
-<details class="relative">
+<svelte:window onpointerdown={closeIfOutside} />
+
+<details bind:this={menu} class="relative">
+| null } = $props();
   <summary
     class="inline-flex min-h-11 cursor-pointer items-center text-sm underline underline-offset-2"
   >
