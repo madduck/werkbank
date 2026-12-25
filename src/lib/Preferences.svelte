@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { avatarColour, initials } from "#lib/avatar";
   import LocaleSwitcher from "#lib/i18n/LocaleSwitcher.svelte";
   import { t } from "#lib/i18n/i18n.svelte";
   import ThemeSwitcher from "#lib/theme/ThemeSwitcher.svelte";
@@ -26,9 +27,22 @@
 
 <details bind:this={menu} class="relative">
   <summary
-    class="inline-flex min-h-11 cursor-pointer items-center text-sm underline underline-offset-2"
+    class="inline-flex min-h-11 cursor-pointer items-center text-sm {name
+      ? ''
+      : 'underline underline-offset-2'}"
   >
-    {name ?? t("settings.menu")}
+    {#if name}
+      <span
+        class="grid size-9 place-items-center rounded-full text-sm font-semibold text-white"
+        style:background-color={avatarColour(name)}
+        aria-hidden="true"
+      >
+        {initials(name)}
+      </span>
+      <span class="sr-only">{name}</span>
+    {:else}
+      {t("settings.menu")}
+    {/if}
   </summary>
   <div
     class="absolute right-0 z-40 mt-1 grid w-64 gap-3 rounded-md border border-border bg-surface p-3 shadow-lg"
