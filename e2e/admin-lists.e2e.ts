@@ -132,7 +132,7 @@ test("everyone and every group is listed and can be picked", async ({
 test("every definition is listed", async ({ page }) => {
   await stub(page);
   await page.goto("/admin/definitions");
-  await expect(page.getByText("Process 2")).toBeVisible();
+  await expect(page.getByRole("main").getByText("Process 2")).toBeVisible();
 });
 
 test("a name that is taken is refused with a reason", async ({ page }) => {
