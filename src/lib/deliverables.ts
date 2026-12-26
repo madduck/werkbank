@@ -47,10 +47,12 @@ export function toRows(deliverables: Deliverables): DeliverableRow[] {
     fields:
       value === null
         ? []
-        : Object.entries(value).map(([k, v]) => ({
-            label: deliverables.labels[step]?.[k] ?? k,
-            value: fieldText(v),
-            link: isLink(deliverables, step, k),
-          })),
+        : Object.entries(value)
+            .filter(([, v]) => v !== null) // Cleared by the actor.
+            .map(([k, v]) => ({
+              label: deliverables.labels[step]?.[k] ?? k,
+              value: fieldText(v),
+              link: isLink(deliverables, step, k),
+            })),
   }));
 }

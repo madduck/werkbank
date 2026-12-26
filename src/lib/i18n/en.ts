@@ -190,6 +190,7 @@ export const en = {
   "form.error.enum": "Choose one of the listed options.",
   "form.error.enter": "Enter a valid value.",
   "form.error.notMember": "Someone chosen here is no longer available. Reload the page and choose again.",
+  "form.error.readOnly": "This value is fixed and cannot be changed. Reload the page.",
   "form.error.unexpected": "This field is not part of the form.",
   "form.error.link": "Enter a link that starts with https:// and has no user name.",
   "form.error.invalid": "This value is not valid.",

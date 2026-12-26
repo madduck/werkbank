@@ -245,6 +245,8 @@ function parseKind(
 /**
  * Builds the submitted data. Blank values are left out, because the engine treats an empty
  * string, null or empty list as unanswered (ADR-0032). A false checkbox is an answer and is kept.
+ * A cleared field with a default is sent as null, because the engine fills in the default of a
+ * field that is left out (ADR-0126).
  */
 export function buildData(
   fields: Field[],
@@ -275,7 +277,11 @@ export function buildData(
       }
       continue;
     }
-    if (raw === undefined || raw === null || raw === "") continue;
+    if (raw === undefined || raw === null || raw === "") {
+      if (field.defaultValue !== undefined && field.defaultValue !== "")
+        data[field.name] = null;
+      continue;
+    }
     if (field.numeric) {
       const n = Number(raw);
       // Leave unparseable input as sent, so the engine reports a type error for that field.
@@ -307,6 +313,7 @@ const ERROR_KEY: Record<string, MessageKey> = {
   type: "form.error.enter",
   format: "form.error.enter",
   not_member: "form.error.notMember",
+  read_only: "form.error.readOnly",
   unexpected: "form.error.unexpected",
 };
 

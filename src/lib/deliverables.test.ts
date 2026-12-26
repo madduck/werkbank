@@ -56,6 +56,17 @@ describe("toRows", () => {
     ]);
   });
 
+  it("leaves out a field that the actor cleared", () => {
+    const [row] = toRows({
+      steps: { draft: { note: null, approved: false } },
+      names: { draft: "Draft" },
+      labels: {},
+      links: {},
+      head_seq: 3,
+    });
+    expect(row.fields.map((f) => f.label)).toEqual(["approved"]);
+  });
+
   it("returns no rows when the user may see no steps", () => {
     expect(
       toRows({ steps: {}, names: {}, labels: {}, links: {}, head_seq: 3 }),

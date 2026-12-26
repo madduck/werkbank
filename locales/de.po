@@ -764,6 +764,10 @@ msgctxt "form.error.notMember"
 msgid "Someone chosen here is no longer available. Reload the page and choose again."
 msgstr "Die hier gewählte Person ist nicht mehr verfügbar. Lade die Seite neu und wähle erneut."
 
+msgctxt "form.error.readOnly"
+msgid "This value is fixed and cannot be changed. Reload the page."
+msgstr "Dieser Wert ist fest und kann nicht geändert werden. Lade die Seite neu."
+
 msgctxt "form.error.unexpected"
 msgid "This field is not part of the form."
 msgstr "Dieses Feld gehört nicht zum Formular."

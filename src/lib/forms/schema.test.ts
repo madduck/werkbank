@@ -21,7 +21,39 @@ it("suggests only valid dates and lets the actor clear them", () => {
   const values = initialValues(form);
   expect(buildData(form.fields, values)).toEqual({ due: "2028-02-29" });
   values.due = "";
-  expect(buildData(form.fields, values)).toEqual({});
+  expect(buildData(form.fields, values)).toEqual({ due: null });
+});
+
+it("sends null for a cleared default, so the engine does not fill it in again", () => {
+  const form = parseForm({
+    type: "object",
+    properties: {
+      note: { type: "string", maxLength: 10, default: "hello" },
+      count: { type: "integer", default: 0 },
+      kind: { type: "string", enum: ["a", "b"], default: "b" },
+      fixed: {
+        type: "string",
+        maxLength: 10,
+        default: "x",
+        "x-pw-read-only": true,
+      },
+      plain: { type: "string", maxLength: 10 },
+      empty: { type: "string", maxLength: 10, default: "" },
+    },
+  });
+  if (!form.ok) throw new Error(form.reason);
+  const cleared = {
+    note: "",
+    count: null,
+    kind: "",
+    fixed: "",
+    plain: "",
+    empty: "",
+  };
+  const data = { note: null, count: null, kind: null, fixed: "x" };
+  expect(buildData(form.fields, cleared)).toEqual(data);
+  // A reopened step can start without an answer to a field that has a default.
+  expect(buildData(form.fields, {})).toEqual(data);
 });
 
 it("prefills static defaults, and a read-only field always submits its default", () => {
@@ -292,6 +324,7 @@ describe("a people field for one person", () => {
 
   it("explains that a chosen person is no longer available", () => {
     expect(describeFieldError("not_member")).toMatch(/no longer available/);
+    expect(describeFieldError("read_only")).toMatch(/cannot be changed/);
   });
 });
 

@@ -192,6 +192,7 @@ export const de: Record<MessageKey, string> = {
   "form.error.enum": "Wähle eine der aufgeführten Optionen.",
   "form.error.enter": "Gib einen gültigen Wert ein.",
   "form.error.notMember": "Die hier gewählte Person ist nicht mehr verfügbar. Lade die Seite neu und wähle erneut.",
+  "form.error.readOnly": "Dieser Wert ist fest und kann nicht geändert werden. Lade die Seite neu.",
   "form.error.unexpected": "Dieses Feld gehört nicht zum Formular.",
   "form.error.link": "Gib einen Link ein, der mit https:// beginnt und keinen Benutzernamen enthält.",
   "form.error.invalid": "Dieser Wert ist nicht gültig.",
