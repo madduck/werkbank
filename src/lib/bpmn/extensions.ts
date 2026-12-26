@@ -27,6 +27,7 @@ export const PROZESSWERK = {
     type("Member", attributes("person", "provider")),
     type("StartRule", attributes("kind", "ref")),
     type("Webhook", attributes("name", "events")),
+    type("Icon", attributes("name")),
     type("StartForm", text),
     type("Actor", attributes("source", "ref", "step", "field")),
     type("Label", attributes("action", "done")),
@@ -43,6 +44,7 @@ export const PROZESSWERK = {
 export type ExtensionType =
   | "StartRule"
   | "Webhook"
+  | "Icon"
   | "StartForm"
   | "Actor"
   | "Label"

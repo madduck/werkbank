@@ -5,6 +5,7 @@
   import { listAllDefinitions } from "#lib/api/endpoints";
   import type { DefinitionView } from "#lib/api/types";
   import { t } from "#lib/i18n/i18n.svelte";
+  import ProcessIcon from "#lib/ProcessIcon.svelte";
   import { showToast } from "#lib/toast.svelte";
 
   let definitions = $state<DefinitionView[]>([]);
@@ -30,7 +31,8 @@
       <li
         class="flex items-center justify-between gap-3 border-b border-border py-2 text-sm"
       >
-        <span>
+        <span class="inline-flex items-center gap-2">
+          <ProcessIcon name={d.icon} />
           <span class="font-medium">{d.name}</span>
           <span class="text-muted">
             {t("definitions.listVersion", { version: d.version })}

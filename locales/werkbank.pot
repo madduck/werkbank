@@ -2050,6 +2050,30 @@ msgctxt "designer.zoneHelp"
 msgid "For relative dates and due dates, use an IANA name such as Europe/Berlin or UTC."
 msgstr ""
 
+msgctxt "designer.iconLabel"
+msgid "Process icon"
+msgstr ""
+
+msgctxt "designer.iconHelp"
+msgid "Shown next to the process in the start lists. Without an icon, a generic one is shown."
+msgstr ""
+
+msgctxt "designer.iconSearch"
+msgid "Search icons"
+msgstr ""
+
+msgctxt "designer.iconNone"
+msgid "No icon"
+msgstr ""
+
+msgctxt "designer.iconPick"
+msgid "Use icon {name}"
+msgstr ""
+
+msgctxt "designer.iconMore"
+msgid "Showing {shown} of {total} icons. Narrow the search to see more."
+msgstr ""
+
 msgctxt "designer.participantsHelp"
 msgid "The people and groups who can take part. Type to filter the list."
 msgstr ""

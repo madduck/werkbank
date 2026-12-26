@@ -19,6 +19,22 @@ async function component(
   return load ? (await load()).default : undefined;
 }
 
+// The names the engine accepts (ADR-0121). Every Lucide file in the folder is an icon.
+const NAMES = Object.keys(loaders)
+  .map((path) => path.slice(DIR.length, -".js".length))
+  .filter((name) => /^[a-z][a-z0-9-]{0,62}$/.test(name))
+  .sort();
+
+/** The icon names that contain the query, in name order: up to `limit`, and how many match. */
+export function matchingIcons(
+  query: string,
+  limit: number,
+): { shown: string[]; total: number } {
+  const text = query.trim().toLowerCase();
+  const found = NAMES.filter((name) => name.includes(text));
+  return { shown: found.slice(0, limit), total: found.length };
+}
+
 /**
  * The icon component for a process's icon name. The engine sends the name as text, so anything
  * outside the Lucide set, including a path, falls back to the generic icon.
