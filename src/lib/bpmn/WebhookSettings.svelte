@@ -58,24 +58,25 @@
   }
 
   /**
-   * One group per event with steps. Its header selects every step, which stores the event alone.
-   * While that is set, its steps cannot be picked one by one.
+   * One group per step event. Its header selects every step, which stores the event alone, and
+   * its steps cannot then be picked one by one. With no steps, the group holds only that choice.
    */
   function optionsFor(events: string) {
     const tokens = tokensOf(events);
-    return EVENTS.flatMap((e) =>
-      e.step
-        ? steps.map((s) => {
-            const token = `${e.name}::${s.id}`;
-            return {
-              label: labelOf(token),
-              value: token,
-              group: e.name,
-              disabled: tokens.includes(e.name),
-            };
-          })
-        : [{ label: e.name, value: e.name }],
-    );
+    return EVENTS.flatMap((e) => {
+      if (!e.step) return [{ label: e.name, value: e.name }];
+      if (steps.length === 0)
+        return [{ label: labelOf(e.name), value: e.name, group: e.name }];
+      return steps.map((s) => {
+        const token = `${e.name}::${s.id}`;
+        return {
+          label: labelOf(token),
+          value: token,
+          group: e.name,
+          disabled: tokens.includes(e.name),
+        };
+      });
+    });
   }
 
   const tokenOf = (option: Option) =>
