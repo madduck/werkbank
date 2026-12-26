@@ -68,7 +68,7 @@ export const EVENTS: RunEvent[] = [
 ];
 
 const entries = (events: string) => events.split(/\s+/).filter(Boolean);
-const eventOf = (token: string) => token.split("::", 1)[0];
+export const eventOf = (token: string) => token.split("::", 1)[0];
 
 const order = (token: string) => {
   const index = EVENTS.findIndex((e) => e.name === eventOf(token));

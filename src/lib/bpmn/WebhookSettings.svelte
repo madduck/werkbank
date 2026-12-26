@@ -1,13 +1,13 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { MultiSelect } from "svelte-widgets";
+  import { MultiSelect, type Option } from "svelte-widgets";
   import { listAllWebhooks } from "#lib/api/endpoints";
   import type { WebhookView } from "#lib/api/types";
   import { t } from "#lib/i18n/i18n.svelte";
   import { selectLabels } from "#lib/select-labels";
   import { usableBy } from "#lib/webhooks";
   import type { Values } from "./extensions";
-  import { EVENTS, toggleToken, tokensOf } from "./webhook-events";
+  import { EVENTS, eventOf, toggleToken, tokensOf } from "./webhook-events";
 
   let {
     hooks,
@@ -57,21 +57,29 @@
     return `${event} · ${what}`;
   }
 
-  /** One group per event that has steps, so a long step list stays readable. */
-  const eventOptions = $derived(
-    EVENTS.flatMap((e) =>
+  /**
+   * One group per event with steps. Its header selects every step, which stores the event alone.
+   * While that is set, its steps cannot be picked one by one.
+   */
+  function optionsFor(events: string) {
+    const tokens = tokensOf(events);
+    return EVENTS.flatMap((e) =>
       e.step
-        ? [
-            { label: labelOf(e.name), value: e.name, group: e.name },
-            ...steps.map((s) => ({
-              label: labelOf(`${e.name}::${s.id}`),
-              value: `${e.name}::${s.id}`,
+        ? steps.map((s) => {
+            const token = `${e.name}::${s.id}`;
+            return {
+              label: labelOf(token),
+              value: token,
               group: e.name,
-            })),
-          ]
+              disabled: tokens.includes(e.name),
+            };
+          })
         : [{ label: e.name, value: e.name }],
-    ),
-  );
+    );
+  }
+
+  const tokenOf = (option: Option) =>
+    String(typeof option === "object" ? option.value : option);
 
   const button = "min-h-11 rounded-md border border-control px-3";
 </script>
@@ -95,6 +103,7 @@
   {#each hooks as hook, i (i)}
     {const chosen = $derived(webhooks?.find((w) => w.name === hook.name))}
     {const available = $derived(usable.some((w) => w.name === hook.name))}
+    {const options = $derived(optionsFor(hook.events ?? ""))}
     <div class="space-y-3 rounded-md border border-border p-3">
       <label class="block">
         <span class="mb-1 block">
@@ -136,7 +145,9 @@
           id={`webhook-${i}-events-select`}
           aria-labelledby={`webhook-${i}-events`}
           placeholder={t("designer.hook.chooseEvents")}
-          options={eventOptions}
+          portal={{ active: true }}
+          {options}
+          group_select_all
           value={tokensOf(hook.events ?? "").map((token) => ({
             label: labelOf(token),
             value: token,
@@ -145,7 +156,23 @@
             change(i, { events: toggleToken(hook.events ?? "", value, true) })}
           on_remove={({ option: { value } }) =>
             change(i, { events: toggleToken(hook.events ?? "", value, false) })}
-          on_remove_all={() => change(i, { events: "" })}
+          on_select_all={({ options: added }) =>
+            change(i, {
+              events: [
+                ...new Set(added.map((o) => eventOf(tokenOf(o)))),
+              ].reduce(
+                (events, event) => toggleToken(events, event, true),
+                hook.events ?? "",
+              ),
+            })}
+          on_remove_all={({ options: removed }) => {
+            const gone = removed.map(tokenOf);
+            change(i, {
+              events: tokensOf(hook.events ?? "")
+                .filter((token) => !gone.includes(token))
+                .join(" "),
+            });
+          }}
         />
       </div>
       <button
