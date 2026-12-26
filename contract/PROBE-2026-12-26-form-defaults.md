@@ -1,12 +1,11 @@
 # Engine probe, form defaults, 2026-12-26
 
 Scope: defaults and read-only fields in task and start forms (engine ADR-0126).
-Engine commit 24385cc on the engine's local branch `feature/form-defaults`, not
-yet on `main`.
+Engine commit 6d2f419.
 
 ## Observed
 
-- The OpenAPI document generated at 24385cc is identical to
+- The OpenAPI document generated at 6d2f419 is identical to
   `contract/openapi.json`. Field codes such as `read_only` are not listed in it.
 - The engine's integration tests ran against PostgreSQL. They show:
   - A field left out of `data` or `kickoff` stores its `default`. This includes
