@@ -2052,13 +2052,9 @@ msgctxt "designer.hook.events"
 msgid "Events"
 msgstr "Ereignisse"
 
-msgctxt "designer.hook.stepsOf"
-msgid "Steps of {event} for webhook {number}"
-msgstr "Schritte von {event} für Webhook {number}"
-
-msgctxt "designer.hook.chooseSteps"
-msgid "Choose steps"
-msgstr "Schritte auswählen"
+msgctxt "designer.hook.chooseEvents"
+msgid "Choose events"
+msgstr "Wähle Ereignisse"
 
 msgctxt "designer.hook.remove"
 msgid "Remove webhook {name}"

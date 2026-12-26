@@ -1,46 +1,57 @@
 import { describe, expect, it } from "vitest";
-import { addStep, EVERY_STEP, stepsOf, withSteps } from "./webhook-events";
+import { toggleToken, tokensOf } from "./webhook-events";
 
 const EVENTS = "RunStarted StepCompleted::draft StepCompleted::review";
 
-describe("stepsOf", () => {
-  it("lists chosen steps, every step, or none", () => {
-    expect(stepsOf(EVENTS, "StepCompleted")).toEqual(["draft", "review"]);
-    expect(stepsOf("StepCompleted", "StepCompleted")).toEqual([EVERY_STEP]);
-    expect(stepsOf(EVENTS, "RunStarted")).toEqual([EVERY_STEP]);
-    expect(stepsOf(EVENTS, "StepActivated")).toEqual([]);
-    expect(stepsOf("", "RunStarted")).toEqual([]);
+describe("tokensOf", () => {
+  it("lists the tokens of a webhook in order", () => {
+    expect(tokensOf(EVENTS)).toEqual([
+      "RunStarted",
+      "StepCompleted::draft",
+      "StepCompleted::review",
+    ]);
+    expect(tokensOf("")).toEqual([]);
   });
 });
 
-describe("withSteps", () => {
-  it("changes one event and keeps the step filters of the others", () => {
-    expect(withSteps(EVENTS, "RunStarted", [])).toBe(
-      "StepCompleted::draft StepCompleted::review",
+describe("toggleToken", () => {
+  it("adds a token in event order and keeps the others", () => {
+    expect(toggleToken(EVENTS, "RunCompleted", true)).toBe(
+      "RunStarted StepCompleted::draft StepCompleted::review RunCompleted",
     );
-    expect(withSteps(EVENTS, "StepActivated", ["draft"])).toBe(
-      "RunStarted StepActivated::draft StepCompleted::draft StepCompleted::review",
+    expect(toggleToken("", "TaskCreated::draft", true)).toBe(
+      "TaskCreated::draft",
     );
-    expect(withSteps(EVENTS, "StepCompleted", [EVERY_STEP])).toBe(
+  });
+
+  it("removes exactly one token", () => {
+    expect(toggleToken(EVENTS, "StepCompleted::draft", false)).toBe(
+      "RunStarted StepCompleted::review",
+    );
+    expect(toggleToken("StepCompleted", "StepCompleted", false)).toBe("");
+  });
+
+  it("makes every step replace the step tokens of its event", () => {
+    expect(toggleToken(EVENTS, "StepCompleted", true)).toBe(
       "RunStarted StepCompleted",
     );
   });
 
-  it("removes the event with its last step, and never widens it to every step", () => {
-    expect(withSteps("StepCompleted::draft", "StepCompleted", [])).toBe("");
+  it("makes a step replace the every-step token of its event", () => {
+    expect(
+      toggleToken("RunStarted StepCompleted", "StepCompleted::draft", true),
+    ).toBe("RunStarted StepCompleted::draft");
+  });
+
+  it("does not touch the steps of other events", () => {
+    expect(toggleToken(EVENTS, "TaskCreated::draft", true)).toBe(
+      "RunStarted TaskCreated::draft StepCompleted::draft StepCompleted::review",
+    );
   });
 
   it("keeps an event it does not know", () => {
-    expect(withSteps("Future::x", "RunStarted", [EVERY_STEP])).toBe(
+    expect(toggleToken("Future::x", "RunStarted", true)).toBe(
       "RunStarted Future::x",
     );
-  });
-});
-
-describe("addStep", () => {
-  it("never mixes every step with chosen steps", () => {
-    expect(addStep([EVERY_STEP], "draft")).toEqual(["draft"]);
-    expect(addStep(["draft"], "review")).toEqual(["draft", "review"]);
-    expect(addStep(["draft", "review"], EVERY_STEP)).toEqual([EVERY_STEP]);
   });
 });

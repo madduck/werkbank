@@ -7,13 +7,7 @@
   import { selectLabels } from "#lib/select-labels";
   import { usableBy } from "#lib/webhooks";
   import type { Values } from "./extensions";
-  import {
-    addStep,
-    EVENTS,
-    EVERY_STEP,
-    stepsOf,
-    withSteps,
-  } from "./webhook-events";
+  import { EVENTS, toggleToken, tokensOf } from "./webhook-events";
 
   let {
     hooks,
@@ -46,17 +40,38 @@
   function change(index: number, values: Values) {
     onChange(hooks.map((h, i) => (i === index ? { ...h, ...values } : h)));
   }
-  const setSteps = (index: number, event: string, chosen: string[]) =>
-    change(index, {
-      events: withSteps(hooks[index].events ?? "", event, chosen),
-    });
 
-  function stepLabel(id: string): string {
-    if (id === EVERY_STEP) return t("designer.hook.everyStep");
+  const isStepEvent = (event: string) =>
+    EVENTS.find((e) => e.name === event)?.step ?? false;
+
+  function stepName(id: string): string {
     const step = steps.find((s) => s.id === id);
     return step ? step.name || id : t("designer.hook.missingStep", { id });
   }
-  const option = (id: string) => ({ label: stepLabel(id), value: id });
+
+  /** `Event` alone for an event without steps, else `Event · step`, as in `TaskCreated · Review`. */
+  function labelOf(token: string): string {
+    const [event, id] = token.split("::");
+    if (!isStepEvent(event)) return token;
+    const what = id === undefined ? t("designer.hook.everyStep") : stepName(id);
+    return `${event} · ${what}`;
+  }
+
+  /** One group per event that has steps, so a long step list stays readable. */
+  const eventOptions = $derived(
+    EVENTS.flatMap((e) =>
+      e.step
+        ? [
+            { label: labelOf(e.name), value: e.name, group: e.name },
+            ...steps.map((s) => ({
+              label: labelOf(`${e.name}::${s.id}`),
+              value: `${e.name}::${s.id}`,
+              group: e.name,
+            })),
+          ]
+        : [{ label: e.name, value: e.name }],
+    ),
+  );
 
   const button = "min-h-11 rounded-md border border-control px-3";
 </script>
@@ -112,64 +127,27 @@
           {t("designer.hook.unknown")}
         {/if}
       </p>
-      <fieldset class="space-y-2">
-        <legend class="mb-1">{t("designer.hook.events")}</legend>
-        {#each EVENTS as event (event.name)}
-          {const received = $derived(stepsOf(hook.events ?? "", event.name))}
-          <div>
-            <label class="flex min-h-11 items-start gap-2 py-1">
-              <input
-                type="checkbox"
-                class="mt-1"
-                aria-label={event.name}
-                aria-describedby={`webhook-${i}-${event.name}`}
-                checked={received.length > 0}
-                onchange={(e) =>
-                  setSteps(
-                    i,
-                    event.name,
-                    e.currentTarget.checked ? [EVERY_STEP] : [],
-                  )}
-              />
-              <span>
-                {event.name}
-                <span
-                  id={`webhook-${i}-${event.name}`}
-                  class="block text-muted"
-                >
-                  {t(event.description)}
-                </span>
-              </span>
-            </label>
-            {#if event.step && received.length > 0}
-              <div class="mb-2 ml-6">
-                <MultiSelect
-                  labels={selectLabels()}
-                  id={`webhook-${i}-${event.name}-steps`}
-                  aria-label={t("designer.hook.stepsOf", {
-                    event: event.name,
-                    number: i + 1,
-                  })}
-                  placeholder={t("designer.hook.chooseSteps")}
-                  options={[EVERY_STEP, ...steps.map((s) => s.id)]
-                    .filter((id) => !received.includes(id))
-                    .map(option)}
-                  value={received.map(option)}
-                  on_add={({ option: { value } }) =>
-                    setSteps(i, event.name, addStep(received, value))}
-                  on_remove={({ option: { value } }) =>
-                    setSteps(
-                      i,
-                      event.name,
-                      received.filter((id) => id !== value),
-                    )}
-                  on_remove_all={() => setSteps(i, event.name, [])}
-                />
-              </div>
-            {/if}
-          </div>
-        {/each}
-      </fieldset>
+      <div class="space-y-1">
+        <span id={`webhook-${i}-events`} class="block">
+          {t("designer.hook.events")}
+        </span>
+        <MultiSelect
+          labels={selectLabels()}
+          id={`webhook-${i}-events-select`}
+          aria-labelledby={`webhook-${i}-events`}
+          placeholder={t("designer.hook.chooseEvents")}
+          options={eventOptions}
+          value={tokensOf(hook.events ?? "").map((token) => ({
+            label: labelOf(token),
+            value: token,
+          }))}
+          on_add={({ option: { value } }) =>
+            change(i, { events: toggleToken(hook.events ?? "", value, true) })}
+          on_remove={({ option: { value } }) =>
+            change(i, { events: toggleToken(hook.events ?? "", value, false) })}
+          on_remove_all={() => change(i, { events: "" })}
+        />
+      </div>
       <button
         type="button"
         class={button}

@@ -67,48 +67,33 @@ export const EVENTS: RunEvent[] = [
   },
 ];
 
-/** Stands for every step, including steps added later. No BPMN ID can contain `*`. */
-export const EVERY_STEP = "*";
-
 const entries = (events: string) => events.split(/\s+/).filter(Boolean);
-const eventOf = (entry: string) => entry.split("::", 1)[0];
+const eventOf = (token: string) => token.split("::", 1)[0];
+
+const order = (token: string) => {
+  const index = EVENTS.findIndex((e) => e.name === eventOf(token));
+  return index < 0 ? EVENTS.length : index;
+};
+
+/** The tokens of a webhook: `Event` for every step, or `Event::step` for one step. */
+export const tokensOf = (events: string): string[] => entries(events);
 
 /**
- * The steps for which a webhook receives an event: step IDs, `EVERY_STEP`, or none if it does not
- * receive the event. An event without steps counts as received for `EVERY_STEP`.
+ * Adds or removes one token and keeps every other one. A token for every step replaces the step
+ * tokens of its event, and a step token replaces the every-step token of its event.
  */
-export function stepsOf(events: string, event: string): string[] {
-  return entries(events)
-    .filter((entry) => eventOf(entry) === event)
-    .map((entry) =>
-      entry === event ? EVERY_STEP : entry.slice(event.length + 2),
-    );
-}
-
-/**
- * Replaces the steps of one event and keeps every other entry. An empty list removes the event, so
- * removing the last step never means "every step".
- */
-export function withSteps(
+export function toggleToken(
   events: string,
-  event: string,
-  steps: string[],
+  token: string,
+  on: boolean,
 ): string {
-  const order = (entry: string) => {
-    const index = EVENTS.findIndex((e) => e.name === eventOf(entry));
-    return index < 0 ? EVENTS.length : index;
-  };
-  return [
-    ...entries(events).filter((entry) => eventOf(entry) !== event),
-    ...steps.map((step) => (step === EVERY_STEP ? event : `${event}::${step}`)),
-  ]
+  const event = eventOf(token);
+  const kept = entries(events).filter((t) => {
+    if (t === token) return false;
+    if (!on) return true;
+    return token === event ? eventOf(t) !== event : t !== event;
+  });
+  return (on ? [...kept, token] : kept)
     .sort((a, b) => order(a) - order(b))
     .join(" ");
-}
-
-/** Adds a step. `EVERY_STEP` replaces chosen steps, and a chosen step replaces `EVERY_STEP`. */
-export function addStep(steps: string[], step: string): string[] {
-  return step === EVERY_STEP
-    ? [EVERY_STEP]
-    : [...steps.filter((s) => s !== EVERY_STEP), step];
 }
