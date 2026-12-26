@@ -9,6 +9,7 @@
     label,
     start,
     zone,
+    due,
     source,
     participants,
     references,
@@ -17,6 +18,8 @@
     label: string;
     start: boolean;
     zone?: string;
+    /** Whether the step has a due date, so a date can count back from it. */
+    due: boolean;
     source: string;
     participants: string[];
     references: string[];
@@ -243,15 +246,15 @@
         {/if}
         {#if needsDeadline}
           <label class="block">
-            {t("designer.form.sampleDeadline")}<input
+            {t("designer.form.sampleDue")}<input
               class="{button} block w-full bg-surface"
               type="date"
               bind:value={deadline}
             />
           </label>
-          <p role="alert" class="text-danger">
-            {t("designer.form.deadlineOnly")}
-          </p>
+          {#if !due}<p role="alert" class="text-danger">
+              {t("designer.form.noDue")}
+            </p>{/if}
         {/if}
         {#key [draft, reset, anchor, deadline]}
           {let values = $state(suggestions())}
@@ -273,7 +276,7 @@
     <button
       type="button"
       class="{button} border-accent!"
-      disabled={!preview || needsDeadline}
+      disabled={!preview || (needsDeadline && !due)}
       onclick={() => {
         if (!controls.reportValidity()) return;
         if (draft.trim() !== source) apply(draft.trim());

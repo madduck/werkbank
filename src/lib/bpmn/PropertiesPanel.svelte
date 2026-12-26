@@ -27,6 +27,7 @@
   import type { Editor } from "./modeler";
   import WebhookSettings from "./WebhookSettings.svelte";
   import FormEditor from "./FormEditor.svelte";
+  import DueDate from "./DueDate.svelte";
 
   let {
     editor,
@@ -333,6 +334,7 @@
     {label}
     start={type === "StartForm"}
     zone={process?.timeZone}
+    due={Boolean(item?.due)}
     source={first(type).text ?? ""}
     participants={participants
       .map((p) => p.name)
@@ -576,6 +578,12 @@
         {/each}
       </select>
     </label>
+
+    <DueDate
+      due={item.due}
+      zone={process?.timeZone}
+      onChange={(due) => editor.setDue(item.id, due)}
+    />
 
     <label class="block">
       <span class="mb-1 block font-medium">{t("designer.buttonText")}</span>

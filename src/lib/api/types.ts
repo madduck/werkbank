@@ -81,6 +81,8 @@ export interface Person {
 export interface ActiveStep {
   id: string;
   name: string | null;
+  /** When the step is due, or null. Nothing happens by itself then (ADR-0125). */
+  deadline_at: string | null;
   waiting_on: Person[];
 }
 

@@ -9,7 +9,23 @@ const run = (id: string, status: string) => ({
   head_seq: 3,
   started_at: "2026-12-01T09:00:00Z",
   completed_at: null,
-  active_steps: [],
+  active_steps:
+    status === "running"
+      ? [
+          {
+            id: "draft",
+            name: "Draft",
+            deadline_at: "2026-12-02T09:00:00Z",
+            waiting_on: [],
+          },
+          {
+            id: "check",
+            name: "Check",
+            deadline_at: "9999-12-02T09:00:00Z",
+            waiting_on: [],
+          },
+        ]
+      : [],
 });
 
 for (const path of ["/runs", "/admin/runs"]) {
@@ -49,6 +65,8 @@ for (const path of ["/runs", "/admin/runs"]) {
     const row = (id: string) => page.getByRole("link", { name: id });
     await expect(row("aaaaaaaa")).toBeVisible();
     await expect(row("bbbbbbbb")).toHaveCount(0);
+    await expect(page.getByText("Draft (overdue)")).toBeVisible();
+    await expect(page.getByText("Check (overdue)")).toHaveCount(0);
 
     await page.getByRole("button", { name: "Load more" }).click();
     await expect(row("bbbbbbbb")).toBeVisible();

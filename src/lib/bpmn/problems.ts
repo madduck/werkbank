@@ -7,6 +7,7 @@ const FAULTS: Record<string, MessageKey> = {
   actor_count: "designer.fault.actor_count",
   cycle: "designer.fault.cycle",
   dead_end: "designer.fault.dead_end",
+  duplicate_deadline: "designer.fault.duplicate_deadline",
   duplicate_deliverable: "designer.fault.duplicate_deliverable",
   duplicate_input: "designer.fault.duplicate_input",
   duplicate_webhook: "designer.fault.duplicate_webhook",
@@ -14,6 +15,7 @@ const FAULTS: Record<string, MessageKey> = {
   invalid_actor: "designer.fault.invalid_actor",
   invalid_actor_source: "designer.fault.invalid_actor_source",
   invalid_checklist_flow: "designer.fault.invalid_checklist_flow",
+  invalid_deadline: "designer.fault.invalid_deadline",
   invalid_deliverable: "designer.fault.invalid_deliverable",
   invalid_flow: "designer.fault.invalid_flow",
   invalid_form: "designer.fault.invalid_form",
@@ -23,6 +25,7 @@ const FAULTS: Record<string, MessageKey> = {
   invalid_pool: "designer.fault.invalid_pool",
   invalid_start_form: "designer.fault.invalid_start_form",
   invalid_start_rule: "designer.fault.invalid_start_rule",
+  invalid_time_zone: "designer.fault.invalid_time_zone",
   invalid_webhook: "designer.fault.invalid_webhook",
   unknown_webhook_step: "designer.fault.unknown_webhook_step",
   invalid_xml: "designer.fault.invalid_xml",
@@ -32,6 +35,7 @@ const FAULTS: Record<string, MessageKey> = {
   undeclared_participant: "designer.fault.undeclared_participant",
   unreachable_node: "designer.fault.unreachable_node",
   unsupported_element: "designer.fault.unsupported_element",
+  unsupported_expiry: "designer.fault.unsupported_expiry",
 };
 
 const REFUSALS: Record<string, MessageKey> = {

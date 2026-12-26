@@ -14,7 +14,7 @@
   import { appendPage, hasMore } from "#lib/api/paging";
   import ConfirmDialog, { type Pending } from "#lib/admin/ConfirmDialog.svelte";
   import { checkReason, runAction } from "#lib/admin/run-actions";
-  import { formatDeadline } from "#lib/deadline";
+  import { dueText, isOverdue } from "#lib/deadline";
   import { t } from "#lib/i18n/i18n.svelte";
   import { formatTime } from "#lib/time";
   import { focusAfterRefusal } from "#lib/forms/focus";
@@ -287,7 +287,7 @@
     {:else}
       <ul class="space-y-4">
         {#each tasks as task (task.id)}
-          {let due = $derived(formatDeadline(task.deadline_at))}
+          {let due = $derived(dueText(task.deadline_at))}
           <li class="border-b border-border pb-4 text-sm">
             <div class="flex items-center justify-between gap-3">
               <span>
@@ -295,9 +295,14 @@
                   {task.step_name ?? task.step_id}
                 </span>
                 <span class="text-muted">
-                  · {task.actor.display_name}{due
-                    ? ` · ${t("common.due", { date: due })}`
-                    : ""}
+                  · {task.actor.display_name}
+                  {#if due}
+                    · <span
+                      class={{ "text-danger": isOverdue(task.deadline_at) }}
+                    >
+                      {due}
+                    </span>
+                  {/if}
                 </span>
               </span>
               {#if openTask?.id !== task.id}

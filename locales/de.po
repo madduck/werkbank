@@ -32,6 +32,14 @@ msgctxt "common.due"
 msgid "due {date}"
 msgstr "fällig bis {date}"
 
+msgctxt "common.overdue"
+msgid "overdue since {date}"
+msgstr "überfällig seit {date}"
+
+msgctxt "common.stepOverdue"
+msgid "{step} (overdue)"
+msgstr "{step} (überfällig)"
+
 msgctxt "common.fixFields"
 msgid "Please fix the highlighted fields."
 msgstr "Bitte korrigiere die markierten Felder."
@@ -375,10 +383,6 @@ msgstr "Aufgabe"
 msgctxt "task.runLine"
 msgid "Run {id} · {status}"
 msgstr "Lauf {id} · {status}"
-
-msgctxt "task.due"
-msgid "Due {date}"
-msgstr "Fällig bis {date}"
 
 msgctxt "task.inputs"
 msgid "Inputs"
@@ -1316,6 +1320,10 @@ msgctxt "designer.fault.duplicate_deliverable"
 msgid "The same deliverable is listed twice."
 msgstr "Dasselbe Ergebnis ist zweimal aufgeführt."
 
+msgctxt "designer.fault.duplicate_deadline"
+msgid "A step can have only one due date. Delete the extra timer."
+msgstr "Ein Schritt kann nur eine Frist haben. Lösche den überzähligen Timer."
+
 msgctxt "designer.fault.duplicate_input"
 msgid "The same input is listed twice."
 msgstr "Dieselbe Eingabe ist zweimal aufgeführt."
@@ -1343,6 +1351,10 @@ msgstr "Ein Schritt kann nur eine eingehende und eine ausgehende Verbindung habe
 msgctxt "designer.fault.invalid_deliverable"
 msgid "A deliverable needs a field of this step's form and someone to receive it."
 msgstr "Ein Ergebnis braucht ein Feld aus dem Formular dieses Schritts und jemanden, der es erhält."
+
+msgctxt "designer.fault.invalid_deadline"
+msgid "The due date of this step is not a valid time. A local time that the clock change skips is not valid either."
+msgstr "Die Frist dieses Schritts ist keine gültige Zeit. Eine Ortszeit, die bei der Zeitumstellung ausfällt, ist auch ungültig."
 
 msgctxt "designer.fault.invalid_flow"
 msgid "This connection is not allowed."
@@ -1380,6 +1392,10 @@ msgctxt "designer.fault.invalid_webhook"
 msgid "Choose a webhook, and at least one event for it."
 msgstr "Wähle einen Webhook und mindestens ein Ereignis dafür."
 
+msgctxt "designer.fault.invalid_time_zone"
+msgid "Set a valid time zone in Process, such as Europe/Berlin."
+msgstr "Lege unter Prozess eine gültige Zeitzone fest, zum Beispiel Europe/Berlin."
+
 msgctxt "designer.fault.unknown_webhook_step"
 msgid "A webhook names a step that is not in the process. Choose its steps again."
 msgstr "Ein Webhook nennt einen Schritt, den es im Prozess nicht gibt. Wähle seine Schritte neu."
@@ -1411,6 +1427,10 @@ msgstr "Zu diesem Schritt führt nichts. Verbinde ihn."
 msgctxt "designer.fault.unsupported_element"
 msgid "The engine does not support this element. Remove it."
 msgstr "Die Engine unterstützt dieses Element nicht. Entferne es."
+
+msgctxt "designer.fault.unsupported_expiry"
+msgid "A due date cannot end a step or lead to another one yet. Remove the timer and set the due date again."
+msgstr "Eine Frist kann einen Schritt noch nicht beenden oder zu einem anderen führen. Entferne den Timer und lege die Frist neu fest."
 
 msgctxt "designer.fault.base_superseded"
 msgid "Someone deployed a newer version. Download your work, then open the latest version and apply your changes there."
@@ -1880,13 +1900,13 @@ msgctxt "designer.form.sampleStart"
 msgid "Sample step start"
 msgstr "Beispieldatum für den Beginn des Schritts"
 
-msgctxt "designer.form.sampleDeadline"
-msgid "Sample deadline"
+msgctxt "designer.form.sampleDue"
+msgid "Sample due date"
 msgstr "Beispielfrist"
 
-msgctxt "designer.form.deadlineOnly"
-msgid "Deadlines are for preview only. Choose another suggestion before applying the form."
-msgstr "Fristen gibt es nur in der Vorschau. Wähle einen anderen Vorschlag, bevor Du das Formular übernimmst."
+msgctxt "designer.form.noDue"
+msgid "Give this step a due date first, or choose another suggestion."
+msgstr "Gib diesem Schritt zuerst eine Frist oder wähle einen anderen Vorschlag."
 
 msgctxt "designer.form.apply"
 msgid "Apply"
@@ -2025,8 +2045,8 @@ msgid "Process time zone"
 msgstr "Zeitzone des Prozesses"
 
 msgctxt "designer.zoneHelp"
-msgid "For relative dates, use an IANA name such as Europe/Berlin or UTC."
-msgstr "Für relative Datumsangaben: ein IANA-Name wie Europe/Berlin oder UTC."
+msgid "For relative dates and due dates, use an IANA name such as Europe/Berlin or UTC."
+msgstr "Für relative Datumsangaben und Fristen: ein IANA-Name wie Europe/Berlin oder UTC."
 
 msgctxt "designer.participantsHelp"
 msgid "The people and groups who can take part. Type to filter the list."
@@ -2139,6 +2159,62 @@ msgstr "Nicht mehr verfügbar"
 msgctxt "designer.finished"
 msgid "When it is finished"
 msgstr "Wann er erledigt ist"
+
+msgctxt "designer.due.title"
+msgid "Due date"
+msgstr "Frist"
+
+msgctxt "designer.due.none"
+msgid "No due date"
+msgstr "Keine Frist"
+
+msgctxt "designer.due.after"
+msgid "Some time after the step starts"
+msgstr "Eine Zeit nach dem Beginn des Schritts"
+
+msgctxt "designer.due.at"
+msgid "On a fixed date and time"
+msgstr "Zu einem festen Zeitpunkt"
+
+msgctxt "designer.due.amount"
+msgid "Time until it is due"
+msgstr "Zeit bis zur Fälligkeit"
+
+msgctxt "designer.due.unit"
+msgid "Unit"
+msgstr "Einheit"
+
+msgctxt "designer.due.hours"
+msgid "hours"
+msgstr "Stunden"
+
+msgctxt "designer.due.days"
+msgid "days"
+msgstr "Tage"
+
+msgctxt "designer.due.weeks"
+msgid "weeks"
+msgstr "Wochen"
+
+msgctxt "designer.due.duration"
+msgid "Duration (ISO 8601), such as P1DT4H"
+msgstr "Dauer (ISO 8601), zum Beispiel P1DT4H"
+
+msgctxt "designer.due.time"
+msgid "Due at {zone}"
+msgstr "Fällig am {zone}"
+
+msgctxt "designer.due.setZone"
+msgid "Set the time zone in Process. The due date needs one."
+msgstr "Lege die Zeitzone unter Prozess fest. Die Frist braucht eine."
+
+msgctxt "designer.due.help"
+msgid "People see when the step is due. Nothing happens by itself when the time passes."
+msgstr "Alle sehen, wann der Schritt fällig ist. Wenn die Zeit abläuft, passiert nichts von selbst."
+
+msgctxt "designer.due.atHelp"
+msgid "This date is the same for every run. Nothing happens by itself when it passes."
+msgstr "Dieser Zeitpunkt gilt für jeden Lauf. Wenn er vorbei ist, passiert nichts von selbst."
 
 msgctxt "designer.buttonText"
 msgid "Button text"
@@ -2280,9 +2356,9 @@ msgctxt "designer.field.nextWeekday"
 msgid "Next weekday"
 msgstr "Nächster Wochentag"
 
-msgctxt "designer.field.beforeDeadline"
-msgid "Days before deadline (preview only)"
-msgstr "Tage vor der Frist (nur Vorschau)"
+msgctxt "designer.field.beforeDue"
+msgid "Days before the due date"
+msgstr "Tage vor der Frist"
 
 msgctxt "designer.field.weekday"
 msgid "Weekday"
@@ -2348,9 +2424,9 @@ msgctxt "designer.field.daysStart"
 msgid "Days from step start"
 msgstr "Tage ab Beginn des Schritts"
 
-msgctxt "designer.field.zeroDeadline"
-msgid "Zero means the deadline date."
-msgstr "Null bedeutet das Datum der Frist."
+msgctxt "designer.field.zeroDue"
+msgid "Zero means the day the step is due."
+msgstr "Null bedeutet den Tag, an dem der Schritt fällig ist."
 
 msgctxt "designer.field.zeroDay"
 msgid "Use zero for the same day or a negative number for an earlier date."

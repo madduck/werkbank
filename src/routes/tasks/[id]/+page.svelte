@@ -11,7 +11,7 @@
     submitTask,
   } from "#lib/api/endpoints";
   import { attemptFor, type Attempt } from "#lib/api/idempotency";
-  import { formatDeadline } from "#lib/deadline";
+  import { dueText, isOverdue } from "#lib/deadline";
   import type { MessageKey } from "#lib/i18n/en";
   import { t } from "#lib/i18n/i18n.svelte";
   import { runStatusLabel } from "#lib/run-names";
@@ -139,7 +139,9 @@
 {#if !task}
   {#if !failed}<p class="text-muted">{t("common.loading")}</p>{/if}
 {:else}
-  {let due = $derived(formatDeadline(task.deadline_at))}
+  {let due = $derived(
+    task.status === "waiting" ? dueText(task.deadline_at) : null,
+  )}
   <h1 bind:this={heading} tabindex="-1" class="text-xl font-semibold">
     {task.step_name ?? t("task.fallbackName")}
   </h1>
@@ -149,8 +151,13 @@
         status: runStatusLabel(run.status),
       })}
     </p>{/if}
-  {#if due}<p class="mt-1 text-sm text-muted">
-      {t("task.due", { date: due })}
+  {#if due}<p
+      class={[
+        "mt-1 text-sm first-letter:uppercase",
+        isOverdue(task.deadline_at) ? "text-danger" : "text-muted",
+      ]}
+    >
+      {due}
     </p>{/if}
 
   {#if task.returned && task.status === "waiting"}

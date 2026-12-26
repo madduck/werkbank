@@ -7,6 +7,7 @@
   import { redirectToLogin } from "#lib/api/auth";
   import { getDefinition, getMe, listRuns } from "#lib/api/endpoints";
   import { RunList } from "#lib/api/run-list.svelte";
+  import { stepLabel } from "#lib/deadline";
   import { t } from "#lib/i18n/i18n.svelte";
   import { subscribe } from "#lib/live/socket";
   import { coalesce } from "#lib/live/updates";
@@ -155,7 +156,7 @@
         </a>
         <span class="text-sm text-muted">
           {runStatusLabel(r.status)}{r.active_steps.length
-            ? ` · ${r.active_steps.map((s) => s.name ?? s.id).join(", ")}`
+            ? ` · ${r.active_steps.map(stepLabel).join(", ")}`
             : ""}
         </span>
       </li>

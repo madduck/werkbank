@@ -22,6 +22,7 @@ import {
   type Participant,
   type Values,
 } from "./extensions";
+import type { Due } from "./due";
 import { withPositions } from "./layout";
 
 /** The elements the engine accepts, and that bpmn-js does not offer directly. */
@@ -87,6 +88,8 @@ const PALETTE = [
 /** The palette and its margin, in pixels. */
 const PALETTE_WIDTH = 80;
 const CONTEXT_PAD = ["append.end-event", "connect", "delete"];
+/** Where a new timer sits on its step, in pixels from the right corner. */
+const TIMER_INSET = 25;
 
 function keep<T>(entries: Record<string, T>, ids: string[]): Record<string, T> {
   return Object.fromEntries(
@@ -131,6 +134,9 @@ class SupportedElements {
     contextPad.registerProvider(LATE, {
       getContextPadEntries: (element) => {
         return (entries: ContextPadEntries) => {
+          // A timer only says when its step is due, so nothing follows it.
+          if ((element as Element).type === "bpmn:BoundaryEvent")
+            return keep(entries, ["delete"]);
           const kept = keep(entries, CONTEXT_PAD);
           // bpmn-js offers this for every element that may have a next step.
           if (!("append.end-event" in entries)) return kept;
@@ -174,6 +180,8 @@ export interface Item {
   type: string;
   name: string;
   timeZone?: string;
+  /** When a user task is due, or null. */
+  due: Due | null;
   /** The extensions of one type, in file order. */
   extensions: (type: ExtensionType) => Values[];
   /** The participants, in file order, with the members of a people list. */
@@ -263,6 +271,8 @@ export interface Editor {
   /** Reads the start event and every user task, which are the elements that can have a form. */
   steps: () => Item[];
   setTimeZone: (zone: string) => void;
+  /** Sets when a step is due, or removes that. Undo restores it in one step. */
+  setDue: (elementId: string, due: Due | null) => void;
   rename: (elementId: string | null, name: string) => void;
   /** Replaces all extensions of one type. Undo restores them in one step. */
   setExtensions: (
@@ -323,14 +333,20 @@ export function createEditor(
     if (event.trigger !== "clear") events.onChange();
   });
 
+  /**
+   * A label has its own ID, `<step>_label`. It and a timer stand for their step. The process is null.
+   */
+  function stepOf(elementId: string): string | null {
+    if (elementId === canvas.getRootElement().id) return null;
+    const id = elementId.replace(/_label$/, "");
+    return (registry.get(id) as Shape | undefined)?.host?.id ?? id;
+  }
+
   modeler.on(
     "selection.changed",
     ({ newSelection }: { newSelection: { id: string }[] }) =>
-      // A label has its own ID, `<step>_label`. It stands for its step.
       events.onSelect(
-        newSelection.length === 1
-          ? newSelection[0].id.replace(/_label$/, "")
-          : null,
+        newSelection.length === 1 ? stepOf(newSelection[0].id) : null,
       ),
   );
 
@@ -433,6 +449,63 @@ export function createEditor(
     }
   }
 
+  /** The timers on a step. The engine accepts one. */
+  const timersOf = (step: Element) =>
+    ((step as Shape).attachers ?? []).filter(
+      (e) => (e as Shape & Element).type === "bpmn:BoundaryEvent",
+    ) as Shape[];
+
+  const definitionOf = (timer: Shape) =>
+    (timer.businessObject.get("eventDefinitions") as Moddle[] | undefined)?.[0];
+
+  function dueOf(step: Element): Due | null {
+    for (const timer of timersOf(step)) {
+      const text = (name: string) =>
+        (
+          (definitionOf(timer)?.get(name) as Moddle | undefined)?.get(
+            "body",
+          ) as string | undefined
+        )?.trim();
+      const after = text("timeDuration");
+      if (after !== undefined) return { kind: "after", text: after };
+      const at = text("timeDate");
+      if (at !== undefined) return { kind: "at", text: at };
+    }
+    return null;
+  }
+
+  function setDue(elementId: string, due: Due | null) {
+    const step = find(elementId) as Shape | undefined;
+    if (!step) return;
+    const [timer] = timersOf(step);
+    const definition = timer && definitionOf(timer);
+    if (!due) {
+      modeling.removeElements(timersOf(step));
+      return;
+    }
+    const time = moddle.create("bpmn:FormalExpression", { body: due.text });
+    const times = {
+      timeDuration: due.kind === "after" ? time : undefined,
+      timeDate: due.kind === "at" ? time : undefined,
+    };
+    if (definition) {
+      modeling.updateModdleProperties(timer, definition as never, times);
+      return;
+    }
+    const created = modeler.get<ElementFactory>("elementFactory").createShape({
+      type: "bpmn:BoundaryEvent",
+      eventDefinitionType: "bpmn:TimerEventDefinition",
+      cancelActivity: false,
+    });
+    Object.assign(definitionOf(created)!, times);
+    modeling.createShape(
+      created,
+      { x: step.x + step.width - TIMER_INSET, y: step.y + step.height },
+      step,
+      { attach: true },
+    );
+  }
+
   const commands = modeler.get<CommandStack>("commandStack");
   commands.register(RENAME, { preExecute: renameAll });
 
@@ -442,6 +515,7 @@ export function createEditor(
       id: owner.id,
       type: owner.$type,
       timeZone: owner.get("pw:timeZone") as string | undefined,
+      due: dueOf(element),
       name: (owner.get("name") as string | undefined) ?? "",
       extensions(type) {
         return extensionValues(owner)
@@ -469,6 +543,7 @@ export function createEditor(
         "pw:timeZone": zone.trim() || undefined,
       });
     },
+    setDue,
     rename(elementId, name) {
       const element = find(elementId);
       if (element)
@@ -503,7 +578,9 @@ export function createEditor(
     },
     mark(elementId) {
       if (marked && registry.get(marked)) canvas.removeMarker(marked, "faulty");
-      marked = elementId && registry.get(elementId) ? elementId : null;
+      // A fault of the whole process would mark every step.
+      const step = elementId && stepOf(elementId);
+      marked = step && registry.get(step) ? step : null;
       if (marked) canvas.addMarker(marked, "faulty");
     },
     reveal(elementId) {

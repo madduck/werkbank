@@ -370,7 +370,7 @@
             {t("designer.field.nextWeekday")}
           </option>
           {#if !start}<option value="days_before_deadline">
-              {t("designer.field.beforeDeadline")}
+              {t("designer.field.beforeDue")}
             </option>{/if}
         </select>
       </label>
@@ -420,7 +420,7 @@
         </label>
         <p id="days-help" class="text-muted">
           {mode === "days_before_deadline"
-            ? t("designer.field.zeroDeadline")
+            ? t("designer.field.zeroDue")
             : t("designer.field.zeroDay")}
         </p>
       {/if}

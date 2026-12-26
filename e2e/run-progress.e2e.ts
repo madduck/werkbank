@@ -22,6 +22,7 @@ const DRAFT = step("draft", "Draft", {
 });
 
 test.use({ timezoneId: "UTC" });
+test.beforeEach(({ page }) => page.clock.setFixedTime("2026-12-02T09:00:01Z"));
 
 test("a run shows its finished, open and coming steps, and follows a change", async ({
   page,
@@ -35,6 +36,7 @@ test("a run shows its finished, open and coming steps, and follows a change", as
       DRAFT,
       step("approve", "Approve", {
         status: "open",
+        deadline_at: "2026-12-02T09:00:00Z",
         waiting_on: [person("Ben"), person("Mary")],
         done_by: [{ ...person("Joe"), proxy: true }],
       }),
@@ -95,7 +97,7 @@ test("a run shows its finished, open and coming steps, and follows a change", as
     .getByRole("listitem");
   await expect(steps).toHaveText([
     /Draft\s+Done 2026-12-01T10:00:00\+00:00\s+Done by Jane/,
-    /Approve\s+Open since 2026-12-01T09:00:00\+00:00\s+Done by Joe \(recorded by an administrator\)\s+Waiting on Ben, Mary/,
+    /Approve\s+Open since 2026-12-01T09:00:00\+00:00\s+overdue since 2026-12-02T09:00:00\+00:00\s+Done by Joe \(recorded by an administrator\)\s+Waiting on Ben, Mary/,
     /publish\s+Not started/,
   ]);
   // Only the step that waits for the reader leads anywhere.

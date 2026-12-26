@@ -13,7 +13,7 @@
   } from "#lib/api/endpoints";
   import { redirectToLogin } from "#lib/api/auth";
   import type { DefinitionView, RunView, TaskView } from "#lib/api/types";
-  import { formatDeadline } from "#lib/deadline";
+  import { dueText, isOverdue } from "#lib/deadline";
   import { t } from "#lib/i18n/i18n.svelte";
   import ProcessIcon from "#lib/ProcessIcon.svelte";
   import { coalesce } from "#lib/live/updates";
@@ -138,7 +138,7 @@
   {:else}
     <ul>
       {#each tasks as task (task.id)}
-        {let due = $derived(formatDeadline(task.deadline_at))}
+        {let due = $derived(dueText(task.deadline_at))}
         {let run = $derived(knownRuns.get(task.run_id))}
         <li
           class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border py-3"
@@ -152,9 +152,12 @@
           <span class="text-sm text-muted">
             {run
               ? `${runTitle(run, processNames.get(run.definition_id))} · `
-              : ""}{task.action_label ?? ""}{due
-              ? ` · ${t("common.due", { date: due })}`
-              : ""}
+              : ""}{task.action_label ?? ""}
+            {#if due}
+              · <span class={{ "text-danger": isOverdue(task.deadline_at) }}>
+                {due}
+              </span>
+            {/if}
           </span>
         </li>
       {/each}

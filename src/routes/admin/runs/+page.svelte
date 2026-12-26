@@ -8,6 +8,7 @@
   import { subscribe } from "#lib/live/socket";
   import { coalesce } from "#lib/live/updates";
   import { showToast } from "#lib/toast.svelte";
+  import { stepLabel } from "#lib/deadline";
   import { formatTime } from "#lib/time";
   import { t } from "#lib/i18n/i18n.svelte";
   import { runStatusLabel } from "#lib/run-names";
@@ -104,7 +105,7 @@
         <ul class="mt-1 space-y-0.5">
           {#each r.active_steps as s (s.id)}
             <li>
-              {s.name ?? s.id}
+              {stepLabel(s)}
               <span class="text-muted">
                 · {t("runs.waitingOn", {
                   names:

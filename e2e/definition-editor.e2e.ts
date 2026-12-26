@@ -330,7 +330,7 @@ for (const theme of ["dark", "light", "midnight"]) {
     await dialog.getByLabel("Fixed date", { exact: true }).fill("2028-02-29");
     await expect(date).toHaveValue("2028-02-29");
     await suggestion.selectOption("days_before_deadline");
-    await preview.getByLabel("Sample deadline").fill("2028-03-01");
+    await preview.getByLabel("Sample due date").fill("2028-03-01");
     await dialog.getByLabel("Calendar days").fill("1");
     await expect(date).toHaveValue("2028-02-29");
     await expect(button("Apply")).toBeDisabled();
@@ -363,6 +363,79 @@ for (const theme of ["dark", "light", "midnight"]) {
     await expect(preview.getByText("No fields yet.")).toBeVisible();
   });
 }
+
+test("a step gets a due date, which one undo takes back", async ({ page }) => {
+  const engine = await stubEngine(page);
+  await page.goto("/definitions/d1/edit");
+  await ready(page);
+  await step(page, "write").click();
+  const timer = page.locator('.djs-shape[data-element-id^="Event_"]');
+  const due = page.getByLabel("Due date", { exact: true });
+  await expect(due).toHaveValue("");
+
+  await due.selectOption("after");
+  await expect(timer).toHaveCount(1);
+  await expect(page.getByText("Set the time zone in Process.")).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(timer).toHaveCount(0);
+  await expect(due).toHaveValue("");
+
+  await due.selectOption("after");
+  await enter(page, "Time until it is due", "36");
+  await page.getByLabel("Unit").selectOption("hours");
+  // Exact hours need no time zone.
+  await expect(page.getByText("Set the time zone in Process.")).toHaveCount(0);
+
+  // The timer stands for its step, and nothing can follow it.
+  await timer.click();
+  await expect(page.getByLabel("Unit")).toHaveValue("hours");
+  await expect(page.locator('[data-action="delete"]')).toBeVisible();
+  await expect(page.locator('[data-action^="append"]')).toHaveCount(0);
+
+  // A form can now suggest a date before the due date.
+  await page.getByRole("button", { name: "Edit form…" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Add field" }).click();
+  await dialog.getByLabel("Field type").selectOption("date");
+  await dialog
+    .getByLabel("Suggested date")
+    .selectOption({ label: "Days before the due date" });
+  await dialog.getByRole("button", { name: "Apply" }).click();
+  await expect(dialog).toBeHidden();
+
+  await due.selectOption("at");
+  await enter(page, "Due at", "2026-02-28T10:30");
+  await page.getByRole("button", { name: "Deploy" }).click();
+  await expect(page).toHaveURL(/\/definitions$/);
+  const { xml } = engine.deployed[0];
+  expect(xml).toMatch(
+    /<boundaryEvent id="\w+" cancelActivity="false" attachedToRef="write">/,
+  );
+  expect(xml).toMatch(/<timeDate[^>]*>2026-02-28T10:30<\/timeDate>/);
+  expect(xml).not.toContain("timeDuration");
+  expect(xml).toContain('"days_before_deadline"');
+});
+
+test("a due date from a file is shown, also when it combines units", async ({
+  page,
+}) => {
+  const timer = `<boundaryEvent id="late" attachedToRef="write" cancelActivity="false">
+      <timerEventDefinition><timeDuration>P1DT4H</timeDuration></timerEventDefinition>
+    </boundaryEvent><endEvent id="end"/>`;
+  const engine = await stubEngine(
+    page,
+    ["Designers"],
+    XML.replace('<endEvent id="end"/>', timer),
+  );
+  await page.goto("/definitions/d1/edit");
+  await ready(page);
+  await step(page, "write").click();
+  await expect(page.getByLabel(/^Duration/)).toHaveValue("P1DT4H");
+  await enter(page, "Name", "Write it");
+  await page.getByRole("button", { name: "Deploy" }).click();
+  await expect(page).toHaveURL(/\/definitions$/);
+  expect(engine.deployed[0].xml).toContain("P1DT4H");
+});
 
 test("a participant is picked from the directory, and other text is refused", async ({
   page,
@@ -800,6 +873,25 @@ test("a refused step is explained, marked and shown", async ({ page }) => {
   await expect(step(page, "write")).not.toHaveClass(/faulty/);
 });
 
+test("a fault of the process leads to its settings and marks no step", async ({
+  page,
+}) => {
+  const engine = await stubEngine(page);
+  await page.goto("/definitions/d1/edit");
+  await ready(page);
+  engine.refusal = {
+    status: 422,
+    problem: "invalid_time_zone",
+    element_id: "draft",
+  };
+  await step(page, "write").click();
+  await page.getByLabel("Due date", { exact: true }).selectOption("after");
+  await expect(page.getByText("Set a valid time zone")).toBeVisible();
+  await expect(page.locator(".faulty")).toHaveCount(0);
+  await page.getByRole("button", { name: "Show where" }).click();
+  await expect(page.getByLabel("Process time zone")).toBeVisible();
+});
+
 test("an outdated edit is refused and the work is kept", async ({ page }) => {
   const engine = await stubEngine(page);
   await page.goto("/definitions/d1/edit");
@@ -852,7 +944,16 @@ test("live: the engine accepts what the modeler writes", async ({ page }) => {
   await page.getByRole("link", { name: "Edit Team sign-off" }).click();
   await ready(page);
 
+  await enter(page, "Process time zone", "Europe/Berlin");
   await step(page, "finalise").click();
+  const due = page.getByLabel("Due date", { exact: true });
+  for (const kind of ["after", "at"]) {
+    await due.selectOption(kind);
+    // The old answer stays until the next check, so wait for this check to end.
+    await expect(page.getByText("Checking")).toBeVisible();
+    await ready(page);
+  }
+  await due.selectOption("");
   await page.locator('[data-action="append.end-event"]').click();
   await expect(
     page.getByText("A step can have only one connection in and one out."),

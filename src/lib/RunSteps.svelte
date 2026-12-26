@@ -7,6 +7,7 @@
   } from "#lib/api/types";
   import type { MessageKey } from "#lib/i18n/en";
   import { t } from "#lib/i18n/i18n.svelte";
+  import { dueText, isOverdue } from "#lib/deadline";
   import { formatTime } from "#lib/time";
 
   /** `tasks` are the reader's own waiting tasks. A step that waits for one links to it. */
@@ -111,6 +112,16 @@
           {/if}
         </span>
       </div>
+      {#if step.status === "open" && step.deadline_at}
+        <p
+          class={[
+            "text-sm first-letter:uppercase",
+            isOverdue(step.deadline_at) ? "text-danger" : "text-muted",
+          ]}
+        >
+          {dueText(step.deadline_at)}
+        </p>
+      {/if}
       {#if step.done_by.length}
         <p class="text-sm text-muted">
           {t("run.step.doneBy", { names: names(step.done_by) })}

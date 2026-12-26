@@ -170,7 +170,7 @@ const expectRequired = {
     "candidates",
     "unbound_webhooks",
   ],
-  ActiveStep: ["id", "name", "waiting_on"],
+  ActiveStep: ["id", "name", "deadline_at", "waiting_on"],
   CurrentUser: ["id", "display_name", "email", "groups", "is_admin", "locale"],
   SignInMethods: ["oidc", "local", "password_min_length"],
   LocaleChange: ["locale"],

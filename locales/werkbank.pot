@@ -34,6 +34,14 @@ msgctxt "common.due"
 msgid "due {date}"
 msgstr ""
 
+msgctxt "common.overdue"
+msgid "overdue since {date}"
+msgstr ""
+
+msgctxt "common.stepOverdue"
+msgid "{step} (overdue)"
+msgstr ""
+
 msgctxt "common.fixFields"
 msgid "Please fix the highlighted fields."
 msgstr ""
@@ -376,10 +384,6 @@ msgstr ""
 
 msgctxt "task.runLine"
 msgid "Run {id} · {status}"
-msgstr ""
-
-msgctxt "task.due"
-msgid "Due {date}"
 msgstr ""
 
 msgctxt "task.inputs"
@@ -1318,6 +1322,10 @@ msgctxt "designer.fault.duplicate_deliverable"
 msgid "The same deliverable is listed twice."
 msgstr ""
 
+msgctxt "designer.fault.duplicate_deadline"
+msgid "A step can have only one due date. Delete the extra timer."
+msgstr ""
+
 msgctxt "designer.fault.duplicate_input"
 msgid "The same input is listed twice."
 msgstr ""
@@ -1344,6 +1352,10 @@ msgstr ""
 
 msgctxt "designer.fault.invalid_deliverable"
 msgid "A deliverable needs a field of this step's form and someone to receive it."
+msgstr ""
+
+msgctxt "designer.fault.invalid_deadline"
+msgid "The due date of this step is not a valid time. A local time that the clock change skips is not valid either."
 msgstr ""
 
 msgctxt "designer.fault.invalid_flow"
@@ -1382,6 +1394,10 @@ msgctxt "designer.fault.invalid_webhook"
 msgid "Choose a webhook, and at least one event for it."
 msgstr ""
 
+msgctxt "designer.fault.invalid_time_zone"
+msgid "Set a valid time zone in Process, such as Europe/Berlin."
+msgstr ""
+
 msgctxt "designer.fault.unknown_webhook_step"
 msgid "A webhook names a step that is not in the process. Choose its steps again."
 msgstr ""
@@ -1412,6 +1428,10 @@ msgstr ""
 
 msgctxt "designer.fault.unsupported_element"
 msgid "The engine does not support this element. Remove it."
+msgstr ""
+
+msgctxt "designer.fault.unsupported_expiry"
+msgid "A due date cannot end a step or lead to another one yet. Remove the timer and set the due date again."
 msgstr ""
 
 msgctxt "designer.fault.base_superseded"
@@ -1882,12 +1902,12 @@ msgctxt "designer.form.sampleStart"
 msgid "Sample step start"
 msgstr ""
 
-msgctxt "designer.form.sampleDeadline"
-msgid "Sample deadline"
+msgctxt "designer.form.sampleDue"
+msgid "Sample due date"
 msgstr ""
 
-msgctxt "designer.form.deadlineOnly"
-msgid "Deadlines are for preview only. Choose another suggestion before applying the form."
+msgctxt "designer.form.noDue"
+msgid "Give this step a due date first, or choose another suggestion."
 msgstr ""
 
 msgctxt "designer.form.apply"
@@ -2027,7 +2047,7 @@ msgid "Process time zone"
 msgstr ""
 
 msgctxt "designer.zoneHelp"
-msgid "For relative dates, use an IANA name such as Europe/Berlin or UTC."
+msgid "For relative dates and due dates, use an IANA name such as Europe/Berlin or UTC."
 msgstr ""
 
 msgctxt "designer.participantsHelp"
@@ -2140,6 +2160,62 @@ msgstr ""
 
 msgctxt "designer.finished"
 msgid "When it is finished"
+msgstr ""
+
+msgctxt "designer.due.title"
+msgid "Due date"
+msgstr ""
+
+msgctxt "designer.due.none"
+msgid "No due date"
+msgstr ""
+
+msgctxt "designer.due.after"
+msgid "Some time after the step starts"
+msgstr ""
+
+msgctxt "designer.due.at"
+msgid "On a fixed date and time"
+msgstr ""
+
+msgctxt "designer.due.amount"
+msgid "Time until it is due"
+msgstr ""
+
+msgctxt "designer.due.unit"
+msgid "Unit"
+msgstr ""
+
+msgctxt "designer.due.hours"
+msgid "hours"
+msgstr ""
+
+msgctxt "designer.due.days"
+msgid "days"
+msgstr ""
+
+msgctxt "designer.due.weeks"
+msgid "weeks"
+msgstr ""
+
+msgctxt "designer.due.duration"
+msgid "Duration (ISO 8601), such as P1DT4H"
+msgstr ""
+
+msgctxt "designer.due.time"
+msgid "Due at {zone}"
+msgstr ""
+
+msgctxt "designer.due.setZone"
+msgid "Set the time zone in Process. The due date needs one."
+msgstr ""
+
+msgctxt "designer.due.help"
+msgid "People see when the step is due. Nothing happens by itself when the time passes."
+msgstr ""
+
+msgctxt "designer.due.atHelp"
+msgid "This date is the same for every run. Nothing happens by itself when it passes."
 msgstr ""
 
 msgctxt "designer.buttonText"
@@ -2282,8 +2358,8 @@ msgctxt "designer.field.nextWeekday"
 msgid "Next weekday"
 msgstr ""
 
-msgctxt "designer.field.beforeDeadline"
-msgid "Days before deadline (preview only)"
+msgctxt "designer.field.beforeDue"
+msgid "Days before the due date"
 msgstr ""
 
 msgctxt "designer.field.weekday"
@@ -2350,8 +2426,8 @@ msgctxt "designer.field.daysStart"
 msgid "Days from step start"
 msgstr ""
 
-msgctxt "designer.field.zeroDeadline"
-msgid "Zero means the deadline date."
+msgctxt "designer.field.zeroDue"
+msgid "Zero means the day the step is due."
 msgstr ""
 
 msgctxt "designer.field.zeroDay"
