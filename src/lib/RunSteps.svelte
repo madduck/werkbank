@@ -34,9 +34,14 @@
   const names = (people: ActivationView["done_by"]) =>
     people
       .map((p) =>
-        p.proxy
-          ? t("run.step.proxy", { name: p.display_name })
-          : p.display_name,
+        t(
+          p.choice === "veto"
+            ? "run.step.vetoed"
+            : p.proxy
+              ? "run.step.proxy"
+              : "run.step.person",
+          { name: p.display_name },
+        ),
       )
       .join(", ");
 </script>
@@ -46,10 +51,16 @@
     {#each progress.reverts as revert (revert.at)}
       <li class="rounded-md border border-border p-3">
         <p class={{ "text-muted": revert.undone_by }}>
-          {t("run.back.line", {
-            name: revert.by.display_name,
-            step: revert.step_name ?? revert.step_id,
-          })}
+          {revert.by
+            ? t("run.back.line", {
+                name: revert.by.display_name,
+                step: revert.step_name ?? revert.step_id,
+              })
+            : t("run.back.blocked", {
+                blocked:
+                  revert.blocked_step_name ?? revert.blocked_step_id ?? "",
+                step: revert.step_name ?? revert.step_id,
+              })}
           <time datetime={revert.at} class="text-muted">
             {formatTime(revert.at) ?? revert.at}
           </time>
@@ -127,6 +138,11 @@
           {t("run.step.doneBy", { names: names(step.done_by) })}
         </p>
       {/if}
+      {#each step.done_by.filter((p) => p.reason) as p (p.id)}
+        <p class="text-sm break-words whitespace-pre-wrap">
+          {t("run.step.why", { name: p.display_name, reason: p.reason ?? "" })}
+        </p>
+      {/each}
       {#if step.waiting_on.length}
         <p class="text-sm text-muted">
           {t("run.waitingOn", {
@@ -153,7 +169,9 @@
       class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border pb-3 text-muted"
     >
       <span>{step.name ?? step.id}</span>
-      <span class="text-sm">{t("run.step.upcoming")}</span>
+      <span class="text-sm">
+        {t(step.certain ? "run.step.upcoming" : "run.step.possible")}
+      </span>
     </li>
   {/each}
 </ol>

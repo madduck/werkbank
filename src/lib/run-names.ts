@@ -31,3 +31,11 @@ export function runStatusLabel(status: string): string {
   const key = STATUS_KEY[status];
   return key ? t(key) : status;
 }
+
+/** How a run stands, with the end that a completed one reached, such as “Completed: Rejected”. */
+export function runStateLabel(run: Pick<RunView, "status" | "results">) {
+  const status = runStatusLabel(run.status);
+  return run.results.length
+    ? t("runs.endedAs", { status, result: run.results.join(", ") })
+    : status;
+}

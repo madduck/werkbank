@@ -17,7 +17,7 @@
   import { toRows, type DeliverableRow } from "#lib/deliverables";
   import { formatTime } from "#lib/time";
   import { t } from "#lib/i18n/i18n.svelte";
-  import { runStatusLabel } from "#lib/run-names";
+  import { runStateLabel } from "#lib/run-names";
   import FieldValue from "#lib/FieldValue.svelte";
   import { mustClear } from "#lib/session-scope";
   import { subscribe } from "#lib/live/socket";
@@ -247,7 +247,7 @@
     <dt class="text-muted">{t("run.name")}</dt>
     <dd>{run.name ?? t("run.noName")}</dd>
     <dt class="text-muted">{t("run.status")}</dt>
-    <dd>{runStatusLabel(run.status)}</dd>
+    <dd>{runStateLabel(run)}</dd>
     <dt class="text-muted">{t("run.started")}</dt>
     <dd>
       <time datetime={run.started_at} title={run.started_at}>

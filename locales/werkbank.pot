@@ -378,6 +378,10 @@ msgctxt "runs.status.archived"
 msgid "Archived"
 msgstr ""
 
+msgctxt "runs.endedAs"
+msgid "{status}: {result}"
+msgstr ""
+
 msgctxt "task.fallbackName"
 msgid "Task"
 msgstr ""
@@ -420,6 +424,34 @@ msgstr ""
 
 msgctxt "task.previous"
 msgid "The form starts with your earlier answers."
+msgstr ""
+
+msgctxt "task.blocked"
+msgid "{step} was blocked"
+msgstr ""
+
+msgctxt "task.block.button"
+msgid "Block…"
+msgstr ""
+
+msgctxt "task.block.title"
+msgid "Block {step}?"
+msgstr ""
+
+msgctxt "task.block.message"
+msgid "The others can still answer. Your block decides the result. What you entered in the form is not sent."
+msgstr ""
+
+msgctxt "task.block.confirm"
+msgid "Block"
+msgstr ""
+
+msgctxt "task.block.reason"
+msgid "Reason (whoever continues reads it)"
+msgstr ""
+
+msgctxt "task.block.done"
+msgid "Blocked"
 msgstr ""
 
 msgctxt "task.conflict"
@@ -554,12 +586,28 @@ msgctxt "run.step.upcoming"
 msgid "Not started"
 msgstr ""
 
+msgctxt "run.step.possible"
+msgid "May follow"
+msgstr ""
+
 msgctxt "run.step.doneBy"
 msgid "Done by {names}"
 msgstr ""
 
 msgctxt "run.step.proxy"
 msgid "{name} (recorded by an administrator)"
+msgstr ""
+
+msgctxt "run.step.person"
+msgid "{name}"
+msgstr ""
+
+msgctxt "run.step.vetoed"
+msgid "{name} (blocked)"
+msgstr ""
+
+msgctxt "run.step.why"
+msgid "{name}: {reason}"
 msgstr ""
 
 msgctxt "run.step.reverted"
@@ -572,6 +620,10 @@ msgstr ""
 
 msgctxt "run.back.line"
 msgid "{name} sent the run back to {step}."
+msgstr ""
+
+msgctxt "run.back.blocked"
+msgid "{blocked} was blocked, so the run went back to {step}."
 msgstr ""
 
 msgctxt "run.back.reason"
@@ -1434,6 +1486,38 @@ msgctxt "designer.fault.unsupported_element"
 msgid "The engine does not support this element. Remove it."
 msgstr ""
 
+msgctxt "designer.fault.invalid_veto"
+msgid "Only a vote can be blocked. Choose a vote for when the step is finished."
+msgstr ""
+
+msgctxt "designer.fault.unrouted_outcome"
+msgid "This step can be blocked. Put a choice of path directly after it, with one path for approved and one for blocked."
+msgstr ""
+
+msgctxt "designer.fault.invalid_outcome"
+msgid "This path depends on a result that the step before it cannot have. Let people block that step, or remove the choice of path."
+msgstr ""
+
+msgctxt "designer.fault.invalid_return"
+msgid "This path can lead back only to a step that is always done before."
+msgstr ""
+
+msgctxt "designer.fault.stuck_join"
+msgid "This gateway could wait for ever for a path that the run does not take. Bring such paths together with a choice of path."
+msgstr ""
+
+msgctxt "designer.fault.repeated_step"
+msgid "Paths that run at the same time meet here. Bring them together with a parallel gateway."
+msgstr ""
+
+msgctxt "designer.fault.too_many_routes"
+msgid "There are too many combinations of results. Use fewer steps that can be blocked, or split the process."
+msgstr ""
+
+msgctxt "designer.fault.missing_default"
+msgid "Say for each path whether it is for approved or blocked."
+msgstr ""
+
 msgctxt "designer.fault.unsupported_expiry"
 msgid "A due date cannot end a step or lead to another one yet. Remove the timer and set the due date again."
 msgstr ""
@@ -1708,6 +1792,14 @@ msgstr ""
 
 msgctxt "designer.tool.appendGateway"
 msgid "Append parallel gateway"
+msgstr ""
+
+msgctxt "designer.tool.createChoice"
+msgid "Create a choice of path"
+msgstr ""
+
+msgctxt "designer.tool.appendChoice"
+msgid "Append a choice of path"
 msgstr ""
 
 msgctxt "designer.tool.hand"
@@ -2194,6 +2286,14 @@ msgctxt "designer.finished"
 msgid "When it is finished"
 msgstr ""
 
+msgctxt "designer.mayBlock"
+msgid "People may block this step"
+msgstr ""
+
+msgctxt "designer.mayBlockHelp"
+msgid "The step then has two paths: one if it is approved, one if someone blocks it. The second may lead back to an earlier step."
+msgstr ""
+
 msgctxt "designer.due.title"
 msgid "Due date"
 msgstr ""
@@ -2318,8 +2418,48 @@ msgctxt "designer.end"
 msgid "End"
 msgstr ""
 
+msgctxt "designer.endHelp"
+msgid "A completed run shows this name, for example Rejected."
+msgstr ""
+
 msgctxt "designer.gateway"
 msgid "Gateway"
+msgstr ""
+
+msgctxt "designer.choice"
+msgid "Choice of path"
+msgstr ""
+
+msgctxt "designer.choiceHelp"
+msgid "Put it after a step that can be blocked, or use it to bring such paths together again."
+msgstr ""
+
+msgctxt "designer.outcome.for"
+msgid "Take this path"
+msgstr ""
+
+msgctxt "designer.outcome.any"
+msgid "always"
+msgstr ""
+
+msgctxt "designer.outcome.approved"
+msgid "if the step is approved"
+msgstr ""
+
+msgctxt "designer.outcome.blocked"
+msgid "if the step is blocked"
+msgstr ""
+
+msgctxt "designer.outcome.ok"
+msgid "approved"
+msgstr ""
+
+msgctxt "designer.outcome.veto"
+msgid "blocked"
+msgstr ""
+
+msgctxt "designer.outcome.end"
+msgid "Rejected"
 msgstr ""
 
 msgctxt "designer.field.nameInvalid"

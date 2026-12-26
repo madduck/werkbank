@@ -511,6 +511,38 @@ test("a step gets a due date, which one undo takes back", async ({ page }) => {
   expect(xml).toContain('"days_before_deadline"');
 });
 
+test("a step that may be blocked gets both paths, which one undo takes back", async ({
+  page,
+}) => {
+  const engine = await stubEngine(page);
+  await page.goto("/definitions/d1/edit");
+  await ready(page);
+  await step(page, "write").click();
+  const allow = page.getByLabel("People may block this step");
+  await expect(allow).toHaveCount(0);
+  await page.getByLabel("When it is finished").selectOption("Quorum:all");
+  await allow.check();
+  await expect(page.locator(".djs-connection")).toHaveCount(4);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(allow).not.toBeChecked();
+  await expect(page.locator(".djs-connection")).toHaveCount(2);
+
+  await allow.check();
+  await page.locator(".djs-connection").last().click({ force: true });
+  await expect(page.getByLabel("Take this path")).toHaveValue("veto");
+  await page.getByRole("button", { name: "Deploy" }).click();
+  await expect(page).toHaveURL(/\/definitions$/);
+  const { xml } = engine.deployed[0];
+  expect(xml).toContain("<pw:veto />");
+  expect(xml).toMatch(
+    /name="approved" sourceRef="Gateway_\w+" targetRef="end" pw:outcome="ok"/,
+  );
+  expect(xml).toMatch(
+    /name="blocked" sourceRef="Gateway_\w+" targetRef="Event_\w+" pw:outcome="veto"/,
+  );
+  expect(xml).toMatch(/<endEvent id="Event_\w+" name="Rejected">/);
+});
+
 test("a due date from a file is shown, also when it combines units", async ({
   page,
 }) => {
@@ -939,6 +971,7 @@ test("only elements that the engine accepts are offered", async ({ page }) => {
       .evaluateAll((all) => all.map((e) => e.getAttribute("data-action")));
   expect((await actions(".djs-palette")).sort()).toEqual([
     "create.end-event",
+    "create.exclusive-gateway",
     "create.parallel-gateway",
     "create.start-event",
     "create.user-task",
@@ -946,6 +979,7 @@ test("only elements that the engine accepts are offered", async ({ page }) => {
   await step(page, "write").click();
   expect((await actions(".djs-context-pad")).sort()).toEqual([
     "append.end-event",
+    "append.exclusive-gateway",
     "append.parallel-gateway",
     "append.user-task",
   ]);
@@ -1049,6 +1083,12 @@ test("live: the engine accepts what the modeler writes", async ({ page }) => {
     await ready(page);
   }
   await due.selectOption("");
+  // What the editor draws for a vote that can be blocked is complete.
+  await page.getByLabel("When it is finished").selectOption("Quorum:all");
+  await page.getByLabel("People may block this step").check();
+  await expect(page.getByText("Checking")).toBeVisible();
+  await ready(page);
+  await page.getByRole("button", { name: "Undo" }).click();
   await page.locator('[data-action="append.end-event"]').click();
   await expect(
     page.getByText("A step can have only one connection in and one out."),

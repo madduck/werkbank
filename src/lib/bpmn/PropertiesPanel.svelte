@@ -284,11 +284,15 @@
       : `Completion:${first("Completion").expr ?? "one"}`,
   );
 
+  const blockable = $derived(Boolean(item?.extensions("Veto").length));
+
   /** Clears the other kind of rule first, because a step may have only one. */
   function setRule(value: string) {
     const [type, expr] = value.split(":") as ["Completion" | "Quorum", string];
     const other = type === "Quorum" ? "Completion" : "Quorum";
     if (item?.extensions(other).length) set(other, []);
+    // Only a vote can be blocked.
+    if (type === "Completion" && blockable) set("Veto", []);
     set(type, [{ expr }]);
   }
 
@@ -593,6 +597,22 @@
       </select>
     </label>
 
+    {#if rule.startsWith("Quorum")}
+      <label class="flex min-h-11 items-center gap-2">
+        <input
+          type="checkbox"
+          checked={blockable}
+          aria-describedby="block-help"
+          onchange={(e) =>
+            e.currentTarget.checked
+              ? editor.allowBlock(item.id)
+              : set("Veto", [])}
+        />
+        {t("designer.mayBlock")}
+      </label>
+      <p id="block-help" class="text-muted">{t("designer.mayBlockHelp")}</p>
+    {/if}
+
     <DueDate
       due={item.due}
       zone={process?.timeZone}
@@ -712,8 +732,30 @@
         ? t("designer.connection")
         : item.type === "bpmn:EndEvent"
           ? t("designer.end")
-          : t("designer.gateway")}
+          : item.type === "bpmn:ExclusiveGateway"
+            ? t("designer.choice")
+            : t("designer.gateway")}
     </h2>
-    {@render nameField(t("designer.diagramOnly"))}
+    {#if item.outcome !== null}
+      <label class="block">
+        <span class="mb-1 block font-medium">{t("designer.outcome.for")}</span>
+        <select
+          class={control}
+          value={item.outcome}
+          onchange={(e) => editor.setOutcome(item.id, e.currentTarget.value)}
+        >
+          <option value="">{t("designer.outcome.any")}</option>
+          <option value="ok">{t("designer.outcome.approved")}</option>
+          <option value="veto">{t("designer.outcome.blocked")}</option>
+        </select>
+      </label>
+    {/if}
+    {@render nameField(
+      item.type === "bpmn:EndEvent"
+        ? t("designer.endHelp")
+        : item.type === "bpmn:ExclusiveGateway"
+          ? t("designer.choiceHelp")
+          : t("designer.diagramOnly"),
+    )}
   {/if}
 </section>

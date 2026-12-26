@@ -376,6 +376,10 @@ msgctxt "runs.status.archived"
 msgid "Archived"
 msgstr "Archiviert"
 
+msgctxt "runs.endedAs"
+msgid "{status}: {result}"
+msgstr "{status}: {result}"
+
 msgctxt "task.fallbackName"
 msgid "Task"
 msgstr "Aufgabe"
@@ -419,6 +423,34 @@ msgstr "{name} hat das zurückgeschickt"
 msgctxt "task.previous"
 msgid "The form starts with your earlier answers."
 msgstr "Das Formular beginnt mit Deinen früheren Antworten."
+
+msgctxt "task.blocked"
+msgid "{step} was blocked"
+msgstr "{step} wurde blockiert"
+
+msgctxt "task.block.button"
+msgid "Block…"
+msgstr "Blockieren …"
+
+msgctxt "task.block.title"
+msgid "Block {step}?"
+msgstr "{step} blockieren?"
+
+msgctxt "task.block.message"
+msgid "The others can still answer. Your block decides the result. What you entered in the form is not sent."
+msgstr "Die anderen können noch antworten. Deine Blockade entscheidet das Ergebnis. Deine Eingaben im Formular werden nicht gesendet."
+
+msgctxt "task.block.confirm"
+msgid "Block"
+msgstr "Blockieren"
+
+msgctxt "task.block.reason"
+msgid "Reason (whoever continues reads it)"
+msgstr "Grund (wer weitermacht, liest ihn)"
+
+msgctxt "task.block.done"
+msgid "Blocked"
+msgstr "Blockiert"
 
 msgctxt "task.conflict"
 msgid "The task changed, or this submission conflicts with an earlier one. It has been reloaded; check it and submit again."
@@ -552,6 +584,10 @@ msgctxt "run.step.upcoming"
 msgid "Not started"
 msgstr "Noch nicht begonnen"
 
+msgctxt "run.step.possible"
+msgid "May follow"
+msgstr "Folgt vielleicht"
+
 msgctxt "run.step.doneBy"
 msgid "Done by {names}"
 msgstr "Erledigt von {names}"
@@ -559,6 +595,18 @@ msgstr "Erledigt von {names}"
 msgctxt "run.step.proxy"
 msgid "{name} (recorded by an administrator)"
 msgstr "{name} (von der Administration eingetragen)"
+
+msgctxt "run.step.person"
+msgid "{name}"
+msgstr "{name}"
+
+msgctxt "run.step.vetoed"
+msgid "{name} (blocked)"
+msgstr "{name} (blockiert)"
+
+msgctxt "run.step.why"
+msgid "{name}: {reason}"
+msgstr "{name}: {reason}"
 
 msgctxt "run.step.reverted"
 msgid "Undone"
@@ -571,6 +619,10 @@ msgstr "Wann dieser Lauf zurückgeschickt wurde"
 msgctxt "run.back.line"
 msgid "{name} sent the run back to {step}."
 msgstr "{name} hat den Lauf zu {step} zurückgeschickt."
+
+msgctxt "run.back.blocked"
+msgid "{blocked} was blocked, so the run went back to {step}."
+msgstr "{blocked} wurde blockiert, deshalb ging der Lauf zurück zu {step}."
 
 msgctxt "run.back.reason"
 msgid "Reason: {reason}"
@@ -1432,6 +1484,38 @@ msgctxt "designer.fault.unsupported_element"
 msgid "The engine does not support this element. Remove it."
 msgstr "Die Engine unterstützt dieses Element nicht. Entferne es."
 
+msgctxt "designer.fault.invalid_veto"
+msgid "Only a vote can be blocked. Choose a vote for when the step is finished."
+msgstr "Nur eine Abstimmung kann blockiert werden. Wähle eine Abstimmung dafür, wann der Schritt erledigt ist."
+
+msgctxt "designer.fault.unrouted_outcome"
+msgid "This step can be blocked. Put a choice of path directly after it, with one path for approved and one for blocked."
+msgstr "Dieser Schritt kann blockiert werden. Setze direkt dahinter eine Wahl des Wegs, mit einem Weg für freigegeben und einem für blockiert."
+
+msgctxt "designer.fault.invalid_outcome"
+msgid "This path depends on a result that the step before it cannot have. Let people block that step, or remove the choice of path."
+msgstr "Dieser Weg hängt von einem Ergebnis ab, das der Schritt davor nicht haben kann. Erlaube, den Schritt zu blockieren, oder entferne die Wahl des Wegs."
+
+msgctxt "designer.fault.invalid_return"
+msgid "This path can lead back only to a step that is always done before."
+msgstr "Dieser Weg darf nur zu einem Schritt zurückführen, der vorher immer erledigt wird."
+
+msgctxt "designer.fault.stuck_join"
+msgid "This gateway could wait for ever for a path that the run does not take. Bring such paths together with a choice of path."
+msgstr "Dieses Gateway könnte ewig auf einen Weg warten, den der Lauf nicht nimmt. Führe solche Wege mit einer Wahl des Wegs zusammen."
+
+msgctxt "designer.fault.repeated_step"
+msgid "Paths that run at the same time meet here. Bring them together with a parallel gateway."
+msgstr "Hier treffen sich Wege, die gleichzeitig laufen. Führe sie mit einem parallelen Gateway zusammen."
+
+msgctxt "designer.fault.too_many_routes"
+msgid "There are too many combinations of results. Use fewer steps that can be blocked, or split the process."
+msgstr "Es gibt zu viele Kombinationen von Ergebnissen. Verwende weniger Schritte, die blockiert werden können, oder teile den Prozess auf."
+
+msgctxt "designer.fault.missing_default"
+msgid "Say for each path whether it is for approved or blocked."
+msgstr "Lege für jeden Weg fest, ob er für freigegeben oder blockiert gilt."
+
 msgctxt "designer.fault.unsupported_expiry"
 msgid "A due date cannot end a step or lead to another one yet. Remove the timer and set the due date again."
 msgstr "Eine Frist kann einen Schritt noch nicht beenden oder zu einem anderen führen. Entferne den Timer und lege die Frist neu fest."
@@ -1707,6 +1791,14 @@ msgstr "Paralleles Gateway anlegen"
 msgctxt "designer.tool.appendGateway"
 msgid "Append parallel gateway"
 msgstr "Paralleles Gateway anhängen"
+
+msgctxt "designer.tool.createChoice"
+msgid "Create a choice of path"
+msgstr "Wahl des Wegs erstellen"
+
+msgctxt "designer.tool.appendChoice"
+msgid "Append a choice of path"
+msgstr "Wahl des Wegs anhängen"
 
 msgctxt "designer.tool.hand"
 msgid "Activate hand tool"
@@ -2192,6 +2284,14 @@ msgctxt "designer.finished"
 msgid "When it is finished"
 msgstr "Wann er erledigt ist"
 
+msgctxt "designer.mayBlock"
+msgid "People may block this step"
+msgstr "Der Schritt kann blockiert werden"
+
+msgctxt "designer.mayBlockHelp"
+msgid "The step then has two paths: one if it is approved, one if someone blocks it. The second may lead back to an earlier step."
+msgstr "Der Schritt hat dann zwei Wege: einen, wenn er freigegeben wird, und einen, wenn ihn jemand blockiert. Der zweite darf zu einem früheren Schritt zurückführen."
+
 msgctxt "designer.due.title"
 msgid "Due date"
 msgstr "Frist"
@@ -2316,9 +2416,49 @@ msgctxt "designer.end"
 msgid "End"
 msgstr "Ende"
 
+msgctxt "designer.endHelp"
+msgid "A completed run shows this name, for example Rejected."
+msgstr "Ein abgeschlossener Lauf zeigt diesen Namen, zum Beispiel Abgelehnt."
+
 msgctxt "designer.gateway"
 msgid "Gateway"
 msgstr "Gateway"
+
+msgctxt "designer.choice"
+msgid "Choice of path"
+msgstr "Wahl des Wegs"
+
+msgctxt "designer.choiceHelp"
+msgid "Put it after a step that can be blocked, or use it to bring such paths together again."
+msgstr "Setze sie hinter einen Schritt, der blockiert werden kann, oder führe damit solche Wege wieder zusammen."
+
+msgctxt "designer.outcome.for"
+msgid "Take this path"
+msgstr "Diesen Weg nehmen"
+
+msgctxt "designer.outcome.any"
+msgid "always"
+msgstr "immer"
+
+msgctxt "designer.outcome.approved"
+msgid "if the step is approved"
+msgstr "wenn der Schritt freigegeben wird"
+
+msgctxt "designer.outcome.blocked"
+msgid "if the step is blocked"
+msgstr "wenn der Schritt blockiert wird"
+
+msgctxt "designer.outcome.ok"
+msgid "approved"
+msgstr "freigegeben"
+
+msgctxt "designer.outcome.veto"
+msgid "blocked"
+msgstr "blockiert"
+
+msgctxt "designer.outcome.end"
+msgid "Rejected"
+msgstr "Abgelehnt"
 
 msgctxt "designer.field.nameInvalid"
 msgid "Enter a unique field name that contains more than digits."

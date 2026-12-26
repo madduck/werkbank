@@ -58,6 +58,10 @@ export interface TaskView {
   returned: Returned | null;
   /** The reader's own earlier answers for a step that opened again. Only when reading one task. */
   previous: Record<string, unknown> | null;
+  /** Set if the step opened because these people blocked an earlier one (ADR-0127). */
+  blocks: Block[];
+  /** The actor may block the step instead of submitting it. */
+  can_block: boolean;
   /**
    * People the actor may name, keyed by form field: the pool of a `x-pw-people` array and the
    * list of a `x-pw-person` string. Only the assigned actor and administrators get them (ADR-0092).
@@ -76,6 +80,16 @@ export interface Person {
   id: string;
   display_name: string;
 }
+
+/** Who blocked an earlier step, and why. Only the people who now act on it get this. */
+export interface Block {
+  step_id: string;
+  step_name: string | null;
+  by: Person;
+  reason: string;
+}
+
+export type Vote = "count" | "veto";
 
 /** An open step and the people it still waits on. */
 export interface ActiveStep {
@@ -99,8 +113,15 @@ export interface ActivationView {
   closed_at: string | null;
   deadline_at: string | null;
   waiting_on: Person[];
-  /** `proxy`: an administrator recorded it for this person (ADR-0083). */
-  done_by: (Person & { proxy: boolean })[];
+  /**
+   * `proxy`: an administrator recorded it for this person (ADR-0083). `choice` and the `reason` for a
+   * block are null unless the reader may know how that person voted (ADR-0127).
+   */
+  done_by: (Person & {
+    proxy: boolean;
+    choice: Vote | null;
+    reason: string | null;
+  })[];
   /** Set if the reader may send the run back to this step: the IDs of the steps undone with it. */
   undoes: string[] | null;
 }
@@ -112,8 +133,14 @@ export interface Returned {
   reason: string | null;
 }
 
-/** One time that a run was sent back. `discards`: steps whose newer work an undo sets aside. */
-export interface RevertView extends Returned {
+/**
+ * One time that a run was sent back, by a person or because a step was blocked. `discards`: steps
+ * whose newer work an undo sets aside.
+ */
+export interface RevertView extends Omit<Returned, "by"> {
+  by: Person | null;
+  blocked_step_id: string | null;
+  blocked_step_name: string | null;
   step_id: string;
   step_name: string | null;
   undone_by: Person | null;
@@ -124,7 +151,8 @@ export interface RevertView extends Returned {
 /** Every step of a run that has opened, oldest first, and those that have not. */
 export interface RunProgress {
   items: ActivationView[];
-  upcoming: { id: string; name: string | null }[];
+  /** `certain` is false if a step depends on how an earlier one ends. */
+  upcoming: { id: string; name: string | null; certain: boolean }[];
   reverts: RevertView[];
   head_seq: number;
 }
@@ -143,6 +171,8 @@ export interface RunView {
   started_at: string;
   completed_at: string | null;
   active_steps: ActiveStep[];
+  /** The names of the end points that a completed run reached (ADR-0127). */
+  results: string[];
 }
 
 /** Body of `POST /runs/{id}/cancel`. Administrators only (ADR-0087). */
@@ -164,7 +194,9 @@ export interface RunNotice {
 export interface Submission {
   head_seq: number;
   data: Record<string, unknown>;
-  /** Set only by an administrator, for a step that allows a proxy (ADR-0083). */
+  /** Left out for ordinary work. A block needs a `reason` and sends no data (ADR-0127). */
+  choice?: Vote;
+  /** For a block, or from an administrator for a step that allows a proxy (ADR-0083). */
   reason?: string;
 }
 

@@ -35,6 +35,14 @@ const FAULTS: Record<string, MessageKey> = {
   undeclared_participant: "designer.fault.undeclared_participant",
   unreachable_node: "designer.fault.unreachable_node",
   unsupported_element: "designer.fault.unsupported_element",
+  invalid_veto: "designer.fault.invalid_veto",
+  unrouted_outcome: "designer.fault.unrouted_outcome",
+  invalid_outcome: "designer.fault.invalid_outcome",
+  invalid_return: "designer.fault.invalid_return",
+  stuck_join: "designer.fault.stuck_join",
+  repeated_step: "designer.fault.repeated_step",
+  too_many_routes: "designer.fault.too_many_routes",
+  missing_default: "designer.fault.missing_default",
   unsupported_expiry: "designer.fault.unsupported_expiry",
 };
 

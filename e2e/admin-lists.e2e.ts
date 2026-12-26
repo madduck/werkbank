@@ -75,6 +75,7 @@ async function stub(page: Page) {
           started_at: "2026-12-01T09:00:00Z",
           completed_at: null,
           active_steps: [],
+          results: [],
         },
       });
     if (path === "/runs/r1/tasks")

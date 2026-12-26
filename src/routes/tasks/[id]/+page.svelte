@@ -15,6 +15,7 @@
   import type { MessageKey } from "#lib/i18n/en";
   import { t } from "#lib/i18n/i18n.svelte";
   import { runStatusLabel } from "#lib/run-names";
+  import ConfirmDialog, { type Pending } from "#lib/admin/ConfirmDialog.svelte";
   import FieldValue from "#lib/FieldValue.svelte";
   import { focusAfterRefusal } from "#lib/forms/focus";
   import FormRenderer from "#lib/forms/FormRenderer.svelte";
@@ -27,7 +28,7 @@
   } from "#lib/forms/schema";
   import { taskInputs, type TaskInput } from "#lib/task-inputs";
   import { showToast } from "#lib/toast.svelte";
-  import type { RunView, TaskView } from "#lib/api/types";
+  import type { RunView, Submission, TaskView } from "#lib/api/types";
 
   let task = $state<TaskView | null>(null);
   let run = $state<RunView | null>(null);
@@ -40,6 +41,7 @@
   let formElement = $state<HTMLFormElement>();
   let heading = $state<HTMLElement>();
   let attempt: Attempt | null = null;
+  let pending = $state<Pending | null>(null);
 
   /** Why the engine refused a submission with 409 (engine ADR-0073). */
   const conflicts: Record<string, MessageKey> = {
@@ -91,19 +93,41 @@
   async function submit(event: SubmitEvent) {
     event.preventDefault();
     if (!task || !form?.ok) return;
-    const body = {
-      head_seq: task.head_seq,
-      data: buildData(form.fields, values),
+    await send(
+      { head_seq: task.head_seq, data: buildData(form.fields, values) },
+      task.done_label ?? t("task.doneDefault"),
+    );
+  }
+
+  function confirmBlock() {
+    if (!task) return;
+    const { head_seq } = task;
+    pending = {
+      title: t("task.block.title", {
+        step: task.step_name ?? t("task.fallbackName"),
+      }),
+      message: t("task.block.message"),
+      confirmLabel: t("task.block.confirm"),
+      reasonLabel: t("task.block.reason"),
+      run: async (reason) => {
+        await send(
+          { head_seq, choice: "veto", reason, data: {} },
+          t("task.block.done"),
+        );
+        return true;
+      },
     };
+  }
+
+  async function send(body: Submission, done: string) {
+    if (!task) return;
     attempt = attemptFor(attempt, JSON.stringify(body));
     busy = true;
     errors = {};
     try {
       await submitTask(task.id, body, attempt.key);
       attempt = null;
-      return await goto(
-        `/?done=${encodeURIComponent(task.done_label ?? t("task.doneDefault"))}`,
-      );
+      return await goto(`/?done=${encodeURIComponent(done)}`);
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
       if (e instanceof ApiError && e.fields) {
@@ -177,6 +201,30 @@
     </section>
   {/if}
 
+  {#if task.blocks.length > 0 && task.status === "waiting"}
+    <section
+      aria-labelledby="blocks-heading"
+      class="mt-6 space-y-2 rounded-md border border-accent p-4"
+    >
+      <h2 id="blocks-heading" class="font-medium">
+        {t("task.blocked", {
+          step: task.blocks[0].step_name ?? task.blocks[0].step_id,
+        })}
+      </h2>
+      <dl class="space-y-2">
+        {#each task.blocks as block (block.by.id)}
+          <div>
+            <dt class="text-sm text-muted">{block.by.display_name}</dt>
+            <dd class="whitespace-pre-wrap break-words">{block.reason}</dd>
+          </div>
+        {/each}
+      </dl>
+      {#if task.previous}<p class="text-sm text-muted">
+          {t("task.previous")}
+        </p>{/if}
+    </section>
+  {/if}
+
   {#if inputs.length > 0}
     <section class="mt-6" aria-labelledby="inputs-heading">
       <h2 id="inputs-heading" class="text-lg font-medium">
@@ -222,4 +270,15 @@
       </button>
     </form>
   {/if}
+  {#if task.can_block && task.status === "waiting"}
+    <button
+      type="button"
+      disabled={busy}
+      onclick={confirmBlock}
+      class="mt-3 min-h-11 rounded-md border border-control px-4 disabled:opacity-50"
+    >
+      {t("task.block.button")}
+    </button>
+  {/if}
 {/if}
+<ConfirmDialog bind:pending />

@@ -11,7 +11,7 @@
   import { stepLabel } from "#lib/deadline";
   import { formatTime } from "#lib/time";
   import { t } from "#lib/i18n/i18n.svelte";
-  import { runStatusLabel } from "#lib/run-names";
+  import { runStateLabel } from "#lib/run-names";
 
   /** `?archived=true` lists archived runs only. The default list leaves them out (ADR-0087). */
   const archived = $derived(page.url.searchParams.get("archived") === "true");
@@ -97,7 +97,7 @@
           </a>
           <span class="text-muted">
             {t("runs.startedAt", {
-              status: runStatusLabel(r.status),
+              status: runStateLabel(r),
               time: formatTime(r.started_at) ?? r.started_at,
             })}
           </span>

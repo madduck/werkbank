@@ -16,6 +16,8 @@ const TASK = {
   done_label: "Drafted",
   status: "waiting",
   deadline_at: null,
+  blocks: [],
+  can_block: false,
   head_seq: 3,
   form: {
     type: "object",

@@ -11,7 +11,7 @@
   import { t } from "#lib/i18n/i18n.svelte";
   import { subscribe } from "#lib/live/socket";
   import { coalesce } from "#lib/live/updates";
-  import { runStatusLabel, runTitle } from "#lib/run-names";
+  import { runStateLabel, runTitle } from "#lib/run-names";
   import { showToast } from "#lib/toast.svelte";
 
   /** Process name by definition id. A definition never changes, so each one is read once. */
@@ -155,7 +155,7 @@
           {runTitle(r, processNames.get(r.definition_id))}
         </a>
         <span class="text-sm text-muted">
-          {runStatusLabel(r.status)}{r.active_steps.length
+          {runStateLabel(r)}{r.active_steps.length
             ? ` · ${r.active_steps.map(stepLabel).join(", ")}`
             : ""}
         </span>

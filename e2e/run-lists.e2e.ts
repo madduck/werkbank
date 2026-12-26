@@ -9,6 +9,7 @@ const run = (id: string, status: string) => ({
   head_seq: 3,
   started_at: "2026-12-01T09:00:00Z",
   completed_at: null,
+  results: status === "completed" ? ["Rejected"] : [],
   active_steps:
     status === "running"
       ? [
@@ -81,6 +82,7 @@ for (const path of ["/runs", "/admin/runs"]) {
       .last()
       .click();
     await expect(row("cccccccc")).toBeVisible();
+    await expect(page.getByText("Completed: Rejected")).toBeVisible();
     await expect(row("aaaaaaaa")).toHaveCount(0);
   });
 }

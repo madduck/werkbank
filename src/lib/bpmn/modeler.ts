@@ -2,7 +2,7 @@ import "bpmn-js/dist/assets/diagram-js.css";
 import "bpmn-js/dist/assets/bpmn-js.css";
 import "bpmn-js/dist/assets/bpmn-font/css/bpmn-embedded.css";
 import Modeler from "bpmn-js/lib/Modeler";
-import type { Element, Shape } from "bpmn-js/lib/model/Types";
+import type { Connection, Element, Shape } from "bpmn-js/lib/model/Types";
 import type Modeling from "bpmn-js/lib/features/modeling/Modeling";
 import type AutoPlace from "diagram-js/lib/features/auto-place/AutoPlace";
 import type ContextPad from "diagram-js/lib/features/context-pad/ContextPad";
@@ -42,6 +42,14 @@ const STEPS = [
     icon: "bpmn-icon-gateway-parallel",
     create: "designer.tool.createGateway",
     append: "designer.tool.appendGateway",
+  },
+  {
+    id: "exclusive-gateway",
+    type: "bpmn:ExclusiveGateway",
+    group: "gateway",
+    icon: "bpmn-icon-gateway-xor",
+    create: "designer.tool.createChoice",
+    append: "designer.tool.appendChoice",
   },
 ] as const;
 
@@ -88,6 +96,8 @@ const PALETTE = [
 /** The palette and its margin, in pixels. */
 const PALETTE_WIDTH = 80;
 const CONTEXT_PAD = ["append.end-event", "connect", "delete"];
+/** How far the later steps move to make room for a new gateway, in pixels. */
+const GATEWAY_ROOM = 110;
 /** Where a new timer sits on its step, in pixels from the right corner. */
 const TIMER_INSET = 25;
 
@@ -182,6 +192,11 @@ export interface Item {
   timeZone?: string;
   /** When a user task is due, or null. */
   due: Due | null;
+  /**
+   * The outcome that a connection is for, or empty. Null for anything that cannot have one, because
+   * no choice of path is before it.
+   */
+  outcome: string | null;
   /** The extensions of one type, in file order. */
   extensions: (type: ExtensionType) => Values[];
   /** The participants, in file order, with the members of a people list. */
@@ -219,6 +234,9 @@ function plain(type: string, value: Moddle): Values {
 /** The command that renames a participant. Its changes run before it is recorded, so one undo reverts them all. */
 const RENAME = "pw:renameParticipant";
 
+/** The command that lets people block a step. One undo reverts all of it. */
+const ALLOW_BLOCK = "pw:allowBlock";
+
 /** A rename: the participants after it, and the start rule if it names the participant. */
 interface Rename {
   from: string;
@@ -228,10 +246,10 @@ interface Rename {
 }
 
 interface CommandStack {
-  execute: (command: string, context: Rename) => void;
-  register: (
+  execute: (command: string, context: object) => void;
+  register: <T>(
     command: string,
-    handler: { preExecute: (context: Rename) => void },
+    handler: { preExecute: (context: T) => void },
   ) => void;
 }
 
@@ -273,6 +291,13 @@ export interface Editor {
   setTimeZone: (zone: string) => void;
   /** Sets when a step is due, or removes that. Undo restores it in one step. */
   setDue: (elementId: string, due: Due | null) => void;
+  /**
+   * Lets people block a step. If no choice of path follows it yet, this draws one: the present path
+   * for an approval, and an end for a block.
+   */
+  allowBlock: (elementId: string) => void;
+  /** Sets the outcome that a connection is for, or none if empty. */
+  setOutcome: (elementId: string, outcome: string) => void;
   rename: (elementId: string | null, name: string) => void;
   /** Replaces all extensions of one type. Undo restores them in one step. */
   setExtensions: (
@@ -507,7 +532,59 @@ export function createEditor(
   }
 
   const commands = modeler.get<CommandStack>("commandStack");
-  commands.register(RENAME, { preExecute: renameAll });
+  commands.register<Rename>(RENAME, { preExecute: renameAll });
+
+  function setOutcome(flow: Element, outcome: string) {
+    const names: Record<string, string> = {
+      ok: t("designer.outcome.ok"),
+      veto: t("designer.outcome.veto"),
+    };
+    const name = flow.businessObject.get("name") as string | undefined;
+    // A name that the designer wrote stays.
+    const own = name && !Object.values(names).includes(name);
+    modeling.updateProperties(flow, {
+      "pw:outcome": outcome || undefined,
+      ...(own ? {} : { name: names[outcome] }),
+    });
+  }
+
+  function drawBlock({ elementId }: { elementId: string }) {
+    const step = find(elementId) as Shape;
+    replace(elementId, { "pw:Veto": [moddle.create("pw:Veto", {})] });
+    const [flow] = step.outgoing as Connection[];
+    if (!flow || (flow.target as Element).type === "bpmn:ExclusiveGateway")
+      return;
+    const right = step.x + step.width;
+    const later = registry.filter(
+      (e) => "x" in e && !(e as Shape).host && (e as Shape).x >= right,
+    ) as Shape[];
+    modeling.moveElements(later, { x: GATEWAY_ROOM, y: 0 });
+    const factory = modeler.get<ElementFactory>("elementFactory");
+    const middle = step.y + step.height / 2;
+    const gateway = modeling.createShape(
+      factory.createShape({ type: "bpmn:ExclusiveGateway" }),
+      { x: right + GATEWAY_ROOM / 2 + 20, y: middle },
+      step.parent as Shape,
+    );
+    modeling.reconnectStart(flow, gateway, {
+      x: gateway.x + gateway.width,
+      y: middle,
+    });
+    modeling.connect(step, gateway);
+    setOutcome(flow, "ok");
+    const end = modeling.appendShape(
+      gateway,
+      factory.createShape({ type: "bpmn:EndEvent" }),
+      { x: gateway.x + gateway.width / 2, y: step.y + step.height + 90 },
+      step.parent as Shape,
+    );
+    modeling.updateProperties(end as Element, {
+      name: t("designer.outcome.end"),
+    });
+    setOutcome(end.incoming[0] as Connection, "veto");
+  }
+
+  commands.register(ALLOW_BLOCK, { preExecute: drawBlock });
 
   function item(element: Element): Item {
     const owner = element.businessObject as Moddle & { id: string };
@@ -516,6 +593,11 @@ export function createEditor(
       type: owner.$type,
       timeZone: owner.get("pw:timeZone") as string | undefined,
       due: dueOf(element),
+      outcome:
+        (element as unknown as { source?: Element }).source?.type ===
+        "bpmn:ExclusiveGateway"
+          ? ((owner.get("pw:outcome") as string | undefined) ?? "")
+          : null,
       name: (owner.get("name") as string | undefined) ?? "",
       extensions(type) {
         return extensionValues(owner)
@@ -544,6 +626,11 @@ export function createEditor(
       });
     },
     setDue,
+    allowBlock: (elementId) => commands.execute(ALLOW_BLOCK, { elementId }),
+    setOutcome(elementId, outcome) {
+      const flow = find(elementId);
+      if (flow) setOutcome(flow, outcome);
+    },
     rename(elementId, name) {
       const element = find(elementId);
       if (element)

@@ -30,6 +30,7 @@ async function open(page: Page, problem: string | null) {
       started_at: "2026-12-01T09:00:00Z",
       completed_at: "2026-12-01T10:00:00Z",
       active_steps: [],
+      results: [],
     };
     if (path === "/auth/me")
       return route.fulfill({
@@ -68,6 +69,8 @@ async function open(page: Page, problem: string | null) {
               reason: null,
               step_id: "legal",
               step_name: "Legal",
+              blocked_step_id: null,
+              blocked_step_name: null,
               undone_by: null,
               can_undo: true,
               discards: [],

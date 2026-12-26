@@ -19,6 +19,8 @@ test("a link from an earlier step opens safely, and a refused link is explained"
           done_label: null,
           status: "waiting",
           deadline_at: null,
+          blocks: [],
+          can_block: false,
           head_seq: 3,
           form: {
             type: "object",

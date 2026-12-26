@@ -18,7 +18,7 @@ const step = (id: string, name: string | null, rest: object) => ({
 const DRAFT = step("draft", "Draft", {
   status: "done",
   closed_at: "2026-12-01T10:00:00Z",
-  done_by: [{ ...person("Jane"), proxy: false }],
+  done_by: [{ ...person("Jane"), proxy: false, choice: null, reason: null }],
 });
 
 test.use({ timezoneId: "UTC" });
@@ -38,11 +38,16 @@ test("a run shows its finished, open and coming steps, and follows a change", as
         status: "open",
         deadline_at: "2026-12-02T09:00:00Z",
         waiting_on: [person("Ben"), person("Mary")],
-        done_by: [{ ...person("Joe"), proxy: true }],
+        done_by: [
+          { ...person("Joe"), proxy: true, choice: null, reason: null },
+        ],
       }),
     ],
-    upcoming: [{ id: "publish", name: null as string | null }],
-    reverts: [],
+    upcoming: [
+      { id: "publish", name: null as string | null, certain: true },
+      { id: "fix", name: "Fix", certain: false },
+    ],
+    reverts: [] as object[],
   };
   await page.route("**/api/v1/**", (route) => {
     const url = new URL(route.request().url());
@@ -70,6 +75,7 @@ test("a run shows its finished, open and coming steps, and follows a change", as
           started_at: "2026-12-01T09:00:00Z",
           completed_at: null,
           active_steps: [],
+          results: [],
         },
       });
     if (path === `/runs/${RUN}/activations`)
@@ -99,6 +105,7 @@ test("a run shows its finished, open and coming steps, and follows a change", as
     /Draft\s+Done 2026-12-01T10:00:00\+00:00\s+Done by Jane/,
     /Approve\s+Open since 2026-12-01T09:00:00\+00:00\s+overdue since 2026-12-02T09:00:00\+00:00\s+Done by Joe \(recorded by an administrator\)\s+Waiting on Ben, Mary/,
     /publish\s+Not started/,
+    /Fix\s+May follow/,
   ]);
   // Only the step that waits for the reader leads anywhere.
   const links = steps.getByRole("link");
@@ -108,12 +115,37 @@ test("a run shows its finished, open and coming steps, and follows a change", as
   state = {
     status: "cancelled",
     head_seq: 6,
-    items: [DRAFT, step("approve", "Approve", { status: "stopped" })],
+    items: [
+      DRAFT,
+      step("approve", "Approve", {
+        status: "stopped",
+        done_by: [
+          { ...person("Joe"), proxy: true, choice: "veto", reason: "No total" },
+        ],
+      }),
+    ],
     upcoming: [],
-    reverts: [],
+    reverts: [
+      {
+        by: null,
+        at: "2026-12-01T10:30:00Z",
+        reason: null,
+        step_id: "draft",
+        step_name: "Draft",
+        blocked_step_id: "approve",
+        blocked_step_name: "Approve",
+        undone_by: null,
+        can_undo: false,
+        discards: [],
+      },
+    ],
   };
   socket!.send(JSON.stringify({ run_id: RUN, head_seq: 6 }));
-  await expect(steps).toHaveCount(2);
-  await expect(steps.last()).toHaveText(/Approve\s+Stopped/);
+  await expect(
+    page.getByText("Approve was blocked, so the run went back to Draft."),
+  ).toBeVisible();
+  await expect(steps.last()).toHaveText(
+    /Approve\s+Stopped\s+Done by Joe \(blocked\)\s+Joe: No total/,
+  );
   await expect(links).toHaveCount(0);
 });

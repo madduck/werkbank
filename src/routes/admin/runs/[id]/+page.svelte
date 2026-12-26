@@ -28,7 +28,7 @@
   } from "#lib/forms/schema";
   import { subscribe } from "#lib/live/socket";
   import { coalesce, shouldReadRun } from "#lib/live/updates";
-  import { runStatusLabel } from "#lib/run-names";
+  import { runStateLabel } from "#lib/run-names";
   import type { RunTaskView, RunView } from "#lib/api/types";
   import { showToast } from "#lib/toast.svelte";
 
@@ -254,7 +254,7 @@
   </h2>
   <p class="mt-1 text-sm text-muted">
     {t("adminRun.meta", {
-      status: runStatusLabel(run.status),
+      status: runStateLabel(run),
       revision: run.head_seq,
       time: formatTime(run.started_at) ?? run.started_at,
     })}
