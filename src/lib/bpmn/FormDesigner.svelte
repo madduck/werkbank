@@ -260,6 +260,7 @@
           replace({
             title: property.title,
             description: property.description,
+            "x-pw-internal": property["x-pw-internal"],
             ...newProperty(
               e.currentTarget.value as Kind,
               participants[0],

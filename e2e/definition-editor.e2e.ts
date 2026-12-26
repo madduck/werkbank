@@ -364,6 +364,40 @@ for (const theme of ["dark", "light", "midnight"]) {
   });
 }
 
+/** Opens the form of the step and adds one text field to it. */
+async function addField(page: Page) {
+  await stubEngine(page);
+  await page.goto("/definitions/d1/edit");
+  await ready(page);
+  await step(page, "write").click();
+  await page.getByRole("button", { name: "Edit form…" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Add field" }).click();
+  return dialog;
+}
+
+test("a field is fixed to its default and put in Internals", async ({
+  page,
+}) => {
+  const dialog = await addField(page);
+  const readOnly = dialog.getByLabel("Read-only: always the default value");
+  const internal = dialog.getByLabel("Put in the Internals section");
+  await expect(readOnly).toBeDisabled();
+  await internal.check();
+  await dialog.getByLabel("Field type").selectOption("integer");
+  await expect(internal).toBeChecked();
+  await dialog.getByRole("spinbutton", { name: "Default value" }).fill("4");
+  await dialog.getByRole("spinbutton", { name: "Default value" }).blur();
+  await readOnly.check();
+
+  const section = dialog.getByRole("region", { name: "Preview" });
+  const field = section.getByLabel("field1");
+  await expect(field).toBeHidden();
+  await section.getByText("Internals", { exact: true }).click();
+  await expect(field).toBeDisabled();
+  await expect(field).toHaveValue("4");
+});
+
 test("a step gets a due date, which one undo takes back", async ({ page }) => {
   const engine = await stubEngine(page);
   await page.goto("/definitions/d1/edit");
