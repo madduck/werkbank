@@ -157,7 +157,10 @@ function fitsKind(
       );
     case "number":
       return (
-        typeof value === "number" && (!field.integer || Number.isInteger(value))
+        typeof value === "number" &&
+        (!field.integer || Number.isInteger(value)) &&
+        value >= (field.minimum ?? -Infinity) &&
+        value <= (field.maximum ?? Infinity)
       );
     case "checkbox":
       return typeof value === "boolean";

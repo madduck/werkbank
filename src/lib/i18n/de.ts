@@ -609,6 +609,7 @@ export const de: Record<MessageKey, string> = {
   "designer.field.chooseFrom": "Auswahl aus",
   "designer.field.required": "Pflichtfeld",
   "designer.field.defaultValue": "Standardwert",
+  "designer.field.defaultUnfit": "Der Standardwert passt nicht zu den Grenzen oder Auswahlmöglichkeiten dieses Felds. Ändere eins davon.",
   "designer.field.checked": "Angekreuzt",
   "designer.field.unchecked": "Nicht angekreuzt",
   "designer.field.readOnly": "Nur lesbar: immer der Standardwert",

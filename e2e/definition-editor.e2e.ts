@@ -398,6 +398,67 @@ test("a field is fixed to its default and put in Internals", async ({
   await expect(field).toHaveValue("4");
 });
 
+test("a default that does not fit is explained, and the designer stays open", async ({
+  page,
+}) => {
+  const dialog = await addField(page);
+  const error = dialog.getByRole("alert");
+  const apply = dialog.getByRole("button", { name: "Apply" });
+  const text = dialog.getByRole("textbox", { name: "Default value" });
+  const type = dialog.getByLabel("Field type");
+  const length = dialog.getByLabel("Maximum length");
+
+  await text.fill("x".repeat(256));
+  await expect(error).toContainText("The default does not fit");
+  await expect(text).toHaveAttribute("aria-invalid", "true");
+  await page.setViewportSize({ width: 360, height: 800 });
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await apply.click();
+  await expect(dialog).toBeVisible();
+  await text.fill("abcdef");
+  await expect(error).toHaveCount(0);
+
+  // A limit that waits for the default is taken over once the default fits.
+  await length.fill("3");
+  await length.blur();
+  await expect(error).toBeVisible();
+  await dialog.getByLabel("Label", { exact: true }).fill("Code");
+  await expect(error).toBeVisible();
+  await text.fill("abc");
+  await expect(error).toHaveCount(0);
+  await expect(length).toHaveValue("3");
+
+  await type.selectOption("select");
+  const choice = dialog.getByRole("combobox", { name: "Default value" });
+  await choice.selectOption("Option 1");
+  await dialog.getByLabel("Choices (one per line)").fill("A\nOption 2");
+  await expect(error).toBeVisible();
+  await choice.selectOption("A");
+  await expect(error).toHaveCount(0);
+
+  await type.selectOption("number");
+  const number = dialog.getByRole("spinbutton", { name: "Default value" });
+  const maximum = dialog.getByLabel("Maximum", { exact: true });
+  await number.fill("5");
+  await maximum.fill("3");
+  await maximum.blur();
+  await expect(error).toBeVisible();
+  await maximum.fill("6");
+  await maximum.blur();
+  await expect(error).toHaveCount(0);
+
+  await dialog.getByRole("button", { name: "JSON Schema" }).click();
+  const source = await dialog.getByLabel("JSON Schema").inputValue();
+  expect(JSON.parse(source).properties.field1).toEqual({
+    title: "Code",
+    type: "number",
+    default: 5,
+    maximum: 6,
+  });
+});
+
 test("a step gets a due date, which one undo takes back", async ({ page }) => {
   const engine = await stubEngine(page);
   await page.goto("/definitions/d1/edit");

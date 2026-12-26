@@ -2432,6 +2432,10 @@ msgctxt "designer.field.defaultValue"
 msgid "Default value"
 msgstr "Standardwert"
 
+msgctxt "designer.field.defaultUnfit"
+msgid "The default does not fit the limits or choices of this field. Change one of them."
+msgstr "Der Standardwert passt nicht zu den Grenzen oder Auswahlmöglichkeiten dieses Felds. Ändere eins davon."
+
 msgctxt "designer.field.checked"
 msgid "Checked"
 msgstr "Angekreuzt"

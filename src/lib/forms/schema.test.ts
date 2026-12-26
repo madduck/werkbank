@@ -102,6 +102,8 @@ it("refuses a default that does not fit its field, rather than guessing", () => 
   const bad = [
     { type: "string", maxLength: 3, default: "four" },
     { type: "integer", default: 1.5 },
+    { type: "number", minimum: 2, default: 1 },
+    { type: "number", maximum: 3, default: 5 },
     { type: "string", enum: ["a"], default: "b" },
     { type: "boolean", default: "yes" },
     {

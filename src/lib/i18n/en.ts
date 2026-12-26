@@ -607,6 +607,7 @@ export const en = {
   "designer.field.chooseFrom": "Choose from",
   "designer.field.required": "Required",
   "designer.field.defaultValue": "Default value",
+  "designer.field.defaultUnfit": "The default does not fit the limits or choices of this field. Change one of them.",
   "designer.field.checked": "Checked",
   "designer.field.unchecked": "Not checked",
   "designer.field.readOnly": "Read-only: always the default value",

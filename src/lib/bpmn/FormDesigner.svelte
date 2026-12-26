@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Field } from "#lib/forms/schema";
+  import { parseForm, type Field } from "#lib/forms/schema";
   import { i18n, t } from "#lib/i18n/i18n.svelte";
   import {
     editFields,
@@ -33,6 +33,19 @@
     fields.filter((f) => f.kind === "people").map((f) => f.name),
   );
   const property = $derived(field && schema.properties[field.name]);
+  // Changes that the default does not fit. They wait here until it does, because a form with an
+  // unfit default is unsupported and would close the designer.
+  let pending = $state<Property>({});
+  const shown = $derived({ ...property, ...pending });
+  const unfit = $derived(Object.keys(pending).length > 0);
+  let defaultControl = $state<
+    HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+  >();
+  $effect(() =>
+    defaultControl?.setCustomValidity(
+      unfit ? t("designer.field.defaultUnfit") : "",
+    ),
+  );
   const rule = $derived(
     property?.["x-pw-default-date"] as Property | undefined,
   );
@@ -97,6 +110,7 @@
 
   function change(action: "up" | "down" | "duplicate" | "remove") {
     if (action !== "remove" && !addButton.form?.reportValidity()) return;
+    pending = {};
     const next = editFields(schema, index, action);
     if (action === "remove")
       index = Math.max(0, Math.min(index, fields.length - 2));
@@ -118,6 +132,17 @@
     replace({ ...property, ...changes });
   }
 
+  /** Changes the default, or a limit on it. */
+  function patchDefault(changes: Property) {
+    const next = { ...pending, ...changes };
+    const { ok } = parseForm({
+      type: "object",
+      properties: { [field.name]: { ...property, ...next } },
+    });
+    pending = ok ? {} : next;
+    if (ok) patch(next);
+  }
+
   function rename(input: HTMLInputElement) {
     const name = input.value.trim();
     const invalid =
@@ -135,7 +160,7 @@
       new Set(options).size !== options.length;
     input.setCustomValidity(invalid ? t("designer.field.choicesInvalid") : "");
     if (!invalid)
-      patch({
+      patchDefault({
         enum: options,
         maxLength: options.reduce(
           (length, option) => Math.max(length, [...option].length),
@@ -256,7 +281,8 @@
         class={input}
         value={field.integer ? "integer" : field.kind}
         disabled={linked || used || extra}
-        onchange={(e) =>
+        onchange={(e) => {
+          pending = {};
           replace({
             title: property.title,
             description: property.description,
@@ -266,7 +292,8 @@
               participants[0],
               pools.find((name) => name !== field.name) ?? "",
             ),
-          })}
+          });
+        }}
       >
         {#each Object.entries(kinds) as [kind, title]}
           <option
@@ -299,27 +326,31 @@
           </select>
         {:else if field.kind === "select"}
           <select
+            bind:this={defaultControl}
             class={input}
-            value={String(property.default ?? "")}
+            value={String(shown.default ?? "")}
+            aria-invalid={unfit || undefined}
+            aria-describedby={unfit ? "default-error" : undefined}
             onchange={(e) =>
-              patch({ default: e.currentTarget.value || undefined })}
+              patchDefault({ default: e.currentTarget.value || undefined })}
           >
             <option value="">{t("designer.field.none")}</option>
-            {#each field.options as o}<option value={o.value}>
-                {o.label}
-              </option>{/each}
+            {#each shown.enum as string[] as choice}
+              <option>{choice}</option>
+            {/each}
           </select>
         {:else if field.kind === "number"}
           <input
+            bind:this={defaultControl}
             class={input}
             type="number"
             step={field.integer ? 1 : "any"}
-            value={property.default === undefined
-              ? ""
-              : String(property.default)}
+            value={String(shown.default ?? "")}
+            aria-invalid={unfit || undefined}
+            aria-describedby={unfit ? "default-error" : undefined}
             onchange={(e) => {
-              if (e.currentTarget.validity.valid)
-                patch({
+              if (!e.currentTarget.validity.badInput)
+                patchDefault({
                   default: e.currentTarget.value
                     ? e.currentTarget.valueAsNumber
                     : undefined,
@@ -328,20 +359,29 @@
           />
         {:else if field.kind === "textarea"}
           <textarea
+            bind:this={defaultControl}
             class={input}
-            value={String(property.default ?? "")}
+            value={String(shown.default ?? "")}
+            aria-invalid={unfit || undefined}
+            aria-describedby={unfit ? "default-error" : undefined}
             oninput={(e) =>
-              patch({ default: e.currentTarget.value || undefined })}
+              patchDefault({ default: e.currentTarget.value || undefined })}
           ></textarea>
         {:else}
           <input
+            bind:this={defaultControl}
             class={input}
-            value={String(property.default ?? "")}
+            value={String(shown.default ?? "")}
+            aria-invalid={unfit || undefined}
+            aria-describedby={unfit ? "default-error" : undefined}
             oninput={(e) =>
-              patch({ default: e.currentTarget.value || undefined })}
+              patchDefault({ default: e.currentTarget.value || undefined })}
           />
         {/if}
       </label>
+      {#if unfit}<p id="default-error" role="alert" class="text-danger">
+          {t("designer.field.defaultUnfit")}
+        </p>{/if}
     {/if}
     {#if field.kind === "date"}
       <label class="block">
@@ -433,10 +473,10 @@
           type="number"
           min="1"
           required
-          value={field.maxLength}
+          value={Number(shown.maxLength)}
           onchange={(e) => {
             if (e.currentTarget.validity.valid)
-              patch({ maxLength: e.currentTarget.valueAsNumber });
+              patchDefault({ maxLength: e.currentTarget.valueAsNumber });
           }}
         />
       </label>
@@ -455,9 +495,9 @@
             class={input}
             type="number"
             step="any"
-            value={String(property[bound] ?? "")}
+            value={String(shown[bound] ?? "")}
             onchange={(e) =>
-              patch({
+              patchDefault({
                 [bound]: e.currentTarget.value
                   ? e.currentTarget.valueAsNumber
                   : undefined,
@@ -470,7 +510,7 @@
         {t("designer.field.choices")}
         <textarea
           class={input}
-          value={field.options.map((o) => o.value).join("\n")}
+          value={(shown.enum as string[]).join("\n")}
           oninput={(e) => choices(e.currentTarget)}></textarea>
       </label>
     {:else if field.kind === "people"}
