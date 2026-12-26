@@ -26,7 +26,8 @@
   } from "./extensions";
   import type { Editor } from "./modeler";
   import WebhookSettings from "./WebhookSettings.svelte";
-  import ProcessIconPicker from "#lib/ProcessIconPicker.svelte";
+  import ChoiceList from "#lib/ChoiceList.svelte";
+  import { iconChoices } from "#lib/process-icon";
   import FormEditor from "./FormEditor.svelte";
   import DueDate from "./DueDate.svelte";
 
@@ -379,8 +380,12 @@
     <fieldset class="space-y-3">
       <legend class="mb-2 font-medium">{t("designer.iconLabel")}</legend>
       <p class="text-muted">{t("designer.iconHelp")}</p>
-      <ProcessIconPicker
+      <ChoiceList
+        items={iconChoices}
         value={item.extensions("Icon")[0]?.name ?? null}
+        label={t("designer.iconLabel")}
+        placeholder={t("designer.iconNone")}
+        clearLabel={t("designer.iconClear")}
         onchange={(name) => set("Icon", name ? [{ name }] : [])}
       />
     </fieldset>

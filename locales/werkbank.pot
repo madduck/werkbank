@@ -2057,21 +2057,25 @@ msgstr ""
 msgctxt "designer.iconHelp"
 msgid "Shown next to the process in the start lists. Without an icon, a generic one is shown."
 msgstr ""
-
-msgctxt "designer.iconSearch"
-msgid "Search icons"
+msgctxt "choice.search"
+msgid "Search"
 msgstr ""
+
+msgctxt "choice.none"
+msgid "No match"
+msgstr ""
+
+msgctxt "choice.more"
+msgid "Showing {shown} of {total}. Narrow the search to see more."
+msgstr ""
+
+msgctxt "designer.iconClear"
+msgid "Remove icon"
+msgstr ""
+
 
 msgctxt "designer.iconNone"
 msgid "No icon"
-msgstr ""
-
-msgctxt "designer.iconPick"
-msgid "Use icon {name}"
-msgstr ""
-
-msgctxt "designer.iconMore"
-msgid "Showing {shown} of {total} icons. Narrow the search to see more."
 msgstr ""
 
 msgctxt "designer.participantsHelp"

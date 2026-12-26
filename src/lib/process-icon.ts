@@ -1,3 +1,4 @@
+import type { Choice } from "./choice-list";
 import type { Component } from "svelte";
 
 /** The Lucide component a process icon renders as. */
@@ -25,15 +26,12 @@ const NAMES = Object.keys(loaders)
   .filter((name) => /^[a-z][a-z0-9-]{0,62}$/.test(name))
   .sort();
 
-/** The icon names that contain the query, in name order: up to `limit`, and how many match. */
-export function matchingIcons(
-  query: string,
-  limit: number,
-): { shown: string[]; total: number } {
-  const text = query.trim().toLowerCase();
-  const found = NAMES.filter((name) => name.includes(text));
-  return { shown: found.slice(0, limit), total: found.length };
-}
+/** Every Lucide icon as a choice. Its name is both the value and the label. */
+export const iconChoices: Choice[] = NAMES.map((name) => ({
+  value: name,
+  label: name,
+  icon: name,
+}));
 
 /**
  * The icon component for a process's icon name. The engine sends the name as text, so anything

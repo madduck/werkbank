@@ -2055,22 +2055,26 @@ msgstr "Prozess-Symbol"
 msgctxt "designer.iconHelp"
 msgid "Shown next to the process in the start lists. Without an icon, a generic one is shown."
 msgstr "Steht in den Startlisten neben dem Prozess. Ohne Symbol wird ein allgemeines gezeigt."
+msgctxt "choice.search"
+msgid "Search"
+msgstr "Suchen"
 
-msgctxt "designer.iconSearch"
-msgid "Search icons"
-msgstr "Symbole suchen"
+msgctxt "choice.none"
+msgid "No match"
+msgstr "Kein Treffer"
+
+msgctxt "choice.more"
+msgid "Showing {shown} of {total}. Narrow the search to see more."
+msgstr "Zeigt {shown} von {total}. Grenze die Suche ein, um weitere zu sehen."
+
+msgctxt "designer.iconClear"
+msgid "Remove icon"
+msgstr "Symbol entfernen"
+
 
 msgctxt "designer.iconNone"
 msgid "No icon"
 msgstr "Kein Symbol"
-
-msgctxt "designer.iconPick"
-msgid "Use icon {name}"
-msgstr "Symbol {name} verwenden"
-
-msgctxt "designer.iconMore"
-msgid "Showing {shown} of {total} icons. Narrow the search to see more."
-msgstr "Zeigt {shown} von {total} Symbolen. Grenze die Suche ein, um weitere zu sehen."
 
 msgctxt "designer.participantsHelp"
 msgid "The people and groups who can take part. Type to filter the list."

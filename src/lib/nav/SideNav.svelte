@@ -12,6 +12,7 @@
     connectionTooltip,
     type ConnectionState,
   } from "#lib/live/connection";
+  import ChoiceList from "#lib/ChoiceList.svelte";
   import NavIcon from "./NavIcon.svelte";
   import ProcessIcon from "#lib/ProcessIcon.svelte";
   import { isCurrent, navItems, type NavItem } from "./nav-items";
@@ -38,6 +39,9 @@
   const items = $derived(navItems(user));
   /** The processes the user may start. */
   let starts = $state<DefinitionView[]>([]);
+  const startChoices = $derived(
+    starts.map((d) => ({ value: d.id, label: d.name, icon: d.icon })),
+  );
   /** The start page open now, so the select shows its process. */
   const current = $derived(
     page.url.pathname.match(/^\/start\/([^/]+)/)?.[1] ?? "",
@@ -49,8 +53,7 @@
       .catch(() => (starts = []));
   });
 
-  function startChosen(e: Event) {
-    const id = (e.currentTarget as HTMLSelectElement).value;
+  function startChosen(id: string | null) {
     if (id) void goto(`/start/${id}`);
   }
 
@@ -227,17 +230,15 @@
           <span>{t("dashboard.start")}</span>
         </p>
         {#if starts.length > 3}
-          <select
-            aria-label={t("dashboard.start")}
-            value={current}
-            onchange={startChosen}
-            class="mx-1 min-h-11 min-w-0 rounded-md border border-control bg-surface px-2 text-sm text-fg"
-          >
-            <option value="">{t("dashboard.start")}</option>
-            {#each starts as d (d.id)}
-              <option value={d.id}>{d.name}</option>
-            {/each}
-          </select>
+          <div class="mx-1">
+            <ChoiceList
+              items={startChoices}
+              value={current || null}
+              label={t("dashboard.start")}
+              placeholder={t("dashboard.start")}
+              onchange={startChosen}
+            />
+          </div>
         {:else}
           {#each starts as d (d.id)}
             <a

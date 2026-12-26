@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchingIcons, processIcon } from "./process-icon";
+import { iconChoices, processIcon } from "./process-icon";
 
 describe("processIcon", () => {
   it("returns the Lucide icon that the process names", async () => {
@@ -16,21 +16,16 @@ describe("processIcon", () => {
   );
 });
 
-describe("matchingIcons", () => {
-  it("finds the icons whose names contain the query, in name order", () => {
-    const { shown, total } = matchingIcons("  Clipboard-Check ", 60);
-    expect(shown).toContain("clipboard-check");
-    expect(shown.every((name) => name.includes("clipboard-check"))).toBe(true);
-    expect(total).toBe(shown.length);
-  });
-
-  it("limits the names it shows but counts every match", () => {
-    const { shown, total } = matchingIcons("", 5);
-    expect(shown).toHaveLength(5);
-    expect(total).toBeGreaterThan(5);
-  });
-
-  it("finds nothing for a query that no icon contains", () => {
-    expect(matchingIcons("zzz-no-icon", 60)).toEqual({ shown: [], total: 0 });
+describe("iconChoices", () => {
+  it("offers every icon by its name, in name order", () => {
+    const clipboard = iconChoices.find((c) => c.value === "clipboard-check");
+    expect(clipboard).toEqual({
+      value: "clipboard-check",
+      label: "clipboard-check",
+      icon: "clipboard-check",
+    });
+    const names = iconChoices.map((c) => c.value);
+    expect(names).toEqual([...names].sort());
+    expect(names.length).toBeGreaterThan(2000);
   });
 });
