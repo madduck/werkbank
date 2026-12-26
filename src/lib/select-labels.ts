@@ -10,6 +10,8 @@ export const selectLabels = () => ({
   remove_all: t("select.remove_all"),
   group_select_all: t("select.group_select_all"),
   group_deselect_all: t("select.group_deselect_all"),
+  select_all: t("select.group_select_all"),
+  deselect_all: t("select.group_deselect_all"),
   remove_option: (name: string | number) => t("select.remove_option", { name }),
   group: (name: string | number) => t("select.group", { name }),
   option_selected: (name: string | number) =>

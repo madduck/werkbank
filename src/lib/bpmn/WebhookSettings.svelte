@@ -149,6 +149,7 @@
           portal={{ active: true }}
           {options}
           group_select_all
+          select_all_option
           value={tokensOf(hook.events ?? "").map((token) => ({
             label: labelOf(token),
             value: token,
