@@ -84,7 +84,18 @@ test("the process designer is in German, and its tools follow a change of langua
   await page.getByRole("button", { name: "Beteiligte hinzufügen" }).click();
   await page.getByLabel("Beteiligte 1: Art").selectOption("Personenliste");
   await page.getByRole("button", { name: "Webhook hinzufügen" }).click();
-  await page.getByRole("checkbox", { name: "StepCompleted" }).check();
+  const events = page.getByRole("combobox", {
+    name: "Ereignisse",
+    exact: true,
+  });
+  await events.fill("StepCompleted");
+  await page
+    .getByRole("option", {
+      name: "StepCompleted · Erster Schritt",
+      exact: true,
+    })
+    .click();
+  await page.keyboard.press("Escape");
   expect(await english(page)).toEqual([]);
 
   // A new process has German names, which the designer can change.

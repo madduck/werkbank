@@ -217,7 +217,7 @@ test("the page fits a narrow screen", async ({ page }) => {
   expect(overflow).toBe(0);
 });
 
-test("the editor offers usable webhooks and narrows events to steps", async ({
+test("the editor offers usable webhooks and picks events for a step", async ({
   page,
 }) => {
   const engine = await stubEngine(page);
@@ -231,25 +231,37 @@ test("the editor offers usable webhooks and narrows events to steps", async ({
   ]);
   await expect(page.getByText("Sends to example.org.")).toBeVisible();
 
-  // Changing one event keeps the step filter of another.
-  await page.getByRole("checkbox", { name: "RunStarted" }).uncheck();
-  const completed = page.getByRole("combobox", {
-    name: "Steps of StepCompleted for webhook 1",
-  });
-  await completed.click();
-  await page.getByRole("option", { name: "Check", exact: true }).click();
+  // The stored events are shown as chips, and one more event for one step is added.
+  await expect(
+    page.getByText("StepCompleted · Write", { exact: true }),
+  ).toBeVisible();
+  const picker = page.getByRole("combobox", { name: "Events", exact: true });
+  await picker.fill("Check");
+  await page
+    .getByRole("option", { name: "StepActivated · Check", exact: true })
+    .click();
   await page.keyboard.press("Escape");
 
-  // A newly chosen event starts with every step, and a chosen step replaces that.
-  await page.getByRole("checkbox", { name: "StepActivated" }).check();
+  await page.getByRole("button", { name: "Deploy" }).click();
+  await expect(page.getByText("Events are not sent to archive")).toBeVisible();
+  const events = engine.deployed.match(
+    /<pw:webhook [^>]*events="([^"]*)"/,
+  )?.[1];
+  expect(events).toBe("RunStarted StepActivated::check StepCompleted::write");
+});
+
+test("select all stores every event, and then no step is picked on its own", async ({
+  page,
+}) => {
+  const engine = await stubEngine(page);
+  await page.goto("/definitions/d1/edit");
   await expect(
-    page.getByText("Every step, also new ones").first(),
-  ).toBeVisible();
-  const activated = page.getByRole("combobox", {
-    name: "Steps of StepActivated for webhook 1",
-  });
-  await activated.click();
-  await page.getByRole("option", { name: "Write", exact: true }).click();
+    page.getByRole("combobox", { name: "Webhook 1", exact: true }),
+  ).toHaveValue("finance", { timeout: 20_000 });
+
+  const picker = page.getByRole("combobox", { name: "Events", exact: true });
+  await picker.click();
+  await page.locator(".select-all").first().click();
   await page.keyboard.press("Escape");
 
   await page.getByRole("button", { name: "Deploy" }).click();
@@ -258,6 +270,6 @@ test("the editor offers usable webhooks and narrows events to steps", async ({
     /<pw:webhook [^>]*events="([^"]*)"/,
   )?.[1];
   expect(events).toBe(
-    "StepActivated::write StepCompleted::write StepCompleted::check",
+    "RunStarted StepActivated TaskCreated TaskSubmitted ActivationClosed StepCompleted RunCompleted RunCancelled RunArchived RunRenamed RunReverted RevertUndone",
   );
 });
