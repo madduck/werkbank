@@ -26,8 +26,9 @@ async function open(page: Page, properties: Record<string, unknown>) {
           form: { type: "object", properties },
           time_zone: "Europe/Berlin",
           inputs: [],
-          blocks: [],
+          unapproved: null,
           can_block: false,
+          can_abstain: false,
           candidates: {},
         },
       });
