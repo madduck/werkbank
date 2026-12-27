@@ -48,7 +48,10 @@
 
 <dialog
   bind:this={dialog}
-  onclose={() => (pending = null)}
+  onclose={() => {
+    // The event comes late. By then the next question can be open already.
+    if (!dialog?.open) pending = null;
+  }}
   aria-labelledby="confirm-title"
   class="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-border bg-surface p-0 text-fg backdrop:bg-black/50"
 >
