@@ -13,8 +13,9 @@ async function refuse(page: Page, problem: string, status: string) {
     done_label: "Drafted",
     status: sent.length ? status : "waiting",
     deadline_at: null,
-    blocks: [],
+    unapproved: null,
     can_block: false,
+    can_abstain: false,
     head_seq: sent.length ? 5 : 3,
     form: {
       type: "object",

@@ -15,6 +15,7 @@ import type {
   RunPage,
   RunProgress,
   RunTaskList,
+  OpenVote,
   RunView,
   SignInMethods,
   StartRun,
@@ -153,6 +154,21 @@ export const undoRevert = (
   api.request<RunView>(`/runs/${q(runId)}/revert/undo`, {
     method: "POST",
     body: { head_seq: headSeq, reason },
+    idempotencyKey,
+  });
+
+/** All open votes that the caller may close, oldest first (ADR-0129). */
+export const listAllOpenVotes = () => all<OpenVote>("/activations");
+
+/** Closes a vote with the answers it has. Refused with 409 if someone has voted since `headSeq`. */
+export const closeVote = (
+  activationId: string,
+  headSeq: number,
+  idempotencyKey: string,
+) =>
+  api.request<RunView>(`/activations/${q(activationId)}/close`, {
+    method: "POST",
+    body: { head_seq: headSeq },
     idempotencyKey,
   });
 

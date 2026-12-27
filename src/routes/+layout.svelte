@@ -2,7 +2,12 @@
   import "../app.css";
   import { onMount, type Snippet } from "svelte";
   import { AuthRequiredError } from "#lib/api/client";
-  import { getMe, listTasks, logout } from "#lib/api/endpoints";
+  import {
+    getMe,
+    listAllOpenVotes,
+    listTasks,
+    logout,
+  } from "#lib/api/endpoints";
   import { asset } from "$app/paths";
   import { page } from "$app/state";
   import { redirectToLogin, SIGN_IN_PATH } from "#lib/api/auth";
@@ -28,8 +33,14 @@
   // Runs on connect and on every notice. A failed read is retried by the next notice.
   const checkTasks = coalesce(async () => {
     try {
-      const list = await listTasks();
-      noteTasks(list.items.map((task) => task.id));
+      const [list, votes] = await Promise.all([
+        listTasks(),
+        listAllOpenVotes(),
+      ]);
+      noteTasks([
+        ...list.items.map((task) => task.id),
+        ...votes.map((vote) => vote.activation_id),
+      ]);
     } catch {
       // The dashboard reports load errors itself.
     }

@@ -100,20 +100,22 @@
     );
   }
 
-  function confirmBlock() {
+  /** Asks before the person blocks the step or abstains. Neither sends the form. */
+  function confirmDecline(choice: "veto" | "note") {
     if (!task) return;
     const { head_seq } = task;
+    const step = task.step_name ?? t("task.fallbackName");
+    const blocking = choice === "veto";
     pending = {
-      title: t("task.block.title", {
-        step: task.step_name ?? t("task.fallbackName"),
-      }),
-      message: t("task.block.message"),
-      confirmLabel: t("task.block.confirm"),
-      reasonLabel: t("task.block.reason"),
+      title: t(blocking ? "task.block.title" : "task.abstain.title", { step }),
+      message: t(blocking ? "task.block.message" : "task.abstain.message"),
+      confirmLabel: t(blocking ? "task.block.confirm" : "task.abstain.confirm"),
+      reasonLabel: t(blocking ? "task.block.reason" : "task.abstain.reason"),
+      reasonOptional: !blocking,
       run: async (reason) => {
         await send(
-          { head_seq, choice: "veto", reason, data: {} },
-          t("task.block.done"),
+          { head_seq, choice, ...(reason ? { reason } : {}), data: {} },
+          t(blocking ? "task.block.done" : "task.abstain.done"),
         );
         return true;
       },
@@ -202,24 +204,38 @@
     </section>
   {/if}
 
-  {#if task.blocks.length > 0 && task.status === "waiting"}
+  {#if task.unapproved && task.status === "waiting"}
     <section
-      aria-labelledby="blocks-heading"
+      aria-labelledby="unapproved-heading"
       class="mt-6 space-y-2 rounded-md border border-accent p-4"
     >
-      <h2 id="blocks-heading" class="font-medium">
-        {t("task.blocked", {
-          step: task.blocks[0].step_name ?? task.blocks[0].step_id,
-        })}
+      <h2 id="unapproved-heading" class="font-medium">
+        {t(
+          task.unapproved.outcome === "veto"
+            ? "task.blocked"
+            : "task.fellShort",
+          { step: task.unapproved.step_name ?? task.unapproved.step_id },
+        )}
       </h2>
-      <dl class="space-y-2">
-        {#each task.blocks as block (block.by.id)}
-          <div>
-            <dt class="text-sm text-muted">{block.by.display_name}</dt>
-            <dd class="whitespace-pre-wrap break-words">{block.reason}</dd>
-          </div>
-        {/each}
-      </dl>
+      {#if task.unapproved.answers.length > 0}
+        <dl class="space-y-2">
+          {#each task.unapproved.answers as answer (answer.by.id)}
+            <div>
+              <dt class="text-sm text-muted">
+                {t(
+                  answer.choice === "veto"
+                    ? "run.step.vetoed"
+                    : "run.step.abstained",
+                  { name: answer.by.display_name },
+                )}
+              </dt>
+              <dd class="whitespace-pre-wrap break-words">
+                {answer.reason ?? t("task.noReason")}
+              </dd>
+            </div>
+          {/each}
+        </dl>
+      {/if}
       {#if task.previous}<p class="text-sm text-muted">
           {t("task.previous")}
         </p>{/if}
@@ -271,15 +287,29 @@
       </button>
     </form>
   {/if}
-  {#if task.can_block && task.status === "waiting"}
-    <button
-      type="button"
-      disabled={busy}
-      onclick={confirmBlock}
-      class="mt-3 min-h-11 rounded-md border border-control px-4 disabled:opacity-50"
-    >
-      {t("task.block.button")}
-    </button>
+  {#if task.status === "waiting" && (task.can_block || task.can_abstain)}
+    <div class="mt-3 flex flex-wrap gap-3">
+      {#if task.can_abstain}
+        <button
+          type="button"
+          disabled={busy}
+          onclick={() => confirmDecline("note")}
+          class="min-h-11 rounded-md border border-control px-4 disabled:opacity-50"
+        >
+          {t("task.abstain.button")}
+        </button>
+      {/if}
+      {#if task.can_block}
+        <button
+          type="button"
+          disabled={busy}
+          onclick={() => confirmDecline("veto")}
+          class="min-h-11 rounded-md border border-control px-4 disabled:opacity-50"
+        >
+          {t("task.block.button")}
+        </button>
+      {/if}
+    </div>
   {/if}
 {/if}
 <ConfirmDialog bind:pending />

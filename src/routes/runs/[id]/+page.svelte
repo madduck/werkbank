@@ -4,6 +4,7 @@
   import { ApiError, AuthRequiredError } from "#lib/api/client";
   import { redirectToLogin } from "#lib/api/auth";
   import {
+    closeVote,
     getDeliverables,
     getMe,
     getProgress,
@@ -25,6 +26,7 @@
   import { coalesce, shouldReadRun } from "#lib/live/updates";
   import ConfirmDialog, { type Pending } from "#lib/admin/ConfirmDialog.svelte";
   import type { MessageKey } from "#lib/i18n/en";
+  import { closingText } from "#lib/tally";
   import RunSteps from "#lib/RunSteps.svelte";
   import type {
     ActivationView,
@@ -130,6 +132,7 @@
   /** Why the engine refused to send the run back, or to undo that (ADR-0124). */
   const refusals: Record<string, MessageKey> = {
     stale_revision: "run.back.stale",
+    activation_closed: "run.back.stale",
     step_not_done: "run.back.stale",
     no_revert: "run.back.stale",
     step_has_no_actor: "run.back.nobody",
@@ -216,6 +219,22 @@
     };
   }
 
+  function confirmClose(vote: ActivationView) {
+    if (!progress || !vote.tally) return;
+    const { head_seq } = progress;
+    pending = {
+      title: t("run.close.title", { step: vote.step_name ?? vote.step_id }),
+      message: closingText(vote.tally),
+      confirmLabel: t("run.close.confirm"),
+      run: () =>
+        change(
+          JSON.stringify([vote.id, "close", head_seq]),
+          (key) => closeVote(vote.id, head_seq, key),
+          "run.close.done",
+        ),
+    };
+  }
+
   const reload = coalesce(load);
 
   onMount(() => {
@@ -272,6 +291,7 @@
         tasks={myTasks}
         onSendBack={confirmSendBack}
         onUndo={confirmUndo}
+        onClose={confirmClose}
       />{/if}
   </section>
 

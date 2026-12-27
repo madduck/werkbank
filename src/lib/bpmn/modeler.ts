@@ -234,8 +234,8 @@ function plain(type: string, value: Moddle): Values {
 /** The command that renames a participant. Its changes run before it is recorded, so one undo reverts them all. */
 const RENAME = "pw:renameParticipant";
 
-/** The command that lets people block a step. One undo reverts all of it. */
-const ALLOW_BLOCK = "pw:allowBlock";
+/** The command that lets a vote end without approval. One undo reverts all of it. */
+const ALLOW = "pw:allowUnapproved";
 
 /** A rename: the participants after it, and the start rule if it names the participant. */
 interface Rename {
@@ -292,10 +292,14 @@ export interface Editor {
   /** Sets when a step is due, or removes that. Undo restores it in one step. */
   setDue: (elementId: string, due: Due | null) => void;
   /**
-   * Lets people block a step. If no choice of path follows it yet, this draws one: the present path
-   * for an approval, and an end for a block.
+   * Sets an option with which a vote can end without approval. If no choice of path follows it yet,
+   * this draws one: the present path for an approval, and an end for the rest.
    */
-  allowBlock: (elementId: string) => void;
+  allow: (
+    elementId: string,
+    type: "Veto" | "Note" | "Close",
+    values: Values,
+  ) => void;
   /** Sets the outcome that a connection is for, or none if empty. */
   setOutcome: (elementId: string, outcome: string) => void;
   rename: (elementId: string | null, name: string) => void;
@@ -457,6 +461,13 @@ export function createEditor(
             : undefined,
       ],
       [
+        "Close",
+        (v) =>
+          v.source === "participant" && v.ref === from
+            ? { ...v, ref: to }
+            : undefined,
+      ],
+      [
         "Deliverable",
         (v) => (v.recipient === from ? { ...v, recipient: to } : undefined),
       ],
@@ -538,6 +549,7 @@ export function createEditor(
     const names: Record<string, string> = {
       ok: t("designer.outcome.ok"),
       veto: t("designer.outcome.veto"),
+      expired: t("designer.outcome.expired"),
     };
     const name = flow.businessObject.get("name") as string | undefined;
     // A name that the designer wrote stays.
@@ -548,9 +560,19 @@ export function createEditor(
     });
   }
 
-  function drawBlock({ elementId }: { elementId: string }) {
+  function drawPaths({
+    elementId,
+    type,
+    values,
+  }: {
+    elementId: string;
+    type: string;
+    values: Values;
+  }) {
     const step = find(elementId) as Shape;
-    replace(elementId, { "pw:Veto": [moddle.create("pw:Veto", {})] });
+    replace(elementId, {
+      [`pw:${type}`]: [moddle.create(`pw:${type}`, values)],
+    });
     const [flow] = step.outgoing as Connection[];
     if (!flow || (flow.target as Element).type === "bpmn:ExclusiveGateway")
       return;
@@ -584,7 +606,7 @@ export function createEditor(
     setOutcome(end.incoming[0] as Connection, "veto");
   }
 
-  commands.register(ALLOW_BLOCK, { preExecute: drawBlock });
+  commands.register(ALLOW, { preExecute: drawPaths });
 
   function item(element: Element): Item {
     const owner = element.businessObject as Moddle & { id: string };
@@ -626,7 +648,8 @@ export function createEditor(
       });
     },
     setDue,
-    allowBlock: (elementId) => commands.execute(ALLOW_BLOCK, { elementId }),
+    allow: (elementId, type, values) =>
+      commands.execute(ALLOW, { elementId, type, values }),
     setOutcome(elementId, outcome) {
       const flow = find(elementId);
       if (flow) setOutcome(flow, outcome);

@@ -12,6 +12,8 @@ const step = (id: string, name: string | null, rest: object) => ({
   deadline_at: null,
   waiting_on: [],
   done_by: [],
+  tally: null,
+  can_close: false,
   undoes: null as string[] | null,
   ...rest,
 });
@@ -134,6 +136,7 @@ test("a run shows its finished, open and coming steps, and follows a change", as
         step_name: "Draft",
         blocked_step_id: "approve",
         blocked_step_name: "Approve",
+        blocked_outcome: "veto",
         undone_by: null,
         can_undo: false,
         discards: [],

@@ -21,8 +21,9 @@ const TASK = {
   inputs: [],
   returned: null,
   previous: null,
-  blocks: [] as object[],
+  unapproved: null as object | null,
   can_block: true,
+  can_abstain: true,
   candidates: {},
 };
 
@@ -77,24 +78,47 @@ test("a refused block keeps the form and says why", async ({ page }) => {
   await expect(page.getByLabel("Note")).toHaveValue("My words");
 });
 
-test("whoever continues reads who blocked and why", async ({ page }) => {
-  const block = (name: string, reason: string) => ({
-    step_id: "review",
-    step_name: "Review",
-    by: person(name),
-    reason,
-  });
-  await open(page, {
-    ...TASK,
-    step_name: "Draft",
-    can_block: false,
-    blocks: [block("Joe", "No total"), block("Mary", "Wrong year")],
-  });
-  const note = page.getByRole("region", { name: "Review was blocked" });
-  await expect(note.getByRole("term")).toHaveText(["Joe", "Mary"]);
-  await expect(note.getByRole("definition")).toHaveText([
-    "No total",
-    "Wrong year",
-  ]);
-  await expect(page.getByRole("button", { name: "Block…" })).toHaveCount(0);
+test("an abstention needs no reason", async ({ page }) => {
+  const sent = await open(page, TASK);
+  await page.getByRole("button", { name: "Abstain…" }).click();
+  const dialog = page.getByRole("dialog", { name: "Abstain from Review?" });
+  await dialog.getByRole("button", { name: "Abstain" }).click();
+  await expect(page.getByText("Abstained", { exact: true })).toBeVisible();
+  expect(sent).toEqual([{ head_seq: 7, choice: "note", data: {} }]);
 });
+
+for (const [outcome, title] of [
+  ["veto", "Review was blocked"],
+  ["expired", "Review got too few approvals"],
+] as const)
+  test(`whoever continues reads who did not approve (${outcome})`, async ({
+    page,
+  }) => {
+    await open(page, {
+      ...TASK,
+      step_name: "Draft",
+      can_block: false,
+      can_abstain: false,
+      unapproved: {
+        step_id: "review",
+        step_name: "Review",
+        outcome,
+        answers: [
+          { by: person("Joe"), choice: "veto", reason: "No total" },
+          { by: person("Mary"), choice: "note", reason: null },
+        ],
+      },
+    });
+    const note = page.getByRole("region", { name: title });
+    await expect(note.getByRole("term")).toHaveText([
+      "Joe (blocked)",
+      "Mary (abstained)",
+    ]);
+    await expect(note.getByRole("definition")).toHaveText([
+      "No total",
+      "No reason given",
+    ]);
+    await expect(
+      page.getByRole("button", { name: /^(Block|Abstain)/ }),
+    ).toHaveCount(0);
+  });

@@ -62,6 +62,11 @@
     { value: "Quorum:percent", label: "designer.rule.votePercent" },
   ];
 
+  const OPTIONS: { type: "Veto" | "Note"; label: MessageKey }[] = [
+    { type: "Veto", label: "designer.mayBlock" },
+    { type: "Note", label: "designer.mayAbstain" },
+  ];
+
   // bpmn-js is not reactive, so `revision` makes these read it again after each edit.
   const current = $derived.by(() => {
     void revision;
@@ -291,17 +296,25 @@
   );
   const needed = $derived(readRule(expr));
 
-  const blockable = $derived(Boolean(item?.extensions("Veto").length));
-
   /** Clears the other kind of rule first, because a step may have only one. */
   function setRule(value: string) {
     const [type, need] = value.split(":") as ["Completion" | "Quorum", Need];
     const other = type === "Quorum" ? "Completion" : "Quorum";
     if (item?.extensions(other).length) set(other, []);
-    // Only a vote can be blocked.
-    if (type === "Completion" && blockable) set("Veto", []);
+    // Only a vote has these options.
+    if (type === "Completion")
+      for (const option of ["Veto", "Note", "Close"] as const)
+        if (item?.extensions(option).length) set(option, []);
     set(type, [{ expr: writeRule(need) }]);
   }
+
+  /** People named in a form cannot close a vote, so only the starter and participants can. */
+  const closers = $derived(
+    actors.filter((a) => JSON.parse(a.key).source !== "field"),
+  );
+  const closer = $derived(
+    item?.extensions("Close").length ? actorKey(first("Close")) : "",
+  );
 
   const inputs = $derived(item?.extensions("Input") ?? []);
   const sameInput = (a: Values, b: Values) =>
@@ -643,19 +656,43 @@
     {/if}
 
     {#if voting}
-      <label class="flex min-h-11 items-center gap-2">
-        <input
-          type="checkbox"
-          checked={blockable}
-          aria-describedby="block-help"
-          onchange={(e) =>
-            e.currentTarget.checked
-              ? editor.allowBlock(item.id)
-              : set("Veto", [])}
-        />
-        {t("designer.mayBlock")}
+      {#each OPTIONS as option (option.type)}
+        <label class="flex min-h-11 items-center gap-2">
+          <input
+            type="checkbox"
+            checked={item.extensions(option.type).length > 0}
+            aria-describedby="paths-help"
+            onchange={(e) =>
+              e.currentTarget.checked
+                ? editor.allow(item.id, option.type, {})
+                : set(option.type, [])}
+          />
+          {t(option.label)}
+        </label>
+      {/each}
+      <label class="block">
+        <span class="mb-1 block font-medium">{t("designer.closes")}</span>
+        <select
+          class={control}
+          value={closer}
+          aria-describedby="closes-help"
+          onchange={(e) => {
+            const { value } = e.currentTarget;
+            if (value) editor.allow(item.id, "Close", JSON.parse(value));
+            else set("Close", []);
+          }}
+        >
+          <option value="">{t("designer.closesItself")}</option>
+          {#if closer && !closers.some((c) => c.key === closer)}
+            <option value={closer} disabled>{t("designer.gone")}</option>
+          {/if}
+          {#each closers as c (c.key)}
+            <option value={c.key}>{c.label}</option>
+          {/each}
+        </select>
       </label>
-      <p id="block-help" class="text-muted">{t("designer.mayBlockHelp")}</p>
+      <p id="closes-help" class="text-muted">{t("designer.closesHelp")}</p>
+      <p id="paths-help" class="text-muted">{t("designer.pathsHelp")}</p>
     {/if}
 
     <DueDate
@@ -791,7 +828,8 @@
         >
           <option value="">{t("designer.outcome.any")}</option>
           <option value="ok">{t("designer.outcome.approved")}</option>
-          <option value="veto">{t("designer.outcome.blocked")}</option>
+          <option value="veto">{t("designer.outcome.unapproved")}</option>
+          <option value="expired">{t("designer.outcome.short")}</option>
         </select>
       </label>
     {/if}

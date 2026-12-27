@@ -12,6 +12,8 @@ const step = (id: string, name: string, undoes: string[] | null) => ({
   deadline_at: null,
   waiting_on: [],
   done_by: [],
+  tally: null,
+  can_close: false,
   undoes,
 });
 
@@ -71,6 +73,7 @@ async function open(page: Page, problem: string | null) {
               step_name: "Legal",
               blocked_step_id: null,
               blocked_step_name: null,
+              blocked_outcome: null,
               undone_by: null,
               can_undo: true,
               discards: [],

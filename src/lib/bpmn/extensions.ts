@@ -38,6 +38,8 @@ export const PROZESSWERK = {
     type("Deliverable", attributes("field", "recipient")),
     type("Proxy", []),
     type("Veto", []),
+    type("Note", []),
+    type("Close", attributes("source", "ref")),
   ],
 };
 
@@ -55,7 +57,9 @@ export type ExtensionType =
   | "Input"
   | "Deliverable"
   | "Proxy"
-  | "Veto";
+  | "Veto"
+  | "Note"
+  | "Close";
 
 /** The attributes of one extension. A form keeps its JSON in `text`. */
 export type Values = Record<string, string>;

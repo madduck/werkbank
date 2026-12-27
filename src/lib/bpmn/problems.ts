@@ -36,6 +36,8 @@ const FAULTS: Record<string, MessageKey> = {
   unreachable_node: "designer.fault.unreachable_node",
   unsupported_element: "designer.fault.unsupported_element",
   invalid_veto: "designer.fault.invalid_veto",
+  invalid_note: "designer.fault.invalid_veto",
+  invalid_close: "designer.fault.invalid_close",
   unrouted_outcome: "designer.fault.unrouted_outcome",
   invalid_outcome: "designer.fault.invalid_outcome",
   invalid_return: "designer.fault.invalid_return",

@@ -9,6 +9,7 @@
   import { t } from "#lib/i18n/i18n.svelte";
   import { dueText, isOverdue } from "#lib/deadline";
   import { formatTime } from "#lib/time";
+  import { tallyText } from "#lib/tally";
 
   /** `tasks` are the reader's own waiting tasks. A step that waits for one links to it. */
   let {
@@ -16,11 +17,13 @@
     tasks,
     onSendBack,
     onUndo,
+    onClose,
   }: {
     progress: RunProgress;
     tasks: TaskView[];
     onSendBack: (step: ActivationView) => void;
     onUndo: (revert: RevertView) => void;
+    onClose: (vote: ActivationView) => void;
   } = $props();
 
   /** The word for each status. Before a time, it says what happened then. */
@@ -37,9 +40,11 @@
         t(
           p.choice === "veto"
             ? "run.step.vetoed"
-            : p.proxy
-              ? "run.step.proxy"
-              : "run.step.person",
+            : p.choice === "note"
+              ? "run.step.abstained"
+              : p.proxy
+                ? "run.step.proxy"
+                : "run.step.person",
           { name: p.display_name },
         ),
       )
@@ -56,11 +61,16 @@
                 name: revert.by.display_name,
                 step: revert.step_name ?? revert.step_id,
               })
-            : t("run.back.blocked", {
-                blocked:
-                  revert.blocked_step_name ?? revert.blocked_step_id ?? "",
-                step: revert.step_name ?? revert.step_id,
-              })}
+            : t(
+                revert.blocked_outcome === "expired"
+                  ? "run.back.fellShort"
+                  : "run.back.blocked",
+                {
+                  blocked:
+                    revert.blocked_step_name ?? revert.blocked_step_id ?? "",
+                  step: revert.step_name ?? revert.step_id,
+                },
+              )}
           <time datetime={revert.at} class="text-muted">
             {formatTime(revert.at) ?? revert.at}
           </time>
@@ -149,6 +159,18 @@
             names: step.waiting_on.map((p) => p.display_name).join(", "),
           })}
         </p>
+      {/if}
+      {#if step.tally}
+        <p class="text-sm text-muted">{tallyText(step.tally)}</p>
+      {/if}
+      {#if step.can_close}
+        <button
+          type="button"
+          onclick={() => onClose(step)}
+          class="mt-2 min-h-11 rounded-md border border-control px-4"
+        >
+          {t("run.close.button")}
+        </button>
       {/if}
       {#if step.undoes}
         <button

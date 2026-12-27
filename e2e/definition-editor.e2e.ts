@@ -558,9 +558,58 @@ test("a step that may be blocked gets both paths, which one undo takes back", as
     /name="approved" sourceRef="Gateway_\w+" targetRef="end" pw:outcome="ok"/,
   );
   expect(xml).toMatch(
-    /name="blocked" sourceRef="Gateway_\w+" targetRef="Event_\w+" pw:outcome="veto"/,
+    /name="not approved" sourceRef="Gateway_\w+" targetRef="Event_\w+" pw:outcome="veto"/,
   );
   expect(xml).toMatch(/<endEvent id="Event_\w+" name="Rejected">/);
+});
+
+test("a vote can be abstained from and closed by a person", async ({
+  page,
+}) => {
+  const engine = await stubEngine(page);
+  await page.goto("/definitions/d1/edit");
+  await ready(page);
+  await step(page, "write").click();
+  await page.getByLabel("When it is finished").selectOption("Quorum:majority");
+  const closes = page.getByLabel("Who closes the vote");
+  await closes.selectOption({ label: "Participant team" });
+  await page.getByLabel("People may abstain").check();
+  // Both need a path without approval, which is drawn once.
+  await expect(page.locator(".djs-connection")).toHaveCount(4);
+  await page.locator(".djs-connection").last().click({ force: true });
+  await page
+    .getByLabel("Take this path")
+    .selectOption({ label: "only if there are too few approvals" });
+
+  // A new name of the participant reaches the vote.
+  await page
+    .locator(".djs-container > svg")
+    .click({ position: { x: 5, y: 5 } });
+  await enter(page, "Name of participant 1", "crew");
+  await step(page, "write").click();
+  await expect(closes).toHaveValue(/"crew"/);
+  await page.getByRole("button", { name: "Deploy" }).click();
+  await expect(page).toHaveURL(/\/definitions$/);
+  const { xml } = engine.deployed[0];
+  expect(xml).toContain('<pw:close source="participant" ref="crew" />');
+  expect(xml).toContain("<pw:note />");
+  expect(xml).toMatch(/name="too few approvals"[^>]* pw:outcome="expired"/);
+});
+
+test("options of a vote go with it", async ({ page }) => {
+  const engine = await stubEngine(page);
+  await page.goto("/definitions/d1/edit");
+  await ready(page);
+  await step(page, "write").click();
+  const rule = page.getByLabel("When it is finished");
+  await rule.selectOption("Quorum:all");
+  await page.getByLabel("Who closes the vote").selectOption({ index: 1 });
+  await page.getByLabel("People may abstain").check();
+  await rule.selectOption("Completion:one");
+  await expect(page.getByLabel("Who closes the vote")).toHaveCount(0);
+  await page.getByRole("button", { name: "Deploy" }).click();
+  await expect(page).toHaveURL(/\/definitions$/);
+  expect(engine.deployed[0].xml).not.toMatch(/pw:(close|note|quorum)/);
 });
 
 test("a due date from a file is shown, also when it combines units", async ({

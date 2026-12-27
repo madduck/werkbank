@@ -7,18 +7,25 @@
   import {
     getDefinition,
     getRun,
+    listAllOpenVotes,
     listRuns,
     listStartable,
     listTasks,
   } from "#lib/api/endpoints";
   import { redirectToLogin } from "#lib/api/auth";
-  import type { DefinitionView, RunView, TaskView } from "#lib/api/types";
+  import type {
+    DefinitionView,
+    OpenVote,
+    RunView,
+    TaskView,
+  } from "#lib/api/types";
   import { dueText, isOverdue } from "#lib/deadline";
   import { t } from "#lib/i18n/i18n.svelte";
   import ProcessIcon from "#lib/ProcessIcon.svelte";
   import { coalesce } from "#lib/live/updates";
   import { subscribe } from "#lib/live/socket";
   import { runTitle } from "#lib/run-names";
+  import { tallyText } from "#lib/tally";
   import { showToast } from "#lib/toast.svelte";
 
   /** Process name by definition id. A definition never changes, so each one is read once. */
@@ -26,6 +33,7 @@
   /** Runs by id. A run keeps its definition and start time, so each run is read once. */
   const knownRuns = new SvelteMap<string, RunView>();
   let tasks = $state<TaskView[]>([]);
+  let votes = $state<OpenVote[]>([]);
   let tasksCursor = $state<string | null>(null);
   let runs = $state<RunView[]>([]);
   let startable = $state<DefinitionView[]>([]);
@@ -33,7 +41,7 @@
   let loading = $state(true);
   const done = $derived(page.url.searchParams.get("done"));
   /** Reads what is still missing to name the runs of these tasks and the listed runs. */
-  async function nameRuns(items: TaskView[]) {
+  async function nameRuns(items: { run_id: string }[]) {
     for (const r of runs) knownRuns.set(r.id, r);
     const missing = [...new Set(items.map((x) => x.run_id))].filter(
       (id) => !knownRuns.has(id),
@@ -58,11 +66,16 @@
   async function load() {
     loading = true;
     try {
-      const [list, r] = await Promise.all([listTasks(), listRuns("current")]);
+      const [list, r, v] = await Promise.all([
+        listTasks(),
+        listRuns("current"),
+        listAllOpenVotes(),
+      ]);
+      votes = v;
       tasks = list.items;
       tasksCursor = list.next_cursor;
       runs = r.items;
-      await nameRuns(list.items);
+      await nameRuns([...list.items, ...v]);
     } catch (e) {
       fail(e);
     } finally {
@@ -173,6 +186,34 @@
     {/if}
   {/if}
 </section>
+
+{#if votes.length > 0}
+  <section class="mb-8" aria-labelledby="votes-heading">
+    <h2 id="votes-heading" class="mb-2 text-lg font-medium">
+      {t("dashboard.votes")}
+    </h2>
+    <ul>
+      {#each votes as vote (vote.activation_id)}
+        {let run = $derived(knownRuns.get(vote.run_id))}
+        <li
+          class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border py-3"
+        >
+          <a
+            href="/runs/{vote.run_id}"
+            class="font-medium underline underline-offset-2"
+          >
+            {vote.step_name ?? vote.step_id}
+          </a>
+          <span class="text-sm text-muted">
+            {run
+              ? `${runTitle(run, processNames.get(run.definition_id))} · `
+              : ""}{tallyText(vote.tally)}
+          </span>
+        </li>
+      {/each}
+    </ul>
+  </section>
+{/if}
 
 {#if startable.length > 0}
   <section class="mb-8" aria-labelledby="start-heading">

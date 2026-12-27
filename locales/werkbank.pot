@@ -274,6 +274,10 @@ msgctxt "dashboard.nothingWaiting"
 msgid "Nothing is waiting on you."
 msgstr ""
 
+msgctxt "dashboard.votes"
+msgid "Votes for you to close"
+msgstr ""
+
 msgctxt "dashboard.start"
 msgid "Start a process"
 msgstr ""
@@ -430,6 +434,14 @@ msgctxt "task.blocked"
 msgid "{step} was blocked"
 msgstr ""
 
+msgctxt "task.fellShort"
+msgid "{step} got too few approvals"
+msgstr ""
+
+msgctxt "task.noReason"
+msgid "No reason given"
+msgstr ""
+
 msgctxt "task.block.button"
 msgid "Block…"
 msgstr ""
@@ -452,6 +464,30 @@ msgstr ""
 
 msgctxt "task.block.done"
 msgid "Blocked"
+msgstr ""
+
+msgctxt "task.abstain.button"
+msgid "Abstain…"
+msgstr ""
+
+msgctxt "task.abstain.title"
+msgid "Abstain from {step}?"
+msgstr ""
+
+msgctxt "task.abstain.message"
+msgid "This does not lower the number of approvals that are needed. What you entered in the form is not sent."
+msgstr ""
+
+msgctxt "task.abstain.confirm"
+msgid "Abstain"
+msgstr ""
+
+msgctxt "task.abstain.reason"
+msgid "Reason (optional)"
+msgstr ""
+
+msgctxt "task.abstain.done"
+msgid "Abstained"
 msgstr ""
 
 msgctxt "task.conflict"
@@ -614,6 +650,10 @@ msgctxt "run.step.vetoed"
 msgid "{name} (blocked)"
 msgstr ""
 
+msgctxt "run.step.abstained"
+msgid "{name} (abstained)"
+msgstr ""
+
 msgctxt "run.step.why"
 msgid "{name}: {reason}"
 msgstr ""
@@ -632,6 +672,58 @@ msgstr ""
 
 msgctxt "run.back.blocked"
 msgid "{blocked} was blocked, so the run went back to {step}."
+msgstr ""
+
+msgctxt "run.back.fellShort"
+msgid "{blocked} got too few approvals, so the run went back to {step}."
+msgstr ""
+
+msgctxt "run.tally.approvals"
+msgid "{count} of {needed} needed approvals"
+msgstr ""
+
+msgctxt "run.tally.blocks"
+msgid "{count} blocked"
+msgstr ""
+
+msgctxt "run.tally.abstentions"
+msgid "{count} abstained"
+msgstr ""
+
+msgctxt "run.tally.waiting"
+msgid "{count} not answered yet"
+msgstr ""
+
+msgctxt "run.close.button"
+msgid "Close vote…"
+msgstr ""
+
+msgctxt "run.close.title"
+msgid "Close the vote on {step}?"
+msgstr ""
+
+msgctxt "run.close.approved"
+msgid "It has enough approvals and ends as approved."
+msgstr ""
+
+msgctxt "run.close.blocked"
+msgid "Someone blocked it, so it ends as blocked."
+msgstr ""
+
+msgctxt "run.close.short"
+msgid "It has only {count} of {needed} needed approvals, so it ends without approval."
+msgstr ""
+
+msgctxt "run.close.waiting"
+msgid "People who have not answered: {count}. They can no longer vote."
+msgstr ""
+
+msgctxt "run.close.confirm"
+msgid "Close vote"
+msgstr ""
+
+msgctxt "run.close.done"
+msgid "The vote is closed."
 msgstr ""
 
 msgctxt "run.back.reason"
@@ -1499,15 +1591,19 @@ msgid "The engine does not support this element. Remove it."
 msgstr ""
 
 msgctxt "designer.fault.invalid_veto"
-msgid "Only a vote can be blocked. Choose a vote for when the step is finished."
+msgid "Only a vote can be blocked or closed by hand, and only in a vote can people abstain. Choose a vote for when the step is finished."
+msgstr ""
+
+msgctxt "designer.fault.invalid_close"
+msgid "Choose who closes this vote. Only the starter or a participant can."
 msgstr ""
 
 msgctxt "designer.fault.unrouted_outcome"
-msgid "This step can be blocked. Put a choice of path directly after it, with one path for approved and one for blocked."
+msgid "This vote can end without approval. Put a choice of path directly after it, with one path for approved and one for not approved."
 msgstr ""
 
 msgctxt "designer.fault.invalid_outcome"
-msgid "This path depends on a result that the step before it cannot have. Let people block that step, or remove the choice of path."
+msgid "This path depends on a result that the step before it cannot have. Let people block or abstain there, or remove the choice of path."
 msgstr ""
 
 msgctxt "designer.fault.invalid_return"
@@ -1523,11 +1619,11 @@ msgid "Paths that run at the same time meet here. Bring them together with a par
 msgstr ""
 
 msgctxt "designer.fault.too_many_routes"
-msgid "There are too many combinations of results. Use fewer steps that can be blocked, or split the process."
+msgid "There are too many combinations of results. Use fewer votes that can end without approval, or split the process."
 msgstr ""
 
 msgctxt "designer.fault.missing_default"
-msgid "Say for each path whether it is for approved or blocked."
+msgid "Say for each path whether it is for approved or not approved."
 msgstr ""
 
 msgctxt "designer.fault.unsupported_expiry"
@@ -2342,8 +2438,24 @@ msgctxt "designer.mayBlock"
 msgid "People may block this step"
 msgstr ""
 
-msgctxt "designer.mayBlockHelp"
-msgid "The step then has two paths: one if it is approved, one if someone blocks it. The second may lead back to an earlier step."
+msgctxt "designer.mayAbstain"
+msgid "People may abstain"
+msgstr ""
+
+msgctxt "designer.pathsHelp"
+msgid "A vote that can be blocked or fall short has two paths: one for approved, one for not approved. The second may lead back to an earlier step."
+msgstr ""
+
+msgctxt "designer.closes"
+msgid "Who closes the vote"
+msgstr ""
+
+msgctxt "designer.closesItself"
+msgid "It closes by itself"
+msgstr ""
+
+msgctxt "designer.closesHelp"
+msgid "If someone closes it, the vote stays open until they do, even with enough approvals."
 msgstr ""
 
 msgctxt "designer.due.title"
@@ -2483,7 +2595,7 @@ msgid "Choice of path"
 msgstr ""
 
 msgctxt "designer.choiceHelp"
-msgid "Put it after a step that can be blocked, or use it to bring such paths together again."
+msgid "Put it after a vote that can end without approval, or use it to bring such paths together again."
 msgstr ""
 
 msgctxt "designer.outcome.for"
@@ -2498,8 +2610,12 @@ msgctxt "designer.outcome.approved"
 msgid "if the step is approved"
 msgstr ""
 
-msgctxt "designer.outcome.blocked"
-msgid "if the step is blocked"
+msgctxt "designer.outcome.unapproved"
+msgid "if the step is not approved"
+msgstr ""
+
+msgctxt "designer.outcome.short"
+msgid "only if there are too few approvals"
 msgstr ""
 
 msgctxt "designer.outcome.ok"
@@ -2507,7 +2623,11 @@ msgid "approved"
 msgstr ""
 
 msgctxt "designer.outcome.veto"
-msgid "blocked"
+msgid "not approved"
+msgstr ""
+
+msgctxt "designer.outcome.expired"
+msgid "too few approvals"
 msgstr ""
 
 msgctxt "designer.outcome.end"

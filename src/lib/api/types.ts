@@ -58,9 +58,10 @@ export interface TaskView {
   returned: Returned | null;
   /** The reader's own earlier answers for a step that opened again. Only when reading one task. */
   previous: Record<string, unknown> | null;
-  /** Set if the step opened because these people blocked an earlier one (ADR-0127). */
-  blocks: Block[];
-  /** The actor may block the step instead of submitting it. */
+  /** Set if the step opened because an earlier one was not approved (ADR-0129). */
+  unapproved: Unapproved | null;
+  /** The actor may block the step, or abstain, instead of submitting it. */
+  can_abstain: boolean;
   can_block: boolean;
   /**
    * People the actor may name, keyed by form field: the pool of a `x-pw-people` array and the
@@ -81,15 +82,39 @@ export interface Person {
   display_name: string;
 }
 
-/** Who blocked an earlier step, and why. Only the people who now act on it get this. */
-export interface Block {
+/**
+ * An earlier step that was not approved. `veto`: someone blocked it. `expired`: it got too few
+ * approvals. Only the people who now act on it get this. An abstention may have no reason.
+ */
+export interface Unapproved {
   step_id: string;
   step_name: string | null;
-  by: Person;
-  reason: string;
+  outcome: "veto" | "expired";
+  answers: { by: Person; choice: Vote; reason: string | null }[];
 }
 
-export type Vote = "count" | "veto";
+/** How a vote stands. */
+export interface Tally {
+  needed: number;
+  approvals: number;
+  blocks: number;
+  abstentions: number;
+  waiting: number;
+}
+
+/** An open vote that the reader may close (ADR-0129). */
+export interface OpenVote {
+  activation_id: string;
+  run_id: string;
+  head_seq: number;
+  step_id: string;
+  step_name: string | null;
+  activated_at: string;
+  deadline_at: string | null;
+  tally: Tally;
+}
+
+export type Vote = "count" | "note" | "veto";
 
 /** An open step and the people it still waits on. */
 export interface ActiveStep {
@@ -122,6 +147,10 @@ export interface ActivationView {
     choice: Vote | null;
     reason: string | null;
   })[];
+  /** Set for a vote, if the reader may know how people voted. */
+  tally: Tally | null;
+  /** The reader may close this vote now. */
+  can_close: boolean;
   /** Set if the reader may send the run back to this step: the IDs of the steps undone with it. */
   undoes: string[] | null;
 }
@@ -141,6 +170,7 @@ export interface RevertView extends Omit<Returned, "by"> {
   by: Person | null;
   blocked_step_id: string | null;
   blocked_step_name: string | null;
+  blocked_outcome: "veto" | "expired" | null;
   step_id: string;
   step_name: string | null;
   undone_by: Person | null;
@@ -194,9 +224,10 @@ export interface RunNotice {
 export interface Submission {
   head_seq: number;
   data: Record<string, unknown>;
-  /** Left out for ordinary work. A block needs a `reason` and sends no data (ADR-0127). */
+  /** Left out for ordinary work. A block (`veto`) needs a `reason`, an abstention (`note`)
+   * may have one, and neither sends data (ADR-0129). */
   choice?: Vote;
-  /** For a block, or from an administrator for a step that allows a proxy (ADR-0083). */
+  /** For a block or an abstention, or from an administrator for a step that allows a proxy (ADR-0083). */
   reason?: string;
 }
 

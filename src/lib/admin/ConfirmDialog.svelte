@@ -8,6 +8,8 @@
     confirmLabel: string;
     /** When set, the user must type a reason, which `run` receives. */
     reasonLabel?: string;
+    /** The reason may be left empty. */
+    reasonOptional?: boolean;
     /** Returns why a typed reason cannot be sent, or null when it can. */
     checkReason?: (reason: string) => string | null;
     run: (reason: string) => Promise<boolean>;
@@ -59,7 +61,7 @@
           <span class="font-medium">{pending.reasonLabel}</span>
           <textarea
             bind:value={reason}
-            required
+            required={!pending.reasonOptional}
             maxlength="1024"
             rows="3"
             disabled={busy}
@@ -86,7 +88,9 @@
           type="submit"
           disabled={busy ||
             !!problem ||
-            (!!pending.reasonLabel && !reason.trim())}
+            (!!pending.reasonLabel &&
+              !pending.reasonOptional &&
+              !reason.trim())}
           class="min-h-11 rounded-md bg-accent px-4 font-medium text-surface disabled:opacity-50"
         >
           {busy ? t("common.working") : pending.confirmLabel}
