@@ -68,6 +68,7 @@
     group_in_use: "users.reason.group_in_use",
     group_protected: "users.reason.group_protected",
     user_has_waiting_tasks: "users.reason.user_has_waiting_tasks",
+    user_closes_open_vote: "users.reason.user_closes_open_vote",
     last_active_administrator: "users.reason.last_active_administrator",
   };
 

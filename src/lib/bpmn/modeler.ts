@@ -98,6 +98,8 @@ const PALETTE_WIDTH = 80;
 const CONTEXT_PAD = ["append.end-event", "connect", "delete"];
 /** How far the later steps move to make room for a new gateway, in pixels. */
 const GATEWAY_ROOM = 110;
+/** Between a path and its name, in pixels. */
+const LABEL_GAP = 6;
 /** Where a new timer sits on its step, in pixels from the right corner. */
 const TIMER_INSET = 25;
 
@@ -603,7 +605,12 @@ export function createEditor(
     modeling.updateProperties(end as Element, {
       name: t("designer.outcome.end"),
     });
-    setOutcome(end.incoming[0] as Connection, "veto");
+    const rejected = end.incoming[0] as Connection;
+    setOutcome(rejected, "veto");
+    // The path goes straight down, through the middle of its own name.
+    const [label] = rejected.labels as Shape[];
+    if (label)
+      modeling.moveShape(label, { x: label.width / 2 + LABEL_GAP, y: 0 });
   }
 
   commands.register(ALLOW, { preExecute: drawPaths });

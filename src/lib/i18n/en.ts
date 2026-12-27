@@ -339,6 +339,7 @@ export const en = {
   "users.reason.group_in_use": "A deployed definition names this group, so it cannot be deleted.",
   "users.reason.group_protected": "The Administrators group cannot be deleted.",
   "users.reason.user_has_waiting_tasks": "This person still has waiting tasks. Finish or reassign them first.",
+  "users.reason.user_closes_open_vote": "An open vote waits for this person alone. Have it closed first.",
   "users.reason.last_active_administrator": "This is the last active administrator.",
   "definitions.none": "No definitions are deployed yet.",
   "definitions.inspect": "Inspect or start",

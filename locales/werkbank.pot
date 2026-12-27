@@ -1362,6 +1362,10 @@ msgctxt "users.reason.user_has_waiting_tasks"
 msgid "This person still has waiting tasks. Finish or reassign them first."
 msgstr ""
 
+msgctxt "users.reason.user_closes_open_vote"
+msgid "An open vote waits for this person alone. Have it closed first."
+msgstr ""
+
 msgctxt "users.reason.last_active_administrator"
 msgid "This is the last active administrator."
 msgstr ""

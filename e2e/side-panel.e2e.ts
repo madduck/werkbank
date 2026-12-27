@@ -17,9 +17,12 @@ async function stubEngine(
     if (pathname === "/api/v1/auth/me")
       return json({ id: "u1", display_name: "Dee", email: null, ...user });
     if (
-      ["/api/v1/tasks", "/api/v1/runs", "/api/v1/definitions"].includes(
-        pathname,
-      )
+      [
+        "/api/v1/tasks",
+        "/api/v1/activations",
+        "/api/v1/runs",
+        "/api/v1/definitions",
+      ].includes(pathname)
     )
       return json({ items: [], next_cursor: null });
     return route.fulfill({

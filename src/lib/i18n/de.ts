@@ -341,6 +341,7 @@ export const de: Record<MessageKey, string> = {
   "users.reason.group_in_use": "Eine bereitgestellte Definition nennt diese Gruppe, daher kann sie nicht gelöscht werden.",
   "users.reason.group_protected": "Die Gruppe Administratoren kann nicht gelöscht werden.",
   "users.reason.user_has_waiting_tasks": "Diese Person hat noch wartende Aufgaben. Schließe sie zuerst ab oder übertrage sie.",
+  "users.reason.user_closes_open_vote": "Eine offene Abstimmung wartet nur auf diese Person. Lass sie zuerst schließen.",
   "users.reason.last_active_administrator": "Dies ist der letzte aktive Administrator.",
   "definitions.none": "Es sind noch keine Definitionen bereitgestellt.",
   "definitions.inspect": "Ansehen oder starten",
