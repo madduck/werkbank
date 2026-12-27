@@ -97,11 +97,12 @@ must not start a refresh.
 
 - The task's `form` and a definition's `start_form` are JSON Schema 2020-12
   (ADR-0032). `src/lib/forms/schema.ts` renders a **subset**: object properties
-  of type string (with `maxLength`, `enum`, or `format` `date`, `time-local`, `date-time-local` or `uri`),
-  `integer`/`number`, and `boolean`. It also renders a top-level array of
-  strings with `x-pw-people` as checkboxes, or as a dropdown if `maxItems` is 1,
-  and a string with `x-pw-person` as a choice among the people checked in that
-  array (ADR-0092). The people come from `candidates` (ADR-0110).
+  of type string (with `maxLength`, `enum`, or `format` `date`, `time-local`,
+  `date-time-local` or `uri`), `integer`/`number`, and `boolean`. It also
+  renders a top-level array of strings with `x-pw-people` as checkboxes, or as a
+  dropdown if `maxItems` is 1, and a string with `x-pw-person` as a choice among
+  the people checked in that array (ADR-0092). The people come from `candidates`
+  (ADR-0110).
 - Anything else (other string formats, arrays without `x-pw-people`, nested
   objects, `$ref`, unions) is reported as unsupported, and the step points the
   user to the CLI. Do not guess. Widening the subset is a deliberate change: add
