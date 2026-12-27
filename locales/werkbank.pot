@@ -890,6 +890,18 @@ msgctxt "form.required"
 msgid "required"
 msgstr ""
 
+msgctxt "form.date"
+msgid "Date"
+msgstr ""
+
+msgctxt "form.time"
+msgid "Time"
+msgstr ""
+
+msgctxt "form.zone"
+msgid "Time zone: {zone}"
+msgstr ""
+
 msgctxt "form.internals"
 msgid "Internals"
 msgstr ""
@@ -1751,7 +1763,7 @@ msgid "Decimal number"
 msgstr ""
 
 msgctxt "designer.kind.date"
-msgid "Date"
+msgid "Date or time"
 msgstr ""
 
 msgctxt "designer.kind.link"
@@ -2690,8 +2702,28 @@ msgctxt "designer.field.type"
 msgid "Field type"
 msgstr ""
 
+msgctxt "designer.field.ask"
+msgid "Ask for"
+msgstr ""
+
+msgctxt "designer.field.askDate"
+msgid "Date only"
+msgstr ""
+
+msgctxt "designer.field.askTime"
+msgid "Time only"
+msgstr ""
+
+msgctxt "designer.field.askBoth"
+msgid "Date and time"
+msgstr ""
+
 msgctxt "designer.field.suggested"
 msgid "Suggested date"
+msgstr ""
+
+msgctxt "designer.field.suggestedTime"
+msgid "Suggested time"
 msgstr ""
 
 msgctxt "designer.field.none"

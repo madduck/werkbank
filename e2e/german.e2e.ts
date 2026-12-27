@@ -110,11 +110,12 @@ test("the process designer is in German, and its tools follow a change of langua
   await page.getByRole("button", { name: "Formular bearbeiten…" }).click();
   await page.getByRole("button", { name: "Feld hinzufügen" }).click();
   const dialog = page.getByRole("dialog");
-  for (const kind of ["Datum", "Link", "Dezimalzahl", "Auswahl"]) {
+  for (const kind of ["Datum oder Uhrzeit", "Link", "Dezimalzahl", "Auswahl"]) {
     await dialog.getByLabel("Feldtyp").selectOption(kind);
     expect(await english(page), kind).toEqual([]);
   }
-  await dialog.getByLabel("Feldtyp").selectOption("Datum");
+  await dialog.getByLabel("Feldtyp").selectOption("Datum oder Uhrzeit");
+  await dialog.getByLabel("Abfragen").selectOption("Datum und Uhrzeit");
   await dialog
     .getByLabel("Vorgeschlagenes Datum")
     .selectOption("Nächster Wochentag");

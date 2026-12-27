@@ -53,6 +53,8 @@ export interface TaskView {
   deadline_at: string | null;
   /** JSON Schema 2020-12 object, or null for a task without input. */
   form: Record<string, unknown> | null;
+  /** The IANA zone of every time in the form, or null (engine ADR-0130). */
+  time_zone: string | null;
   inputs: InputRef[];
   /** Set if someone sent the run back to this step (ADR-0124). */
   returned: Returned | null;
@@ -258,6 +260,8 @@ export interface DefinitionView {
   start_form: Record<string, unknown> | null;
   /** The Lucide icon name the process declares, or null (engine ADR-0121). */
   icon: string | null;
+  /** The IANA zone of every time in its forms, or null (engine ADR-0130). */
+  time_zone: string | null;
   /**
    * People the starter may pick, keyed by start form field. Empty unless the caller may start this
    * version (ADR-0110).

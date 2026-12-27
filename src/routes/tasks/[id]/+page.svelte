@@ -276,6 +276,7 @@
           {errors}
           disabled={busy}
           candidates={task.candidates}
+          zone={task.time_zone}
         />
       {/if}
       <button

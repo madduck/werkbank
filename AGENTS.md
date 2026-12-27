@@ -97,7 +97,7 @@ must not start a refresh.
 
 - The task's `form` and a definition's `start_form` are JSON Schema 2020-12
   (ADR-0032). `src/lib/forms/schema.ts` renders a **subset**: object properties
-  of type string (with `maxLength`, `enum`, `format: date` or `format: uri`),
+  of type string (with `maxLength`, `enum`, or `format` `date`, `time-local`, `date-time-local` or `uri`),
   `integer`/`number`, and `boolean`. It also renders a top-level array of
   strings with `x-pw-people` as checkboxes, or as a dropdown if `maxItems` is 1,
   and a string with `x-pw-person` as a choice among the people checked in that
@@ -111,6 +111,10 @@ must not start a refresh.
   `src/lib/FieldValue.svelte`, which shows the whole address.
 - Date inputs use a valid `default` as an editable suggestion (ADR-0113). The
   engine resolves relative dates. Clearing a suggestion leaves it unanswered.
+- `format: time-local` asks for a time, and `date-time-local` for a date and a
+  time (ADR-0130). Show the `time_zone` of the task or definition with them, and
+  never convert to the reader's zone. `x-pw-default-date` or `x-pw-default-time`
+  alone prefills one part. It is no answer until the other part is filled in.
 - Blank values are **unanswered**: empty strings, null and empty lists are left
   out of `data` (ADR-0032). A false checkbox is an answer and is sent.
 - The engine stores the `default` of a field that is left out (ADR-0126). Send a

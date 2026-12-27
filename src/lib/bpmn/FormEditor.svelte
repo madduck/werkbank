@@ -1,6 +1,11 @@
 <script lang="ts">
   import FormRenderer from "#lib/forms/FormRenderer.svelte";
-  import { initialValues, parseForm, type Field } from "#lib/forms/schema";
+  import {
+    initialValues,
+    joinDateTime,
+    parseForm,
+    type Field,
+  } from "#lib/forms/schema";
   import FormDesigner from "./FormDesigner.svelte";
   import { t } from "#lib/i18n/i18n.svelte";
   import { canDesign, previewDate } from "./form-design";
@@ -54,9 +59,15 @@
       ? preview.fields.filter(
           (f) =>
             f.kind === "date" &&
-            design.properties[f.name]["x-pw-default-date"] != null,
+            design.properties[f.name]["x-pw-default-date"] != null &&
+            typeof design.properties[f.name]["x-pw-default-date"] === "object",
         )
       : [],
+  );
+  const needsZone = $derived(
+    relative.length > 0 ||
+      (preview?.ok &&
+        preview.fields.some((f) => f.ask === "time" || f.ask === "both")),
   );
   const needsDeadline = $derived(
     relative.some((f) =>
@@ -68,12 +79,14 @@
   );
   function suggestions() {
     const values = preview ? initialValues(preview) : {};
-    for (const f of relative)
-      values[f.name] = previewDate(
-        design.properties[f.name]["x-pw-default-date"],
-        anchor,
-        deadline,
-      );
+    for (const f of relative) {
+      const property = design.properties[f.name];
+      const day = previewDate(property["x-pw-default-date"], anchor, deadline);
+      values[f.name] =
+        f.ask === "both"
+          ? joinDateTime(day ?? "", property["x-pw-default-time"] ?? "")
+          : day;
+    }
     return values;
   }
   const editable = $derived(preview?.ok && canDesign(design, preview.fields));
@@ -130,6 +143,7 @@
       fields={stored.fields}
       values={initialValues(stored)}
       candidates={samples(stored.fields)}
+      {zone}
       disabled
     />
   {:else if stored}
@@ -228,10 +242,10 @@
         {#if pools.length}<p class="text-muted">
             {t("designer.form.fictional")}
           </p>{/if}
+        {#if needsZone && !zone}<p class="text-muted">
+            {t("designer.form.setZone")}
+          </p>{/if}
         {#if relative.length}
-          {#if !zone}<p class="text-muted">
-              {t("designer.form.setZone")}
-            </p>{/if}
           <label class="block">
             {start
               ? t("designer.form.sampleRequest")
@@ -262,6 +276,7 @@
             fields={preview.fields}
             bind:values
             candidates={samples(preview.fields)}
+            {zone}
           />
         {/key}
       {:else if preview}

@@ -18,6 +18,14 @@ export type FieldKind =
   | "people"
   | "person";
 
+/** What a `date` field asks for, by the `format` of its schema (engine ADR-0130). */
+export const ASKS = {
+  date: "date",
+  "time-local": "time",
+  "date-time-local": "both",
+} as const;
+export type Ask = (typeof ASKS)[keyof typeof ASKS];
+
 export interface SelectOption {
   value: string;
   label: string;
@@ -30,6 +38,10 @@ export interface Field {
   kind: FieldKind;
   /** The static default (JSON Schema `default`). A read-only field always submits it. */
   defaultValue?: string | number | boolean;
+  /** For `date`: whether it asks for a date, a time or both. */
+  ask?: Ask;
+  /** For `date` that asks for both: the one part that is suggested, as `2028-02-29T` or `T09:30`. */
+  suggestion?: string;
   /** Fixed to `defaultValue` for every run (`x-pw-read-only`). */
   readOnly?: boolean;
   /** Kept in the folded "Internals" section (`x-pw-internal`). */
@@ -86,9 +98,10 @@ export function parseForm(schema: Record<string, unknown> | null): ParsedForm {
 export function initialValues(form: ParsedForm): Record<string, unknown> {
   return Object.fromEntries(
     form.ok
-      ? form.fields.flatMap((f) =>
-          f.defaultValue !== undefined ? [[f.name, f.defaultValue]] : [],
-        )
+      ? form.fields.flatMap((f) => {
+          const value = f.defaultValue ?? f.suggestion;
+          return value !== undefined ? [[f.name, value]] : [];
+        })
       : [],
   );
 }
@@ -174,6 +187,43 @@ function fitsKind(
   }
 }
 
+const isDay = (value: unknown): value is string =>
+  typeof value === "string" &&
+  /^(?!0000)\d{4}-\d\d-\d\d$/.test(value) &&
+  Number.isFinite(Date.parse(value)) &&
+  new Date(value).toISOString().startsWith(value);
+
+const isTime = (value: unknown): value is string =>
+  typeof value === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+
+/** Splits the value of a field that asks for a date and a time. Either part can be blank. */
+export function splitDateTime(value: unknown): [day: string, time: string] {
+  const [day, time = ""] = typeof value === "string" ? value.split("T") : [""];
+  return [day, time];
+}
+
+/** Joins the two parts. Without either, the field is blank. */
+export const joinDateTime = (day: string, time: string): string =>
+  day || time ? `${day}T${time}` : "";
+
+/** Reads what a date field suggests. The engine has resolved relative dates (ADR-0113). */
+function dateDefault(
+  ask: Ask,
+  prop: Record<string, unknown>,
+): Pick<Field, "defaultValue" | "suggestion"> {
+  const value = prop.default;
+  if (ask === "date") return { defaultValue: isDay(value) ? value : undefined };
+  if (ask === "time")
+    return { defaultValue: isTime(value) ? value : undefined };
+  const [day, time] = splitDateTime(value);
+  if (isDay(day) && isTime(time)) return { defaultValue: `${day}T${time}` };
+  const part = joinDateTime(
+    isDay(prop["x-pw-default-date"]) ? prop["x-pw-default-date"] : "",
+    isTime(prop["x-pw-default-time"]) ? prop["x-pw-default-time"] : "",
+  );
+  return { suggestion: part || undefined };
+}
+
 function parseKind(
   name: string,
   prop: unknown,
@@ -225,14 +275,9 @@ function parseKind(
       }));
       return { ...base, kind: "select", options };
     }
-    if (prop.format === "date") {
-      const day = prop.default;
-      const valid =
-        typeof day === "string" &&
-        /^(?!0000)\d{4}-\d\d-\d\d$/.test(day) &&
-        Number.isFinite(Date.parse(day)) &&
-        new Date(day).toISOString().startsWith(day);
-      return { ...base, kind: "date", defaultValue: valid ? day : undefined };
+    if (typeof prop.format === "string" && Object.hasOwn(ASKS, prop.format)) {
+      const ask = ASKS[prop.format as keyof typeof ASKS];
+      return { ...base, kind: "date", ask, ...dateDefault(ask, prop) };
     }
     if (prop.format !== undefined && prop.format !== "uri") return null;
     // The engine requires an explicit maxLength on every string (threat T-07).
@@ -249,7 +294,8 @@ function parseKind(
  * Builds the submitted data. Blank values are left out, because the engine treats an empty
  * string, null or empty list as unanswered (ADR-0032). A false checkbox is an answer and is kept.
  * A cleared field with a default is sent as null, because the engine fills in the default of a
- * field that is left out (ADR-0126).
+ * field that is left out (ADR-0126). A suggested date without a time, or the reverse, is not an
+ * answer until the person adds the other part.
  */
 export function buildData(
   fields: Field[],
@@ -280,6 +326,7 @@ export function buildData(
       }
       continue;
     }
+    if (raw !== undefined && raw === field.suggestion) continue;
     if (raw === undefined || raw === null || raw === "") {
       if (field.defaultValue !== undefined && field.defaultValue !== "")
         data[field.name] = null;

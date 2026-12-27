@@ -346,6 +346,68 @@ describe("earlierValues", () => {
     expect(buildData(form.fields, gone)).toEqual({ people: ["u-1"] });
   });
 
+  describe("times (engine ADR-0130)", () => {
+    const one = (extra: Record<string, unknown>) => {
+      const form = parseForm({
+        type: "object",
+        properties: { at: { type: "string", maxLength: 16, ...extra } },
+      });
+      if (!form.ok) throw new Error(form.reason);
+      return { form, fields: form.fields, start: initialValues(form) };
+    };
+    const both = { format: "date-time-local" };
+
+    it("asks for a time, or a date and a time", () => {
+      expect(one({ format: "date" }).fields[0].ask).toBe("date");
+      expect(one({ format: "time-local" }).fields[0].ask).toBe("time");
+      expect(one(both).fields[0].ask).toBe("both");
+      for (const format of ["time", "date-time", "constructor"])
+        expect(
+          parseForm({
+            type: "object",
+            properties: { at: { type: "string", maxLength: 30, format } },
+          }).ok,
+        ).toBe(false);
+    });
+
+    it("suggests a complete value and sends null when it is cleared", () => {
+      for (const [extra, value] of [
+        [{ format: "time-local", default: "09:30" }, "09:30"],
+        [{ ...both, default: "2028-02-29T09:30" }, "2028-02-29T09:30"],
+      ] as const) {
+        const { fields, start } = one(extra);
+        expect(start).toEqual({ at: value });
+        expect(buildData(fields, start)).toEqual({ at: value });
+        expect(buildData(fields, { at: "" })).toEqual({ at: null });
+      }
+    });
+
+    it("ignores a default that is not a time", () => {
+      for (const value of ["24:00", "9:30", "09:30:00", 930])
+        expect(one({ format: "time-local", default: value }).start).toEqual({});
+      for (const value of ["2027-02-29T09:30", "2028-02-29", "T09:30"])
+        expect(one({ ...both, default: value }).start).toEqual({});
+    });
+
+    it("does not send one suggested part until the other is there", () => {
+      for (const [extra, value] of [
+        [{ "x-pw-default-time": "09:30" }, "T09:30"],
+        [{ "x-pw-default-date": "2028-02-29" }, "2028-02-29T"],
+      ] as const) {
+        const { fields, start } = one({ ...both, ...extra });
+        expect(start).toEqual({ at: value });
+        expect(buildData(fields, start)).toEqual({});
+        expect(buildData(fields, { at: "" })).toEqual({});
+        const at = "2028-02-29T09:30";
+        expect(buildData(fields, { at })).toEqual({ at });
+      }
+      // The engine refuses an unfinished answer, so it is not dropped silently.
+      expect(buildData(one(both).fields, { at: "T09:30" })).toEqual({
+        at: "T09:30",
+      });
+    });
+  });
+
   it("does not suggest a date that was left empty before", () => {
     const form = parseForm({
       type: "object",

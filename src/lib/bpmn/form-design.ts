@@ -1,4 +1,11 @@
-import type { Field, FieldKind } from "#lib/forms/schema";
+import {
+  ASKS,
+  joinDateTime,
+  splitDateTime,
+  type Ask,
+  type Field,
+  type FieldKind,
+} from "#lib/forms/schema";
 import type { MessageKey } from "#lib/i18n/en";
 
 export type Property = Record<string, unknown>;
@@ -41,6 +48,50 @@ export function previewDate(
   if (date.getUTCFullYear() > 0 && date.getUTCFullYear() <= 9999)
     return date.toISOString().slice(0, 10);
 }
+
+const LENGTHS: Record<Ask, number> = { date: 10, time: 5, both: 16 };
+
+/** The schema of a field that asks for a date, a time or both. */
+export const dateProperty = (ask: Ask): Property => ({
+  type: "string",
+  format: Object.entries(ASKS).find(([, value]) => value === ask)![0],
+  maxLength: LENGTHS[ask],
+});
+
+/** What a date field suggests: a rule or a fixed date, and a time. */
+export interface DateParts {
+  day?: string | Property;
+  time?: string;
+}
+
+export function readDateParts(ask: Ask, property: Property): DateParts {
+  const fixed = property.default as string | undefined;
+  const day = property["x-pw-default-date"] as DateParts["day"];
+  if (ask === "date") return { day: day ?? fixed };
+  if (ask === "time") return { time: fixed };
+  if (fixed === undefined)
+    return { day, time: property["x-pw-default-time"] as string | undefined };
+  const [date, time] = splitDateTime(fixed);
+  return { day: date, time };
+}
+
+/** The keywords for a suggestion. A fixed date with a time is an ordinary `default` (ADR-0130). */
+export function writeDateParts(ask: Ask, { day, time }: DateParts): Property {
+  const none = {
+    default: undefined,
+    "x-pw-default-date": undefined,
+    "x-pw-default-time": undefined,
+  };
+  if (ask === "time") return { ...none, default: time };
+  if (ask === "date")
+    return typeof day === "object"
+      ? { ...none, "x-pw-default-date": day }
+      : { ...none, default: day };
+  return typeof day === "string" && day && time
+    ? { ...none, default: joinDateTime(day, time) }
+    : { ...none, "x-pw-default-date": day, "x-pw-default-time": time };
+}
+
 export interface Design {
   type: "object";
   properties: Record<string, Property>;
@@ -72,7 +123,7 @@ export function newProperty(
     case "textarea":
       return { type: "string", maxLength: 1000 };
     case "date":
-      return { type: "string", format: "date", maxLength: 10 };
+      return dateProperty("date");
     case "link":
       return { type: "string", format: "uri", maxLength: 2048 };
     case "checkbox":
@@ -128,7 +179,7 @@ export function canDesign(schema: Design, fields: Field[]): boolean {
       field.name &&
       !/^\d+$/.test(field.name) &&
       (!prop.format ||
-        prop.format === "date" ||
+        field.kind === "date" ||
         (prop.format === "uri" && field.kind === "link")) &&
       !["oneOf", "anyOf", "allOf", "if", "not"].some((key) => key in prop) &&
       (!("enum" in prop) ||

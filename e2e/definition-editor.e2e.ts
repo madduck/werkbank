@@ -340,6 +340,16 @@ for (const theme of ["dark", "light", "midnight"]) {
     await expect(date).toHaveValue("2026-03-31");
     await suggestion.selectOption("next_weekday");
     await expect(date).toHaveValue("2026-04-02");
+    await dialog.getByLabel("Ask for").selectOption("both");
+    await dialog.getByLabel("Suggested time").fill("09:30");
+    const both = preview.getByRole("group", { name: "field3" });
+    await expect(both.getByLabel("Date")).toHaveValue("2026-04-02");
+    await expect(both.getByLabel("Time", { exact: true })).toHaveValue("09:30");
+    await dialog.getByLabel("Ask for").selectOption("time");
+    await expect(preview.getByLabel("field3")).toHaveValue("09:30");
+    await dialog.getByLabel("Ask for").selectOption("date");
+    await expect(suggestion).toHaveValue("none");
+    await suggestion.selectOption("next_weekday");
     expect(
       await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
     ).toBe(true);

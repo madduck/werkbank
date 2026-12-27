@@ -1,11 +1,15 @@
 <script lang="ts">
-  import { parseForm, type Field } from "#lib/forms/schema";
+  import { parseForm, type Ask, type Field } from "#lib/forms/schema";
   import { i18n, t } from "#lib/i18n/i18n.svelte";
   import {
+    dateProperty,
     editFields,
     kinds,
     newProperty,
+    readDateParts,
     weekdays,
+    writeDateParts,
+    type DateParts,
     type Design,
     type Kind,
     type Property,
@@ -46,15 +50,12 @@
       unfit ? t("designer.field.defaultUnfit") : "",
     ),
   );
-  const rule = $derived(
-    property?.["x-pw-default-date"] as Property | undefined,
+  const parts = $derived<DateParts>(
+    field?.ask ? readDateParts(field.ask, property) : {},
   );
+  const rule = $derived(typeof parts.day === "object" ? parts.day : undefined);
   const mode = $derived(
-    rule
-      ? Object.keys(rule)[0]
-      : property?.default !== undefined
-        ? "fixed"
-        : "none",
+    rule ? Object.keys(rule)[0] : parts.day !== undefined ? "fixed" : "none",
   );
   const linked = $derived(field && references.includes(field.name));
   const extra = $derived.by(() => {
@@ -67,7 +68,8 @@
     const known = ["title", "description", "x-pw-internal"];
     if (!["people", "person"].includes(field.kind))
       known.push("default", "x-pw-read-only");
-    if (field.kind === "date") known.push("x-pw-default-date");
+    if (field.kind === "date")
+      known.push("x-pw-default-date", "x-pw-default-time");
     return (
       Object.keys(property).some(
         (key) => !known.includes(key) && !Object.hasOwn(template, key),
@@ -131,6 +133,13 @@
   function patch(changes: Property) {
     replace({ ...property, ...changes });
   }
+
+  const patchParts = (changes: DateParts) =>
+    patch(writeDateParts(field.ask!, { ...parts, ...changes }));
+
+  /** Changes what a date field asks for. It keeps the suggestion for a part that stays. */
+  const setAsk = (ask: Ask) =>
+    patch({ ...dateProperty(ask), ...writeDateParts(ask, parts) });
 
   /** Changes the default, or a limit on it. */
   function patchDefault(changes: Property) {
@@ -385,18 +394,33 @@
     {/if}
     {#if field.kind === "date"}
       <label class="block">
+        {t("designer.field.ask")}
+        <select
+          class={input}
+          value={field.ask}
+          onchange={(e) => setAsk(e.currentTarget.value as Ask)}
+        >
+          <option value="date">{t("designer.field.askDate")}</option>
+          <option value="time">{t("designer.field.askTime")}</option>
+          <option value="both">{t("designer.field.askBoth")}</option>
+        </select>
+      </label>
+    {/if}
+    {#if field.kind === "date" && field.ask !== "time"}
+      <label class="block">
         {t("designer.field.suggested")}
         <select
           class={input}
           value={mode}
           onchange={(e) => {
             const key = e.currentTarget.value;
-            patch({
-              default: key === "fixed" ? "" : undefined,
-              "x-pw-default-date":
-                key === "fixed" || key === "none"
+            patchParts({
+              day:
+                key === "none"
                   ? undefined
-                  : { [key]: key === "next_weekday" ? "thursday" : 0 },
+                  : key === "fixed"
+                    ? ""
+                    : { [key]: key === "next_weekday" ? "thursday" : 0 },
             });
           }}
         >
@@ -422,8 +446,8 @@
             type="date"
             required
             max="9999-12-31"
-            value={field.defaultValue ?? ""}
-            onchange={(e) => patch({ default: e.currentTarget.value })}
+            value={parts.day}
+            onchange={(e) => patchParts({ day: e.currentTarget.value })}
           />
         </label>
       {:else if mode === "next_weekday"}
@@ -432,7 +456,7 @@
             class={input}
             value={rule?.[mode]}
             onchange={(e) =>
-              patch({ "x-pw-default-date": { [mode]: e.currentTarget.value } })}
+              patchParts({ day: { [mode]: e.currentTarget.value } })}
           >
             {#each weekdays as day, n}<option value={day}>
                 {weekdayName(n)}
@@ -451,11 +475,7 @@
             aria-describedby="days-help"
             oninput={(e) => {
               if (e.currentTarget.validity.valid)
-                patch({
-                  "x-pw-default-date": {
-                    [mode]: e.currentTarget.valueAsNumber,
-                  },
-                });
+                patchParts({ day: { [mode]: e.currentTarget.valueAsNumber } });
             }}
           />
         </label>
@@ -548,6 +568,18 @@
         >
           {#each pools as name}<option>{name}</option>{/each}
         </select>
+      </label>
+    {/if}
+    {#if field.kind === "date" && field.ask !== "date"}
+      <label class="block">
+        {t("designer.field.suggestedTime")}
+        <input
+          class={input}
+          type="time"
+          value={parts.time ?? ""}
+          onchange={(e) =>
+            patchParts({ time: e.currentTarget.value || undefined })}
+        />
       </label>
     {/if}
     {#if field.kind !== "people" && field.kind !== "person"}

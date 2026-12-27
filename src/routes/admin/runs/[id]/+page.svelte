@@ -338,6 +338,7 @@
                     {errors}
                     disabled={busy}
                     candidates={task.candidates}
+                    zone={task.time_zone}
                   />
                 {/if}
                 <div class="space-y-1">

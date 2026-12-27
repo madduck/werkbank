@@ -1,7 +1,13 @@
 <script lang="ts">
   import type { Person } from "#lib/api/types";
   import { t } from "#lib/i18n/i18n.svelte";
-  import { describeFieldError, personOptions, type Field } from "./schema";
+  import {
+    describeFieldError,
+    joinDateTime,
+    personOptions,
+    splitDateTime,
+    type Field,
+  } from "./schema";
 
   let {
     fields,
@@ -9,6 +15,7 @@
     errors = {},
     disabled = false,
     candidates = {},
+    zone,
   }: {
     fields: Field[];
     values: Record<string, unknown>;
@@ -16,6 +23,8 @@
     disabled?: boolean;
     /** People who may be named, keyed by field name, from the task or the definition. */
     candidates?: Record<string, Person[]>;
+    /** The time zone of the process, which every time in the form is in. */
+    zone?: string | null;
   } = $props();
 
   const chosen = (name: string): string[] =>
@@ -30,6 +39,9 @@
     "min-h-11 w-full rounded-md border border-control bg-surface px-3 py-2 text-fg disabled:opacity-60";
   const idFor = (name: string) => `field-${name.replace(/[^\w-]/g, "_")}`;
   const helpFor = (name: string) => `${idFor(name)}-help`;
+  const zoneFor = (name: string) => `${idFor(name)}-zone`;
+  const showsZone = (f: Field) =>
+    Boolean(zone) && (f.ask === "time" || f.ask === "both");
   const errorFor = (name: string) => `${idFor(name)}-error`;
   const text = (value: unknown) =>
     value === undefined || value === null ? "" : String(value);
@@ -47,6 +59,7 @@
   {let described = $derived(
     [
       f.description ? helpFor(f.name) : "",
+      showsZone(f) ? zoneFor(f.name) : "",
       errors[f.name] ? errorFor(f.name) : "",
     ]
       .filter(Boolean)
@@ -97,6 +110,56 @@
             <span class="text-sm">{o.label}</span>
           </label>
         {/each}
+      </fieldset>
+    {:else if f.ask === "both"}
+      {let parts = $derived(splitDateTime(values[f.name]))}
+      <!-- One part alone is no answer. The browser asks for the other, unless it is a suggestion. -->
+      {let needed = $derived(
+        f.required ||
+          (text(values[f.name]) !== "" && values[f.name] !== f.suggestion),
+      )}
+      <fieldset aria-describedby={described || undefined}>
+        <legend class="text-sm font-medium">
+          {f.label}{#if f.required}<span class="text-danger" aria-hidden="true">
+              *
+            </span><span class="sr-only">({t("form.required")})</span>{/if}
+        </legend>
+        <div class="flex flex-wrap gap-3">
+          <label class="min-w-36 flex-1 text-sm">
+            {t("form.date")}
+            <input
+              id={idFor(f.name)}
+              class={control}
+              type="date"
+              max="9999-12-31"
+              required={needed}
+              disabled={disabled || f.readOnly}
+              aria-invalid={invalid}
+              value={parts[0]}
+              oninput={(e) =>
+                (values[f.name] = joinDateTime(
+                  e.currentTarget.value,
+                  parts[1],
+                ))}
+            />
+          </label>
+          <label class="min-w-28 flex-1 text-sm">
+            {t("form.time")}
+            <input
+              class={control}
+              type="time"
+              required={needed}
+              disabled={disabled || f.readOnly}
+              aria-invalid={invalid}
+              value={parts[1]}
+              oninput={(e) =>
+                (values[f.name] = joinDateTime(
+                  parts[0],
+                  e.currentTarget.value,
+                ))}
+            />
+          </label>
+        </div>
       </fieldset>
     {:else}
       <label for={idFor(f.name)} class="block text-sm font-medium">
@@ -162,7 +225,9 @@
           type={f.kind === "number"
             ? "number"
             : f.kind === "date"
-              ? "date"
+              ? f.ask === "time"
+                ? "time"
+                : "date"
               : f.kind === "link"
                 ? "url"
                 : "text"}
@@ -183,6 +248,9 @@
 
     {#if f.description}<p id={helpFor(f.name)} class="text-sm text-muted">
         {f.description}
+      </p>{/if}
+    {#if showsZone(f)}<p id={zoneFor(f.name)} class="text-sm text-muted">
+        {t("form.zone", { zone: zone ?? "" })}
       </p>{/if}
     {#if errors[f.name]}
       <p id={errorFor(f.name)} class="text-sm text-danger" role="alert">

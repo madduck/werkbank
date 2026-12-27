@@ -105,6 +105,7 @@
       {errors}
       disabled={busy}
       candidates={definition.candidates}
+      zone={definition.time_zone}
     />
   {/if}
   {#if !form || form.ok}
