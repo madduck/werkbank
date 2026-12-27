@@ -53,8 +53,15 @@ password file. Without that path the spec is skipped:
 
     PROZESSWERK_DEV_PASSWORD_FILE=/path/to/prozesswerk/.dev/password
 
-The tests start their own dev server on port 5173. Stop any dev server already
-using that port first, because it may serve another checkout.
+The tests start their own dev server: on port 5173 in the main checkout, and on
+a port of its own in each worktree under `.worktrees/`. They stop with an error
+if that port is taken or if another dev server runs in the same checkout. Stop
+that server first.
+
+The `live-login` spec needs an origin that the engine accepts for live updates.
+In a worktree, choose the port from the engine's setting:
+
+    E2E_PORT=5173
 
 ## Check
 

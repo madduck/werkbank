@@ -33,10 +33,11 @@ const expire = (page: Page) =>
 
 test("live: single sign-on opens the page asked for, renews the session and ends it", async ({
   page,
+  baseURL,
 }) => {
   await openProvider(page, "/runs?team=Finance");
   const callback = new URL(page.url()).searchParams.get("redirect_uri");
-  expect(callback).toBe("http://localhost:5173/api/v1/auth/callback");
+  expect(callback).toBe(`${baseURL}/api/v1/auth/callback`);
   await page
     .getByLabel("Groups, separated by commas")
     .fill("Auditors, No such group");
