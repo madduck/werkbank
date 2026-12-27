@@ -612,6 +612,36 @@ test("options of a vote go with it", async ({ page }) => {
   expect(engine.deployed[0].xml).not.toMatch(/pw:(close|note|quorum)/);
 });
 
+test("a process with a time zone and paths by result opens without a warning", async ({
+  page,
+}) => {
+  const paths = `<sequenceFlow id="b" sourceRef="write" targetRef="g"/>
+    <exclusiveGateway id="g"/>
+    <sequenceFlow id="yes" sourceRef="g" targetRef="end" pw:outcome="ok"/>
+    <sequenceFlow id="no" sourceRef="g" targetRef="write" pw:outcome="veto"/>`;
+  const engine = await stubEngine(
+    page,
+    ["Designers"],
+    XML.replace("<process ", '<process pw:timeZone="Europe/Berlin" ').replace(
+      '<sequenceFlow id="b" sourceRef="write" targetRef="end"/>',
+      paths,
+    ),
+  );
+  await page.goto("/definitions/d1/edit");
+  await ready(page);
+  await expect(page.getByLabel("Process time zone")).toHaveValue(
+    "Europe/Berlin",
+  );
+  await expect(page.getByText(/could not be read/)).toHaveCount(0);
+  await step(page, "write").click();
+  await enter(page, "Name", "Write it");
+  await page.getByRole("button", { name: "Deploy" }).click();
+  await expect(page).toHaveURL(/\/definitions$/);
+  const { xml } = engine.deployed[0];
+  expect(xml).toContain('pw:timeZone="Europe/Berlin"');
+  expect(xml).toMatch(/targetRef="write" pw:outcome="veto"/);
+});
+
 test("a due date from a file is shown, also when it combines units", async ({
   page,
 }) => {

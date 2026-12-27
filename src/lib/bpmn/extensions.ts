@@ -17,6 +17,17 @@ export const PROZESSWERK = {
   uri: "https://prozesswerk.example/ns",
   xml: { tagAlias: "lowerCase" },
   types: [
+    // Attributes that the engine adds to elements of BPMN itself.
+    {
+      name: "Process",
+      extends: ["bpmn:Process"],
+      properties: attributes("timeZone"),
+    },
+    {
+      name: "SequenceFlow",
+      extends: ["bpmn:SequenceFlow"],
+      properties: attributes("outcome"),
+    },
     type("Participants", [
       { name: "items", type: "Participant", isMany: true },
     ]),
