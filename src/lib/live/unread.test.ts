@@ -5,38 +5,24 @@ describe("noteTasks", () => {
   let unread: typeof import("./unread.svelte").unread;
 
   beforeEach(async () => {
-    // Each test starts with no baseline and a clear dot.
     vi.resetModules();
     ({ noteTasks, unread } = await import("./unread.svelte"));
   });
 
-  it("sets the baseline without lighting the dot", () => {
-    noteTasks(["a", "b"], false);
-    expect(unread.tasks).toBe(false);
-  });
-
-  it("lights the dot for a task that was not there before", () => {
-    noteTasks(["a"], false);
-    noteTasks(["a", "b"], false);
+  it("lights the dot while tasks are open", () => {
+    noteTasks(["a"]);
     expect(unread.tasks).toBe(true);
   });
 
-  it("does not light the dot for a task that went away", () => {
-    noteTasks(["a", "b"], false);
-    noteTasks(["a"], false);
-    expect(unread.tasks).toBe(false);
+  it("keeps the dot lit while tasks remain", () => {
+    noteTasks(["a", "b"]);
+    noteTasks(["a"]);
+    expect(unread.tasks).toBe(true);
   });
 
-  it("does not light the dot while the dashboard is open", () => {
-    noteTasks(["a"], true);
-    noteTasks(["a", "b"], true);
-    expect(unread.tasks).toBe(false);
-  });
-
-  it("keeps a task seen on the dashboard from lighting the dot later", () => {
-    noteTasks(["a"], true);
-    noteTasks(["a", "b"], true);
-    noteTasks(["a", "b"], false);
+  it("clears the dot when no tasks are left", () => {
+    noteTasks(["a"]);
+    noteTasks([]);
     expect(unread.tasks).toBe(false);
   });
 });

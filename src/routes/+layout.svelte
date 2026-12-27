@@ -25,19 +25,11 @@
   $effect(() => {
     document.documentElement.lang = i18n.current;
   });
-  // The dashboard lists the tasks, so opening it clears the dot.
-  $effect(() => {
-    if (page.url.pathname === "/") unread.tasks = false;
-  });
-
   // Runs on connect and on every notice. A failed read is retried by the next notice.
   const checkTasks = coalesce(async () => {
     try {
       const list = await listTasks();
-      noteTasks(
-        list.items.map((task) => task.id),
-        page.url.pathname === "/",
-      );
+      noteTasks(list.items.map((task) => task.id));
     } catch {
       // The dashboard reports load errors itself.
     }
