@@ -49,6 +49,7 @@
     already_submitted: "task.conflictSubmitted",
     activation_closed: "task.conflictClosed",
     run_not_running: "task.conflictEnded",
+    too_few_actors: "task.tooFew",
   };
 
   async function load() {

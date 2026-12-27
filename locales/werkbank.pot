@@ -474,6 +474,10 @@ msgctxt "task.conflictEnded"
 msgid "This run has ended. Your entry was not recorded."
 msgstr ""
 
+msgctxt "task.tooFew"
+msgid "The next step needs more people than are available. Ask an administrator to add someone, then submit again."
+msgstr ""
+
 msgctxt "task.notActor"
 msgid "You are not an actor on this task."
 msgstr ""
@@ -528,6 +532,10 @@ msgstr ""
 
 msgctxt "start.conflict"
 msgid "This submission conflicts with an earlier one. Check the form and start again."
+msgstr ""
+
+msgctxt "start.tooFew"
+msgid "The first step needs more people than are available. Ask an administrator to add someone."
 msgstr ""
 
 msgctxt "start.failed"
@@ -692,6 +700,10 @@ msgstr ""
 
 msgctxt "run.back.nobody"
 msgid "Nobody with an active account could do this step again."
+msgstr ""
+
+msgctxt "run.back.tooFew"
+msgid "That step needs more people than are available. Ask an administrator to add someone."
 msgstr ""
 
 msgctxt "run.back.inactive"
@@ -1522,6 +1534,10 @@ msgctxt "designer.fault.unsupported_expiry"
 msgid "A due date cannot end a step or lead to another one yet. Remove the timer and set the due date again."
 msgstr ""
 
+msgctxt "designer.fault.unsupported_rule"
+msgid "Choose how many people must finish this step."
+msgstr ""
+
 msgctxt "designer.fault.base_superseded"
 msgid "Someone deployed a newer version. Download your work, then open the latest version and apply your changes there."
 msgstr ""
@@ -2074,16 +2090,56 @@ msgctxt "designer.rule.one"
 msgid "One person finishes it"
 msgstr ""
 
+msgctxt "designer.rule.majority"
+msgid "More than half must finish it"
+msgstr ""
+
 msgctxt "designer.rule.all"
 msgid "Everyone must finish it"
+msgstr ""
+
+msgctxt "designer.rule.count"
+msgid "A number of people must finish it"
+msgstr ""
+
+msgctxt "designer.rule.percent"
+msgid "A percentage must finish it"
 msgstr ""
 
 msgctxt "designer.rule.voteOne"
 msgid "Vote: one vote is enough"
 msgstr ""
 
+msgctxt "designer.rule.voteMajority"
+msgid "Vote: more than half must approve"
+msgstr ""
+
 msgctxt "designer.rule.voteAll"
 msgid "Vote: everyone must vote"
+msgstr ""
+
+msgctxt "designer.rule.voteCount"
+msgid "Vote: a number of people must approve"
+msgstr ""
+
+msgctxt "designer.rule.votePercent"
+msgid "Vote: a percentage must approve"
+msgstr ""
+
+msgctxt "designer.rule.people"
+msgid "How many people"
+msgstr ""
+
+msgctxt "designer.rule.percentage"
+msgid "Percentage"
+msgstr ""
+
+msgctxt "designer.rule.countHelp"
+msgid "If fewer people can do the step, a run cannot reach it."
+msgstr ""
+
+msgctxt "designer.rule.percentHelp"
+msgid "Rounded up. 50 percent of three people is two."
 msgstr ""
 
 msgctxt "designer.stepId"

@@ -30,6 +30,7 @@
   import { iconChoices } from "#lib/process-icon";
   import FormEditor from "./FormEditor.svelte";
   import DueDate from "./DueDate.svelte";
+  import { readRule, writeRule, type Need } from "./rule";
 
   let {
     editor,
@@ -50,9 +51,15 @@
 
   const RULES: { value: string; label: MessageKey }[] = [
     { value: "Completion:one", label: "designer.rule.one" },
+    { value: "Completion:majority", label: "designer.rule.majority" },
     { value: "Completion:all", label: "designer.rule.all" },
+    { value: "Completion:count", label: "designer.rule.count" },
+    { value: "Completion:percent", label: "designer.rule.percent" },
     { value: "Quorum:one", label: "designer.rule.voteOne" },
+    { value: "Quorum:majority", label: "designer.rule.voteMajority" },
     { value: "Quorum:all", label: "designer.rule.voteAll" },
+    { value: "Quorum:count", label: "designer.rule.voteCount" },
+    { value: "Quorum:percent", label: "designer.rule.votePercent" },
   ];
 
   // bpmn-js is not reactive, so `revision` makes these read it again after each edit.
@@ -278,22 +285,22 @@
     item?.extensions("Actor").length ? actorKey(first("Actor")) : "",
   );
 
-  const rule = $derived(
-    item?.extensions("Quorum").length
-      ? `Quorum:${first("Quorum").expr}`
-      : `Completion:${first("Completion").expr ?? "one"}`,
+  const voting = $derived(Boolean(item?.extensions("Quorum").length));
+  const expr = $derived(
+    first(voting ? "Quorum" : "Completion").expr ?? (voting ? "" : "one"),
   );
+  const needed = $derived(readRule(expr));
 
   const blockable = $derived(Boolean(item?.extensions("Veto").length));
 
   /** Clears the other kind of rule first, because a step may have only one. */
   function setRule(value: string) {
-    const [type, expr] = value.split(":") as ["Completion" | "Quorum", string];
+    const [type, need] = value.split(":") as ["Completion" | "Quorum", Need];
     const other = type === "Quorum" ? "Completion" : "Quorum";
     if (item?.extensions(other).length) set(other, []);
     // Only a vote can be blocked.
     if (type === "Completion" && blockable) set("Veto", []);
-    set(type, [{ expr }]);
+    set(type, [{ expr: writeRule(need) }]);
   }
 
   const inputs = $derived(item?.extensions("Input") ?? []);
@@ -588,16 +595,54 @@
       <span class="mb-1 block font-medium">{t("designer.finished")}</span>
       <select
         class={control}
-        value={rule}
+        value={needed.need
+          ? `${voting ? "Quorum" : "Completion"}:${needed.need}`
+          : ""}
         onchange={(e) => setRule(e.currentTarget.value)}
       >
+        {#if !needed.need}<option value="" disabled>{expr}</option>{/if}
         {#each RULES as r (r.value)}
           <option value={r.value}>{t(r.label)}</option>
         {/each}
       </select>
     </label>
 
-    {#if rule.startsWith("Quorum")}
+    {#if needed.need === "count" || needed.need === "percent"}
+      {let need = $derived(needed.need)}
+      <label class="block">
+        <span class="mb-1 block font-medium">
+          {t(
+            need === "count"
+              ? "designer.rule.people"
+              : "designer.rule.percentage",
+          )}
+        </span>
+        <input
+          class={control}
+          type="number"
+          required
+          min="1"
+          max={need === "count" ? 9999 : 100}
+          value={needed.number}
+          aria-describedby="rule-help"
+          onchange={(e) => {
+            if (e.currentTarget.reportValidity())
+              set(voting ? "Quorum" : "Completion", [
+                { expr: writeRule(need, e.currentTarget.valueAsNumber) },
+              ]);
+          }}
+        />
+      </label>
+      <p id="rule-help" class="text-muted">
+        {t(
+          need === "count"
+            ? "designer.rule.countHelp"
+            : "designer.rule.percentHelp",
+        )}
+      </p>
+    {/if}
+
+    {#if voting}
       <label class="flex min-h-11 items-center gap-2">
         <input
           type="checkbox"

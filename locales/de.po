@@ -472,6 +472,10 @@ msgctxt "task.conflictEnded"
 msgid "This run has ended. Your entry was not recorded."
 msgstr "Dieser Lauf ist beendet. Deine Eingabe wurde nicht gespeichert."
 
+msgctxt "task.tooFew"
+msgid "The next step needs more people than are available. Ask an administrator to add someone, then submit again."
+msgstr "Der nächste Schritt braucht mehr Personen, als verfügbar sind. Bitte die Administration, jemanden hinzuzufügen, und sende dann noch einmal ab."
+
 msgctxt "task.notActor"
 msgid "You are not an actor on this task."
 msgstr "Du bist für diese Aufgabe nicht vorgesehen."
@@ -527,6 +531,10 @@ msgstr "Du darfst diese Definition nicht starten."
 msgctxt "start.conflict"
 msgid "This submission conflicts with an earlier one. Check the form and start again."
 msgstr "Diese Eingabe steht im Widerspruch zu einer früheren. Prüfe das Formular und starte erneut."
+
+msgctxt "start.tooFew"
+msgid "The first step needs more people than are available. Ask an administrator to add someone."
+msgstr "Der erste Schritt braucht mehr Personen, als verfügbar sind. Bitte die Administration, jemanden hinzuzufügen."
 
 msgctxt "start.failed"
 msgid "Could not start the run. Try again."
@@ -691,6 +699,10 @@ msgstr "Der Lauf hat sich inzwischen geändert. Prüfe ihn und versuche es noch 
 msgctxt "run.back.nobody"
 msgid "Nobody with an active account could do this step again."
 msgstr "Niemand mit einem aktiven Konto könnte diesen Schritt noch einmal erledigen."
+
+msgctxt "run.back.tooFew"
+msgid "That step needs more people than are available. Ask an administrator to add someone."
+msgstr "Dieser Schritt braucht mehr Personen, als verfügbar sind. Bitte die Administration, jemanden hinzuzufügen."
 
 msgctxt "run.back.inactive"
 msgid "A task would go back to someone whose account is not active."
@@ -1520,6 +1532,10 @@ msgctxt "designer.fault.unsupported_expiry"
 msgid "A due date cannot end a step or lead to another one yet. Remove the timer and set the due date again."
 msgstr "Eine Frist kann einen Schritt noch nicht beenden oder zu einem anderen führen. Entferne den Timer und lege die Frist neu fest."
 
+msgctxt "designer.fault.unsupported_rule"
+msgid "Choose how many people must finish this step."
+msgstr "Lege fest, wie viele Personen diesen Schritt erledigen müssen."
+
 msgctxt "designer.fault.base_superseded"
 msgid "Someone deployed a newer version. Download your work, then open the latest version and apply your changes there."
 msgstr "Inzwischen wurde eine neuere Version bereitgestellt. Lade Deine Arbeit herunter, öffne dann die neueste Version und übernimm Deine Änderungen dort."
@@ -2072,17 +2088,57 @@ msgctxt "designer.rule.one"
 msgid "One person finishes it"
 msgstr "Eine Person erledigt ihn"
 
+msgctxt "designer.rule.majority"
+msgid "More than half must finish it"
+msgstr "Mehr als die Hälfte muss ihn erledigen"
+
 msgctxt "designer.rule.all"
 msgid "Everyone must finish it"
 msgstr "Alle müssen ihn erledigen"
+
+msgctxt "designer.rule.count"
+msgid "A number of people must finish it"
+msgstr "Eine bestimmte Anzahl muss ihn erledigen"
+
+msgctxt "designer.rule.percent"
+msgid "A percentage must finish it"
+msgstr "Ein Prozentsatz muss ihn erledigen"
 
 msgctxt "designer.rule.voteOne"
 msgid "Vote: one vote is enough"
 msgstr "Abstimmung: Eine Stimme genügt"
 
+msgctxt "designer.rule.voteMajority"
+msgid "Vote: more than half must approve"
+msgstr "Abstimmung: Mehr als die Hälfte muss zustimmen"
+
 msgctxt "designer.rule.voteAll"
 msgid "Vote: everyone must vote"
 msgstr "Abstimmung: Alle müssen abstimmen"
+
+msgctxt "designer.rule.voteCount"
+msgid "Vote: a number of people must approve"
+msgstr "Abstimmung: Eine bestimmte Anzahl muss zustimmen"
+
+msgctxt "designer.rule.votePercent"
+msgid "Vote: a percentage must approve"
+msgstr "Abstimmung: Ein Prozentsatz muss zustimmen"
+
+msgctxt "designer.rule.people"
+msgid "How many people"
+msgstr "Wie viele Personen"
+
+msgctxt "designer.rule.percentage"
+msgid "Percentage"
+msgstr "Prozentsatz"
+
+msgctxt "designer.rule.countHelp"
+msgid "If fewer people can do the step, a run cannot reach it."
+msgstr "Wenn weniger Personen den Schritt übernehmen können, kann ihn kein Lauf erreichen."
+
+msgctxt "designer.rule.percentHelp"
+msgid "Rounded up. 50 percent of three people is two."
+msgstr "Es wird aufgerundet. 50 Prozent von drei Personen sind zwei."
 
 msgctxt "designer.stepId"
 msgid "step {id}"

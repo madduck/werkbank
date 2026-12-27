@@ -56,7 +56,10 @@
       } else if (e instanceof ApiError && e.status === 403) {
         showToast(t("start.notAllowed"), "error");
       } else if (e instanceof ApiError && e.status === 409) {
-        showToast(t("start.conflict"), "error");
+        showToast(
+          t(e.problem === "too_few_actors" ? "start.tooFew" : "start.conflict"),
+          "error",
+        );
       } else {
         showToast(
           e instanceof ApiError ? e.message : t("start.failed"),

@@ -133,6 +133,7 @@
     step_not_done: "run.back.stale",
     no_revert: "run.back.stale",
     step_has_no_actor: "run.back.nobody",
+    too_few_actors: "run.back.tooFew",
     actor_inactive: "run.back.inactive",
     work_since_revert: "run.back.tooLate",
     run_not_running: "run.back.ended",

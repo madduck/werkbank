@@ -7,8 +7,7 @@ that need a decision first are in
 ## Waiting for the engine
 
 - **Voting.** People can approve or block a vote (engine ADR-0127). Abstaining,
-  closing a vote by hand, majorities and vote totals are not built in the engine
-  (ADR-0040).
+  closing a vote by hand and vote totals are not built in the engine (ADR-0040).
 - **Guest steps.** The design is accepted (engine ADR-0065), but the contract
   has no guest operations. Do not stub a guest path. The invitation secret
   arrives in the URL fragment, never in a path or query.

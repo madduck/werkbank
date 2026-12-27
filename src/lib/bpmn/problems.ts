@@ -43,6 +43,8 @@ const FAULTS: Record<string, MessageKey> = {
   repeated_step: "designer.fault.repeated_step",
   too_many_routes: "designer.fault.too_many_routes",
   missing_default: "designer.fault.missing_default",
+  unsupported_completion: "designer.fault.unsupported_rule",
+  unsupported_quorum: "designer.fault.unsupported_rule",
   unsupported_expiry: "designer.fault.unsupported_expiry",
 };
 

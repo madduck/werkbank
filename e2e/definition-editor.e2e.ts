@@ -511,6 +511,26 @@ test("a step gets a due date, which one undo takes back", async ({ page }) => {
   expect(xml).toContain('"days_before_deadline"');
 });
 
+test("a step can need a majority or a number of people", async ({ page }) => {
+  const engine = await stubEngine(page);
+  await page.goto("/definitions/d1/edit");
+  await ready(page);
+  await step(page, "write").click();
+  const rule = page.getByLabel("When it is finished");
+  await rule.selectOption("Quorum:majority");
+  await expect(page.getByLabel("How many people")).toHaveCount(0);
+  await rule.selectOption("Quorum:percent");
+  await expect(
+    page.getByRole("spinbutton", { name: "Percentage" }),
+  ).toHaveValue("50");
+  await rule.selectOption("Completion:count");
+  await enter(page, "How many people", "3");
+  await page.getByRole("button", { name: "Deploy" }).click();
+  await expect(page).toHaveURL(/\/definitions$/);
+  expect(engine.deployed[0].xml).toContain('<pw:completion expr="count(3)" />');
+  expect(engine.deployed[0].xml).not.toContain("pw:quorum");
+});
+
 test("a step that may be blocked gets both paths, which one undo takes back", async ({
   page,
 }) => {
