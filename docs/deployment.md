@@ -3,8 +3,11 @@
 Serve Werkbank from the **same origin** as the engine. This is the baseline. A
 sibling host is optional (see below).
 
-Put a reverse proxy in front of both. It serves the built `build/` directory for
-everything except the engine's paths, which go to the engine.
+`npm run build` writes a Node server to `build/`. Start it with `node build`. It
+listens on port 3000, or on `PORT`, and on every address unless `HOST` is set.
+
+Put a reverse proxy in front of both. It sends the engine's paths to the engine
+and everything else to Werkbank.
 
 ## Caddy
 
@@ -16,9 +19,7 @@ everything except the engine's paths, which go to the engine.
             reverse_proxy 127.0.0.1:8000
         }
         handle {
-            root * /srv/werkbank/build
-            try_files {path} /index.html
-            file_server
+            reverse_proxy 127.0.0.1:3000
         }
     }
 
@@ -140,9 +141,9 @@ put a reverse proxy in front that sends `/api/*` and `/healthz` there, as in
 
 - Sets no `Content-Security-Policy` yet. Two things in the build need an
   exception from a strict policy:
-  - `index.html` has an inline script that starts SvelteKit. It changes with
-    every build, so `script-src` needs its hash. SvelteKit's `csp` option can
-    generate it.
+  - Every page has an inline script that starts SvelteKit. It differs between
+    pages and builds, so `script-src` needs its hash or a nonce. SvelteKit's
+    `csp` option can add one and send the header.
   - Some markup has inline `style` attributes, so `style-src-attr` needs
     `'unsafe-inline'`. No styles are injected at runtime.
 - The engine uses `Secure` cookies, so serve Werkbank over HTTPS. The Vite dev

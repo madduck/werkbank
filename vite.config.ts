@@ -1,5 +1,5 @@
 import { sveltekit } from "@sveltejs/kit/vite";
-import adapter from "@sveltejs/adapter-static";
+import adapter from "@sveltejs/adapter-node";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vitest/config";
 
@@ -13,8 +13,8 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     sveltekit({
-      // Werkbank is a static single-page app; see docs/deployment.md.
-      adapter: adapter({ fallback: "index.html" }),
+      // A Node server for the container image; see docs/deployment.md.
+      adapter: adapter(),
     }),
   ],
   server: {
@@ -24,7 +24,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["src/**/*.test.ts", "deploy/**/*.test.ts"],
+    include: ["src/**/*.test.ts"],
     environment: "node",
     setupFiles: ["src/lib/i18n/test-setup.ts"],
   },

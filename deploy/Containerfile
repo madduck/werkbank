@@ -10,8 +10,9 @@ RUN npm run build
 FROM docker.io/library/node:24-slim
 WORKDIR /app
 # The checkout's umask must not decide what the unprivileged user can read.
-COPY --chmod=755 deploy/server.mjs ./
+# package.json marks the build as ES modules. The build needs no node_modules.
+COPY --chmod=755 package.json ./
 COPY --chmod=755 --from=build /app/build build
 USER node
 EXPOSE 3000
-CMD ["node", "server.mjs", "build"]
+CMD ["node", "build"]

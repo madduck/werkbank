@@ -20,9 +20,10 @@ This file holds rules only. Other content goes elsewhere:
 
 ## 1. Model
 
-- Werkbank is a **static single-page app**. It has no secrets and no tokens of
-  its own, and no server code except `deploy/server.mjs`, which only serves the
-  build's files in the container image.
+- Werkbank is a **single-page app**. It has no secrets and no tokens of its own.
+  SvelteKit's Node server only delivers the page shell and the files. Do not add
+  server code: no `+server.ts`, `+page.server.ts`, `hooks.server.ts` or form
+  actions.
 - It consumes the engine's API only (ADR-0026, ADR-0047). It has no
   process-specific code: forms are rendered from the JSON Schema on each task.
 - **Same-origin is the baseline:** one reverse proxy serves the build and the
@@ -181,7 +182,7 @@ Language, theme and toast duration belong to the user's account.
 
 ## 7. Stack and conventions
 
-- SvelteKit (static adapter, `ssr = false`), Svelte 5 with runes only. No
+- SvelteKit (`adapter-node`, `ssr = false`), Svelte 5 with runes only. No
   `export let`, `$:`, `on:` or `<slot>`.
 - Tailwind CSS v4, CSS-first. No `tailwind.config.js`.
 - TypeScript strict. No `any` without a comment.

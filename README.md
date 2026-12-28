@@ -1,9 +1,9 @@
 # Werkbank
 
 The Svelte 5 user interface for
-[Prozesswerk](https://github.com/madduck/prozesswerk). Werkbank is a static
-single-page app. It calls the engine's `/api/v1` with the browser's cookies. Its
-container image only serves the built files, with Node.
+[Prozesswerk](https://github.com/madduck/prozesswerk). Werkbank is a single-page
+app. It calls the engine's `/api/v1` with the browser's cookies. A small Node
+server delivers the page and its files.
 
 It is served from the engine's origin (the baseline). A sibling host under the
 same registrable domain is optional: set `PUBLIC_API_ORIGIN`, and see engine
