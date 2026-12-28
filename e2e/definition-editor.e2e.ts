@@ -521,6 +521,82 @@ test("a step gets a due date, which one undo takes back", async ({ page }) => {
   expect(xml).toContain('"days_before_deadline"');
 });
 
+test("a step goes to others and then ends, which one undo takes back", async ({
+  page,
+}) => {
+  const engine = await stubEngine(page);
+  await page.goto("/definitions/d1/edit");
+  await ready(page);
+  await step(page, "write").click();
+  await page.getByLabel("Due date", { exact: true }).selectOption("after");
+  await page.getByLabel("Unit").selectOption("hours");
+  await enter(page, "Time until it is due", "36");
+  const after = page.getByRole("group", { name: "When the time passes" });
+  await expect(after).toContainText("Nothing happens by itself.");
+
+  await after.getByRole("button", { name: "Give it to others…" }).click();
+  await after
+    .getByLabel("Give the step to")
+    .selectOption({ label: "Whoever started the run" });
+  // Days need a time zone, also here.
+  await expect(page.getByText("Set the time zone in Process.")).toBeVisible();
+  await after.getByLabel("Unit").selectOption("hours");
+  await expect(page.getByText("Set the time zone in Process.")).toHaveCount(0);
+
+  // The clock gets an arrow to an end of its own, and loses both again.
+  const flows = page.locator(".djs-connection");
+  const before = await flows.count();
+  const ends = after.getByLabel("End the step");
+  await ends.check();
+  await expect(flows).toHaveCount(before + 1);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(flows).toHaveCount(before);
+  await expect(ends).not.toBeChecked();
+  await ends.check();
+  await ends.uncheck();
+  await expect(flows).toHaveCount(before);
+  await ends.check();
+
+  // The panel still shows the step, and its clock can lead elsewhere.
+  await page
+    .locator('.djs-shape[data-element-id^="Event_"]')
+    .filter({ hasNot: page.locator("text") })
+    .last()
+    .click();
+  await expect(ends).toBeChecked();
+  await expect(page.locator('[data-action="connect"]')).toBeVisible();
+
+  await page.getByRole("button", { name: "Deploy" }).click();
+  await expect(page).toHaveURL(/\/definitions$/);
+  const { xml } = engine.deployed[0];
+  expect(xml).toMatch(
+    /<pw:escalation>\s*<pw:assign source="starter" within="PT2H" \/>\s*<\/pw:escalation>/,
+  );
+  expect(xml).toMatch(/<boundaryEvent id="(\w+)" attachedToRef="write">/);
+  expect(xml).toContain('name="Not done in time"');
+});
+
+test("a step that becomes a vote no longer escalates", async ({ page }) => {
+  const engine = await stubEngine(page);
+  await page.goto("/definitions/d1/edit");
+  await ready(page);
+  await step(page, "write").click();
+  await page.getByLabel("Due date", { exact: true }).selectOption("after");
+  await page.getByLabel("Unit").selectOption("hours");
+  await page.getByRole("button", { name: "Give it to others…" }).click();
+  await page.getByLabel("End the step").check();
+  await page.getByLabel("When it is finished").selectOption("Quorum:majority");
+  await expect(
+    page.getByText("A due date does not close a vote yet."),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Deploy" }).click();
+  await expect(page).toHaveURL(/\/definitions$/);
+  const { xml } = engine.deployed[0];
+  expect(xml).not.toContain("pw:escalation");
+  expect(xml).toContain('cancelActivity="false"');
+  expect(xml).not.toContain("Not done in time");
+});
+
 test("a step can need a majority or a number of people", async ({ page }) => {
   const engine = await stubEngine(page);
   await page.goto("/definitions/d1/edit");

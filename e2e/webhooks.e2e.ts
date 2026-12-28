@@ -270,6 +270,6 @@ test("select all stores every event, and then no step is picked on its own", asy
     /<pw:webhook [^>]*events="([^"]*)"/,
   )?.[1];
   expect(events).toBe(
-    "RunStarted StepActivated TaskCreated TaskSubmitted ActivationClosed StepCompleted RunCompleted RunCancelled RunArchived RunRenamed RunReverted RevertUndone",
+    "RunStarted StepActivated TaskCreated TaskSubmitted ActivationClosed StepCompleted EscalationFired RunCompleted RunCancelled RunArchived RunRenamed RunReverted RevertUndone",
   );
 });

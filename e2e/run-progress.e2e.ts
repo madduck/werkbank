@@ -39,6 +39,7 @@ test("a run shows its finished, open and coming steps, and follows a change", as
       step("approve", "Approve", {
         status: "open",
         deadline_at: "2026-12-02T09:00:00Z",
+        next_escalation: "assign",
         waiting_on: [person("Ben"), person("Mary")],
         done_by: [
           { ...person("Joe"), proxy: true, choice: null, reason: null },
@@ -105,7 +106,7 @@ test("a run shows its finished, open and coming steps, and follows a change", as
     .getByRole("listitem");
   await expect(steps).toHaveText([
     /Draft\s+Done 2026-12-01T10:00:00\+00:00\s+Done by Jane/,
-    /Approve\s+Open since 2026-12-01T09:00:00\+00:00\s+overdue since 2026-12-02T09:00:00\+00:00\s+Done by Joe \(recorded by an administrator\)\s+Waiting on Ben, Mary/,
+    /Approve\s+Open since 2026-12-01T09:00:00\+00:00\s+overdue since 2026-12-02T09:00:00\+00:00\s+· Then other people get it\.\s+Done by Joe \(recorded by an administrator\)\s+Waiting on Ben, Mary/,
     /publish\s+Not started/,
     /Fix\s+May follow/,
   ]);

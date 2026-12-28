@@ -24,10 +24,17 @@ const TASK = {
   unapproved: null as object | null,
   can_block: true,
   can_abstain: true,
+  next_escalation: null as string | null,
+  handed_over: false,
   candidates: {},
 };
 
-async function open(page: Page, task: typeof TASK, status = 200) {
+async function open(
+  page: Page,
+  task: typeof TASK,
+  status = 200,
+  problem = "stale_revision",
+) {
   const sent: unknown[] = [];
   await page.route("**/api/v1/**", (route) => {
     const request = route.request();
@@ -40,7 +47,7 @@ async function open(page: Page, task: typeof TASK, status = 200) {
         json:
           status === 200
             ? {}
-            : { type: "https://prozesswerk.example/problems/stale_revision" },
+            : { type: `https://prozesswerk.example/problems/${problem}` },
       });
     }
     return route.fulfill({ status: 404, json: { type: "about:blank" } });
@@ -90,6 +97,7 @@ test("an abstention needs no reason", async ({ page }) => {
 for (const [outcome, title] of [
   ["veto", "Review was blocked"],
   ["expired", "Review got too few approvals"],
+  ["deadline", "The time for Review ran out"],
 ] as const)
   test(`whoever continues reads who did not approve (${outcome})`, async ({
     page,
@@ -122,3 +130,21 @@ for (const [outcome, title] of [
       page.getByRole("button", { name: /^(Block|Abstain)/ }),
     ).toHaveCount(0);
   });
+
+test("a task says what happens at its due date, and why an answer came too late", async ({
+  page,
+}) => {
+  const task = {
+    ...TASK,
+    deadline_at: "2099-01-01T10:00:00Z" as unknown as null,
+    next_escalation: "end",
+    handed_over: true,
+  };
+  await open(page, task, 409, "deadline_passed");
+  await expect(page.getByText("Then the step ends by itself.")).toBeVisible();
+  await expect(page.getByText(/^You got this because others/)).toBeVisible();
+  await page.getByLabel("Note").fill("My words");
+  await page.getByRole("button", { name: "Approve" }).click();
+  await expect(page.getByText(/^The due date has passed\./)).toBeVisible();
+  await expect(page.getByLabel("Note")).toHaveValue("My words");
+});

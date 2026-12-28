@@ -1,6 +1,13 @@
 import { t } from "#lib/i18n/i18n.svelte";
-import type { ActiveStep } from "./api/types";
+import type { MessageKey } from "#lib/i18n/en";
+import type { ActiveStep, NextEscalation } from "./api/types";
 import { formatTime } from "./time";
+
+/** What happens to an open step at its due date. */
+export const AFTERWARDS: Record<NonNullable<NextEscalation>, MessageKey> = {
+  assign: "common.thenOthers",
+  end: "common.thenEnds",
+};
 
 /** Whether an open step should be done by now. */
 export function isOverdue(deadline: string | null): boolean {

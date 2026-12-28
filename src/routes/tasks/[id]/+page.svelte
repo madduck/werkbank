@@ -11,7 +11,7 @@
     submitTask,
   } from "#lib/api/endpoints";
   import { attemptFor, type Attempt } from "#lib/api/idempotency";
-  import { dueText, isOverdue } from "#lib/deadline";
+  import { AFTERWARDS, dueText, isOverdue } from "#lib/deadline";
   import type { MessageKey } from "#lib/i18n/en";
   import { t } from "#lib/i18n/i18n.svelte";
   import { runStatusLabel } from "#lib/run-names";
@@ -28,7 +28,12 @@
   } from "#lib/forms/schema";
   import { taskInputs, type TaskInput } from "#lib/task-inputs";
   import { showToast } from "#lib/toast.svelte";
-  import type { RunView, Submission, TaskView } from "#lib/api/types";
+  import type {
+    RunView,
+    Submission,
+    TaskView,
+    Shortfall,
+  } from "#lib/api/types";
 
   let task = $state<TaskView | null>(null);
   let run = $state<RunView | null>(null);
@@ -43,11 +48,18 @@
   let attempt: Attempt | null = null;
   let pending = $state<Pending | null>(null);
 
+  const UNAPPROVED: Record<Shortfall, MessageKey> = {
+    veto: "task.blocked",
+    expired: "task.fellShort",
+    deadline: "task.outOfTime",
+  };
+
   /** Why the engine refused a submission with 409 (engine ADR-0073). */
   const conflicts: Record<string, MessageKey> = {
     stale_revision: "task.conflictStale",
     already_submitted: "task.conflictSubmitted",
     activation_closed: "task.conflictClosed",
+    deadline_passed: "task.conflictLate",
     run_not_running: "task.conflictEnded",
     too_few_actors: "task.tooFew",
   };
@@ -186,6 +198,14 @@
     >
       {due}
     </p>{/if}
+  {#if task.status === "waiting" && task.next_escalation}<p
+      class="mt-1 text-sm text-muted"
+    >
+      {t(AFTERWARDS[task.next_escalation])}
+    </p>{/if}
+  {#if task.status === "waiting" && task.handed_over}<p class="mt-4">
+      {t("task.handedOver")}
+    </p>{/if}
 
   {#if task.returned && task.status === "waiting"}
     <section
@@ -210,12 +230,9 @@
       class="mt-6 space-y-2 rounded-md border border-accent p-4"
     >
       <h2 id="unapproved-heading" class="font-medium">
-        {t(
-          task.unapproved.outcome === "veto"
-            ? "task.blocked"
-            : "task.fellShort",
-          { step: task.unapproved.step_name ?? task.unapproved.step_id },
-        )}
+        {t(UNAPPROVED[task.unapproved.outcome], {
+          step: task.unapproved.step_name ?? task.unapproved.step_id,
+        })}
       </h2>
       {#if task.unapproved.answers.length > 0}
         <dl class="space-y-2">

@@ -6,6 +6,10 @@ that need a decision first are in
 
 ## Waiting for the engine
 
+- **Due dates of votes.** A due date only shows that a vote is overdue. The
+  engine has to decide first what it does (engine ADR-0131).
+- **More escalation strategies.** The engine can hand a step over and end it. It
+  has no reminders, and cannot add people instead of replacing them.
 - **Forced decisions.** The engine cannot yet approve a vote below its quorum or
   record a vote for someone on behalf of the starter (engine ADR-0041).
 - **Votes for absent people.** An administrator can record a block or an

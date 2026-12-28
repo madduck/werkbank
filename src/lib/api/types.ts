@@ -51,6 +51,9 @@ export interface TaskView {
   head_seq: number;
   /** When the task is due, as RFC 3339 with a zone. Null when it has no deadline. */
   deadline_at: string | null;
+  next_escalation: NextEscalation;
+  /** The reader got the step because others did not finish it in time. */
+  handed_over: boolean;
   /** JSON Schema 2020-12 object, or null for a task without input. */
   form: Record<string, unknown> | null;
   /** The IANA zone of every time in the form, or null (engine ADR-0130). */
@@ -122,20 +125,27 @@ export type Vote = "count" | "note" | "veto";
 export interface ActiveStep {
   id: string;
   name: string | null;
-  /** When the step is due, or null. Nothing happens by itself then (ADR-0125). */
+  /** When the step is due, or null. */
   deadline_at: string | null;
   waiting_on: Person[];
 }
 
+/** What happens at the due date: others get the step, it ends, or nothing (ADR-0131). */
+export type NextEscalation = "assign" | "end" | null;
+
+/** Why a step was not approved: a block, too few approvals, or no time left. */
+export type Shortfall = "veto" | "expired" | "deadline";
+
 /**
  * One opening of a step (ADR-0123). `stopped`: the run was cancelled while the step was open.
- * `reverted`: a revert set this opening aside (ADR-0124).
+ * `reverted`: a revert set this opening aside (ADR-0124). `handed_over`: others got the step at its
+ * due date (ADR-0131).
  */
 export interface ActivationView {
   id: string;
   step_id: string;
   step_name: string | null;
-  status: "open" | "done" | "stopped" | "reverted";
+  status: "open" | "done" | "stopped" | "reverted" | "handed_over";
   activated_at: string;
   closed_at: string | null;
   deadline_at: string | null;
@@ -153,6 +163,9 @@ export interface ActivationView {
   tally: Tally | null;
   /** The reader may close this vote now. */
   can_close: boolean;
+  next_escalation: NextEscalation;
+  /** The step ended because its time ran out. */
+  out_of_time: boolean;
   /** Set if the reader may send the run back to this step: the IDs of the steps undone with it. */
   undoes: string[] | null;
 }
@@ -172,7 +185,7 @@ export interface RevertView extends Omit<Returned, "by"> {
   by: Person | null;
   blocked_step_id: string | null;
   blocked_step_name: string | null;
-  blocked_outcome: "veto" | "expired" | null;
+  blocked_outcome: Shortfall | null;
   step_id: string;
   step_name: string | null;
   undone_by: Person | null;

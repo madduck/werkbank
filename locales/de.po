@@ -36,6 +36,14 @@ msgctxt "common.overdue"
 msgid "overdue since {date}"
 msgstr "überfällig seit {date}"
 
+msgctxt "common.thenOthers"
+msgid "Then other people get it."
+msgstr "Danach geht es an andere."
+
+msgctxt "common.thenEnds"
+msgid "Then the step ends by itself."
+msgstr "Danach endet der Schritt von selbst."
+
 msgctxt "common.stepOverdue"
 msgid "{step} (overdue)"
 msgstr "{step} (überfällig)"
@@ -436,6 +444,14 @@ msgctxt "task.fellShort"
 msgid "{step} got too few approvals"
 msgstr "{step} hat zu wenige Zustimmungen bekommen"
 
+msgctxt "task.outOfTime"
+msgid "The time for {step} ran out"
+msgstr "Die Zeit für {step} ist abgelaufen"
+
+msgctxt "task.handedOver"
+msgid "You got this because others did not finish it in time."
+msgstr "Du hast diese Aufgabe, weil andere sie nicht rechtzeitig erledigt haben."
+
 msgctxt "task.noReason"
 msgid "No reason given"
 msgstr "Kein Grund angegeben"
@@ -503,6 +519,10 @@ msgstr "Du hast diese Aufgabe bereits erledigt."
 msgctxt "task.conflictClosed"
 msgid "This step closed before you submitted. Your entry was not recorded."
 msgstr "Dieser Schritt wurde abgeschlossen, bevor Du gesendet hast. Deine Eingabe wurde nicht gespeichert."
+
+msgctxt "task.conflictLate"
+msgid "The due date has passed. This step is about to go to other people or to end."
+msgstr "Die Frist ist abgelaufen. Dieser Schritt geht gleich an andere oder endet."
 
 msgctxt "task.conflictEnded"
 msgid "This run has ended. Your entry was not recorded."
@@ -660,6 +680,14 @@ msgctxt "run.step.reverted"
 msgid "Undone"
 msgstr "Rückgängig gemacht"
 
+msgctxt "run.step.handedOver"
+msgid "Not done in time, given to others"
+msgstr "Nicht rechtzeitig erledigt, an andere übergeben"
+
+msgctxt "run.step.outOfTime"
+msgid "Time ran out"
+msgstr "Zeit abgelaufen"
+
 msgctxt "run.back.list"
 msgid "Times this run was sent back"
 msgstr "Wann dieser Lauf zurückgeschickt wurde"
@@ -675,6 +703,10 @@ msgstr "{blocked} wurde blockiert, deshalb ging der Lauf zurück zu {step}."
 msgctxt "run.back.fellShort"
 msgid "{blocked} got too few approvals, so the run went back to {step}."
 msgstr "{blocked} hat zu wenige Zustimmungen bekommen, deshalb ging der Lauf zurück zu {step}."
+
+msgctxt "run.back.outOfTime"
+msgid "The time for {blocked} ran out, so the run went back to {step}."
+msgstr "Die Zeit für {blocked} ist abgelaufen, deshalb ging der Lauf zurück zu {step}."
 
 msgctxt "run.tally.approvals"
 msgid "{count} of {needed} needed approvals"
@@ -1641,8 +1673,12 @@ msgid "Say for each path whether it is for approved or not approved."
 msgstr "Lege für jeden Weg fest, ob er für freigegeben oder nicht freigegeben gilt."
 
 msgctxt "designer.fault.unsupported_expiry"
-msgid "A due date cannot end a step or lead to another one yet. Remove the timer and set the due date again."
-msgstr "Eine Frist kann einen Schritt noch nicht beenden oder zu einem anderen führen. Entferne den Timer und lege die Frist neu fest."
+msgid "A due date cannot close a vote yet. Remove what happens when its time passes."
+msgstr "Eine Frist kann eine Abstimmung noch nicht schließen. Entferne, was nach Ablauf der Zeit passiert."
+
+msgctxt "designer.fault.invalid_escalation"
+msgid "Check what happens when the time of this step passes. If the step ends, exactly one arrow must leave the clock."
+msgstr "Prüfe, was nach Ablauf der Frist dieses Schritts passiert. Wenn der Schritt endet, muss genau ein Pfeil von der Uhr ausgehen."
 
 msgctxt "designer.fault.unsupported_rule"
 msgid "Choose how many people must finish this step."
@@ -1703,6 +1739,10 @@ msgstr "Genug Personen sind fertig, daher kann niemand mehr etwas senden."
 msgctxt "webhooks.event.StepCompleted"
 msgid "A step is finished and the process moves on."
 msgstr "Ein Schritt ist erledigt und der Prozess geht weiter."
+
+msgctxt "webhooks.event.EscalationFired"
+msgid "The due date of a step has passed: others get it, or it ends."
+msgstr "Die Frist eines Schritts ist abgelaufen: Andere bekommen ihn, oder er endet."
 
 msgctxt "webhooks.event.RunCompleted"
 msgid "A run reaches its end."
@@ -2521,12 +2561,56 @@ msgid "Set the time zone in Process. The due date needs one."
 msgstr "Lege die Zeitzone unter Prozess fest. Die Frist braucht eine."
 
 msgctxt "designer.due.help"
-msgid "People see when the step is due. Nothing happens by itself when the time passes."
-msgstr "Alle sehen, wann der Schritt fällig ist. Wenn die Zeit abläuft, passiert nichts von selbst."
+msgid "People see when the step is due."
+msgstr "Alle sehen, wann der Schritt fällig ist."
 
 msgctxt "designer.due.atHelp"
-msgid "This date is the same for every run. Nothing happens by itself when it passes."
-msgstr "Dieser Zeitpunkt gilt für jeden Lauf. Wenn er vorbei ist, passiert nichts von selbst."
+msgid "This date is the same for every run. If it has passed when the step opens, the step does not end by itself."
+msgstr "Dieser Zeitpunkt gilt für jeden Lauf. Wenn er beim Öffnen des Schritts schon vorbei ist, endet der Schritt nicht von selbst."
+
+msgctxt "designer.escalate.title"
+msgid "When the time passes"
+msgstr "Wenn die Zeit abläuft"
+
+msgctxt "designer.escalate.nothing"
+msgid "Nothing happens by itself. The step shows as overdue."
+msgstr "Es passiert nichts von selbst. Der Schritt wird als überfällig angezeigt."
+
+msgctxt "designer.escalate.to"
+msgid "Give the step to"
+msgstr "Den Schritt übergeben an"
+
+msgctxt "designer.escalate.within"
+msgid "Time they get"
+msgstr "Zeit, die sie bekommen"
+
+msgctxt "designer.escalate.add"
+msgid "Give it to others…"
+msgstr "An andere übergeben…"
+
+msgctxt "designer.escalate.remove"
+msgid "Remove"
+msgstr "Entfernen"
+
+msgctxt "designer.escalate.removeNamed"
+msgid "Remove handover {number}"
+msgstr "Übergabe {number} entfernen"
+
+msgctxt "designer.escalate.end"
+msgid "End the step"
+msgstr "Den Schritt beenden"
+
+msgctxt "designer.escalate.help"
+msgid "These happen one after another, each once in a run. If the step ends, the run follows the arrow from the clock. To involve someone new, add them in Process first. They see the run only once the step is theirs."
+msgstr "Das passiert nacheinander, jedes einmal pro Lauf. Wenn der Schritt endet, folgt der Lauf dem Pfeil von der Uhr. Um jemand Neues einzubeziehen, füge die Person zuerst unter „Prozess“ hinzu. Sie sieht den Lauf erst, wenn der Schritt bei ihr ist."
+
+msgctxt "designer.escalate.vote"
+msgid "A due date does not close a vote yet. It only shows when the vote is overdue."
+msgstr "Eine Frist schließt eine Abstimmung noch nicht. Sie zeigt nur, wenn die Abstimmung überfällig ist."
+
+msgctxt "designer.escalate.late"
+msgid "Not done in time"
+msgstr "Nicht rechtzeitig erledigt"
 
 msgctxt "designer.buttonText"
 msgid "Button text"

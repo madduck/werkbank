@@ -36,6 +36,11 @@ export const EVENTS: RunEvent[] = [
     description: "webhooks.event.StepCompleted",
   },
   {
+    name: "EscalationFired",
+    step: true,
+    description: "webhooks.event.EscalationFired",
+  },
+  {
     name: "RunCompleted",
     step: false,
     description: "webhooks.event.RunCompleted",

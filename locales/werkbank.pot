@@ -38,6 +38,14 @@ msgctxt "common.overdue"
 msgid "overdue since {date}"
 msgstr ""
 
+msgctxt "common.thenOthers"
+msgid "Then other people get it."
+msgstr ""
+
+msgctxt "common.thenEnds"
+msgid "Then the step ends by itself."
+msgstr ""
+
 msgctxt "common.stepOverdue"
 msgid "{step} (overdue)"
 msgstr ""
@@ -438,6 +446,14 @@ msgctxt "task.fellShort"
 msgid "{step} got too few approvals"
 msgstr ""
 
+msgctxt "task.outOfTime"
+msgid "The time for {step} ran out"
+msgstr ""
+
+msgctxt "task.handedOver"
+msgid "You got this because others did not finish it in time."
+msgstr ""
+
 msgctxt "task.noReason"
 msgid "No reason given"
 msgstr ""
@@ -504,6 +520,10 @@ msgstr ""
 
 msgctxt "task.conflictClosed"
 msgid "This step closed before you submitted. Your entry was not recorded."
+msgstr ""
+
+msgctxt "task.conflictLate"
+msgid "The due date has passed. This step is about to go to other people or to end."
 msgstr ""
 
 msgctxt "task.conflictEnded"
@@ -662,6 +682,14 @@ msgctxt "run.step.reverted"
 msgid "Undone"
 msgstr ""
 
+msgctxt "run.step.handedOver"
+msgid "Not done in time, given to others"
+msgstr ""
+
+msgctxt "run.step.outOfTime"
+msgid "Time ran out"
+msgstr ""
+
 msgctxt "run.back.list"
 msgid "Times this run was sent back"
 msgstr ""
@@ -676,6 +704,10 @@ msgstr ""
 
 msgctxt "run.back.fellShort"
 msgid "{blocked} got too few approvals, so the run went back to {step}."
+msgstr ""
+
+msgctxt "run.back.outOfTime"
+msgid "The time for {blocked} ran out, so the run went back to {step}."
 msgstr ""
 
 msgctxt "run.tally.approvals"
@@ -1643,7 +1675,11 @@ msgid "Say for each path whether it is for approved or not approved."
 msgstr ""
 
 msgctxt "designer.fault.unsupported_expiry"
-msgid "A due date cannot end a step or lead to another one yet. Remove the timer and set the due date again."
+msgid "A due date cannot close a vote yet. Remove what happens when its time passes."
+msgstr ""
+
+msgctxt "designer.fault.invalid_escalation"
+msgid "Check what happens when the time of this step passes. If the step ends, exactly one arrow must leave the clock."
 msgstr ""
 
 msgctxt "designer.fault.unsupported_rule"
@@ -1704,6 +1740,10 @@ msgstr ""
 
 msgctxt "webhooks.event.StepCompleted"
 msgid "A step is finished and the process moves on."
+msgstr ""
+
+msgctxt "webhooks.event.EscalationFired"
+msgid "The due date of a step has passed: others get it, or it ends."
 msgstr ""
 
 msgctxt "webhooks.event.RunCompleted"
@@ -2523,11 +2563,55 @@ msgid "Set the time zone in Process. The due date needs one."
 msgstr ""
 
 msgctxt "designer.due.help"
-msgid "People see when the step is due. Nothing happens by itself when the time passes."
+msgid "People see when the step is due."
 msgstr ""
 
 msgctxt "designer.due.atHelp"
-msgid "This date is the same for every run. Nothing happens by itself when it passes."
+msgid "This date is the same for every run. If it has passed when the step opens, the step does not end by itself."
+msgstr ""
+
+msgctxt "designer.escalate.title"
+msgid "When the time passes"
+msgstr ""
+
+msgctxt "designer.escalate.nothing"
+msgid "Nothing happens by itself. The step shows as overdue."
+msgstr ""
+
+msgctxt "designer.escalate.to"
+msgid "Give the step to"
+msgstr ""
+
+msgctxt "designer.escalate.within"
+msgid "Time they get"
+msgstr ""
+
+msgctxt "designer.escalate.add"
+msgid "Give it to others…"
+msgstr ""
+
+msgctxt "designer.escalate.remove"
+msgid "Remove"
+msgstr ""
+
+msgctxt "designer.escalate.removeNamed"
+msgid "Remove handover {number}"
+msgstr ""
+
+msgctxt "designer.escalate.end"
+msgid "End the step"
+msgstr ""
+
+msgctxt "designer.escalate.help"
+msgid "These happen one after another, each once in a run. If the step ends, the run follows the arrow from the clock. To involve someone new, add them in Process first. They see the run only once the step is theirs."
+msgstr ""
+
+msgctxt "designer.escalate.vote"
+msgid "A due date does not close a vote yet. It only shows when the vote is overdue."
+msgstr ""
+
+msgctxt "designer.escalate.late"
+msgid "Not done in time"
 msgstr ""
 
 msgctxt "designer.buttonText"

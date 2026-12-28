@@ -120,6 +120,8 @@ const expectRequired = {
     "unapproved",
     "can_block",
     "can_abstain",
+    "next_escalation",
+    "handed_over",
   ],
   RunView: ["id", "name", "status", "head_seq", "active_steps", "results"],
   OpenVote: [
@@ -159,6 +161,8 @@ const expectRequired = {
     "undoes",
     "tally",
     "can_close",
+    "next_escalation",
+    "out_of_time",
   ],
   Contributor: ["id", "display_name", "proxy"],
   StepRef: ["id", "name"],

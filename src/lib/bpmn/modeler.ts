@@ -22,7 +22,7 @@ import {
   type Participant,
   type Values,
 } from "./extensions";
-import type { Due } from "./due";
+import type { Due, Escalation } from "./due";
 import { withPositions } from "./layout";
 
 /** The elements the engine accepts, and that bpmn-js does not offer directly. */
@@ -146,9 +146,14 @@ class SupportedElements {
     contextPad.registerProvider(LATE, {
       getContextPadEntries: (element) => {
         return (entries: ContextPadEntries) => {
-          // A timer only says when its step is due, so nothing follows it.
+          // Something can follow a timer only if it ends its step.
           if ((element as Element).type === "bpmn:BoundaryEvent")
-            return keep(entries, ["delete"]);
+            return keep(
+              entries,
+              (element as Element).businessObject.cancelActivity
+                ? ["connect", "delete"]
+                : ["delete"],
+            );
           const kept = keep(entries, CONTEXT_PAD);
           // bpmn-js offers this for every element that may have a next step.
           if (!("append.end-event" in entries)) return kept;
@@ -194,6 +199,8 @@ export interface Item {
   timeZone?: string;
   /** When a user task is due, or null. */
   due: Due | null;
+  /** What happens when that time passes. */
+  escalation: Escalation;
   /**
    * The outcome that a connection is for, or empty. Null for anything that cannot have one, because
    * no choice of path is before it.
@@ -238,6 +245,9 @@ const RENAME = "pw:renameParticipant";
 
 /** The command that lets a vote end without approval. One undo reverts all of it. */
 const ALLOW = "pw:allowUnapproved";
+
+/** The command that sets what happens when a step is overdue. One undo reverts all of it. */
+const ESCALATE = "pw:escalate";
 
 /** A rename: the participants after it, and the start rule if it names the participant. */
 interface Rename {
@@ -294,6 +304,11 @@ export interface Editor {
   /** Sets when a step is due, or removes that. Undo restores it in one step. */
   setDue: (elementId: string, due: Due | null) => void;
   /**
+   * Sets what happens when a step with a due date is overdue. If the step then ends and no arrow
+   * leaves the clock yet, this draws one to a new end. Undo restores it in one step.
+   */
+  setEscalation: (elementId: string, escalation: Escalation) => void;
+  /**
    * Sets an option with which a vote can end without approval. If no choice of path follows it yet,
    * this draws one: the present path for an approval, and an end for the rest.
    */
@@ -322,7 +337,7 @@ export interface Editor {
   ) => void;
   /**
    * Replaces the participants and renames every reference to the participant `from`, which is now
-   * `to`: actors, the start rule, deliverable recipients and form fields. Undo restores all of them
+   * `to`: actors, handovers, the start rule, deliverable recipients and form fields. Undo restores all of them
    * in one step.
    */
   renameParticipant: (
@@ -484,6 +499,12 @@ export function createEditor(
         if (values) containers[`pw:${type}`] = values;
       }
       if (Object.keys(containers).length > 0) replace(element.id, containers);
+      const { assigns } = escalationOf(element);
+      if (assigns.some((a) => a.ref === from))
+        setAssigns(
+          timersOf(element)[0],
+          assigns.map((a) => (a.ref === from ? { ...a, ref: to } : a)),
+        );
     }
   }
 
@@ -518,7 +539,12 @@ export function createEditor(
     const [timer] = timersOf(step);
     const definition = timer && definitionOf(timer);
     if (!due) {
-      modeling.removeElements(timersOf(step));
+      if (timer)
+        commands.execute(ESCALATE, {
+          elementId,
+          escalation: { assigns: [], ends: false },
+          remove: true,
+        });
       return;
     }
     const time = moddle.create("bpmn:FormalExpression", { body: due.text });
@@ -544,7 +570,90 @@ export function createEditor(
     );
   }
 
+  function escalationOf(step: Element): Escalation {
+    const [timer] = timersOf(step);
+    const owner = timer?.businessObject as Moddle | undefined;
+    return {
+      assigns: owner
+        ? extensionValues(owner)
+            .filter((v) => v.$type === "pw:Escalation")
+            .flatMap((v) => v.get("items") as Moddle[])
+            .map((v) => plain("Assign", v))
+        : [],
+      ends: owner?.get("cancelActivity") === true,
+    };
+  }
+
+  function setAssigns(timer: Shape, assigns: Values[]) {
+    const items = assigns.map((a) => moddle.create("pw:Assign", a));
+    replace(timer.id, {
+      "pw:Escalation": items.length
+        ? [moddle.create("pw:Escalation", { items })]
+        : [],
+    });
+  }
+
+  /** Draws an end below the clock, where nothing else is, with an arrow to it. */
+  function drawLatePath(timer: Shape) {
+    const x = timer.x + timer.width / 2;
+    let y = timer.y + timer.height / 2 + 90;
+    const near = 45;
+    const taken = () =>
+      registry.filter(
+        (e) =>
+          "x" in e &&
+          (e as Shape).parent === timer.parent &&
+          (e as Shape).x < x + near &&
+          (e as Shape).x + (e as Shape).width > x - near &&
+          (e as Shape).y < y + near &&
+          (e as Shape).y + (e as Shape).height > y - near,
+      ).length > 0;
+    while (taken()) y += near;
+    const end = modeling.appendShape(
+      timer,
+      modeler
+        .get<ElementFactory>("elementFactory")
+        .createShape({ type: "bpmn:EndEvent" }),
+      { x, y },
+      timer.parent as Shape,
+    );
+    modeling.updateProperties(end as Element, {
+      name: t("designer.escalate.late"),
+    });
+  }
+
+  function escalate({
+    elementId,
+    escalation: { assigns, ends },
+    remove,
+  }: {
+    elementId: string;
+    escalation: Escalation;
+    remove?: boolean;
+  }) {
+    const [timer] = timersOf(find(elementId)!);
+    if (!timer) return;
+    setAssigns(timer, assigns);
+    modeling.updateProperties(timer as unknown as Element, {
+      cancelActivity: ends,
+    });
+    const paths = [...timer.outgoing] as Connection[];
+    if (ends && paths.length === 0) drawLatePath(timer);
+    if (!ends) {
+      const targets = paths.map((path) => path.target as Shape & Element);
+      modeling.removeElements(paths);
+      // An end that nothing leads to any more goes with its arrow.
+      modeling.removeElements(
+        targets.filter(
+          (s) => s.type === "bpmn:EndEvent" && s.incoming.length === 0,
+        ),
+      );
+    }
+    if (remove) modeling.removeElements(timersOf(find(elementId)!));
+  }
+
   const commands = modeler.get<CommandStack>("commandStack");
+  commands.register(ESCALATE, { preExecute: escalate });
   commands.register<Rename>(RENAME, { preExecute: renameAll });
 
   function setOutcome(flow: Element, outcome: string) {
@@ -622,6 +731,7 @@ export function createEditor(
       type: owner.$type,
       timeZone: owner.get("pw:timeZone") as string | undefined,
       due: dueOf(element),
+      escalation: escalationOf(element),
       outcome:
         (element as unknown as { source?: Element }).source?.type ===
         "bpmn:ExclusiveGateway"
@@ -655,6 +765,8 @@ export function createEditor(
       });
     },
     setDue,
+    setEscalation: (elementId, escalation) =>
+      commands.execute(ESCALATE, { elementId, escalation }),
     allow: (elementId, type, values) =>
       commands.execute(ALLOW, { elementId, type, values }),
     setOutcome(elementId, outcome) {

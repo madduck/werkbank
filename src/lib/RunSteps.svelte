@@ -3,11 +3,12 @@
     ActivationView,
     RevertView,
     RunProgress,
+    Shortfall,
     TaskView,
   } from "#lib/api/types";
   import type { MessageKey } from "#lib/i18n/en";
   import { t } from "#lib/i18n/i18n.svelte";
-  import { dueText, isOverdue } from "#lib/deadline";
+  import { AFTERWARDS, dueText, isOverdue } from "#lib/deadline";
   import { formatTime } from "#lib/time";
   import { tallyText } from "#lib/tally";
 
@@ -32,6 +33,12 @@
     done: "run.step.done",
     stopped: "run.step.stopped",
     reverted: "run.step.reverted",
+    handed_over: "run.step.handedOver",
+  };
+  const SENT_BACK: Record<Shortfall, MessageKey> = {
+    veto: "run.back.blocked",
+    expired: "run.back.fellShort",
+    deadline: "run.back.outOfTime",
   };
 
   const names = (people: ActivationView["done_by"]) =>
@@ -61,16 +68,11 @@
                 name: revert.by.display_name,
                 step: revert.step_name ?? revert.step_id,
               })
-            : t(
-                revert.blocked_outcome === "expired"
-                  ? "run.back.fellShort"
-                  : "run.back.blocked",
-                {
-                  blocked:
-                    revert.blocked_step_name ?? revert.blocked_step_id ?? "",
-                  step: revert.step_name ?? revert.step_id,
-                },
-              )}
+            : t(SENT_BACK[revert.blocked_outcome ?? "veto"], {
+                blocked:
+                  revert.blocked_step_name ?? revert.blocked_step_id ?? "",
+                step: revert.step_name ?? revert.step_id,
+              })}
           <time datetime={revert.at} class="text-muted">
             {formatTime(revert.at) ?? revert.at}
           </time>
@@ -112,7 +114,10 @@
     <li
       class={[
         "border-b border-border pb-3",
-        { "text-muted": step.status === "reverted" },
+        {
+          "text-muted":
+            step.status === "reverted" || step.status === "handed_over",
+        },
       ]}
     >
       <div class="flex flex-wrap items-baseline justify-between gap-x-4">
@@ -127,7 +132,7 @@
           <span class="font-medium">{step.step_name ?? step.step_id}</span>
         {/if}
         <span class="text-sm text-muted">
-          {t(STATUS[step.status])}
+          {t(step.out_of_time ? "run.step.outOfTime" : STATUS[step.status])}
           {#if at}
             <time datetime={at}>{formatTime(at) ?? at}</time>
           {/if}
@@ -141,6 +146,9 @@
           ]}
         >
           {dueText(step.deadline_at)}
+          {#if step.next_escalation}
+            · {t(AFTERWARDS[step.next_escalation])}
+          {/if}
         </p>
       {/if}
       {#if step.done_by.length}

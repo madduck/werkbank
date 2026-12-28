@@ -302,13 +302,18 @@
     const other = type === "Quorum" ? "Completion" : "Quorum";
     if (item?.extensions(other).length) set(other, []);
     // Only a vote has these options.
+    if (
+      type === "Quorum" &&
+      (item?.escalation.assigns.length || item?.escalation.ends)
+    )
+      editor.setEscalation(item.id, { assigns: [], ends: false });
     if (type === "Completion")
       for (const option of ["Veto", "Note", "Close"] as const)
         if (item?.extensions(option).length) set(option, []);
     set(type, [{ expr: writeRule(need) }]);
   }
 
-  /** People named in a form cannot close a vote, so only the starter and participants can. */
+  /** People named in a form can neither close a vote nor take over a step. */
   const closers = $derived(
     actors.filter((a) => JSON.parse(a.key).source !== "field"),
   );
@@ -699,6 +704,9 @@
       due={item.due}
       zone={process?.timeZone}
       onChange={(due) => editor.setDue(item.id, due)}
+      escalation={voting ? null : item.escalation}
+      people={closers}
+      onEscalate={(escalation) => editor.setEscalation(item.id, escalation)}
     />
 
     <label class="block">

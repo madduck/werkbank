@@ -40,6 +40,8 @@ export const PROZESSWERK = {
     type("Webhook", attributes("name", "events")),
     type("Icon", attributes("name")),
     type("StartForm", text),
+    type("Escalation", [{ name: "items", type: "Assign", isMany: true }]),
+    type("Assign", attributes("source", "ref", "within")),
     type("Actor", attributes("source", "ref", "step", "field")),
     type("Label", attributes("action", "done")),
     type("Completion", attributes("expr")),
