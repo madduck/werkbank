@@ -9,8 +9,8 @@ x-db-password: ${PWK_DB_PASSWORD:?set PWK_DB_PASSWORD in deploy/.env, e.g. opens
 
 include:
   - path:
-      - ../../prozesswerk/compose.yaml
-      - ../../prozesswerk/compose.engine.yaml
+      - ../../prozesswerk/deploy/compose.yaml
+      - ../../prozesswerk/deploy/compose.engine.yaml
 
 services:
   web:
