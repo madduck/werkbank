@@ -133,6 +133,7 @@
   const refusals: Record<string, MessageKey> = {
     stale_revision: "run.back.stale",
     activation_closed: "run.back.stale",
+    deadline_passed: "run.close.late",
     step_not_done: "run.back.stale",
     no_revert: "run.back.stale",
     step_has_no_actor: "run.back.nobody",

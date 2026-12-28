@@ -47,7 +47,6 @@ const FAULTS: Record<string, MessageKey> = {
   missing_default: "designer.fault.missing_default",
   unsupported_completion: "designer.fault.unsupported_rule",
   unsupported_quorum: "designer.fault.unsupported_rule",
-  unsupported_expiry: "designer.fault.unsupported_expiry",
   invalid_escalation: "designer.fault.invalid_escalation",
 };
 

@@ -286,6 +286,10 @@ msgctxt "dashboard.votes"
 msgid "Votes for you to close"
 msgstr ""
 
+msgctxt "dashboard.voteCloses"
+msgid "closes by itself {date}"
+msgstr ""
+
 msgctxt "dashboard.start"
 msgid "Start a process"
 msgstr ""
@@ -820,6 +824,10 @@ msgstr ""
 
 msgctxt "run.back.stale"
 msgid "The run has changed in the meantime. Check it and try again."
+msgstr ""
+
+msgctxt "run.close.late"
+msgid "The due date has passed. The vote is closing by itself."
 msgstr ""
 
 msgctxt "run.back.nobody"
@@ -1674,12 +1682,8 @@ msgctxt "designer.fault.missing_default"
 msgid "Say for each path whether it is for approved or not approved."
 msgstr ""
 
-msgctxt "designer.fault.unsupported_expiry"
-msgid "A due date cannot close a vote yet. Remove what happens when its time passes."
-msgstr ""
-
 msgctxt "designer.fault.invalid_escalation"
-msgid "Check what happens when the time of this step passes. If the step ends, exactly one arrow must leave the clock."
+msgid "Check what happens when the time of this step passes. If work ends, exactly one arrow must leave the clock. A vote can only close, without an arrow."
 msgstr ""
 
 msgctxt "designer.fault.unsupported_rule"
@@ -2602,12 +2606,16 @@ msgctxt "designer.escalate.end"
 msgid "End the step"
 msgstr ""
 
+msgctxt "designer.escalate.close"
+msgid "Close the vote"
+msgstr ""
+
 msgctxt "designer.escalate.help"
 msgid "These happen one after another, each once in a run. If the step ends, the run follows the arrow from the clock. To involve someone new, add them in Process first. They see the run only once the step is theirs."
 msgstr ""
 
 msgctxt "designer.escalate.vote"
-msgid "A due date does not close a vote yet. It only shows when the vote is overdue."
+msgid "The vote ends with the answers there are. Whoever has not voted by then counts as having abstained."
 msgstr ""
 
 msgctxt "designer.escalate.late"

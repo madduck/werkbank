@@ -26,6 +26,7 @@
   import { subscribe } from "#lib/live/socket";
   import { runTitle } from "#lib/run-names";
   import { tallyText } from "#lib/tally";
+  import { formatTime } from "#lib/time";
   import { showToast } from "#lib/toast.svelte";
 
   /** Process name by definition id. A definition never changes, so each one is read once. */
@@ -207,7 +208,10 @@
           <span class="text-sm text-muted">
             {run
               ? `${runTitle(run, processNames.get(run.definition_id))} · `
-              : ""}{tallyText(vote.tally)}
+              : ""}{tallyText(vote.tally)}{vote.next_escalation &&
+            vote.deadline_at
+              ? ` · ${t("dashboard.voteCloses", { date: formatTime(vote.deadline_at) ?? vote.deadline_at })}`
+              : ""}
           </span>
         </li>
       {/each}

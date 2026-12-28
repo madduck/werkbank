@@ -576,7 +576,9 @@ test("a step goes to others and then ends, which one undo takes back", async ({
   expect(xml).toContain('name="Not done in time"');
 });
 
-test("a step that becomes a vote no longer escalates", async ({ page }) => {
+test("a step that becomes a vote closes at its due date instead", async ({
+  page,
+}) => {
   const engine = await stubEngine(page);
   await page.goto("/definitions/d1/edit");
   await ready(page);
@@ -586,15 +588,45 @@ test("a step that becomes a vote no longer escalates", async ({ page }) => {
   await page.getByRole("button", { name: "Give it to others…" }).click();
   await page.getByLabel("End the step").check();
   await page.getByLabel("When it is finished").selectOption("Quorum:majority");
-  await expect(
-    page.getByText("A due date does not close a vote yet."),
-  ).toBeVisible();
+  await expect(page.getByLabel("Close the vote")).toBeChecked();
+  await expect(page.getByLabel("Give the step to")).toHaveCount(0);
   await page.getByRole("button", { name: "Deploy" }).click();
   await expect(page).toHaveURL(/\/definitions$/);
   const { xml } = engine.deployed[0];
   expect(xml).not.toContain("pw:escalation");
-  expect(xml).toContain('cancelActivity="false"');
+  expect(xml).not.toContain('cancelActivity="false"');
   expect(xml).not.toContain("Not done in time");
+  expect(xml).toMatch(/pw:outcome="ok"/);
+  expect(xml).toMatch(/pw:outcome="veto"/);
+});
+
+test("a new due date closes a vote, unless it should only show", async ({
+  page,
+}) => {
+  const engine = await stubEngine(page);
+  await page.goto("/definitions/d1/edit");
+  await ready(page);
+  await step(page, "write").click();
+  await page.getByLabel("When it is finished").selectOption("Quorum:majority");
+  const flows = page.locator(".djs-connection");
+  const before = await flows.count();
+  const due = page.getByLabel("Due date", { exact: true });
+  await due.selectOption("after");
+  const closes = page.getByLabel("Close the vote");
+  await expect(closes).toBeChecked();
+  // Both results get a path, in the same edit.
+  await expect(flows).toHaveCount(before + 2);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(due).toHaveValue("");
+  await expect(flows).toHaveCount(before);
+
+  await due.selectOption("after");
+  await page.getByLabel("Unit").selectOption("hours");
+  await closes.uncheck();
+  await expect(page.getByText("Nothing happens by itself.")).toBeVisible();
+  await page.getByRole("button", { name: "Deploy" }).click();
+  await expect(page).toHaveURL(/\/definitions$/);
+  expect(engine.deployed[0].xml).toContain('cancelActivity="false"');
 });
 
 test("a step can need a majority or a number of people", async ({ page }) => {

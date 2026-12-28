@@ -249,6 +249,9 @@ const ALLOW = "pw:allowUnapproved";
 /** The command that sets what happens when a step is overdue. One undo reverts all of it. */
 const ESCALATE = "pw:escalate";
 
+/** The command that sets when a step is due. One undo reverts all of it. */
+const DUE = "pw:due";
+
 /** A rename: the participants after it, and the start rule if it names the participant. */
 interface Rename {
   from: string;
@@ -301,11 +304,15 @@ export interface Editor {
   /** Reads the start event and every user task, which are the elements that can have a form. */
   steps: () => Item[];
   setTimeZone: (zone: string) => void;
-  /** Sets when a step is due, or removes that. Undo restores it in one step. */
+  /**
+   * Sets when a step is due, or removes that. A new due date of a vote also closes it. Undo restores
+   * it in one step.
+   */
   setDue: (elementId: string, due: Due | null) => void;
   /**
-   * Sets what happens when a step with a due date is overdue. If the step then ends and no arrow
-   * leaves the clock yet, this draws one to a new end. Undo restores it in one step.
+   * Sets what happens when a step with a due date is overdue. If work then ends and no arrow leaves
+   * the clock yet, this draws one to a new end. A vote gets a path for each result instead, because
+   * its due date only closes it (engine ADR-0132). Undo restores it in one step.
    */
   setEscalation: (elementId: string, escalation: Escalation) => void;
   /**
@@ -533,7 +540,16 @@ export function createEditor(
     return null;
   }
 
-  function setDue(elementId: string, due: Due | null) {
+  const isVote = (step: Element) =>
+    extensionValues(step.businessObject).some((v) => v.$type === "pw:Quorum");
+
+  function changeDue({
+    elementId,
+    due,
+  }: {
+    elementId: string;
+    due: Due | null;
+  }) {
     const step = find(elementId) as Shape | undefined;
     if (!step) return;
     const [timer] = timersOf(step);
@@ -568,6 +584,8 @@ export function createEditor(
       step,
       { attach: true },
     );
+    if (isVote(step as unknown as Element))
+      escalate({ elementId, escalation: { assigns: [], ends: true } });
   }
 
   function escalationOf(step: Element): Escalation {
@@ -638,8 +656,10 @@ export function createEditor(
       cancelActivity: ends,
     });
     const paths = [...timer.outgoing] as Connection[];
-    if (ends && paths.length === 0) drawLatePath(timer);
-    if (!ends) {
+    const vote = isVote(find(elementId)!);
+    if (ends && vote) drawChoice(find(elementId) as Shape);
+    if (ends && !vote && paths.length === 0) drawLatePath(timer);
+    if (!ends || vote) {
       const targets = paths.map((path) => path.target as Shape & Element);
       modeling.removeElements(paths);
       // An end that nothing leads to any more goes with its arrow.
@@ -654,6 +674,7 @@ export function createEditor(
 
   const commands = modeler.get<CommandStack>("commandStack");
   commands.register(ESCALATE, { preExecute: escalate });
+  commands.register(DUE, { preExecute: changeDue });
   commands.register<Rename>(RENAME, { preExecute: renameAll });
 
   function setOutcome(flow: Element, outcome: string) {
@@ -680,10 +701,14 @@ export function createEditor(
     type: string;
     values: Values;
   }) {
-    const step = find(elementId) as Shape;
     replace(elementId, {
       [`pw:${type}`]: [moddle.create(`pw:${type}`, values)],
     });
+    drawChoice(find(elementId) as Shape);
+  }
+
+  /** Draws a path for approval and one for the rest after a vote, unless a choice follows it. */
+  function drawChoice(step: Shape) {
     const [flow] = step.outgoing as Connection[];
     if (!flow || (flow.target as Element).type === "bpmn:ExclusiveGateway")
       return;
@@ -764,7 +789,7 @@ export function createEditor(
         "pw:timeZone": zone.trim() || undefined,
       });
     },
-    setDue,
+    setDue: (elementId, due) => commands.execute(DUE, { elementId, due }),
     setEscalation: (elementId, escalation) =>
       commands.execute(ESCALATE, { elementId, escalation }),
     allow: (elementId, type, values) =>

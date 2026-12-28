@@ -64,7 +64,8 @@ async function open(page: Page, tally = TALLY, problem?: string) {
             step_id: "decide",
             step_name: "Decide",
             activated_at: "2026-12-01T09:00:00Z",
-            deadline_at: null,
+            deadline_at: "2026-12-05T09:00:00Z",
+            next_escalation: "end",
             tally,
           },
         ],
@@ -129,4 +130,23 @@ test("a vote that changed meanwhile is not closed", async ({ page }) => {
   await expect(dialog).toContainText("ends as approved");
   await dialog.getByRole("button", { name: "Close vote" }).click();
   await expect(page.getByText(/has changed in the meantime/)).toBeVisible();
+});
+
+test("a vote whose due date has passed closes without the reader", async ({
+  page,
+}) => {
+  await open(page, TALLY, "deadline_passed");
+  await page.goto("/");
+  await expect(
+    page.getByRole("region", { name: "Votes for you to close" }),
+  ).toContainText("closes by itself");
+  await page.goto("/runs/r1");
+  await page.getByRole("button", { name: "Close vote…" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Close vote" })
+    .click();
+  await expect(
+    page.getByText("The due date has passed. The vote is closing by itself."),
+  ).toBeVisible();
 });

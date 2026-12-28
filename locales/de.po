@@ -284,6 +284,10 @@ msgctxt "dashboard.votes"
 msgid "Votes for you to close"
 msgstr "Abstimmungen, die Du schließen kannst"
 
+msgctxt "dashboard.voteCloses"
+msgid "closes by itself {date}"
+msgstr "schließt von selbst {date}"
+
 msgctxt "dashboard.start"
 msgid "Start a process"
 msgstr "Einen Prozess starten"
@@ -819,6 +823,10 @@ msgstr "Der Lauf ist wieder dort, wo er war."
 msgctxt "run.back.stale"
 msgid "The run has changed in the meantime. Check it and try again."
 msgstr "Der Lauf hat sich inzwischen geändert. Prüfe ihn und versuche es noch einmal."
+
+msgctxt "run.close.late"
+msgid "The due date has passed. The vote is closing by itself."
+msgstr "Die Frist ist abgelaufen. Die Abstimmung schließt gerade von selbst."
 
 msgctxt "run.back.nobody"
 msgid "Nobody with an active account could do this step again."
@@ -1672,13 +1680,9 @@ msgctxt "designer.fault.missing_default"
 msgid "Say for each path whether it is for approved or not approved."
 msgstr "Lege für jeden Weg fest, ob er für freigegeben oder nicht freigegeben gilt."
 
-msgctxt "designer.fault.unsupported_expiry"
-msgid "A due date cannot close a vote yet. Remove what happens when its time passes."
-msgstr "Eine Frist kann eine Abstimmung noch nicht schließen. Entferne, was nach Ablauf der Zeit passiert."
-
 msgctxt "designer.fault.invalid_escalation"
-msgid "Check what happens when the time of this step passes. If the step ends, exactly one arrow must leave the clock."
-msgstr "Prüfe, was nach Ablauf der Frist dieses Schritts passiert. Wenn der Schritt endet, muss genau ein Pfeil von der Uhr ausgehen."
+msgid "Check what happens when the time of this step passes. If work ends, exactly one arrow must leave the clock. A vote can only close, without an arrow."
+msgstr "Prüfe, was nach Ablauf der Frist dieses Schritts passiert. Wenn Arbeit endet, muss genau ein Pfeil von der Uhr ausgehen. Eine Abstimmung kann nur schließen, ohne Pfeil."
 
 msgctxt "designer.fault.unsupported_rule"
 msgid "Choose how many people must finish this step."
@@ -2600,13 +2604,17 @@ msgctxt "designer.escalate.end"
 msgid "End the step"
 msgstr "Den Schritt beenden"
 
+msgctxt "designer.escalate.close"
+msgid "Close the vote"
+msgstr "Die Abstimmung schließen"
+
 msgctxt "designer.escalate.help"
 msgid "These happen one after another, each once in a run. If the step ends, the run follows the arrow from the clock. To involve someone new, add them in Process first. They see the run only once the step is theirs."
 msgstr "Das passiert nacheinander, jedes einmal pro Lauf. Wenn der Schritt endet, folgt der Lauf dem Pfeil von der Uhr. Um jemand Neues einzubeziehen, füge die Person zuerst unter „Prozess“ hinzu. Sie sieht den Lauf erst, wenn der Schritt bei ihr ist."
 
 msgctxt "designer.escalate.vote"
-msgid "A due date does not close a vote yet. It only shows when the vote is overdue."
-msgstr "Eine Frist schließt eine Abstimmung noch nicht. Sie zeigt nur, wenn die Abstimmung überfällig ist."
+msgid "The vote ends with the answers there are. Whoever has not voted by then counts as having abstained."
+msgstr "Die Abstimmung endet mit den vorhandenen Antworten. Wer bis dahin nicht abgestimmt hat, zählt als enthalten."
 
 msgctxt "designer.escalate.late"
 msgid "Not done in time"

@@ -116,6 +116,8 @@ export interface OpenVote {
   step_name: string | null;
   activated_at: string;
   deadline_at: string | null;
+  /** `end`: it closes by itself then (ADR-0132). */
+  next_escalation: NextEscalation;
   tally: Tally;
 }
 

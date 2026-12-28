@@ -300,17 +300,24 @@
   function setRule(value: string) {
     const [type, need] = value.split(":") as ["Completion" | "Quorum", Need];
     const other = type === "Quorum" ? "Completion" : "Quorum";
+    const wasVoting = voting;
+    const { assigns = [], ends = false } = item?.escalation ?? {};
     if (item?.extensions(other).length) set(other, []);
     // Only a vote has these options.
-    if (
-      type === "Quorum" &&
-      (item?.escalation.assigns.length || item?.escalation.ends)
-    )
-      editor.setEscalation(item.id, { assigns: [], ends: false });
     if (type === "Completion")
       for (const option of ["Veto", "Note", "Close"] as const)
         if (item?.extensions(option).length) set(option, []);
     set(type, [{ expr: writeRule(need) }]);
+    // Nobody takes over a vote, and only work has an arrow from the clock.
+    if (
+      item &&
+      (ends || (type === "Quorum" && assigns.length > 0)) &&
+      wasVoting !== (type === "Quorum")
+    )
+      editor.setEscalation(item.id, {
+        assigns: type === "Quorum" ? [] : assigns,
+        ends,
+      });
   }
 
   /** People named in a form can neither close a vote nor take over a step. */
@@ -704,7 +711,8 @@
       due={item.due}
       zone={process?.timeZone}
       onChange={(due) => editor.setDue(item.id, due)}
-      escalation={voting ? null : item.escalation}
+      escalation={item.escalation}
+      vote={voting}
       people={closers}
       onEscalate={(escalation) => editor.setEscalation(item.id, escalation)}
     />

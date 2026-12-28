@@ -130,6 +130,8 @@ const expectRequired = {
     "head_seq",
     "step_id",
     "step_name",
+    "deadline_at",
+    "next_escalation",
     "tally",
   ],
   Tally: ["needed", "approvals", "blocks", "abstentions", "waiting"],
