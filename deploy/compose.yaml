@@ -32,8 +32,8 @@ services:
       dockerfile: deploy/Containerfile
     restart: unless-stopped
 
-  # postgres, migrate, api and roles follow the engine's deploy/compose.yaml and
-  # deploy/compose.engine.yaml. Compare them when the engine changes its setup.
+  # postgres, migrate, api and roles follow the engine's deploy/compose.yaml.
+  # Compare them when the engine changes its setup.
   postgres:
     image: docker.io/library/postgres:17
     restart: unless-stopped
