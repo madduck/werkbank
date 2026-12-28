@@ -7,8 +7,9 @@ on:
 permissions:
   contents: read
 
+# The three jobs run in parallel. Each installs its own dependencies.
 jobs:
-  check:
+  static:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -23,7 +24,33 @@ jobs:
       - run: npm run check
       - run: npm run check:contract
       - run: npm run format:check
+
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24 # As in deploy/Containerfile.
+          cache: npm
+      - run: npm ci
       - run: npm test
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24 # As in deploy/Containerfile.
+          cache: npm
+      - run: npm ci
       - run: npm run build
       # The specs run against the build. Those that need an engine skip themselves.
       - run: npx playwright install --with-deps --only-shell chromium
