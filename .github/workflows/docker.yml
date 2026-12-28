@@ -29,6 +29,10 @@ jobs:
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - id: sha
+        env:
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: echo "short=${HEAD_SHA:0:7}" >> "$GITHUB_OUTPUT"
       - id: meta
         uses: docker/metadata-action@v6
         with:
@@ -36,7 +40,7 @@ jobs:
           # type=sha would use the tip of main, which may differ from the tested commit.
           tags: |
             type=raw,value=latest
-            type=raw,value=sha-${{ github.event.workflow_run.head_sha }}
+            type=raw,value=sha-${{ steps.sha.outputs.short }}
       - uses: docker/build-push-action@v7
         with:
           context: .
