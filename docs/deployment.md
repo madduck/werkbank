@@ -24,14 +24,16 @@ everything except the engine's paths, which go to the engine.
 
 ## Compose
 
-`deploy/compose.yaml` runs PostgreSQL, the engine and Caddy with the Werkbank
-build. It publishes one port, 41414, over plain HTTP. A TLS proxy must stand in
+`deploy/compose.yaml` runs PostgreSQL, the engine, Werkbank and Caddy. Caddy
+sends the engine's paths to the engine and everything else to Werkbank. The
+stack publishes one port, 41414, over plain HTTP. A TLS proxy must stand in
 front of it, because browsers do not keep the engine's cookies over HTTP.
 
-The images have not been built and run together yet.
+The images have not been run together yet.
 
-You need Docker Compose 2.30 or later. The engine comes from Docker Hub, as
-`docker.io/madduck/prozesswerk`. With Podman, use `docker compose` and set
+You need Docker Compose 2.30 or later. The images come from Docker Hub: the
+engine is `docker.io/madduck/prozesswerk` and Werkbank is
+`docker.io/madduck/werkbank`. With Podman, use `docker compose` and set
 `DOCKER_HOST` to Podman's socket.
 
 ### First start
@@ -45,12 +47,14 @@ Run these commands in `deploy/`.
 
    Git ignores it. Keep it private.
 
-2. Fill in `.env`. The comments explain each setting. Generate each password
-   and key with `openssl rand -hex 32`. Unset any `PWK_*` and `PROZESSWERK_*`
+2. Fill in `.env`. The comments explain each setting. Generate each password and
+   key with `openssl rand -hex 32`. Unset any `PWK_*` and `PROZESSWERK_*`
    variables in your shell, because they override `.env`.
 3. Start the stack:
 
-       docker compose up --build --detach
+       docker compose up --detach
+
+   To build Werkbank from this checkout instead, add `--build`.
 
    If it does not start, run `docker compose logs`.
 
@@ -80,8 +84,8 @@ reachable by anyone but the proxy.
 
 ### Sign-in
 
-Local accounts are on. For single sign-on, fill in that part of `.env`
-and register `PWK_ORIGIN` plus `/api/v1/auth/callback` with the provider. The
+Local accounts are on. For single sign-on, fill in that part of `.env` and
+register `PWK_ORIGIN` plus `/api/v1/auth/callback` with the provider. The
 sign-in page shows the methods that the engine reports.
 
 ### Database
@@ -111,17 +115,26 @@ without the keys in it, stored secrets cannot be read.
 
 To upgrade, make a backup, update this checkout and run:
 
-    docker compose pull --ignore-buildable
-    docker compose up --build --detach
+    docker compose pull
+    docker compose up --detach
+    docker compose restart web
 
-This migrates the database before the new engine starts.
+This migrates the database before the new engine starts. The last command makes
+Caddy read a changed `Caddyfile`.
 
-The stack uses the `latest` engine. To stay on one version, replace `latest` in
-`compose.yaml` with a `sha-…` tag. Do not go back to an older engine after a
-migration without restoring the backup.
+The stack uses the `latest` engine and Werkbank. To stay on one version, replace
+`latest` in `compose.yaml` with a `sha-…` tag. Do not go back to an older engine
+after a migration without restoring the backup.
 
 `docker compose down` keeps the data. `docker compose down --volumes` deletes
 it.
+
+## Werkbank's image on its own
+
+The image holds Node and the build. It serves the files over plain HTTP on port
+3000, as an unprivileged user. It does not forward requests to the engine, so
+put a reverse proxy in front that sends `/api/*` and `/healthz` there, as in
+`deploy/Caddyfile`.
 
 ## Notes
 

@@ -2,8 +2,8 @@
 
 The Svelte 5 user interface for
 [Prozesswerk](https://github.com/madduck/prozesswerk). Werkbank is a static
-single-page app. It has no server of its own: it calls the engine's `/api/v1`
-with the browser's cookies.
+single-page app. It calls the engine's `/api/v1` with the browser's cookies. Its
+container image only serves the built files, with Node.
 
 It is served from the engine's origin (the baseline). A sibling host under the
 same registrable domain is optional: set `PUBLIC_API_ORIGIN`, and see engine
@@ -16,8 +16,9 @@ it.
 
 ## Run everything
 
-`deploy/` holds a Docker Compose stack with Werkbank, the engine and PostgreSQL
-behind one port. Follow [docs/deployment.md](./docs/deployment.md#compose).
+`deploy/` holds a Docker Compose stack with Werkbank, the engine, PostgreSQL and
+Caddy behind one port. Follow
+[docs/deployment.md](./docs/deployment.md#compose).
 
 ## Develop
 

@@ -24,7 +24,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["src/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "deploy/**/*.test.ts"],
     environment: "node",
     setupFiles: ["src/lib/i18n/test-setup.ts"],
   },

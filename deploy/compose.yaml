@@ -1,4 +1,4 @@
-# Werkbank, the engine and PostgreSQL behind one HTTP port, 41414.
+# Caddy, Werkbank, the engine and PostgreSQL behind one HTTP port, 41414.
 # Settings come from deploy/.env. A key that is not set there is left out, so an
 # optional setting is on only when you set it.
 # A TLS proxy must stand in front. Setup: docs/deployment.md, "Compose".
@@ -10,11 +10,10 @@ x-db-password: ${PWK_DB_PASSWORD:?set PWK_DB_PASSWORD in deploy/.env, e.g. opens
 
 services:
   web:
-    build:
-      context: ..
-      dockerfile: deploy/Containerfile
-    image: werkbank
+    image: docker.io/library/caddy:2
     restart: unless-stopped
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
     environment:
       TRUSTED_PROXIES: ${PWK_TRUSTED_PROXIES:-private_ranges}
     ports:
@@ -22,6 +21,16 @@ services:
     depends_on:
       api:
         condition: service_healthy
+      werkbank:
+        condition: service_started
+
+  werkbank:
+    image: docker.io/madduck/werkbank:latest
+    # Used only with --build, or if the image cannot be pulled.
+    build:
+      context: ..
+      dockerfile: deploy/Containerfile
+    restart: unless-stopped
 
   # postgres, migrate, api and roles follow the engine's deploy/compose.yaml and
   # deploy/compose.engine.yaml. Compare them when the engine changes its setup.

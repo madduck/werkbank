@@ -1,6 +1,6 @@
 # Allowlist, so .env files never reach a build.
 *
-!deploy/Caddyfile
+!deploy/server.mjs
 !locales
 !package.json
 !package-lock.json

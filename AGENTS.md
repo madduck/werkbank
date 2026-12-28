@@ -20,8 +20,9 @@ This file holds rules only. Other content goes elsewhere:
 
 ## 1. Model
 
-- Werkbank is a **static single-page app**. It has no server code, no secrets
-  and no tokens of its own.
+- Werkbank is a **static single-page app**. It has no secrets and no tokens of
+  its own, and no server code except `deploy/server.mjs`, which only serves the
+  build's files in the container image.
 - It consumes the engine's API only (ADR-0026, ADR-0047). It has no
   process-specific code: forms are rendered from the JSON Schema on each task.
 - **Same-origin is the baseline:** one reverse proxy serves the build and the
@@ -119,7 +120,8 @@ must not start a refresh.
 - Blank values are **unanswered**: empty strings, null and empty lists are left
   out of `data` (ADR-0032). A false checkbox is an answer and is sent.
 - The engine stores the `default` of a field that is left out (ADR-0126). Send a
-  field that has a `default` as null when it is blank, or the default comes back.
+  field that has a `default` as null when it is blank, or the default comes
+  back.
 - A `default` prefills a text, textarea, link, number, boolean or enum field. A
   default of another kind, or one that does not fit its limits, makes the field
   unsupported.
