@@ -30,8 +30,8 @@ front of it, because browsers do not keep the engine's cookies over HTTP.
 
 The images have not been built and run together yet.
 
-You need Docker Compose 2.30 or later, and a checkout of the engine next to this
-one, at `../prozesswerk`. With Podman, use `docker compose` and set
+You need Docker Compose 2.30 or later. The engine comes from Docker Hub, as
+`docker.io/madduck/prozesswerk`. With Podman, use `docker compose` and set
 `DOCKER_HOST` to Podman's socket.
 
 ### First start
@@ -109,9 +109,16 @@ The stack makes no backups. To back up its own container, use the name from
 The dump does not contain the roles or `.env`. Keep a copy of `.env` too:
 without the keys in it, stored secrets cannot be read.
 
-To upgrade, make a backup, update both checkouts and run
-`docker compose up --build --detach` again. It migrates the database before the
-new engine starts.
+To upgrade, make a backup, update this checkout and run:
+
+    docker compose pull --ignore-buildable
+    docker compose up --build --detach
+
+This migrates the database before the new engine starts.
+
+The stack uses the `latest` engine. To stay on one version, replace `latest` in
+`compose.yaml` with a `sha-…` tag. Do not go back to an older engine after a
+migration without restoring the backup.
 
 `docker compose down` keeps the data. `docker compose down --volumes` deletes
 it.
