@@ -18,6 +18,7 @@ export default defineConfig({
     }),
   ],
   server: {
+    port: 5174,
     proxy: {
       // ws: the live-update socket (/api/v1/updates) goes through the proxy too.
       "/api": { target: engine, changeOrigin: false, ws: true },
