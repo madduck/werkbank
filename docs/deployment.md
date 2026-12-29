@@ -49,8 +49,8 @@ Run these commands in `deploy/`.
    Git ignores it. Keep it private.
 
 2. Fill in `.env`. The comments explain each setting. Generate each password and
-   key with `openssl rand -hex 32`. Unset any `PWK_*` and `PROZESSWERK_*`
-   variables in your shell, because they override `.env`.
+   key with `openssl rand -hex 32`. Unset any `PROZESSWERK_*` variables in your
+   shell, because they override `.env`.
 3. Start the stack:
 
        docker compose up --detach
@@ -74,11 +74,11 @@ Forward the public origin to port 41414. The proxy must:
 - leave query strings out of its logs, because sign-in callbacks carry a code;
 - set HSTS and a request size limit.
 
-If the proxy runs on the same host, set `PWK_BIND=127.0.0.1`. Otherwise allow
-only that proxy to reach port 41414.
+If the proxy runs on the same host, set `PROZESSWERK_BIND=127.0.0.1`. Otherwise
+allow only that proxy to reach port 41414.
 
 Caddy believes `X-Forwarded-For` from private networks. Set
-`PWK_TRUSTED_PROXIES` to the address of your proxy to narrow this. If a
+`PROZESSWERK_TRUSTED_PROXIES` to the address of your proxy to narrow this. If a
 container engine hides client addresses, as some rootless setups do, all direct
 connections seem to come from a private address. Port 41414 must then not be
 reachable by anyone but the proxy.
@@ -86,8 +86,8 @@ reachable by anyone but the proxy.
 ### Sign-in
 
 Local accounts are on. For single sign-on, fill in that part of `.env` and
-register `PWK_ORIGIN` plus `/api/v1/auth/callback` with the provider. The
-sign-in page shows the methods that the engine reports.
+register `PROZESSWERK_ORIGIN` plus `/api/v1/auth/callback` with the provider.
+The sign-in page shows the methods that the engine reports.
 
 ### Database
 
@@ -117,13 +117,20 @@ without the keys in it, stored secrets cannot be read.
 If your `.env` is from before 2026-12-29, rename these variables first. The old
 names no longer work:
 
-| Old name                                | New name                           |
-| --------------------------------------- | ---------------------------------- |
-| `PWK_DB_PASSWORD`                       | `PROZESSWERK_DB_ADMIN_PASSWORD`    |
-| `PWK_MIGRATOR_PASSWORD`, and so on      | `PROZESSWERK_DB_MIGRATOR_PASSWORD` |
-| `PWK_DB_NAME`, and other `PWK_DB_*`     | `PROZESSWERK_DB_NAME`, and so on   |
-| `PROZESSWERK_FEDERATION__KEYS__ACTIVE`  | `PROZESSWERK_OIDC_ACTIVE_KEY`      |
-| other `PROZESSWERK_FEDERATION__*__NAME` | `PROZESSWERK_OIDC_NAME`            |
+| Old name                                | New name                                 |
+| --------------------------------------- | ---------------------------------------- |
+| `PWK_DB_PASSWORD`                       | `PROZESSWERK_DB_ADMIN_PASSWORD`          |
+| `PWK_MIGRATOR_PASSWORD`, and so on      | `PROZESSWERK_DB_MIGRATOR_PASSWORD`       |
+| `PWK_DB_NAME`, and other `PWK_DB_*`     | `PROZESSWERK_DB_NAME`, and so on         |
+| `PWK_ORIGIN`, `PWK_BIND`                | `PROZESSWERK_ORIGIN`, `PROZESSWERK_BIND` |
+| `PWK_TRUSTED_PROXIES`                   | `PROZESSWERK_TRUSTED_PROXIES`            |
+| `PROZESSWERK_SECRETS__ACTIVE`           | `PROZESSWERK_WEBHOOKS_ACTIVE_KEY`        |
+| `PROZESSWERK_SECRETS__KEYS`             | `PROZESSWERK_WEBHOOKS_KEYS`              |
+| `PROZESSWERK_FEDERATION__KEYS__ACTIVE`  | `PROZESSWERK_OIDC_ACTIVE_KEY`            |
+| other `PROZESSWERK_FEDERATION__*__NAME` | `PROZESSWERK_OIDC_NAME`                  |
+
+Compose stops if a required name is missing, but not for the optional ones. If
+you used `PWK_BIND` and do not rename it, port 41414 listens on every address.
 
 To upgrade, make a backup, update this checkout and run:
 
