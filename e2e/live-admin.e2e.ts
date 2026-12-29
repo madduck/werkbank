@@ -1,10 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { api, ignoreStoredLanguage, signIn } from "./live-account";
 
 // Live specs: no stubs. They use the administration pages as the seeded `admin`.
-const PASSWORD_FILE = process.env.PROZESSWERK_DEV_PASSWORD_FILE;
+const PASSWORD = process.env.PROZESSWERK_DB_SEED_PASSWORD ?? "";
 
 /**
  * One account for every run of this spec, because accounts cannot be deleted. It is inactive
@@ -16,12 +15,9 @@ const USERNAME = "live-admin-check";
 test.use({ trace: "off", locale: "en-GB" });
 
 test.beforeEach(async ({ page }) => {
-  test.skip(
-    !PASSWORD_FILE,
-    "set PROZESSWERK_DEV_PASSWORD_FILE to run the live spec",
-  );
+  test.skip(!PASSWORD, "set PROZESSWERK_DB_SEED_PASSWORD to run the live spec");
   await ignoreStoredLanguage(page);
-  await signIn(page, "admin", readFileSync(PASSWORD_FILE ?? "", "utf8").trim());
+  await signIn(page, "admin", PASSWORD);
 });
 
 const button = (page: Page, name: string) =>
@@ -143,9 +139,9 @@ test("live: an administrator inspects a definition, then starts, cancels and arc
   await button(page, "Start run").click();
   await message(page, "You are not allowed to start this definition.");
 
-  await signIn(page, "jane", readFileSync(PASSWORD_FILE ?? "", "utf8").trim());
+  await signIn(page, "jane", PASSWORD);
   const run = await api(page, "POST", "runs", { definition_id: latest.id });
-  await signIn(page, "admin", readFileSync(PASSWORD_FILE ?? "", "utf8").trim());
+  await signIn(page, "admin", PASSWORD);
 
   await page.goto("/admin/runs");
   const row = page.locator(`a[href="/admin/runs/${run.id}"]`);

@@ -1,12 +1,11 @@
-import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { ignoreStoredLanguage } from "./live-account";
 
 // Live smoke test: no stubs. It signs in as a seeded local account on the real engine
 // (127.0.0.1:8002, see README) and checks the signed-in dashboard and the update socket.
-// PROZESSWERK_DEV_PASSWORD_FILE must name the engine's .dev/password file. The password is
-// read here and never logged.
-const PASSWORD_FILE = process.env.PROZESSWERK_DEV_PASSWORD_FILE;
+// PROZESSWERK_DB_SEED_PASSWORD must hold the password from the engine's env.example. It is
+// never logged.
+const PASSWORD = process.env.PROZESSWERK_DB_SEED_PASSWORD ?? "";
 
 // A trace would record the typed password, so tracing stays off for this spec.
 test.use({ trace: "off", locale: "en-GB" });
@@ -14,11 +13,8 @@ test.use({ trace: "off", locale: "en-GB" });
 test("live: jane signs in on the real engine and the update socket stays open", async ({
   page,
 }) => {
-  test.skip(
-    !PASSWORD_FILE,
-    "set PROZESSWERK_DEV_PASSWORD_FILE to run the live spec",
-  );
-  const password = readFileSync(PASSWORD_FILE ?? "", "utf8").trim();
+  test.skip(!PASSWORD, "set PROZESSWERK_DB_SEED_PASSWORD to run the live spec");
+  const password = PASSWORD;
 
   // The header shows the socket state, and the wire check below catches errors and closes. The
   // socket opens after sign-in, so listen before signing in: the browser must not report an error

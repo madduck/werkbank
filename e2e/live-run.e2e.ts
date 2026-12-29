@@ -1,11 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { api, ignoreStoredLanguage, openTask, signIn } from "./live-account";
 
 // Live spec: no stubs. It starts a run of the seeded "Team sign-off" process on the real engine and
 // checks what people see. Tasks are found by run id, so runs left by a crash do not matter.
-const PASSWORD_FILE = process.env.PROZESSWERK_DEV_PASSWORD_FILE;
+const PASSWORD = process.env.PROZESSWERK_DB_SEED_PASSWORD ?? "";
 
 // A trace would record the typed password, so tracing stays off for this spec.
 test.use({ trace: "off", locale: "en-GB", timezoneId: "Europe/Berlin" });
@@ -13,11 +12,8 @@ test.use({ trace: "off", locale: "en-GB", timezoneId: "Europe/Berlin" });
 test("live: a non-admin names and renames a run, and people see input values, step names and local times", async ({
   page,
 }) => {
-  test.skip(
-    !PASSWORD_FILE,
-    "set PROZESSWERK_DEV_PASSWORD_FILE to run the live spec",
-  );
-  const password = readFileSync(PASSWORD_FILE ?? "", "utf8").trim();
+  test.skip(!PASSWORD, "set PROZESSWERK_DB_SEED_PASSWORD to run the live spec");
+  const password = PASSWORD;
   const summary = `Summary ${randomUUID()}`;
   const name = `Live run ${randomUUID().slice(0, 8)}`;
 

@@ -1,10 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { api, ignoreStoredLanguage, openTask, signIn } from "./live-account";
 
 // Live spec: no stubs. It needs the seeded "Team sign-off" process.
-const PASSWORD_FILE = process.env.PROZESSWERK_DEV_PASSWORD_FILE;
+const PASSWORD = process.env.PROZESSWERK_DB_SEED_PASSWORD ?? "";
 
 // A trace would record the typed password, so tracing stays off for this spec.
 test.use({ trace: "off", locale: "en-GB" });
@@ -12,12 +11,9 @@ test.use({ trace: "off", locale: "en-GB" });
 test("live: work goes back, starts from the earlier answers, and that can be undone", async ({
   page,
 }) => {
-  test.skip(
-    !PASSWORD_FILE,
-    "set PROZESSWERK_DEV_PASSWORD_FILE to run the live spec",
-  );
+  test.skip(!PASSWORD, "set PROZESSWERK_DB_SEED_PASSWORD to run the live spec");
   test.setTimeout(90_000);
-  const password = readFileSync(PASSWORD_FILE ?? "", "utf8").trim();
+  const password = PASSWORD;
   const summary = `Summary ${randomUUID()}`;
   await ignoreStoredLanguage(page);
   await signIn(page, "jane", password);

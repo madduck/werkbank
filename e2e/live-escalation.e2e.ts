@@ -1,9 +1,8 @@
-import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { api, ignoreStoredLanguage, openTask, signIn } from "./live-account";
 
 // Live spec: no stubs. It deploys its own small process once, because definitions cannot be deleted.
-const PASSWORD_FILE = process.env.PROZESSWERK_DEV_PASSWORD_FILE;
+const PASSWORD = process.env.PROZESSWERK_DB_SEED_PASSWORD ?? "";
 const NAME = "Live check: escalation";
 const XML = `<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:pw="https://prozesswerk.example/ns">
   <process id="live_escalation" name="${NAME}" isExecutable="true">
@@ -37,12 +36,9 @@ const XML = `<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xm
 test.use({ trace: "off", locale: "en-GB" });
 
 test("live: a step goes to someone else after a minute", async ({ page }) => {
-  test.skip(
-    !PASSWORD_FILE,
-    "set PROZESSWERK_DEV_PASSWORD_FILE to run the live spec",
-  );
+  test.skip(!PASSWORD, "set PROZESSWERK_DB_SEED_PASSWORD to run the live spec");
   test.setTimeout(150_000);
-  const password = readFileSync(PASSWORD_FILE ?? "", "utf8").trim();
+  const password = PASSWORD;
   await ignoreStoredLanguage(page);
   await signIn(page, "jane", password);
   // The same file again returns the version that is there.

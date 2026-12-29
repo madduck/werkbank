@@ -8,7 +8,7 @@ test.use({ trace: "off", locale: "en-GB", ignoreHTTPSErrors: true });
 test.beforeEach(async ({ page }) => {
   test.skip(
     !process.env.PROZESSWERK_MOCK_SSO,
-    "set PROZESSWERK_MOCK_SSO=1 when the engine runs scripts.sso",
+    "set PROZESSWERK_MOCK_SSO=1 when the engine runs pwk_sso",
   );
   await ignoreStoredLanguage(page);
 });

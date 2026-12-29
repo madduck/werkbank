@@ -4,7 +4,7 @@ import { ignoreStoredLanguage } from "./live-account";
 
 // The process editor. Most tests stub the engine. The live test has the real engine check what the
 // real modeler writes, and deploys nothing.
-const PASSWORD_FILE = process.env.PROZESSWERK_DEV_PASSWORD_FILE;
+const PASSWORD = process.env.PROZESSWERK_DB_SEED_PASSWORD ?? "";
 test.use({ trace: "off", viewport: { width: 1400, height: 1000 } });
 
 const VERSION = {
@@ -1275,16 +1275,11 @@ test("other people cannot open the editor", async ({ page }) => {
 });
 
 test("live: the engine accepts what the modeler writes", async ({ page }) => {
-  test.skip(
-    !PASSWORD_FILE,
-    "set PROZESSWERK_DEV_PASSWORD_FILE to run the live spec",
-  );
+  test.skip(!PASSWORD, "set PROZESSWERK_DB_SEED_PASSWORD to run the live spec");
   await ignoreStoredLanguage(page);
   await page.goto("/login");
   await page.getByLabel("Username", { exact: true }).fill("jane");
-  await page
-    .getByLabel("Password", { exact: true })
-    .fill(readFileSync(PASSWORD_FILE ?? "", "utf8").trim());
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByRole("link", { name: "Processes" }).click();
   await page.getByRole("link", { name: "Edit Team sign-off" }).click();
