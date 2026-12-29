@@ -95,11 +95,11 @@ The stack runs its own PostgreSQL container by default. To use another server:
 
 1. Create the database, the roles and the logins there. See "PostgreSQL roles"
    in the engine's `docs/operations.md`.
-2. Set `PWK_DB_HOST` to the server and `PWK_DB_CONTAINERS` to `0`. Do not use
-   `localhost`, which is the container itself.
-3. For a server on another machine, set `PWK_DB_OPTIONS=?sslmode=require`.
-   Otherwise the connection can be unencrypted. This option does not check the
-   server's certificate.
+2. Set `PROZESSWERK_DB_HOST` to the server and `PROZESSWERK_DB_CONTAINERS` to
+   `0`. Do not use `localhost`, which is the container itself.
+3. For a server on another machine, set
+   `PROZESSWERK_DB_OPTIONS=?sslmode=require`. Otherwise the connection can be
+   unencrypted. This option does not check the server's certificate.
 
 The stack migrates the database in both cases. A change of server does not move
 any data.
@@ -107,12 +107,23 @@ any data.
 ### Backup and upgrade
 
 The stack makes no backups. To back up its own container, use the name from
-`PWK_DB_NAME`:
+`PROZESSWERK_DB_NAME`:
 
     docker compose exec -T postgres pg_dump -U postgres -Fc prozesswerk > backup.dump
 
 The dump does not contain the roles or `.env`. Keep a copy of `.env` too:
 without the keys in it, stored secrets cannot be read.
+
+If your `.env` is from before 2026-12-29, rename these variables first. The old
+names no longer work:
+
+| Old name                                | New name                           |
+| --------------------------------------- | ---------------------------------- |
+| `PWK_DB_PASSWORD`                       | `PROZESSWERK_DB_ADMIN_PASSWORD`    |
+| `PWK_MIGRATOR_PASSWORD`, and so on      | `PROZESSWERK_DB_MIGRATOR_PASSWORD` |
+| `PWK_DB_NAME`, and other `PWK_DB_*`     | `PROZESSWERK_DB_NAME`, and so on   |
+| `PROZESSWERK_FEDERATION__KEYS__ACTIVE`  | `PROZESSWERK_OIDC_ACTIVE_KEY`      |
+| other `PROZESSWERK_FEDERATION__*__NAME` | `PROZESSWERK_OIDC_NAME`            |
 
 To upgrade, make a backup, update this checkout and run:
 
