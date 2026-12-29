@@ -79,6 +79,22 @@
   stroke-width: 4px !important;
 }
 
+/* The process overview: finished steps are green, the step the run is at is thick and blue, and
+   steps still to come are faded. The dark themes invert the canvas, which keeps these hues. */
+.bpmn-canvas .pw-done .djs-visual > :first-child {
+  stroke: #15803d !important;
+  fill: #dcfce7 !important;
+}
+
+.bpmn-canvas .pw-current .djs-visual > :first-child {
+  stroke: #1d4ed8 !important;
+  stroke-width: 4px !important;
+}
+
+.bpmn-canvas .pw-todo {
+  opacity: 0.55;
+}
+
 /* The logo beats like a heart while the update socket is connected: a lub-dub, then a pause. */
 .logo-heartbeat {
   animation: heartbeat 1.2s ease-in-out infinite;

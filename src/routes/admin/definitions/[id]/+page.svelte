@@ -38,10 +38,10 @@
     try {
       // Loaded on demand, so the bpmn-js code is not part of the admin list.
       const { drawDiagram } = await import("#lib/bpmn/viewer");
-      const destroy = await drawDiagram(el, source);
+      const diagram = await drawDiagram(el, source);
       // The page may have been left while the diagram was loading.
-      if (unmounted) return destroy();
-      destroyDiagram = destroy;
+      if (unmounted) return diagram.destroy();
+      destroyDiagram = diagram.destroy;
       diagramReady = true;
     } catch (e) {
       diagramFailed = true;

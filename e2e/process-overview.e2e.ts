@@ -1,0 +1,146 @@
+import { expect, test } from "./stubbed";
+
+// The process overview on the run and task pages. The engine is stubbed; the diagram is the real bpmn-js.
+const RUN = "0b6f2c1e-3d4a-4b5c-8d6e-7f8091a2b3c4";
+const DEFINITION = "5e1d7a2b-9c3f-4e8a-b6d0-1a2b3c4d5e6f";
+const TASK = "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d";
+const person = { id: "id-Ben", display_name: "Ben" };
+
+const XML = `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" id="D" targetNamespace="urn:test">
+  <bpmn:process id="p" isExecutable="false">
+    <bpmn:startEvent id="start"/>
+    <bpmn:task id="draft" name="Draft"/>
+    <bpmn:task id="approve" name="Approve"/>
+    <bpmn:task id="publish" name="Publish"/>
+    <bpmn:endEvent id="end"/>
+    <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="draft"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="draft" targetRef="approve"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="approve" targetRef="publish"/>
+    <bpmn:sequenceFlow id="f4" sourceRef="publish" targetRef="end"/>
+  </bpmn:process>
+</bpmn:definitions>`;
+
+const step = (step_id: string, name: string, status: string, rest = {}) => ({
+  id: `a-${step_id}`,
+  step_id,
+  step_name: name,
+  status,
+  activated_at: "2026-12-01T09:00:00Z",
+  closed_at: status === "done" ? "2026-12-01T10:00:00Z" : null,
+  deadline_at: null,
+  waiting_on: [],
+  done_by: [],
+  tally: null,
+  can_close: false,
+  next_escalation: null,
+  out_of_time: false,
+  undoes: null,
+  ...rest,
+});
+
+const progress = {
+  items: [
+    step("draft", "Draft", "done", {
+      done_by: [{ ...person, proxy: false, choice: null, reason: null }],
+    }),
+    step("approve", "Approve", "open"),
+  ],
+  upcoming: [{ id: "publish", name: "Publish", certain: true }],
+  reverts: [],
+  head_seq: 5,
+};
+
+const run = {
+  id: RUN,
+  definition_id: DEFINITION,
+  starter_id: "id-Jane",
+  name: "Q1 budget",
+  status: "running",
+  head_seq: 5,
+  started_at: "2026-12-01T09:00:00Z",
+  completed_at: null,
+  active_steps: [],
+  results: [],
+};
+
+const task = {
+  id: TASK,
+  run_id: RUN,
+  activation_id: "a-approve",
+  step_id: "approve",
+  step_name: "Approve",
+  action_label: null,
+  done_label: null,
+  status: "waiting",
+  head_seq: 5,
+  deadline_at: null,
+  next_escalation: null,
+  handed_over: false,
+  form: null,
+  time_zone: null,
+  inputs: [],
+  returned: null,
+  previous: null,
+  unapproved: null,
+  can_abstain: false,
+  can_block: false,
+  candidates: {},
+};
+
+test.use({ timezoneId: "UTC" });
+
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/v1/**", (route) => {
+    const path = new URL(route.request().url()).pathname.replace("/api/v1", "");
+    const json = (body: unknown) => route.fulfill({ json: body });
+    if (path === "/auth/me")
+      return json({
+        ...person,
+        email: null,
+        groups: [],
+        is_admin: false,
+        has_local_password: false,
+        locale: null,
+      });
+    if (path === `/definitions/${DEFINITION}/xml`)
+      return route.fulfill({ body: XML, contentType: "application/xml" });
+    if (path === `/runs/${RUN}`) return json(run);
+    if (path === `/runs/${RUN}/activations`) return json(progress);
+    if (path === "/tasks") return json({ items: [], next_cursor: null });
+    if (path === `/runs/${RUN}/deliverables`)
+      return route.fulfill({ status: 404, json: {} });
+    if (path === `/tasks/${TASK}`) return json(task);
+    return route.fulfill({ status: 404, json: {} });
+  });
+});
+
+test("the run page marks finished, current and coming steps", async ({
+  page,
+}) => {
+  await page.goto(`/runs/${RUN}`);
+  const diagram = page.locator('.bpmn-canvas[role="img"]');
+  await expect(diagram.locator('[data-element-id="draft"]')).toHaveClass(
+    /pw-done/,
+  );
+  await expect(diagram.locator('[data-element-id="approve"]')).toHaveClass(
+    /pw-current/,
+  );
+  await expect(diagram.locator('[data-element-id="publish"]')).toHaveClass(
+    /pw-todo/,
+  );
+});
+
+test("the task page shows the overview of its run", async ({ page }) => {
+  await page.goto(`/tasks/${TASK}`);
+  const diagram = page.locator('.bpmn-canvas[role="img"]');
+  await expect(diagram.locator('[data-element-id="draft"]')).toHaveClass(
+    /pw-done/,
+  );
+  await expect(diagram.locator('[data-element-id="approve"]')).toHaveClass(
+    /pw-current/,
+  );
+  await expect(diagram.locator('[data-element-id="publish"]')).toHaveClass(
+    /pw-todo/,
+  );
+});

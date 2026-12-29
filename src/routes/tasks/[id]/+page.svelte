@@ -6,6 +6,7 @@
   import { redirectToLogin } from "#lib/api/auth";
   import {
     getDeliverables,
+    getProgress,
     getRun,
     getTask,
     submitTask,
@@ -19,6 +20,8 @@
   import FieldValue from "#lib/FieldValue.svelte";
   import { focusAfterRefusal } from "#lib/forms/focus";
   import FormRenderer from "#lib/forms/FormRenderer.svelte";
+  import ProcessOverview from "#lib/ProcessOverview.svelte";
+  import { overviewMarks } from "#lib/bpmn/overview";
   import {
     buildData,
     earlierValues,
@@ -29,6 +32,7 @@
   import { taskInputs, type TaskInput } from "#lib/task-inputs";
   import { showToast } from "#lib/toast.svelte";
   import type {
+    RunProgress,
     RunView,
     Submission,
     TaskView,
@@ -37,6 +41,8 @@
 
   let task = $state<TaskView | null>(null);
   let run = $state<RunView | null>(null);
+  let progress = $state<RunProgress | null>(null);
+  const marks = $derived(progress ? overviewMarks(progress) : {});
   let inputs = $state<TaskInput[]>([]);
   let form = $state<ParsedForm | null>(null);
   let values = $state<Record<string, unknown>>({});
@@ -74,7 +80,10 @@
           : initialValues(form);
       task = next;
       // Reload the run too, so a conflict shows where the run stands now.
-      run = await getRun(next.run_id).catch(() => null);
+      [run, progress] = await Promise.all([
+        getRun(next.run_id).catch(() => null),
+        getProgress(next.run_id).catch(() => null),
+      ]);
       inputs = await loadInputs(next);
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
@@ -329,5 +338,13 @@
       {/if}
     </div>
   {/if}
+{/if}
+{#if run && progress}
+  <section aria-labelledby="overview-heading" class="mt-10">
+    <h2 id="overview-heading" class="mb-2 text-lg font-medium">
+      {t("run.overview.heading")}
+    </h2>
+    <ProcessOverview definitionId={run.definition_id} {marks} />
+  </section>
 {/if}
 <ConfirmDialog bind:pending />

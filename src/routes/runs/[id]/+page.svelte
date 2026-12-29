@@ -28,6 +28,8 @@
   import type { MessageKey } from "#lib/i18n/en";
   import { closingText } from "#lib/tally";
   import RunSteps from "#lib/RunSteps.svelte";
+  import ProcessOverview from "#lib/ProcessOverview.svelte";
+  import { overviewMarks } from "#lib/bpmn/overview";
   import type {
     ActivationView,
     CurrentUser,
@@ -50,6 +52,7 @@
   /** The user whose reference data is on screen. Changing user clears it. */
   let loadedFor = $state<string | null>(null);
   let loading = $state(true);
+  const marks = $derived(progress ? overviewMarks(progress) : {});
 
   function fail(e: unknown): void {
     if (e instanceof AuthRequiredError) return redirectToLogin();
@@ -282,6 +285,13 @@
         </time>
       </dd>{/if}
   </dl>
+
+  <section aria-labelledby="overview-heading" class="mb-8">
+    <h2 id="overview-heading" class="mb-2 text-lg font-medium">
+      {t("run.overview.heading")}
+    </h2>
+    <ProcessOverview definitionId={run.definition_id} {marks} />
+  </section>
 
   <section aria-labelledby="steps-heading" class="mb-8">
     <h2 id="steps-heading" class="mb-2 text-lg font-medium">
