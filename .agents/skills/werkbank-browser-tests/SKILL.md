@@ -4,8 +4,8 @@ description:
   Run and write the Werkbank browser tests (Playwright e2e specs, headless
   Chromium). Use when running or writing a Playwright spec, when a live spec
   signs in to the engine or checks the update socket, when Chromium fails to
-  start or reports a sandbox error, when PROZESSWERK_DEV_PASSWORD_FILE is
-  needed, or when the dev server on port 5173 is already in use.
+  start or reports a sandbox error, when PROZESSWERK_DB_SEED_PASSWORD is needed,
+  or when the dev server on port 5173 is already in use.
 ---
 
 # Werkbank browser tests
@@ -21,7 +21,7 @@ The specs are stubbed or live:
   `page.route`. They need only the dev server. They do not need the engine.
 - **The live spec** (`e2e/live-login.e2e.ts`) signs in as `jane` on the real
   engine and checks the update socket. It needs the engine running, as described
-  below. Without `PROZESSWERK_DEV_PASSWORD_FILE` it is skipped.
+  below. Without `PROZESSWERK_DB_SEED_PASSWORD` it is skipped.
 - **The live run spec** (`e2e/live-run.e2e.ts`) starts a run of the seeded "Team
   sign-off" process, works through its first step, and checks the task and run
   pages. It writes to the development database. It cancels and archives its run
@@ -37,8 +37,8 @@ The specs are stubbed or live:
   inactive.
 
 - **The live sign-on spec** (`e2e/live-sso.e2e.ts`) uses single sign-on with a
-  mock identity provider. Start the engine with `python -m scripts.sso` (see the
-  start of that file in the engine), then set `PROZESSWERK_MOCK_SSO=1` and
+  mock identity provider. Start the engine with `uv run --locked pwk_sso` (see
+  the start of that file in the engine), then set `PROZESSWERK_MOCK_SSO=1` and
   `PROZESSWERK_URL=http://127.0.0.1:8003`. Without the first it is skipped.
 
 - **The editor spec** (`e2e/definition-editor.e2e.ts`) stubs the engine, except
@@ -69,8 +69,8 @@ CHROMIUM_PATH=/usr/lib/chromium/chromium npx playwright test --reporter=line
 Live spec, with the engine running on `127.0.0.1:8002`:
 
 ```sh
+set -a; . <engine checkout>/env.example; set +a
 CHROMIUM_PATH=/usr/lib/chromium/chromium \
-  PROZESSWERK_DEV_PASSWORD_FILE=<engine checkout>/.dev/password \
   npx playwright test --reporter=line
 ```
 
@@ -84,19 +84,18 @@ development API listens on `127.0.0.1:8002`. The engine must have these two
 settings, so that it accepts the socket from `http://localhost:5173`:
 
 ```sh
+set -a; . ./env.example; set +a
 export PROZESSWERK_DEV_ALLOW_HTTP_LOCALHOST=1
-export PROZESSWERK_WEBSOCKET_ORIGINS='["http://localhost:5173"]'
-set -a; . ./.dev/server.env; set +a
+export PROZESSWERK_ORIGIN=http://localhost:5173
 uv run --locked fastapi dev --port 8002
 ```
 
-- Run these lines in the engine checkout. Source `.dev/server.env` only; leave
-  out `.env.local` for local accounts.
+- Run these lines in the engine checkout. Leave out `.env.local` for local
+  accounts.
 - `PROZESSWERK_DEV_ALLOW_HTTP_LOCALHOST` is a development-only switch. Never set
   it on a deployed engine.
 - Check that the engine listens with `ss -ltn | rg ':8002 '`.
-- Never run `env`, `printenv` or `cat` on `.dev/server.env`, and never print the
-  values of these variables.
+- Never run `env` or `printenv`, and never print the values of these variables.
 
 ## Port 5173
 
@@ -112,8 +111,8 @@ No output means the port is free. If a dev server is running, stop it first.
 
 ## The dev password
 
-- The live spec reads the password only from the file named in
-  `PROZESSWERK_DEV_PASSWORD_FILE`. Do not open that file yourself.
+- The live spec reads the password only from `PROZESSWERK_DB_SEED_PASSWORD`,
+  which the engine's `env.example` sets.
 - Never print the password, put it in a command line, a fixture, a log, a
   screenshot or an error message.
 - Playwright traces would record typed text. `live-login.e2e.ts` sets

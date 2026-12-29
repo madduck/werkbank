@@ -85,9 +85,10 @@ reachable by anyone but the proxy.
 
 ### Sign-in
 
-Local accounts are on. For single sign-on, fill in that part of `.env` and
-register `PROZESSWERK_ORIGIN` plus `/api/v1/auth/callback` with the provider.
-The sign-in page shows the methods that the engine reports.
+Local accounts are on. To turn them off, set
+`PROZESSWERK_LOCALAUTH_ENABLED=false`. For single sign-on, fill in that part of
+`.env` and register `PROZESSWERK_ORIGIN` plus `/api/v1/auth/callback` with the
+provider. The sign-in page shows the methods that the engine reports.
 
 ### Database
 
@@ -95,8 +96,9 @@ The stack runs its own PostgreSQL container by default. To use another server:
 
 1. Create the database, the roles and the logins there. See "PostgreSQL roles"
    in the engine's `docs/operations.md`.
-2. Set `PROZESSWERK_DB_HOST` to the server and `PROZESSWERK_DB_CONTAINERS` to
-   `0`. Do not use `localhost`, which is the container itself.
+2. Set `PROZESSWERK_DB_HOST` to the server, set `PROZESSWERK_DB_PORT` if it is
+   not 5432, and remove `COMPOSE_PROFILES=database`. Do not use `localhost`,
+   which is the container itself.
 3. For a server on another machine, set
    `PROZESSWERK_DB_OPTIONS=?sslmode=require`. Otherwise the connection can be
    unencrypted. This option does not check the server's certificate.
@@ -129,6 +131,12 @@ names no longer work:
 | `PROZESSWERK_SECRETS__KEYS`             | `PROZESSWERK_WEBHOOKS_KEYS`              |
 | `PROZESSWERK_FEDERATION__KEYS__ACTIVE`  | `PROZESSWERK_OIDC_ACTIVE_KEY`            |
 | other `PROZESSWERK_FEDERATION__*__NAME` | `PROZESSWERK_OIDC_NAME`                  |
+
+Two settings changed their form:
+
+- `COMPOSE_PROFILES=database` replaces `PWK_DB_CONTAINERS`. Add it if you use
+  the stack's own database. Without it, the database does not start.
+- `PROZESSWERK_DB_HOST` takes no port. Put the port in `PROZESSWERK_DB_PORT`.
 
 Compose stops if a required name is missing, but not for the optional ones. If
 you used `PWK_BIND` and do not rename it, port 41414 listens on every address.

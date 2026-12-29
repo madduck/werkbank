@@ -36,7 +36,7 @@ Open the UI at `http://localhost:5173`. Live updates need the engine to accept
 that origin. Set both variables on the engine, then restart it:
 
     PROZESSWERK_DEV_ALLOW_HTTP_LOCALHOST=1
-    PROZESSWERK_WEBSOCKET_ORIGINS='["http://localhost:5173"]'
+    PROZESSWERK_ORIGIN=http://localhost:5173
 
 The first variable is for development only: never set it on a deployed engine.
 Without both, the socket is refused. `127.0.0.1` gets no live updates.
@@ -49,10 +49,10 @@ the Chromium binary itself so Playwright does not download its own. Use
     CHROMIUM_PATH=/usr/lib/chromium/chromium npx playwright test --reporter=line
 
 The `live-login` spec signs in as `jane` on the real engine. It needs the engine
-on port 8002 with the two variables above, and the path to the engine's dev
-password file. Without that path the spec is skipped:
+on port 8002 with the two variables above, and the password of the seeded
+accounts. Load it from the engine's settings. Without it the spec is skipped:
 
-    PROZESSWERK_DEV_PASSWORD_FILE=/path/to/prozesswerk/.dev/password
+    set -a; . /path/to/prozesswerk/env.example; set +a
 
 The tests start their own dev server: on port 5173 in the main checkout, and on
 a port of its own in each worktree under `.worktrees/`. They stop with an error
