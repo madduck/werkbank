@@ -85,7 +85,7 @@ settings, so that it accepts the socket from `http://localhost:5173`:
 
 ```sh
 export PROZESSWERK_DEV_ALLOW_HTTP_LOCALHOST=1
-export PROZESSWERK_AUTH__WEBSOCKET_ORIGINS='["http://localhost:5173"]'
+export PROZESSWERK_WEBSOCKET_ORIGINS='["http://localhost:5173"]'
 set -a; . ./.dev/server.env; set +a
 uv run --locked fastapi dev --port 8002
 ```

@@ -36,7 +36,7 @@ Open the UI at `http://localhost:5173`. Live updates need the engine to accept
 that origin. Set both variables on the engine, then restart it:
 
     PROZESSWERK_DEV_ALLOW_HTTP_LOCALHOST=1
-    PROZESSWERK_AUTH__WEBSOCKET_ORIGINS='["http://localhost:5173"]'
+    PROZESSWERK_WEBSOCKET_ORIGINS='["http://localhost:5173"]'
 
 The first variable is for development only: never set it on a deployed engine.
 Without both, the socket is refused. `127.0.0.1` gets no live updates.
