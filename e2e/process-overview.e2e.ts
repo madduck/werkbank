@@ -120,7 +120,7 @@ async function expectSnug(page: Page) {
   const overview = page.getByRole("region", { name: "Process overview" });
   const box = async (selector: string) =>
     (await overview.locator(selector).boundingBox())!;
-  await expect(overview.getByText("Finished steps")).toBeVisible();
+  await expect(overview.locator(".djs-container[inert]")).toBeVisible();
   const canvas = await box(".bpmn-canvas");
   const start = await box('[data-element-id="start"]');
   const end = await box('[data-element-id="end"]');

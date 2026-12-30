@@ -86,7 +86,5 @@
     <p role="alert" class="text-danger">{message}</p>
   {:else if !diagram}
     <p>{t("definitions.loadingDiagram")}</p>
-  {:else}
-    <p>{t("run.overview.legend")}</p>
   {/if}
 </section>

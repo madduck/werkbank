@@ -642,12 +642,6 @@ msgctxt "run.overview.heading"
 msgid "Process overview"
 msgstr ""
 
-msgctxt "run.overview.legend"
-msgid ""
-"Finished steps have a green outline. The step the run is at has a thick blue "
-"outline. Steps still to come are faded."
-msgstr ""
-
 msgctxt "run.step.open"
 msgid "Open since"
 msgstr ""

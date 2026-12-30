@@ -161,7 +161,6 @@ export const de: Record<MessageKey, string> = {
   "run.completed": "Abgeschlossen",
   "run.steps": "Schritte",
   "run.overview.heading": "Prozessübersicht",
-  "run.overview.legend": "Erledigte Schritte haben einen grünen Rand. Der Schritt, an dem der Lauf gerade steht, hat einen dicken blauen Rand. Noch ausstehende Schritte sind verblasst.",
   "run.step.open": "Offen seit",
   "run.step.done": "Erledigt",
   "run.step.stopped": "Abgebrochen",

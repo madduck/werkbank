@@ -159,7 +159,6 @@ export const en = {
   "run.completed": "Completed",
   "run.steps": "Steps",
   "run.overview.heading": "Process overview",
-  "run.overview.legend": "Finished steps have a green outline. The step the run is at has a thick blue outline. Steps still to come are faded.",
   "run.step.open": "Open since",
   "run.step.done": "Done",
   "run.step.stopped": "Stopped",
