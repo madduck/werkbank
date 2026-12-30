@@ -154,6 +154,19 @@ test("the overview fits the process, follows the window and stays still", async 
   await page.mouse.up();
   await expectSnug(page);
 
+  // The wheel scrolls the page, and neither moves nor zooms the process.
+  const step = page.locator('.bpmn-canvas [data-element-id="draft"]');
+  const before = (await step.boundingBox())!;
+  await page.setViewportSize({ width: 1280, height: 300 });
+  await page.mouse.move(wide.x + wide.width / 2, wide.y + 40);
+  await page.mouse.wheel(0, 60);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(60);
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, -200);
+  await page.keyboard.up("Control");
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect.poll(() => step.boundingBox()).toEqual(before);
+
   await page.setViewportSize({ width: 360, height: 800 });
   await expect
     .poll(async () => (await page.locator(".bpmn-canvas").boundingBox())!.width)
