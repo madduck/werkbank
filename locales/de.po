@@ -640,6 +640,10 @@ msgctxt "run.overview.heading"
 msgid "Process overview"
 msgstr "Prozessübersicht"
 
+msgctxt "run.overview.current"
+msgid "Current step"
+msgstr "Aktueller Schritt"
+
 msgctxt "run.step.open"
 msgid "Open since"
 msgstr "Offen seit"

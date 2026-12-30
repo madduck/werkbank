@@ -121,7 +121,7 @@ async function expectSnug(page: Page) {
   const box = async (selector: string) =>
     (await overview.locator(selector).boundingBox())!;
   await expect(overview.locator(".djs-container[inert]")).toBeVisible();
-  const canvas = await box(".bpmn-canvas");
+  const canvas = await box(".process-overview");
   const start = await box('[data-element-id="start"]');
   const end = await box('[data-element-id="end"]');
   const step = await box('[data-element-id="draft"]');
@@ -155,7 +155,7 @@ test("the overview fits the process, follows the window and stays still", async 
   await expectSnug(page);
 
   // The wheel scrolls the page, and neither moves nor zooms the process.
-  const step = page.locator('.bpmn-canvas [data-element-id="draft"]');
+  const step = page.locator('.process-overview [data-element-id="draft"]');
   const before = (await step.boundingBox())!;
   await page.setViewportSize({ width: 1280, height: 300 });
   await page.mouse.move(wide.x + wide.width / 2, wide.y + 40);
@@ -169,37 +169,57 @@ test("the overview fits the process, follows the window and stays still", async 
 
   await page.setViewportSize({ width: 360, height: 800 });
   await expect
-    .poll(async () => (await page.locator(".bpmn-canvas").boundingBox())!.width)
+    .poll(
+      async () =>
+        (await page.locator(".process-overview").boundingBox())!.width,
+    )
     .toBeLessThanOrEqual(312);
   await expectSnug(page);
 });
 
-test("the run page marks finished, current and coming steps", async ({
-  page,
-}) => {
+/** Checks the marks, the colours that they give, and the same in words. */
+async function expectMarks(page: Page) {
+  const part = (id: string) =>
+    page.locator(`.process-overview [data-element-id="${id}"]`);
+  await expect(part("draft")).toHaveClass(/pw-done/);
+  await expect(part("approve")).toHaveClass(/pw-current/);
+  for (const id of ["f3", "publish", "f4", "end"])
+    await expect(part(id)).toHaveClass(/pw-todo/);
+  for (const id of ["start", "f1", "f2"])
+    await expect(part(id)).not.toHaveClass(/pw-/);
+
+  const shape = (id: string) => part(id).locator(".djs-visual > :first-child");
+  for (const [theme, accent] of [
+    ["dark", "rgb(138, 180, 255)"],
+    ["midnight", "rgb(138, 180, 255)"],
+    ["light", "rgb(29, 78, 216)"],
+  ]) {
+    await page.evaluate(
+      (name) => (document.documentElement.dataset.theme = name),
+      theme,
+    );
+    await expect(shape("approve")).toHaveCSS("stroke", accent);
+  }
+  await expect(shape("f3")).toHaveCSS("opacity", "0.25");
+  await expect(shape("f2")).toHaveCSS("opacity", "1");
+
+  await expect(
+    page
+      .getByRole("region", { name: "Process overview" })
+      .locator(".sr-only li"),
+  ).toHaveText([
+    "Draft: Done",
+    "Approve: Current step",
+    "Publish: Not started",
+  ]);
+}
+
+test("the run page shows how far the run has come", async ({ page }) => {
   await page.goto(`/runs/${RUN}`);
-  const diagram = page.locator(".bpmn-canvas");
-  await expect(diagram.locator('[data-element-id="draft"]')).toHaveClass(
-    /pw-done/,
-  );
-  await expect(diagram.locator('[data-element-id="approve"]')).toHaveClass(
-    /pw-current/,
-  );
-  await expect(diagram.locator('[data-element-id="publish"]')).toHaveClass(
-    /pw-todo/,
-  );
+  await expectMarks(page);
 });
 
-test("the task page shows the overview of its run", async ({ page }) => {
+test("the task page shows how far its run has come", async ({ page }) => {
   await page.goto(`/tasks/${TASK}`);
-  const diagram = page.locator(".bpmn-canvas");
-  await expect(diagram.locator('[data-element-id="draft"]')).toHaveClass(
-    /pw-done/,
-  );
-  await expect(diagram.locator('[data-element-id="approve"]')).toHaveClass(
-    /pw-current/,
-  );
-  await expect(diagram.locator('[data-element-id="publish"]')).toHaveClass(
-    /pw-todo/,
-  );
+  await expectMarks(page);
 });

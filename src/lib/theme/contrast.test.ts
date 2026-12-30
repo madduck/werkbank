@@ -33,7 +33,7 @@ describe.each(["dark", "midnight", "light"])("the %s theme", (theme) => {
     },
   );
 
-  it("shows the borders of controls", () => {
-    expect(contrast(c.control, c.surface)).toBeGreaterThanOrEqual(3);
+  it.each(["control", "done"])("shows %s borders", (name) => {
+    expect(contrast(c[name], c.surface)).toBeGreaterThanOrEqual(3);
   });
 });

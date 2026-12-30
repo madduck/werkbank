@@ -161,6 +161,7 @@ export const de: Record<MessageKey, string> = {
   "run.completed": "Abgeschlossen",
   "run.steps": "Schritte",
   "run.overview.heading": "Prozessübersicht",
+  "run.overview.current": "Aktueller Schritt",
   "run.step.open": "Offen seit",
   "run.step.done": "Erledigt",
   "run.step.stopped": "Abgebrochen",

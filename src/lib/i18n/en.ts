@@ -159,6 +159,7 @@ export const en = {
   "run.completed": "Completed",
   "run.steps": "Steps",
   "run.overview.heading": "Process overview",
+  "run.overview.current": "Current step",
   "run.step.open": "Open since",
   "run.step.done": "Done",
   "run.step.stopped": "Stopped",

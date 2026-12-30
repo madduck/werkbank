@@ -21,7 +21,6 @@
   import { focusAfterRefusal } from "#lib/forms/focus";
   import FormRenderer from "#lib/forms/FormRenderer.svelte";
   import ProcessOverview from "#lib/ProcessOverview.svelte";
-  import { overviewMarks } from "#lib/bpmn/overview";
   import {
     buildData,
     earlierValues,
@@ -42,7 +41,6 @@
   let task = $state<TaskView | null>(null);
   let run = $state<RunView | null>(null);
   let progress = $state<RunProgress | null>(null);
-  const marks = $derived(progress ? overviewMarks(progress) : {});
   let inputs = $state<TaskInput[]>([]);
   let form = $state<ParsedForm | null>(null);
   let values = $state<Record<string, unknown>>({});
@@ -196,7 +194,7 @@
   </h1>
   {#if run && progress}
     <div class="mt-4">
-      <ProcessOverview definitionId={run.definition_id} {marks} />
+      <ProcessOverview {run} {progress} />
     </div>
   {/if}
   {#if run}<p class="mt-1 text-sm text-muted">

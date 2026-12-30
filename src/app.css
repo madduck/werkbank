@@ -26,6 +26,7 @@
   /* The border of inputs and buttons, at least 3:1 against the page (WCAG 1.4.11). */
   --control: #787b84;
   --danger: #f38b8b;
+  --done: #4ade80;
   /* Lighter than the page, so a toast stands out. */
   --toast: #34363c;
 }
@@ -45,6 +46,7 @@
   --border: #2a2a2a;
   --control: #6a6a6a;
   --danger: #ff8a8a;
+  --done: #4ade80;
   --toast: #1c1c1f;
 }
 
@@ -58,6 +60,7 @@
   --border: #d4d4d4;
   --control: #858585;
   --danger: #b91c1c;
+  --done: #15803d;
   /* Darker than the page, so a toast stands out. */
   --toast: #e6e6e9;
 }
@@ -79,20 +82,31 @@
   stroke-width: 4px !important;
 }
 
-/* The process overview: finished steps are green, the step the run is at is thick and blue, and
-   steps still to come are faded. The dark themes invert the canvas, which keeps these hues. */
-.bpmn-canvas .pw-done .djs-visual > :first-child {
-  stroke: #15803d !important;
-  fill: #dcfce7 !important;
+/* The process overview has no canvas and uses the colours of the page. Finished steps are green, and
+   the step the run is at has the accent colour. bpmn-js sets its own colours inline. */
+.process-overview .pw-done .djs-visual > :first-child {
+  stroke: var(--done) !important;
+  fill: color-mix(in srgb, var(--done) 20%, var(--surface)) !important;
 }
 
-.bpmn-canvas .pw-current .djs-visual > :first-child {
-  stroke: #1d4ed8 !important;
+.process-overview .pw-current .djs-visual > :first-child {
+  stroke: var(--accent) !important;
   stroke-width: 4px !important;
 }
 
-.bpmn-canvas .pw-todo {
-  opacity: 0.65;
+/* What the run has not reached is faded. Its text stays readable, so it is muted instead. */
+.process-overview .pw-todo .djs-visual > :not(text) {
+  opacity: 0.25;
+}
+
+.process-overview .pw-todo .djs-visual > text {
+  fill: var(--muted) !important;
+}
+
+/* The bpmn.io logo is dark gray. */
+[data-theme="dark"] .process-overview .bjs-powered-by,
+[data-theme="midnight"] .process-overview .bjs-powered-by {
+  filter: invert(1);
 }
 
 /* The logo beats like a heart while the update socket is connected: a lub-dub, then a pause. */

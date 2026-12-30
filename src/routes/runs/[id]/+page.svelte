@@ -29,7 +29,6 @@
   import { closingText } from "#lib/tally";
   import RunSteps from "#lib/RunSteps.svelte";
   import ProcessOverview from "#lib/ProcessOverview.svelte";
-  import { overviewMarks } from "#lib/bpmn/overview";
   import type {
     ActivationView,
     CurrentUser,
@@ -52,7 +51,6 @@
   /** The user whose reference data is on screen. Changing user clears it. */
   let loadedFor = $state<string | null>(null);
   let loading = $state(true);
-  const marks = $derived(progress ? overviewMarks(progress) : {});
 
   function fail(e: unknown): void {
     if (e instanceof AuthRequiredError) return redirectToLogin();
@@ -267,7 +265,7 @@
 {#if loading && !run}
   <p class="text-muted">{t("common.loading")}</p>
 {:else if run}
-  <ProcessOverview definitionId={run.definition_id} {marks} />
+  <ProcessOverview {run} {progress} />
   <dl class="mb-8 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
     <dt class="text-muted">{t("run.name")}</dt>
     <dd>{run.name ?? t("run.noName")}</dd>
