@@ -1,4 +1,4 @@
-import { expect, test } from "./stubbed";
+import { expect, test, type Page } from "./stubbed";
 
 // The process overview on the run and task pages. The engine is stubbed; the diagram is the real bpmn-js.
 const RUN = "0b6f2c1e-3d4a-4b5c-8d6e-7f8091a2b3c4";
@@ -115,11 +115,57 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+/** The process is in the middle of the page, whole, near the top, and its box has no empty space. */
+async function expectSnug(page: Page) {
+  const overview = page.getByRole("region", { name: "Process overview" });
+  const box = async (selector: string) =>
+    (await overview.locator(selector).boundingBox())!;
+  await expect(overview.getByText("Finished steps")).toBeVisible();
+  const canvas = await box(".bpmn-canvas");
+  const start = await box('[data-element-id="start"]');
+  const end = await box('[data-element-id="end"]');
+  const step = await box('[data-element-id="draft"]');
+  const logo = await box(".bjs-powered-by");
+  const header = (await page.locator("header").first().boundingBox())!;
+  const middle = (start.x + end.x + end.width) / 2;
+  expect(Math.abs(middle - (header.x + header.width / 2))).toBeLessThan(12);
+  expect(start.x).toBeGreaterThanOrEqual(canvas.x);
+  expect(end.x + end.width).toBeLessThanOrEqual(canvas.x + canvas.width);
+  expect(canvas.height).toBeLessThan(step.height + 90);
+  // The licence of bpmn-js: the logo stays visible and nothing overlaps it.
+  expect(logo.y).toBeGreaterThanOrEqual(step.y + step.height);
+  expect(logo.y + logo.height).toBeLessThanOrEqual(canvas.y + canvas.height);
+  return canvas;
+}
+
+test("the overview fits the process, follows the window and stays still", async ({
+  page,
+}) => {
+  await page.goto(`/runs/${RUN}`);
+  const wide = await expectSnug(page);
+  const status = (await page
+    .getByText("Status", { exact: true })
+    .boundingBox())!;
+  expect(wide.y).toBeLessThan(status.y);
+
+  await page.mouse.move(wide.x + wide.width / 2, wide.y + 40);
+  await page.mouse.down();
+  await page.mouse.move(wide.x + wide.width / 2 + 150, wide.y + 40);
+  await page.mouse.up();
+  await expectSnug(page);
+
+  await page.setViewportSize({ width: 360, height: 800 });
+  await expect
+    .poll(async () => (await page.locator(".bpmn-canvas").boundingBox())!.width)
+    .toBeLessThanOrEqual(312);
+  await expectSnug(page);
+});
+
 test("the run page marks finished, current and coming steps", async ({
   page,
 }) => {
   await page.goto(`/runs/${RUN}`);
-  const diagram = page.locator('.bpmn-canvas[role="img"]');
+  const diagram = page.locator(".bpmn-canvas");
   await expect(diagram.locator('[data-element-id="draft"]')).toHaveClass(
     /pw-done/,
   );
@@ -133,7 +179,7 @@ test("the run page marks finished, current and coming steps", async ({
 
 test("the task page shows the overview of its run", async ({ page }) => {
   await page.goto(`/tasks/${TASK}`);
-  const diagram = page.locator('.bpmn-canvas[role="img"]');
+  const diagram = page.locator(".bpmn-canvas");
   await expect(diagram.locator('[data-element-id="draft"]')).toHaveClass(
     /pw-done/,
   );

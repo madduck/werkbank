@@ -79,7 +79,7 @@
       unreadTasks={unread.tasks}
     />
   {/if}
-  <div class="flex min-w-0 flex-1 flex-col">
+  <div class="@container flex min-w-0 flex-1 flex-col">
     <header class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
       <!-- With the side pane, the brand lives there. -->
       {#if !me}

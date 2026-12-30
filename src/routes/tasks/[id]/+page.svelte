@@ -73,17 +73,18 @@
   async function load() {
     try {
       const next = await getTask(page.params.id ?? "");
+      // Read before the task is shown, so the overview above the form does not push it down later. A
+      // reload also reads the run again, so a conflict shows where the run stands now.
+      [run, progress] = await Promise.all([
+        getRun(next.run_id).catch(() => null),
+        getProgress(next.run_id).catch(() => null),
+      ]);
       form = parseForm(next.form);
       if (task?.id !== next.id)
         values = next.previous
           ? earlierValues(form, next.previous, next.candidates)
           : initialValues(form);
       task = next;
-      // Reload the run too, so a conflict shows where the run stands now.
-      [run, progress] = await Promise.all([
-        getRun(next.run_id).catch(() => null),
-        getProgress(next.run_id).catch(() => null),
-      ]);
       inputs = await loadInputs(next);
     } catch (e) {
       if (e instanceof AuthRequiredError) return redirectToLogin();
@@ -193,6 +194,11 @@
   <h1 bind:this={heading} tabindex="-1" class="text-xl font-semibold">
     {task.step_name ?? t("task.fallbackName")}
   </h1>
+  {#if run && progress}
+    <div class="mt-4">
+      <ProcessOverview definitionId={run.definition_id} {marks} />
+    </div>
+  {/if}
   {#if run}<p class="mt-1 text-sm text-muted">
       {t("task.runLine", {
         id: run.id.slice(0, 8),
@@ -338,13 +344,5 @@
       {/if}
     </div>
   {/if}
-{/if}
-{#if run && progress}
-  <section aria-labelledby="overview-heading" class="mt-10">
-    <h2 id="overview-heading" class="mb-2 text-lg font-medium">
-      {t("run.overview.heading")}
-    </h2>
-    <ProcessOverview definitionId={run.definition_id} {marks} />
-  </section>
 {/if}
 <ConfirmDialog bind:pending />

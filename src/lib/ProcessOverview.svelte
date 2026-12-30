@@ -16,6 +16,8 @@
   let canvas = $state<HTMLDivElement | null>(null);
   let diagram = $state<Diagram | null>(null);
   let message = $state("");
+  /** The width that the diagram may use, in pixels. */
+  let room = $state(0);
 
   // A version is immutable, so the diagram is drawn once for each definition.
   $effect(() => {
@@ -58,19 +60,33 @@
   $effect(() => {
     diagram?.mark(marks);
   });
+
+  $effect(() => {
+    if (room) diagram?.fit(room);
+  });
+
+  /** Keeps the picture still. Without a frame, a drag or the wheel would move the process out of sight. */
+  $effect(() => {
+    if (diagram)
+      canvas?.querySelector(".djs-container")?.setAttribute("inert", "");
+  });
 </script>
 
-<div
-  bind:this={canvas}
-  role="img"
-  aria-label={t("definitions.diagramHeading")}
-  class="bpmn-canvas h-[28rem] w-full overflow-hidden rounded-md border border-border bg-paper"
-></div>
-{#if message}
-  <p role="alert" class="mt-3 text-sm text-danger">{message}</p>
-{:else if !diagram}
-  <p class="mt-3 text-sm text-muted">{t("definitions.loadingDiagram")}</p>
-{/if}
-{#if diagram}
-  <p class="mt-3 text-sm text-muted">{t("run.overview.legend")}</p>
-{/if}
+<!-- A process is often wider than the text column, so it may use the width of the page. -->
+<section
+  aria-label={t("run.overview.heading")}
+  bind:clientWidth={room}
+  class="relative left-1/2 mb-8 w-[calc(100cqw-2rem)] -translate-x-1/2 text-center text-sm text-muted"
+>
+  <div
+    bind:this={canvas}
+    class={["bpmn-canvas mx-auto h-32 w-full", { hidden: message }]}
+  ></div>
+  {#if message}
+    <p role="alert" class="text-danger">{message}</p>
+  {:else if !diagram}
+    <p>{t("definitions.loadingDiagram")}</p>
+  {:else}
+    <p>{t("run.overview.legend")}</p>
+  {/if}
+</section>

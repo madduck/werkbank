@@ -4,14 +4,33 @@ import NavigatedViewer from "bpmn-js/lib/NavigatedViewer";
 import { withPositions } from "./layout";
 import type { StepMark } from "./overview";
 
-/** A drawn process. `mark` highlights steps by element ID, and replaces the earlier marks. */
+/** Room around the process, so that thick outlines are not cut off. */
+const MARGIN = 10;
+/** The bpmn.io logo sits in the bottom corner. Its licence wants it visible and not overlapped. */
+const LOGO_HEIGHT = 44;
+
+/**
+ * A drawn process. `mark` highlights steps by element ID, and replaces the earlier marks. `fit` gives
+ * the container the size of the process, scaled down if it is wider than `width`.
+ */
 export interface Diagram {
+  fit(width: number): void;
   mark(marks: Record<string, StepMark>): void;
   destroy(): void;
 }
 
+interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 interface Canvas {
   zoom(mode: string): void;
+  resized(): void;
+  viewbox(): { inner: Box };
+  viewbox(box: Box): void;
   addMarker(element: string, marker: string): void;
   removeMarker(element: string, marker: string): void;
 }
@@ -38,8 +57,23 @@ export async function drawDiagram(
     true,
   );
   canvas.zoom("fit-viewport");
+  const { inner } = canvas.viewbox();
   let applied: Record<string, StepMark> = {};
   return {
+    fit(room) {
+      const width = inner.width + 2 * MARGIN;
+      const height = inner.height + 2 * MARGIN;
+      const scale = Math.min(1, room / width);
+      container.style.width = `${width * scale}px`;
+      container.style.height = `${height * scale + LOGO_HEIGHT}px`;
+      canvas.resized();
+      canvas.viewbox({
+        x: inner.x - MARGIN,
+        y: inner.y - MARGIN,
+        width,
+        height: height + LOGO_HEIGHT / scale,
+      });
+    },
     mark(marks) {
       for (const [id, mark] of Object.entries(applied))
         canvas.removeMarker(id, `pw-${mark}`);

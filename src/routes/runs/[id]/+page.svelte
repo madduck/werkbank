@@ -267,6 +267,7 @@
 {#if loading && !run}
   <p class="text-muted">{t("common.loading")}</p>
 {:else if run}
+  <ProcessOverview definitionId={run.definition_id} {marks} />
   <dl class="mb-8 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
     <dt class="text-muted">{t("run.name")}</dt>
     <dd>{run.name ?? t("run.noName")}</dd>
@@ -285,13 +286,6 @@
         </time>
       </dd>{/if}
   </dl>
-
-  <section aria-labelledby="overview-heading" class="mb-8">
-    <h2 id="overview-heading" class="mb-2 text-lg font-medium">
-      {t("run.overview.heading")}
-    </h2>
-    <ProcessOverview definitionId={run.definition_id} {marks} />
-  </section>
 
   <section aria-labelledby="steps-heading" class="mb-8">
     <h2 id="steps-heading" class="mb-2 text-lg font-medium">
