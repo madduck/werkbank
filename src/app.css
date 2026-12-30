@@ -92,7 +92,7 @@
 }
 
 .bpmn-canvas .pw-todo {
-  opacity: 0.55;
+  opacity: 0.65;
 }
 
 /* The logo beats like a heart while the update socket is connected: a lub-dub, then a pause. */
