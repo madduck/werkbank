@@ -6,6 +6,11 @@ that need a decision first are in
 
 ## Waiting for the engine
 
+- **The whole history of a run.** The run page shows data only at the latest
+  opening of a step, and other people's data only once the run is complete. The
+  inputs of a step disappear after the reader submits it. The engine will send
+  one record for each submission. Then place each one at its opening in
+  `src/lib/timeline.ts`.
 - **More escalation strategies.** The engine can hand a step over and end it. It
   has no reminders, and cannot add people instead of replacing them.
 - **Forced decisions.** The engine cannot yet approve a vote below its quorum or
