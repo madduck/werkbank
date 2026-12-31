@@ -143,7 +143,8 @@ must not start a refresh.
   back. Users are deactivated, never deleted. Reactivation needs no
   confirmation.
 - Recording a step for an assignee is a proxy submission with a `reason`
-  (ADR-0083). The step must declare `pw:proxy`.
+  (ADR-0083). The step must declare `pw:proxy`. The reader's own forms are open,
+  but the form for someone else opens only on request.
 - A step that opened again starts from the reader's own earlier answers, which
   the engine sends as `previous` (ADR-0124).
 - A run and its tasks share one page, `/runs/{id}`. It shows what happened, then

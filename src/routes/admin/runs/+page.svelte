@@ -90,7 +90,7 @@
       <li class="border-b border-border pb-3 text-sm">
         <div class="flex justify-between gap-3">
           <a
-            href={`/admin/runs/${r.id}`}
+            href={`/runs/${r.id}`}
             class="font-mono underline underline-offset-2"
           >
             {r.id.slice(0, 8)}

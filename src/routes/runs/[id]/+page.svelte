@@ -10,6 +10,7 @@
     getProgress,
     getRun,
     getTask,
+    listAllRunTasks,
     listWaitingInRun,
     renameRun,
     revertRun,
@@ -27,6 +28,7 @@
   import ConfirmDialog, { type Pending } from "#lib/admin/ConfirmDialog.svelte";
   import type { MessageKey } from "#lib/i18n/en";
   import { closingText } from "#lib/tally";
+  import RunCommands from "#lib/admin/RunCommands.svelte";
   import RunSteps from "#lib/RunSteps.svelte";
   import ProcessOverview from "#lib/ProcessOverview.svelte";
   import type {
@@ -34,6 +36,7 @@
     CurrentUser,
     RevertView,
     RunProgress,
+    RunTaskView,
     RunView,
     TaskView,
   } from "#lib/api/types";
@@ -42,6 +45,8 @@
   let progress = $state<RunProgress | null>(null);
   /** The caller's waiting tasks in this run, soonest deadline first. Each is a form in its step. */
   let myTasks = $state<TaskView[]>([]);
+  /** Open tasks of other people, which an administrator can record for them. */
+  let proxies = $state<RunTaskView[]>([]);
   let me = $state<CurrentUser | null>(null);
   let newName = $state("");
   let renameError = $state("");
@@ -78,6 +83,7 @@
       if (mustClear(loadedFor, who.id)) {
         rows = [];
         myTasks = [];
+        proxies = [];
       }
       loadedFor = who.id;
       const id = page.params.id ?? "";
@@ -87,9 +93,11 @@
         getProgress(id),
         loadTasks(id),
         loadDeliverables(id),
+        who.is_admin ? listAllRunTasks(id) : [],
       ]);
       if (read !== reads) return latest;
       [run, progress, myTasks, rows] = next;
+      proxies = next[4].filter((task) => task.actor.id !== who.id);
     } catch (e) {
       fail(e);
     } finally {
@@ -272,9 +280,10 @@
 
   /** After a step is done, the reader goes on with their next one here, or sees this one finished. */
   async function submitted(done: TaskView) {
+    const mine = myTasks.some((task) => task.id === done.id);
     await load();
-    const next = myTasks.find((task) => task.id !== done.id);
-    await show((next ?? done).activation_id);
+    const next = mine && myTasks.find((task) => task.id !== done.id);
+    await show((next || done).activation_id);
   }
 
   const reload = coalesce(load);
@@ -326,6 +335,7 @@
         startedAt={run.started_at}
         {progress}
         tasks={myTasks}
+        {proxies}
         {rows}
         onSubmitted={submitted}
         onStale={load}
@@ -369,6 +379,7 @@
         </p>{/if}
     </form>
   {/if}
+  {#if me?.is_admin}<RunCommands {run} onChanged={load} />{/if}
 {/if}
 
 <ConfirmDialog bind:pending />

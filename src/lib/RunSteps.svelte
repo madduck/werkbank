@@ -4,6 +4,7 @@
     RevertView,
     RunProgress,
     Shortfall,
+    RunTaskView,
     TaskView,
   } from "#lib/api/types";
   import type { MessageKey } from "#lib/i18n/en";
@@ -14,16 +15,19 @@
   import type { DeliverableRow } from "#lib/deliverables";
   import FieldValue from "#lib/FieldValue.svelte";
   import TaskForm from "#lib/TaskForm.svelte";
+  import ProxyForm from "#lib/admin/ProxyForm.svelte";
   import { placeRows, timeline } from "#lib/timeline";
 
   /**
    * The run from its start to the steps still to come. `tasks` are the reader's own waiting tasks,
-   * each shown as a form in its step. `rows` are the data that the reader may see.
+   * each shown as a form in its step. `proxies` are the tasks of other people that an administrator
+   * can record for them. `rows` are the data that the reader may see.
    */
   let {
     startedAt,
     progress,
     tasks,
+    proxies,
     rows,
     onSubmitted,
     onStale,
@@ -34,6 +38,7 @@
     startedAt: string;
     progress: RunProgress;
     tasks: TaskView[];
+    proxies: RunTaskView[];
     rows: DeliverableRow[];
     onSubmitted: (task: TaskView) => Promise<void>;
     onStale: () => Promise<void>;
@@ -219,6 +224,9 @@
           {#if mine}
             <TaskForm task={mine} {onSubmitted} {onStale} />
           {/if}
+          {#each proxies.filter((task) => task.activation_id === step.id) as task (task.id)}
+            <ProxyForm {task} {onSubmitted} {onStale} />
+          {/each}
           {#if step.can_close}
             <button
               type="button"

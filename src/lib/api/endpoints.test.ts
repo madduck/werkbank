@@ -4,7 +4,6 @@ import {
   cancelRun,
   deployDefinition,
   listAllWebhookDeclarations,
-  listRunTasks,
   listRuns,
   listWaitingInRun,
   listAllStartable,
@@ -146,22 +145,6 @@ describe("setDisplayName", () => {
     expect(headers.get("X-Prozesswerk-Request")).toBe("1");
     expect(headers.get("Idempotency-Key")).toBe("key-2");
     expect(headers.get("Content-Type")).toBe("application/json");
-  });
-});
-
-describe("listRunTasks", () => {
-  it("asks for the first page with no cursor", async () => {
-    const calls = stubFetch(200, '{"items":[],"next_cursor":null}');
-    await listRunTasks("0b1f");
-    expect(calls[0].url).toBe("/api/v1/runs/0b1f/tasks?limit=50");
-  });
-
-  it("sends the cursor back encoded, exactly as the engine gave it", async () => {
-    const calls = stubFetch(200, '{"items":[],"next_cursor":null}');
-    await listRunTasks("0b1f", "k2:7+Vd/x==");
-    expect(calls[0].url).toBe(
-      "/api/v1/runs/0b1f/tasks?limit=50&cursor=k2%3A7%2BVd%2Fx%3D%3D",
-    );
   });
 });
 

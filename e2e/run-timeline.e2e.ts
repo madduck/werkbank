@@ -116,6 +116,8 @@ test("each step has its data, and the start has those of the start form", async 
   await expect(step("Draft")).toContainText(/Total\s*1200/);
   await expect(step("Legal").getByLabel("Note")).toBeVisible();
   await expect(step("Budget").getByLabel("Note")).toBeVisible();
+  // Only administrators have this.
+  await expect(page.getByRole("button", { name: "Cancel run" })).toHaveCount(0);
 });
 
 test("the address of a task leads to its step", async ({ page }) => {

@@ -253,12 +253,6 @@ export interface RunTaskView extends TaskView {
   actor: Person;
 }
 
-export interface RunTaskList {
-  items: RunTaskView[];
-  /** Pass back unchanged for the next page. Null on the last page. */
-  next_cursor: string | null;
-}
-
 /** Who may start a run from a version. */
 export type StartKind = "any_authenticated" | "group" | "people" | "person";
 

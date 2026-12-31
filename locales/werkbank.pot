@@ -1014,14 +1014,6 @@ msgctxt "admin.tabRuns"
 msgid "Runs"
 msgstr ""
 
-msgctxt "adminRun.title"
-msgid "Run {id}"
-msgstr ""
-
-msgctxt "adminRun.meta"
-msgid "{status} · revision {revision} · started {time}"
-msgstr ""
-
 msgctxt "adminRun.cancel"
 msgid "Cancel run"
 msgstr ""
@@ -1086,14 +1078,6 @@ msgctxt "adminRun.failGeneric"
 msgid "Could not change this run. Try again."
 msgstr ""
 
-msgctxt "adminRun.openTasks"
-msgid "Open tasks"
-msgstr ""
-
-msgctxt "adminRun.noOpenTasks"
-msgid "No open tasks."
-msgstr ""
-
 msgctxt "adminRun.record"
 msgid "Record as {name}"
 msgstr ""
@@ -1132,10 +1116,6 @@ msgstr ""
 
 msgctxt "adminRun.recordFailed"
 msgid "Could not record the step. Try again."
-msgstr ""
-
-msgctxt "adminRun.moreFailed"
-msgid "Could not load more tasks. Try again."
 msgstr ""
 
 msgctxt "users.usersHeading"

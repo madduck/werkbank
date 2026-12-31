@@ -1012,14 +1012,6 @@ msgctxt "admin.tabRuns"
 msgid "Runs"
 msgstr "Läufe"
 
-msgctxt "adminRun.title"
-msgid "Run {id}"
-msgstr "Lauf {id}"
-
-msgctxt "adminRun.meta"
-msgid "{status} · revision {revision} · started {time}"
-msgstr "{status} · Version {revision} · gestartet {time}"
-
 msgctxt "adminRun.cancel"
 msgid "Cancel run"
 msgstr "Lauf abbrechen"
@@ -1084,14 +1076,6 @@ msgctxt "adminRun.failGeneric"
 msgid "Could not change this run. Try again."
 msgstr "Dieser Lauf konnte nicht geändert werden. Versuche es erneut."
 
-msgctxt "adminRun.openTasks"
-msgid "Open tasks"
-msgstr "Offene Aufgaben"
-
-msgctxt "adminRun.noOpenTasks"
-msgid "No open tasks."
-msgstr "Keine offenen Aufgaben."
-
 msgctxt "adminRun.record"
 msgid "Record as {name}"
 msgstr "Erfassen als {name}"
@@ -1131,10 +1115,6 @@ msgstr "Dieser Schritt erlaubt keine Erfassung für andere, oder Du bist kein Ad
 msgctxt "adminRun.recordFailed"
 msgid "Could not record the step. Try again."
 msgstr "Der Schritt konnte nicht erfasst werden. Versuche es erneut."
-
-msgctxt "adminRun.moreFailed"
-msgid "Could not load more tasks. Try again."
-msgstr "Weitere Aufgaben konnten nicht geladen werden. Versuche es erneut."
 
 msgctxt "users.usersHeading"
 msgid "Users"

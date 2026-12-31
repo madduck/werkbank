@@ -14,7 +14,7 @@ import type {
   MembershipResult,
   RunPage,
   RunProgress,
-  RunTaskList,
+  RunTaskView,
   OpenVote,
   RunView,
   SignInMethods,
@@ -179,11 +179,9 @@ export const archiveRun = (runId: string, idempotencyKey: string) =>
     idempotencyKey,
   });
 
-/** One page of open tasks in a run with their assignees. Administrators and auditors only. */
-export const listRunTasks = (runId: string, cursor?: string | null) =>
-  api.request<RunTaskList>(
-    `/runs/${q(runId)}/tasks?limit=50${cursor ? `&cursor=${q(cursor)}` : ""}`,
-  );
+/** The open tasks in a run with their assignees. Administrators and auditors only. */
+export const listAllRunTasks = (runId: string) =>
+  all<RunTaskView>(`/runs/${q(runId)}/tasks`);
 
 /** Reads every page of a list. */
 async function all<T>(path: string): Promise<T[]> {

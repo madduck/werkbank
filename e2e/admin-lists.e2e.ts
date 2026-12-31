@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "./stubbed";
+import { aroundTask, expect, test, type Page } from "./stubbed";
 
 // Long lists and refusals on the administration pages. The engine is stubbed.
 const user = (n: number) => ({
@@ -63,21 +63,6 @@ async function stub(page: Page) {
         },
       });
     }
-    if (path === "/runs/r1")
-      return route.fulfill({
-        json: {
-          id: "r1",
-          definition_id: "d1",
-          starter_id: "u1",
-          name: null,
-          status: "running",
-          head_seq: 3,
-          started_at: "2026-12-01T09:00:00Z",
-          completed_at: null,
-          active_steps: [],
-          results: [],
-        },
-      });
     if (path === "/runs/r1/tasks")
       return route.fulfill({
         json: {
@@ -85,6 +70,7 @@ async function stub(page: Page) {
             {
               id: "t1",
               run_id: "r1",
+              activation_id: "a1",
               step_id: "pick",
               step_name: "Pick",
               deadline_at: null,
@@ -112,6 +98,17 @@ async function stub(page: Page) {
           next_cursor: null,
         },
       });
+    const around = aroundTask(path, {
+      id: "t1",
+      activation_id: "a1",
+      step_id: "pick",
+      step_name: "Pick",
+      status: "waiting",
+    });
+    // The task is not the administrator's own.
+    if (path === "/tasks")
+      return route.fulfill({ json: { items: [], next_cursor: null } });
+    if (around) return route.fulfill({ json: around });
     return route.fulfill({ status: 404, json: { type: "about:blank" } });
   });
 }
@@ -160,7 +157,12 @@ test("an administrator picks people when recording a step for someone else", asy
     return route.fulfill({ json: {} });
   });
   await page.goto("/admin/runs/r1");
-  await page.getByRole("button", { name: "Record as Person 1" }).click();
+  await expect(page).toHaveURL(/\/runs\/r1$/);
+  // Nobody may take the step of someone else for their own, so its form is closed at first.
+  const record = page.getByRole("button", { name: "Record as Person 1" });
+  await expect(record).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: "Person 2" })).toHaveCount(0);
+  await record.click();
   await page.getByRole("checkbox", { name: "Person 2" }).check();
   await page.getByLabel("Reason (required)").fill("Away this week");
   await page.getByRole("button", { name: "Record for Person 1" }).click();
@@ -173,4 +175,20 @@ test("an administrator picks people when recording a step for someone else", asy
         reason: "Away this week",
       },
     ]);
+});
+
+test("an administrator cancels a run on its page", async ({ page }) => {
+  await stub(page);
+  const sent: unknown[] = [];
+  await page.route("**/api/v1/runs/r1/cancel", (route) => {
+    sent.push(route.request().postDataJSON());
+    return route.fulfill({ json: {} });
+  });
+  await page.goto("/runs/r1");
+  await page.getByRole("button", { name: "Cancel run" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel(/^Reason/).fill("Started twice");
+  await dialog.getByRole("button", { name: "Cancel run" }).click();
+  await expect(page.getByText("Run cancelled.")).toBeVisible();
+  expect(sent).toEqual([{ reason: "Started twice" }]);
 });

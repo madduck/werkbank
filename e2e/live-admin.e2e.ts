@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
-import { api, ignoreStoredLanguage, signIn } from "./live-account";
+import { api, ignoreStoredLanguage, signIn, taskField } from "./live-account";
 
 // Live specs: no stubs. They use the administration pages as the seeded `admin`.
 const PASSWORD = process.env.PROZESSWERK_DB_SEED_PASSWORD ?? "";
@@ -144,15 +144,15 @@ test("live: an administrator inspects a definition, then starts, cancels and arc
   await signIn(page, "admin", PASSWORD);
 
   await page.goto("/admin/runs");
-  const row = page.locator(`a[href="/admin/runs/${run.id}"]`);
+  const row = page.locator(`a[href="/runs/${run.id}"]`);
   await row.click();
   await expect(
-    page.getByRole("heading", { name: `Run ${run.id.slice(0, 8)}` }),
+    page.getByRole("heading", { name: "Run", exact: true }),
   ).toBeVisible();
 
   // The draft step does not allow a record by someone else.
   await button(page, "Record as jane").click();
-  await page.getByRole("textbox").first().fill("Summary");
+  await taskField(page).first().fill("Summary");
   await page.getByLabel("Reason (required)").fill("Jane is away");
   await button(page, "Record for jane").click();
   await message(page, "This step does not allow a proxy record");
@@ -164,7 +164,7 @@ test("live: an administrator inspects a definition, then starts, cancels and arc
     .fill("End of test");
   await dialog.getByRole("button", { name: "Cancel run" }).click();
   await message(page, "Run cancelled.");
-  await expect(page.getByText("No open tasks.")).toBeVisible();
+  await expect(button(page, "Record as jane")).toHaveCount(0);
 
   await button(page, "Archive run").click();
   await dialog.getByRole("button", { name: "Archive run" }).click();
@@ -174,7 +174,7 @@ test("live: an administrator inspects a definition, then starts, cancels and arc
   // The page has loaded once it lists other runs, or says that there are none.
   await expect(
     page
-      .locator('a[href^="/admin/runs/"]')
+      .locator('a[href^="/runs/"]')
       .or(page.getByText("No current runs."))
       .first(),
   ).toBeVisible();
