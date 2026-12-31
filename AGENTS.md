@@ -146,6 +146,12 @@ must not start a refresh.
   (ADR-0083). The step must declare `pw:proxy`.
 - A step that opened again starts from the reader's own earlier answers, which
   the engine sends as `previous` (ADR-0124).
+- A run and its tasks share one page, `/runs/{id}`. It shows what happened, then
+  the open steps, then those to come (`src/lib/timeline.ts`). Each step has the
+  data that the reader may see, and the form of the reader's own task. `#` and
+  the ID of an activation lead to a step. `/tasks/{id}` only redirects there.
+- The page reads the run again when it changes. That must never replace what
+  someone typed, or move the focus.
 - Deliverables are reference data. Never use them to prefill a form. Keep them
   in memory only, and clear them when the signed-in user changes
   (`src/lib/session-scope.ts`).

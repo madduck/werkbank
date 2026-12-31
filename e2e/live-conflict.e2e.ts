@@ -1,6 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { api, ignoreStoredLanguage, openTask, signIn } from "./live-account";
+import {
+  api,
+  ignoreStoredLanguage,
+  openTask,
+  signIn,
+  taskField,
+} from "./live-account";
 
 // Live specs: no stubs. They need the seeded "Team sign-off" process.
 const PASSWORD = process.env.PROZESSWERK_DB_SEED_PASSWORD ?? "";
@@ -18,6 +24,8 @@ const password = () => PASSWORD;
 test("live: an outdated submission is refused, keeps its values and can be sent again", async ({
   page,
 }) => {
+  // With the update socket, the page would read the new revision before the submission.
+  await page.routeWebSocket("**/api/v1/updates", () => {});
   const summary = `Summary ${randomUUID()}`;
   await signIn(page, "jane", password());
   const { items } = await api(page, "GET", "definitions?startable=true");
@@ -28,13 +36,13 @@ test("live: an outdated submission is refused, keeps its values and can be sent 
 
   try {
     await openTask(page, run.id);
-    await page.getByRole("textbox").fill(summary);
+    await taskField(page).fill(summary);
     // A rename records an event, so the revision that this page has read is outdated.
     await api(page, "POST", `runs/${run.id}/name`, { name: "Live conflict" });
 
     await page.getByRole("button", { name: "Draft done", exact: true }).click();
     await expect(page.getByText(/moved on while you worked/)).toBeVisible();
-    await expect(page.getByRole("textbox")).toHaveValue(summary);
+    await expect(taskField(page)).toHaveValue(summary);
 
     await page.getByRole("button", { name: "Draft done", exact: true }).click();
     await expect(page.getByText("Drafted", { exact: true })).toBeVisible();

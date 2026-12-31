@@ -402,22 +402,6 @@ msgctxt "task.fallbackName"
 msgid "Task"
 msgstr ""
 
-msgctxt "task.runLine"
-msgid "Run {id} · {status}"
-msgstr ""
-
-msgctxt "task.inputs"
-msgid "Inputs"
-msgstr ""
-
-msgctxt "task.inputsHint"
-msgid "Earlier answers, for reading only. They are not filled into the form."
-msgstr ""
-
-msgctxt "task.notWaiting"
-msgid "This task is no longer waiting for you."
-msgstr ""
-
 msgctxt "task.useCli"
 msgid "{reason} Submit this step with the CLI: prozesswerk tasks submit."
 msgstr ""
@@ -554,18 +538,6 @@ msgctxt "task.loadFailed"
 msgid "Could not load this task."
 msgstr ""
 
-msgctxt "task.inputFrom"
-msgid "{field} from {step}"
-msgstr ""
-
-msgctxt "task.inputsUnavailable"
-msgid "The inputs are temporarily unavailable. Try again shortly."
-msgstr ""
-
-msgctxt "task.inputsFailed"
-msgid "Could not load the inputs for this task."
-msgstr ""
-
 msgctxt "start.title"
 msgid "Start {name}"
 msgstr ""
@@ -612,14 +584,6 @@ msgstr ""
 
 msgctxt "run.title"
 msgid "Run"
-msgstr ""
-
-msgctxt "run.name"
-msgid "Name"
-msgstr ""
-
-msgctxt "run.noName"
-msgid "None"
 msgstr ""
 
 msgctxt "run.status"
@@ -700,10 +664,6 @@ msgstr ""
 
 msgctxt "run.step.outOfTime"
 msgid "Time ran out"
-msgstr ""
-
-msgctxt "run.back.list"
-msgid "Times this run was sent back"
 msgstr ""
 
 msgctxt "run.back.line"
@@ -888,18 +848,6 @@ msgstr ""
 
 msgctxt "run.renameFailed"
 msgid "Could not rename the run. Try again."
-msgstr ""
-
-msgctxt "run.refTitle"
-msgid "Reference data"
-msgstr ""
-
-msgctxt "run.refHint"
-msgid "For reading only. Values are not filled into any form."
-msgstr ""
-
-msgctxt "run.nothingToShow"
-msgid "Nothing to show."
 msgstr ""
 
 msgctxt "run.noRecord"

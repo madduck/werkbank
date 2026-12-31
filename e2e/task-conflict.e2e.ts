@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "./stubbed";
+import { aroundTask, expect, test, type Page } from "./stubbed";
 
 /** A task whose first submission is refused with `problem`. Afterwards, the task has `status`. */
 async function refuse(page: Page, problem: string, status: string) {
@@ -43,6 +43,8 @@ async function refuse(page: Page, problem: string, status: string) {
           })
         : route.fulfill({ json: {} });
     }
+    const around = aroundTask(path, task());
+    if (around) return route.fulfill({ json: around });
     return route.fulfill({ status: 404, json: { type: "about:blank" } });
   });
   await page.goto("/tasks/t1");

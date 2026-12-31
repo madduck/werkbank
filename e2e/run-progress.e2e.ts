@@ -93,6 +93,17 @@ test("a run shows its finished, open and coming steps, and follows a change", as
           next_cursor: null,
         },
       });
+    if (path === "/tasks/t1")
+      return route.fulfill({
+        json: {
+          id: "t1",
+          activation_id: "a-approve",
+          step_id: "approve",
+          status: "waiting",
+          head_seq: 5,
+          form: null,
+        },
+      });
     if (path === `/runs/${RUN}/deliverables`)
       return route.fulfill({
         json: { steps: {}, names: {}, labels: {}, links: {}, head_seq: 5 },
@@ -105,15 +116,15 @@ test("a run shows its finished, open and coming steps, and follows a change", as
     .getByRole("region", { name: "Steps" })
     .getByRole("listitem");
   await expect(steps).toHaveText([
+    /Started\s+2026-12-01T09:00:00\+00:00/,
     /Draft\s+Done 2026-12-01T10:00:00\+00:00\s+Done by Jane/,
     /Approve\s+Open since 2026-12-01T09:00:00\+00:00\s+overdue since 2026-12-02T09:00:00\+00:00\s+· Then other people get it\.\s+Done by Joe \(recorded by an administrator\)\s+Waiting on Ben, Mary/,
     /publish\s+Not started/,
     /Fix\s+May follow/,
   ]);
-  // Only the step that waits for the reader leads anywhere.
-  const links = steps.getByRole("link");
-  await expect(links).toHaveCount(1);
-  await expect(links).toHaveAttribute("href", "/tasks/t1");
+  // Only the step that waits for the reader has a form.
+  const submit = steps.getByRole("button", { name: "Submit" });
+  await expect(submit).toHaveCount(1);
 
   state = {
     status: "cancelled",
@@ -151,5 +162,5 @@ test("a run shows its finished, open and coming steps, and follows a change", as
   await expect(steps.last()).toHaveText(
     /Approve\s+Stopped\s+Done by Joe \(blocked\)\s+Joe: No total/,
   );
-  await expect(links).toHaveCount(0);
+  await expect(submit).toHaveCount(0);
 });

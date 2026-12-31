@@ -104,7 +104,8 @@ test("the dashboard leads to a vote, which is closed with a warning", async ({
 
   const step = page
     .getByRole("region", { name: "Steps" })
-    .getByRole("listitem");
+    .getByRole("listitem")
+    .filter({ hasText: "Decide" });
   await expect(step).toContainText("Joe (abstained)");
   await expect(step).toContainText("Joe: Not there");
   await page.getByRole("button", { name: "Close vote…" }).click();

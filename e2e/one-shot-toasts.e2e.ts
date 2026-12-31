@@ -1,7 +1,7 @@
 import { expect, test, type Page, type Route } from "./stubbed";
 
-// The one-shot messages: `?done=` on the dashboard and `?signed_out=` on the sign-in page. Each
-// must show once and then disappear from the URL. A loop would show many copies.
+// The one-shot message: `?signed_out=` on the sign-in page. It must show once
+// and then disappear from the URL. A loop would show many copies.
 const ME = {
   id: "u1",
   display_name: "Jane",
@@ -41,25 +41,18 @@ async function open(page: Page, path: string) {
   await page.goto(path);
 }
 
-for (const [what, path, parameter, message] of [
-  ["a done message from a finished step", "/?done=Drafted", "done", "Drafted"],
-  [
-    "the signed-out message",
-    "/login?signed_out=1",
-    "signed_out",
-    "You have signed out.",
-  ],
-])
-  test(`${what} shows once, then leaves the URL`, async ({ page }) => {
-    await open(page, path);
-    const shown = page.getByText(message, { exact: true });
-    await expect(shown).toBeVisible();
-    await expect
-      .poll(() => new URL(page.url()).searchParams.has(parameter))
-      .toBe(false);
-    await page.clock.runFor(2000);
-    await expect(shown).toHaveCount(1);
-  });
+test("the signed-out message shows once, then leaves the URL", async ({
+  page,
+}) => {
+  await open(page, "/login?signed_out=1");
+  const shown = page.getByText("You have signed out.", { exact: true });
+  await expect(shown).toBeVisible();
+  await expect
+    .poll(() => new URL(page.url()).searchParams.has("signed_out"))
+    .toBe(false);
+  await page.clock.runFor(2000);
+  await expect(shown).toHaveCount(1);
+});
 
 /**
  * Lets the default five seconds of a toast pass until it is gone. Returns whether it fell, which is
@@ -81,8 +74,10 @@ async function expire(page: Page): Promise<boolean> {
       return animate.call(this, frames, options);
     };
   });
-  await open(page, "/?done=Drafted");
-  const toast = page.getByRole("status").filter({ hasText: "Drafted" });
+  await open(page, "/login?signed_out=1");
+  const toast = page
+    .getByRole("status")
+    .filter({ hasText: "You have signed out." });
   await expect(toast).toBeVisible();
   await page.clock.runFor(4900);
   await expect(toast).toHaveCount(1);

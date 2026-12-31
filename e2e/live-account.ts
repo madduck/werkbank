@@ -53,6 +53,10 @@ export async function api(
   return result.json;
 }
 
+/** The form of a task. The page of the run also has a field for a new name. */
+export const taskField = (page: Page) =>
+  page.getByRole("region", { name: "Steps" }).getByRole("textbox");
+
 /** Opens the signed-in user's task in a run. */
 export async function openTask(page: Page, runId: string) {
   const { items } = await api(page, "GET", "tasks?limit=200");

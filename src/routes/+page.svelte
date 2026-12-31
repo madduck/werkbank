@@ -1,7 +1,5 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { page } from "$app/state";
-  import { replaceState } from "$app/navigation";
   import { AuthRequiredError, ApiError } from "#lib/api/client";
   import { SvelteMap } from "svelte/reactivity";
   import {
@@ -40,7 +38,6 @@
   let startable = $state<DefinitionView[]>([]);
   let startableCursor = $state<string | null>(null);
   let loading = $state(true);
-  const done = $derived(page.url.searchParams.get("done"));
   /** Reads what is still missing to name the runs of these tasks and the listed runs. */
   async function nameRuns(items: { run_id: string }[]) {
     for (const r of runs) knownRuns.set(r.id, r);
@@ -111,15 +108,6 @@
   }
 
   onMount(() => {
-    // A finished action redirects here with ?done=<text>. Show it once, then drop the parameter so
-    // a reload does not show it again. This runs once on mount: as an effect, the toast it adds
-    // would re-run it before the URL changed, and it would loop.
-    if (done) {
-      showToast(done);
-      const url = new URL(page.url.href);
-      url.searchParams.delete("done");
-      replaceState(url, page.state);
-    }
     reload();
     moreStartable();
     return subscribe({ onConnect: reload, onNotice: reload });
@@ -158,7 +146,7 @@
           class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border py-3"
         >
           <a
-            href="/tasks/{task.id}"
+            href="/runs/{task.run_id}#{task.activation_id}"
             class="font-medium underline underline-offset-2"
           >
             {task.step_name ?? t("task.fallbackName")}
@@ -200,7 +188,7 @@
           class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border py-3"
         >
           <a
-            href="/runs/{vote.run_id}"
+            href="/runs/{vote.run_id}#{vote.activation_id}"
             class="font-medium underline underline-offset-2"
           >
             {vote.step_name ?? vote.step_id}

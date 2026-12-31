@@ -400,22 +400,6 @@ msgctxt "task.fallbackName"
 msgid "Task"
 msgstr "Aufgabe"
 
-msgctxt "task.runLine"
-msgid "Run {id} · {status}"
-msgstr "Lauf {id} · {status}"
-
-msgctxt "task.inputs"
-msgid "Inputs"
-msgstr "Eingaben"
-
-msgctxt "task.inputsHint"
-msgid "Earlier answers, for reading only. They are not filled into the form."
-msgstr "Frühere Antworten, nur zum Lesen. Die werden nicht in das Formular übernommen."
-
-msgctxt "task.notWaiting"
-msgid "This task is no longer waiting for you."
-msgstr "Diese Aufgabe wartet nicht mehr auf Dich."
-
 msgctxt "task.useCli"
 msgid "{reason} Submit this step with the CLI: prozesswerk tasks submit."
 msgstr "{reason} Sende diesen Schritt mit der Kommandozeile: prozesswerk tasks submit."
@@ -552,18 +536,6 @@ msgctxt "task.loadFailed"
 msgid "Could not load this task."
 msgstr "Diese Aufgabe konnte nicht geladen werden."
 
-msgctxt "task.inputFrom"
-msgid "{field} from {step}"
-msgstr "{field} aus {step}"
-
-msgctxt "task.inputsUnavailable"
-msgid "The inputs are temporarily unavailable. Try again shortly."
-msgstr "Die Eingaben sind vorübergehend nicht verfügbar. Versuche es gleich noch einmal."
-
-msgctxt "task.inputsFailed"
-msgid "Could not load the inputs for this task."
-msgstr "Die Eingaben für diese Aufgabe konnten nicht geladen werden."
-
 msgctxt "start.title"
 msgid "Start {name}"
 msgstr "{name} starten"
@@ -611,14 +583,6 @@ msgstr "Dieser Prozess konnte nicht geladen werden."
 msgctxt "run.title"
 msgid "Run"
 msgstr "Lauf"
-
-msgctxt "run.name"
-msgid "Name"
-msgstr "Name"
-
-msgctxt "run.noName"
-msgid "None"
-msgstr "Keiner"
 
 msgctxt "run.status"
 msgid "Status"
@@ -699,10 +663,6 @@ msgstr "Nicht rechtzeitig erledigt, an andere übergeben"
 msgctxt "run.step.outOfTime"
 msgid "Time ran out"
 msgstr "Zeit abgelaufen"
-
-msgctxt "run.back.list"
-msgid "Times this run was sent back"
-msgstr "Wann dieser Lauf zurückgeschickt wurde"
 
 msgctxt "run.back.line"
 msgid "{name} sent the run back to {step}."
@@ -887,18 +847,6 @@ msgstr "Nur die Person, die den Lauf gestartet hat, kann ihn umbenennen."
 msgctxt "run.renameFailed"
 msgid "Could not rename the run. Try again."
 msgstr "Der Lauf konnte nicht umbenannt werden. Versuche es erneut."
-
-msgctxt "run.refTitle"
-msgid "Reference data"
-msgstr "Referenzdaten"
-
-msgctxt "run.refHint"
-msgid "For reading only. Values are not filled into any form."
-msgstr "Nur zum Lesen. Die Werte werden in kein Formular übernommen."
-
-msgctxt "run.nothingToShow"
-msgid "Nothing to show."
-msgstr "Nichts anzuzeigen."
 
 msgctxt "run.noRecord"
 msgid "No record for this step."

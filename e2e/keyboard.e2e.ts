@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "./stubbed";
+import { aroundTask, expect, test, type Page } from "./stubbed";
 
 // The task page with every kind of field, used with the keyboard alone. The engine is stubbed.
 const PEOPLE = [
@@ -81,8 +81,11 @@ async function open(page: Page, refusals: Refusal[] = [], after = "waiting") {
           })
         : route.fulfill({ json: {} });
     }
-    if (path === "/tasks" || path === "/runs" || path === "/definitions")
-      return route.fulfill({ json: { items: [], next_cursor: null } });
+    const around = aroundTask(path, {
+      ...TASK,
+      status: sent.length ? after : "waiting",
+    });
+    if (around) return route.fulfill({ json: around });
     return route.fulfill({ status: 404, json: { type: "about:blank" } });
   });
   await page.goto("/tasks/t1");
@@ -93,7 +96,7 @@ async function open(page: Page, refusals: Refusal[] = [], after = "waiting") {
 test("every kind of field can be filled in and sent with the keyboard", async ({
   page,
 }) => {
-  const sent = await open(page);
+  const sent = await open(page, [], "submitted");
   const press = (key: string) => page.keyboard.press(key);
   /** Tabs on until the control has the focus, and checks that this shows. */
   async function reach(name: string, role: "textbox" | "checkbox" | "other") {
@@ -155,7 +158,9 @@ test("every kind of field can be filled in and sent with the keyboard", async ({
     lead: "u-2",
     one: ["u-1"],
   });
-  await expect(page).toHaveTitle("Dashboard · Werkbank");
+  // The page of the run stays, and the focus goes to the step that is done now.
+  await expect(page.getByText("Drafted", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Draft" })).toBeFocused();
 });
 
 test("a refused field takes the focus, and says that it is wrong and why", async ({
@@ -165,7 +170,7 @@ test("a refused field takes the focus, and says that it is wrong and why", async
     { status: 422, fields: { people: "required", amount: "minimum" } },
     { status: 422, fields: { people: "required" } },
   ]);
-  await expect(page).toHaveTitle("Draft · Werkbank");
+  await expect(page).toHaveTitle("Q1 budget · Werkbank");
   await page.getByLabel("Title").fill("Report");
   await page.getByLabel("Title").press("Enter");
 
@@ -202,6 +207,6 @@ test("when the task is closed to the person, the focus goes to its heading", asy
   );
   await page.getByLabel("Title").fill("Report");
   await page.getByRole("button", { name: "Send" }).press("Enter");
-  await expect(page.getByText(/no longer waiting/)).toBeVisible();
+  await expect(page.getByText(/step closed before/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Draft" })).toBeFocused();
 });

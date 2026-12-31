@@ -37,7 +37,9 @@
 
   const control =
     "min-h-11 w-full rounded-md border border-control bg-surface px-3 py-2 text-fg disabled:opacity-60";
-  const idFor = (name: string) => `field-${name.replace(/[^\w-]/g, "_")}`;
+  // A page can show several forms with the same field names.
+  const uid = $props.id();
+  const idFor = (name: string) => `${uid}-${name.replace(/[^\w-]/g, "_")}`;
   const helpFor = (name: string) => `${idFor(name)}-help`;
   const zoneFor = (name: string) => `${idFor(name)}-zone`;
   const showsZone = (f: Field) =>

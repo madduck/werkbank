@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import { page } from "$app/state";
   import { ApiError, AuthRequiredError } from "#lib/api/client";
   import { redirectToLogin } from "#lib/api/auth";
@@ -9,6 +9,7 @@
     getMe,
     getProgress,
     getRun,
+    getTask,
     listWaitingInRun,
     renameRun,
     revertRun,
@@ -19,7 +20,6 @@
   import { formatTime } from "#lib/time";
   import { t } from "#lib/i18n/i18n.svelte";
   import { runStateLabel } from "#lib/run-names";
-  import FieldValue from "#lib/FieldValue.svelte";
   import { mustClear } from "#lib/session-scope";
   import { subscribe } from "#lib/live/socket";
   import { showToast } from "#lib/toast.svelte";
@@ -40,7 +40,7 @@
 
   let run = $state<RunView | null>(null);
   let progress = $state<RunProgress | null>(null);
-  /** The caller's waiting tasks in this run. Each open step links to its task. */
+  /** The caller's waiting tasks in this run, soonest deadline first. Each is a form in its step. */
   let myTasks = $state<TaskView[]>([]);
   let me = $state<CurrentUser | null>(null);
   let newName = $state("");
@@ -51,6 +51,9 @@
   /** The user whose reference data is on screen. Changing user clears it. */
   let loadedFor = $state<string | null>(null);
   let loading = $state(true);
+  /** Counts the reads, so that a slow one does not replace what a later one brought. */
+  let reads = 0;
+  let latest: Promise<void> = Promise.resolve();
 
   function fail(e: unknown): void {
     if (e instanceof AuthRequiredError) return redirectToLogin();
@@ -62,22 +65,31 @@
     );
   }
 
-  async function load() {
+  /** Reads the run. If another read starts meanwhile, this also waits for that one. */
+  function load(): Promise<void> {
+    return (latest = readAll(++reads));
+  }
+
+  async function readAll(read: number): Promise<void> {
     loading = true;
     try {
       const who = await getMe();
       me = who;
       if (mustClear(loadedFor, who.id)) {
         rows = [];
+        myTasks = [];
       }
       loadedFor = who.id;
       const id = page.params.id ?? "";
-      [run, progress, myTasks] = await Promise.all([
+      // Everything at once, so that data that come later do not push a form down.
+      const next = await Promise.all([
         getRun(id),
         getProgress(id),
-        listWaitingInRun(id),
+        loadTasks(id),
+        loadDeliverables(id),
       ]);
-      await loadDeliverables();
+      if (read !== reads) return latest;
+      [run, progress, myTasks, rows] = next;
     } catch (e) {
       fail(e);
     } finally {
@@ -85,14 +97,26 @@
     }
   }
 
-  async function loadDeliverables() {
+  /** Only reading one task brings the earlier answers for its form (ADR-0124). */
+  async function loadTasks(id: string): Promise<TaskView[]> {
+    const tasks = await Promise.all(
+      (await listWaitingInRun(id)).map((task) =>
+        getTask(task.id).catch((e) => {
+          if (e instanceof ApiError && e.status === 404) return null;
+          throw e;
+        }),
+      ),
+    );
+    return tasks.filter((task) => task?.status === "waiting") as TaskView[];
+  }
+
+  async function loadDeliverables(id: string): Promise<DeliverableRow[]> {
     try {
-      rows = toRows(await getDeliverables(page.params.id ?? ""));
+      return toRows(await getDeliverables(id));
     } catch (e) {
-      rows = [];
-      if (e instanceof AuthRequiredError) return redirectToLogin();
+      if (e instanceof AuthRequiredError) throw e;
       // The engine answers 404 for a run the caller cannot see (ADR-0074). Show no reference data.
-      if (e instanceof ApiError && e.status === 404) return;
+      if (e instanceof ApiError && e.status === 404) return [];
       if (e instanceof ApiError && e.status === 403) {
         showToast(t("run.refForbidden"), "error");
       } else if (e instanceof ApiError && e.status === 503) {
@@ -100,6 +124,7 @@
       } else {
         showToast(t("run.refFailed"), "error");
       }
+      return [];
     }
   }
 
@@ -237,10 +262,26 @@
     };
   }
 
+  /** Goes to a step, for the eyes and for the keyboard. */
+  async function show(activationId: string) {
+    await tick();
+    const step = document.getElementById(activationId);
+    step?.focus({ preventScroll: true });
+    step?.scrollIntoView();
+  }
+
+  /** After a step is done, the reader goes on with their next one here, or sees this one finished. */
+  async function submitted(done: TaskView) {
+    await load();
+    const next = myTasks.find((task) => task.id !== done.id);
+    await show((next ?? done).activation_id);
+  }
+
   const reload = coalesce(load);
 
   onMount(() => {
-    reload();
+    // The steps come after the page, so the browser cannot find the one in the address by itself.
+    load().then(() => show(page.url.hash.slice(1)));
     return subscribe({
       onConnect: reload,
       onNotice: (notice) => {
@@ -260,23 +301,15 @@
   <title>{run?.name ?? t("run.title")} · Werkbank</title>
 </svelte:head>
 
-<h1 class="mb-4 text-xl font-semibold">{t("run.title")}</h1>
+<h1 class="mb-4 text-xl font-semibold">{run?.name ?? t("run.title")}</h1>
 
 {#if loading && !run}
   <p class="text-muted">{t("common.loading")}</p>
 {:else if run}
   <ProcessOverview {run} {progress} />
   <dl class="mb-8 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
-    <dt class="text-muted">{t("run.name")}</dt>
-    <dd>{run.name ?? t("run.noName")}</dd>
     <dt class="text-muted">{t("run.status")}</dt>
     <dd>{runStateLabel(run)}</dd>
-    <dt class="text-muted">{t("run.started")}</dt>
-    <dd>
-      <time datetime={run.started_at} title={run.started_at}>
-        {formatTime(run.started_at) ?? run.started_at}
-      </time>
-    </dd>
     {#if run.completed_at}<dt class="text-muted">{t("run.completed")}</dt>
       <dd>
         <time datetime={run.completed_at} title={run.completed_at}>
@@ -290,8 +323,12 @@
       {t("run.steps")}
     </h2>
     {#if progress}<RunSteps
+        startedAt={run.started_at}
         {progress}
         tasks={myTasks}
+        {rows}
+        onSubmitted={submitted}
+        onStale={load}
         onSendBack={confirmSendBack}
         onUndo={confirmUndo}
         onClose={confirmClose}
@@ -332,37 +369,6 @@
         </p>{/if}
     </form>
   {/if}
-
-  <section aria-labelledby="ref-heading">
-    <h2 id="ref-heading" class="mb-1 text-lg font-medium">
-      {t("run.refTitle")}
-    </h2>
-    <p class="mb-4 text-sm text-muted">{t("run.refHint")}</p>
-
-    {#if rows.length === 0}
-      <p class="text-muted">{t("run.nothingToShow")}</p>
-    {:else}
-      {#each rows as row (row.step)}
-        <div class="mb-4 border-b border-border pb-3">
-          <h3 class="text-sm font-medium">{row.name}</h3>
-          {#if !row.present}
-            <p class="text-sm text-muted">{t("run.noRecord")}</p>
-          {:else}
-            <dl
-              class="mt-1 grid grid-cols-[fit-content(50%)_1fr] gap-x-4 gap-y-1 text-sm"
-            >
-              {#each row.fields as { label, value, link }, i (i)}
-                <dt class="break-words text-muted">{label}</dt>
-                <dd class="whitespace-pre-wrap break-words">
-                  <FieldValue {value} {link} />
-                </dd>
-              {/each}
-            </dl>
-          {/if}
-        </div>
-      {/each}
-    {/if}
-  </section>
 {/if}
 
 <ConfirmDialog bind:pending />

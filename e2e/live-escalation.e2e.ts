@@ -67,12 +67,12 @@ test("live: a step goes to someone else after a minute", async ({ page }) => {
 
     // The page follows the change by itself when the time is over.
     await page.goto(`/runs/${run.id}`);
-    await expect(steps.first()).toContainText("Waiting on mary");
-    await expect(steps.first()).toContainText("given to others", {
+    await expect(steps.nth(1)).toContainText("Waiting on mary");
+    await expect(steps.nth(1)).toContainText("given to others", {
       timeout: 90_000,
     });
-    await expect(steps.nth(1)).toContainText("Waiting on ben");
-    await expect(steps.nth(1)).toContainText("Then the step ends by itself.");
+    await expect(steps.nth(2)).toContainText("Waiting on ben");
+    await expect(steps.nth(2)).toContainText("Then the step ends by itself.");
 
     await signIn(page, "ben", password);
     await openTask(page, run.id);

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "./stubbed";
+import { aroundTask, expect, test, type Page } from "./stubbed";
 
 // Times of day in a task form, in the zone of the process (engine ADR-0130). The engine is stubbed.
 // The reader is far from that zone, so a conversion would show.
@@ -36,8 +36,14 @@ async function open(page: Page, properties: Record<string, unknown>) {
       sent.push(route.request().postDataJSON());
       return route.fulfill({ json: {} });
     }
-    if (["/tasks", "/runs", "/definitions"].includes(path))
-      return route.fulfill({ json: { items: [], next_cursor: null } });
+    const around = aroundTask(path, {
+      id: "t1",
+      activation_id: "a1",
+      step_id: "plan",
+      step_name: "Plan",
+      status: sent.length ? "submitted" : "waiting",
+    });
+    if (around) return route.fulfill({ json: around });
     return route.fulfill({ status: 404, json: { type: "about:blank" } });
   });
   await page.goto("/tasks/t1");

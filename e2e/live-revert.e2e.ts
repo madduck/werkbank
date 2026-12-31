@@ -1,6 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
-import { api, ignoreStoredLanguage, openTask, signIn } from "./live-account";
+import {
+  api,
+  ignoreStoredLanguage,
+  openTask,
+  signIn,
+  taskField,
+} from "./live-account";
 
 // Live spec: no stubs. It needs the seeded "Team sign-off" process.
 const PASSWORD = process.env.PROZESSWERK_DB_SEED_PASSWORD ?? "";
@@ -31,7 +37,7 @@ test("live: work goes back, starts from the earlier answers, and that can be und
 
   try {
     await openTask(page, run.id);
-    await page.getByRole("textbox").fill(summary);
+    await taskField(page).fill(summary);
     await page.getByRole("button", { name: "Draft done", exact: true }).click();
     await expect(page.getByText("Drafted", { exact: true })).toBeVisible();
 
@@ -55,11 +61,11 @@ test("live: work goes back, starts from the earlier answers, and that can be und
     await expect(dialog).toContainText("continues as it was before");
     await dialog.getByRole("button", { name: "Undo", exact: true }).click();
     await expect(page.getByText("mary undid this.")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Sign-off" })).toBeVisible();
+    await expect(step(page, "Sign-off").locator("form")).toBeVisible();
     await page.getByRole("button", { name: "Send back to Draft…" }).click();
     await dialog.getByLabel(/^Reason/).fill("The total is missing");
     await confirm.click();
-    await expect(page.getByRole("link", { name: "Sign-off" })).toHaveCount(0);
+    await expect(step(page, "Sign-off").locator("form")).toHaveCount(0);
 
     // Ben sees that it went back, but not why.
     await signIn(page, "ben", password);
@@ -74,15 +80,15 @@ test("live: work goes back, starts from the earlier answers, and that can be und
     await openTask(page, run.id);
     await expect(page.getByText("mary sent this back")).toBeVisible();
     await expect(page.getByText("The total is missing")).toBeVisible();
-    await expect(page.getByRole("textbox")).toHaveValue(summary);
-    await page.getByRole("textbox").fill(`${summary}, total 100`);
+    await expect(taskField(page)).toHaveValue(summary);
+    await taskField(page).fill(`${summary}, total 100`);
     await page.getByRole("button", { name: "Draft done", exact: true }).click();
     await expect(page.getByText("Drafted", { exact: true })).toBeVisible();
 
     // Now only an administrator can undo it, with a reason.
     await signIn(page, "mary", password);
     await page.goto(`/runs/${run.id}`);
-    await expect(page.getByRole("link", { name: "Sign-off" })).toBeVisible();
+    await expect(step(page, "Sign-off").locator("form")).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Undo", exact: true }),
     ).toHaveCount(0);

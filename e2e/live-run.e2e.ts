@@ -1,6 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { api, ignoreStoredLanguage, openTask, signIn } from "./live-account";
+import {
+  api,
+  ignoreStoredLanguage,
+  openTask,
+  signIn,
+  taskField,
+} from "./live-account";
 
 // Live spec: no stubs. It starts a run of the seeded "Team sign-off" process on the real engine and
 // checks what people see. Tasks are found by run id, so runs left by a crash do not matter.
@@ -30,7 +36,7 @@ test("live: a non-admin names and renames a run, and people see input values, st
 
   try {
     await openTask(page, run.id);
-    await page.getByRole("textbox").fill(summary);
+    await taskField(page).fill(summary);
     await page.getByRole("button", { name: "Draft done", exact: true }).click();
     await expect(page.getByText("Drafted", { exact: true })).toBeVisible();
 
@@ -43,8 +49,9 @@ test("live: a non-admin names and renames a run, and people see input values, st
     const steps = page
       .getByRole("region", { name: "Steps" })
       .getByRole("listitem");
-    await expect(steps.first()).toHaveText(/Draft\s+Done .*Done by jane/s);
-    await expect(steps.nth(1)).toContainText("Open since");
+    await expect(steps.first()).toContainText("Started");
+    await expect(steps.nth(1)).toHaveText(/Draft\s+Done .*Done by jane/s);
+    await expect(steps.nth(2)).toContainText("Open since");
     await expect(steps.last()).toContainText("Not started");
     const renamed = `${name}, renamed`;
     await page.getByLabel("New name", { exact: true }).fill(renamed);
@@ -74,7 +81,7 @@ test("live: a non-admin names and renames a run, and people see input values, st
     ).toHaveAttribute("href", `/runs/${run.id}`);
     await openTask(page, run.id);
     await expect(
-      page.getByText("summary from Draft", { exact: true }),
+      page.getByRole("term").filter({ hasText: /^summary$/ }),
     ).toBeVisible();
     await expect(page.getByText(summary, { exact: true })).toBeVisible();
   } finally {

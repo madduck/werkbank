@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "./stubbed";
+import { aroundTask, expect, test, type Page } from "./stubbed";
 
 // Blocking a step, and what others read about it. The live spec covers the engine's side.
 const person = (name: string) => ({ id: `id-${name}`, display_name: name });
@@ -50,6 +50,11 @@ async function open(
             : { type: `https://prozesswerk.example/problems/${problem}` },
       });
     }
+    const around = aroundTask(path, {
+      ...task,
+      status: sent.length && status === 200 ? "submitted" : "waiting",
+    });
+    if (around) return route.fulfill({ json: around });
     return route.fulfill({ status: 404, json: { type: "about:blank" } });
   });
   await page.goto("/tasks/t1");

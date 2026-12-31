@@ -9,6 +9,7 @@
   --color-border: var(--border);
   --color-control: var(--control);
   --color-danger: var(--danger);
+  --color-done: var(--done);
   --color-toast: var(--toast);
   /* The diagram canvas is white. The dark themes invert it (see .bpmn-canvas below). */
   --color-paper: #ffffff;

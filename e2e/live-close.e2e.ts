@@ -77,7 +77,7 @@ test("live: a vote closed too early starts again, and the next one ends the run"
     await done("Abstained");
     await signIn(page, "jane", password);
     const votes = page.getByRole("region", { name: "Votes for you to close" });
-    await votes.locator(`a[href="/runs/${run.id}"]`).click();
+    await votes.locator(`a[href^="/runs/${run.id}#"]`).click();
     await expect(steps.filter({ hasText: "Check" })).toContainText(
       "0 of 2 needed approvals · 1 abstained · 1 not answered yet",
     );
