@@ -100,7 +100,8 @@ The stack runs its own PostgreSQL container by default. To use another server:
    in the engine's `docs/operations.md`.
 2. Set `PROZESSWERK_DB_HOST` to the server, set `PROZESSWERK_DB_PORT` if it is
    not 5432, and remove `COMPOSE_PROFILES=database`. Do not use `localhost`,
-   which is the container itself.
+   which is the container itself. `PROZESSWERK_DB_ENDPOINT` in `.env` is derived
+   from these settings, so change the settings, not the endpoint.
 3. For a server on another machine, set
    `PROZESSWERK_DB_OPTIONS=?sslmode=require`. Otherwise the connection can be
    unencrypted. This option does not check the server's certificate.
@@ -145,7 +146,8 @@ start.
 
 Since this change, `.env` must also contain these keys. Copy them from `.env.example`: `PROZESSWERK_BIND`,
 `PROZESSWERK_TRUSTED_PROXIES`, `PROZESSWERK_DB_HOST`, `PROZESSWERK_DB_PORT`,
-`PROZESSWERK_DB_OPTIONS` (it may be empty) and `PROZESSWERK_LOCALAUTH_ENABLED`.
+`PROZESSWERK_DB_OPTIONS` (it may be empty), `PROZESSWERK_DB_ENDPOINT` and
+`PROZESSWERK_LOCALAUTH_ENABLED`.
 
 To upgrade, make a backup, update this checkout and run:
 

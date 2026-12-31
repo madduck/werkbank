@@ -65,7 +65,7 @@ services:
     image: &engine docker.io/madduck/prozesswerk:latest
     command: ["alembic", "upgrade", "head"]
     environment:
-      PROZESSWERK_DATABASE_URL: postgresql+psycopg://migrator:${PROZESSWERK_DB_MIGRATOR_PASSWORD:?set PROZESSWERK_DB_MIGRATOR_PASSWORD}@${PROZESSWERK_DB_HOST:?}:${PROZESSWERK_DB_PORT:?}/${PROZESSWERK_DB_NAME:?}${PROZESSWERK_DB_OPTIONS?}
+      PROZESSWERK_DATABASE_URL: postgresql+psycopg://migrator:${PROZESSWERK_DB_MIGRATOR_PASSWORD:?set PROZESSWERK_DB_MIGRATOR_PASSWORD}@${PROZESSWERK_DB_ENDPOINT:?}
     depends_on:
       postgres:
         condition: service_healthy
@@ -75,11 +75,11 @@ services:
     image: *engine
     restart: unless-stopped
     # Never publish its port: it believes X-Forwarded-For from any peer.
-    # The three database URLs differ only in their login. The host, port, name
-    # and options come from the DB_* keys in .env.
+    # The three database URLs differ only in their login. The endpoint (host, port,
+    # name and options) is composed once, in .env.
     environment:
-      PROZESSWERK_DATABASE_URL: postgresql+psycopg://runtime:${PROZESSWERK_DB_RUNTIME_PASSWORD:?set PROZESSWERK_DB_RUNTIME_PASSWORD}@${PROZESSWERK_DB_HOST:?}:${PROZESSWERK_DB_PORT:?}/${PROZESSWERK_DB_NAME:?}${PROZESSWERK_DB_OPTIONS?}
-      PROZESSWERK_DATA_DATABASE_URL: postgresql+psycopg://reader:${PROZESSWERK_DB_READER_PASSWORD:?set PROZESSWERK_DB_READER_PASSWORD}@${PROZESSWERK_DB_HOST:?}:${PROZESSWERK_DB_PORT:?}/${PROZESSWERK_DB_NAME:?}${PROZESSWERK_DB_OPTIONS?}
+      PROZESSWERK_DATABASE_URL: postgresql+psycopg://runtime:${PROZESSWERK_DB_RUNTIME_PASSWORD:?set PROZESSWERK_DB_RUNTIME_PASSWORD}@${PROZESSWERK_DB_ENDPOINT:?}
+      PROZESSWERK_DATA_DATABASE_URL: postgresql+psycopg://reader:${PROZESSWERK_DB_READER_PASSWORD:?set PROZESSWERK_DB_READER_PASSWORD}@${PROZESSWERK_DB_ENDPOINT:?}
       PROZESSWERK_SESSION_SIGNING_KEY: ${PROZESSWERK_SESSION_SIGNING_KEY:?set PROZESSWERK_SESSION_SIGNING_KEY}
       PROZESSWERK_ORIGIN: ${PROZESSWERK_ORIGIN:?set PROZESSWERK_ORIGIN}
       PROZESSWERK_LOCALAUTH_ENABLED: ${PROZESSWERK_LOCALAUTH_ENABLED:?}
