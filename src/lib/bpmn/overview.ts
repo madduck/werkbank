@@ -1,5 +1,4 @@
 import type { RunProgress, RunView } from "#lib/api/types";
-import type { MessageKey } from "#lib/i18n/en";
 
 /** How a part of the process looks. The CSS classes are `pw-<mark>` in `app.css`. */
 export type Mark = "done" | "current" | "todo";
@@ -100,30 +99,4 @@ export function overviewMarks(
     if (status !== "stopped")
       marks[id] = status === "open" ? "current" : "done";
   return marks;
-}
-
-/** The same in words, for people who cannot see the diagram. */
-export function overviewSteps(
-  progress: RunProgress,
-): { id: string; name: string; state: MessageKey }[] {
-  const states: Partial<Record<string, MessageKey>> = {
-    done: "run.step.done",
-    open: "run.overview.current",
-    stopped: "run.step.stopped",
-  };
-  return [
-    ...progress.items.flatMap((step) => {
-      const state = states[step.status];
-      return state
-        ? [{ id: step.id, name: step.step_name ?? step.step_id, state }]
-        : [];
-    }),
-    ...progress.upcoming.map((step) => ({
-      id: step.id,
-      name: step.name ?? step.id,
-      state: (step.certain
-        ? "run.step.upcoming"
-        : "run.step.possible") as MessageKey,
-    })),
-  ];
 }

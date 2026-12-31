@@ -151,6 +151,10 @@ must not start a refresh.
   the open steps, then those to come (`src/lib/timeline.ts`). Each step has the
   data that the reader may see, and the form of the reader's own task. `#` and
   the ID of an activation lead to a step. `/tasks/{id}` only redirects there.
+- The process is drawn from top to bottom beside the steps, and folded above them
+  on a narrow screen. `src/lib/bpmn/vertical.ts` swaps the axes of the layout
+  before bpmn-js draws it. The picture shows each step once, as it stands now.
+  The steps show every opening.
 - The page reads the run again when it changes. That must never replace what
   someone typed, or move the focus.
 - Deliverables are reference data. Never use them to prefill a form. Keep them

@@ -24,8 +24,14 @@
 
   let { children }: { children: Snippet } = $props();
   let me = $state<CurrentUser | null>(null);
-  /** The editor needs the whole width. */
-  const wide = $derived(page.route.id?.startsWith("/definitions/") ?? false);
+  /** The editor needs the whole width. A run has the process beside its steps. */
+  const width = $derived(
+    page.route.id?.startsWith("/definitions/")
+      ? ""
+      : page.route.id === "/runs/[id]"
+        ? "max-w-6xl"
+        : "max-w-3xl",
+  );
   // Keeps the document language, which screen readers use, in step with the chosen language.
   $effect(() => {
     document.documentElement.lang = i18n.current;
@@ -96,7 +102,7 @@
         />
       </div>
     </header>
-    <main class="mx-auto w-full min-w-0 flex-1 p-4 {wide ? '' : 'max-w-3xl'}">
+    <main class="mx-auto w-full min-w-0 flex-1 p-4 {width}">
       {@render children()}
     </main>
   </div>

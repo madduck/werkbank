@@ -56,6 +56,9 @@
   /** The user whose reference data is on screen. Changing user clears it. */
   let loadedFor = $state<string | null>(null);
   let loading = $state(true);
+  let room = $state(0);
+  /** Whether there is room for the process beside the steps. */
+  const beside = $derived(room >= 800);
   /** Counts the reads, so that a slow one does not replace what a later one brought. */
   let reads = 0;
   let latest: Promise<void> = Promise.resolve();
@@ -310,76 +313,86 @@
   <title>{run?.name ?? t("run.title")} · Werkbank</title>
 </svelte:head>
 
-<h1 class="mb-4 text-xl font-semibold">{run?.name ?? t("run.title")}</h1>
+<div bind:clientWidth={room}>
+  <h1 class="mb-4 text-xl font-semibold">{run?.name ?? t("run.title")}</h1>
 
-{#if loading && !run}
-  <p class="text-muted">{t("common.loading")}</p>
-{:else if run}
-  <ProcessOverview {run} {progress} />
-  <dl class="mb-8 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
-    <dt class="text-muted">{t("run.status")}</dt>
-    <dd>{runStateLabel(run)}</dd>
-    {#if run.completed_at}<dt class="text-muted">{t("run.completed")}</dt>
-      <dd>
-        <time datetime={run.completed_at} title={run.completed_at}>
-          {formatTime(run.completed_at) ?? run.completed_at}
-        </time>
-      </dd>{/if}
-  </dl>
-
-  <section aria-labelledby="steps-heading" class="mb-8">
-    <h2 id="steps-heading" class="mb-2 text-lg font-medium">
-      {t("run.steps")}
-    </h2>
-    {#if progress}<RunSteps
-        startedAt={run.started_at}
-        {progress}
-        tasks={myTasks}
-        {proxies}
-        {rows}
-        onSubmitted={submitted}
-        onStale={load}
-        onSendBack={confirmSendBack}
-        onUndo={confirmUndo}
-        onClose={confirmClose}
-      />{/if}
-  </section>
-
-  {#if me && run.starter_id === me.id}
-    <form onsubmit={rename} class="mb-8 space-y-2">
-      <div class="flex flex-wrap items-end gap-3">
-        <div class="space-y-1">
-          <label for="run-name" class="text-sm font-medium">
-            {t("run.newName")}
-          </label>
-          <input
-            id="run-name"
-            type="text"
-            maxlength="120"
-            bind:value={newName}
-            disabled={renaming}
-            aria-describedby={renameError ? "run-name-error" : undefined}
-            class="rounded-md border border-control bg-surface px-3 py-2 text-fg disabled:opacity-60"
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={renaming || newName.trim() === ""}
-          class="min-h-11 rounded-md border border-control px-4 disabled:opacity-50"
-        >
-          {renaming ? t("run.saving") : t("run.save")}
-        </button>
+  {#if loading && !run}
+    <p class="text-muted">{t("common.loading")}</p>
+  {:else if run}
+    <div class={{ "grid grid-cols-[minmax(0,1fr)_17rem] gap-8": beside }}>
+      <div class={{ "col-start-2 row-start-1": beside }}>
+        <ProcessOverview {run} {progress} {beside} />
       </div>
-      {#if renameError}<p
-          id="run-name-error"
-          role="alert"
-          class="text-sm text-danger"
+      <div class={{ "col-start-1 row-start-1 min-w-0 max-w-3xl": beside }}>
+        <dl
+          class="mb-8 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm"
         >
-          {renameError}
-        </p>{/if}
-    </form>
+          <dt class="text-muted">{t("run.status")}</dt>
+          <dd>{runStateLabel(run)}</dd>
+          {#if run.completed_at}<dt class="text-muted">{t("run.completed")}</dt>
+            <dd>
+              <time datetime={run.completed_at} title={run.completed_at}>
+                {formatTime(run.completed_at) ?? run.completed_at}
+              </time>
+            </dd>{/if}
+        </dl>
+
+        <section aria-labelledby="steps-heading" class="mb-8">
+          <h2 id="steps-heading" class="mb-2 text-lg font-medium">
+            {t("run.steps")}
+          </h2>
+          {#if progress}<RunSteps
+              startedAt={run.started_at}
+              {progress}
+              tasks={myTasks}
+              {proxies}
+              {rows}
+              onSubmitted={submitted}
+              onStale={load}
+              onSendBack={confirmSendBack}
+              onUndo={confirmUndo}
+              onClose={confirmClose}
+            />{/if}
+        </section>
+
+        {#if me && run.starter_id === me.id}
+          <form onsubmit={rename} class="mb-8 space-y-2">
+            <div class="flex flex-wrap items-end gap-3">
+              <div class="space-y-1">
+                <label for="run-name" class="text-sm font-medium">
+                  {t("run.newName")}
+                </label>
+                <input
+                  id="run-name"
+                  type="text"
+                  maxlength="120"
+                  bind:value={newName}
+                  disabled={renaming}
+                  aria-describedby={renameError ? "run-name-error" : undefined}
+                  class="rounded-md border border-control bg-surface px-3 py-2 text-fg disabled:opacity-60"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={renaming || newName.trim() === ""}
+                class="min-h-11 rounded-md border border-control px-4 disabled:opacity-50"
+              >
+                {renaming ? t("run.saving") : t("run.save")}
+              </button>
+            </div>
+            {#if renameError}<p
+                id="run-name-error"
+                role="alert"
+                class="text-sm text-danger"
+              >
+                {renameError}
+              </p>{/if}
+          </form>
+        {/if}
+        {#if me?.is_admin}<RunCommands {run} onChanged={load} />{/if}
+      </div>
+    </div>
   {/if}
-  {#if me?.is_admin}<RunCommands {run} onChanged={load} />{/if}
-{/if}
+</div>
 
 <ConfirmDialog bind:pending />

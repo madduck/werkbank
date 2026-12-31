@@ -8,6 +8,8 @@ import type { Mark, ProcessGraph } from "./overview";
 const MARGIN = 10;
 /** The bpmn.io logo sits in the bottom corner. Its licence wants it visible and not overlapped. */
 const LOGO_HEIGHT = 44;
+/** The smallest scale for the sake of the height. The text is 12 px at full size. */
+const MIN_SCALE = 0.75;
 
 /** The colours of the page, for a diagram without a white canvas. They follow the theme. */
 export const PAGE_COLOURS = {
@@ -18,11 +20,12 @@ export const PAGE_COLOURS = {
 
 /**
  * A drawn process. `mark` highlights its parts by element ID, and replaces the earlier marks. `fit` gives
- * the container the size of the process, scaled down if it is wider than `width`.
+ * the container the size of the process, scaled down to `width`, and to `height` as long as the text
+ * stays readable.
  */
 export interface Diagram {
   graph: ProcessGraph;
-  fit(width: number): void;
+  fit(width: number, height: number): void;
   mark(marks: Record<string, Mark>): void;
   destroy(): void;
 }
@@ -108,10 +111,14 @@ export async function drawDiagram(
   let applied: Record<string, Mark> = {};
   return {
     graph: toGraph(registry.getAll()),
-    fit(room) {
+    fit(room, tall) {
       const width = inner.width + 2 * MARGIN;
       const height = inner.height + 2 * MARGIN;
-      const scale = Math.min(1, room / width);
+      const scale = Math.min(
+        1,
+        room / width,
+        Math.max(MIN_SCALE, (tall - LOGO_HEIGHT) / height),
+      );
       container.style.width = `${width * scale}px`;
       container.style.height = `${height * scale + LOGO_HEIGHT}px`;
       canvas.resized();

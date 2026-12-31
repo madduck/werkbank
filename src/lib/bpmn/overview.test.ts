@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ActivationView, RunProgress } from "#lib/api/types";
-import {
-  overviewMarks,
-  overviewSteps,
-  type Mark,
-  type ProcessGraph,
-} from "./overview";
+import { overviewMarks, type Mark, type ProcessGraph } from "./overview";
 
 /** Items are `step:status`, in the order in which they opened. */
 const progress = (items: string[], upcoming: string[] = []) =>
@@ -164,23 +159,5 @@ describe("overviewMarks", () => {
     const marks = overviewMarks(timed, progress(["ask:open"]), running);
     expect(marks).not.toHaveProperty("ask_due");
     expect(marks.pay_due).toBe("todo");
-  });
-});
-
-describe("overviewSteps", () => {
-  it("says in words where each step stands, and leaves out undone work", () => {
-    const steps = overviewSteps({
-      ...progress(["ask:reverted", "ask:done", "review:open"]),
-      upcoming: [
-        { id: "pay", name: "Pay", certain: true },
-        { id: "fix", name: null, certain: false },
-      ],
-    });
-    expect(steps.map(({ name, state }) => [name, state])).toEqual([
-      ["ask", "run.step.done"],
-      ["review", "run.overview.current"],
-      ["Pay", "run.step.upcoming"],
-      ["fix", "run.step.possible"],
-    ]);
   });
 });
