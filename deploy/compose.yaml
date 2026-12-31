@@ -1,6 +1,7 @@
 # Caddy, Werkbank, the engine and PostgreSQL behind one HTTP port, 41414.
-# Settings come from deploy/.env. A key that is not set there is left out, so an
-# optional setting is on only when you set it.
+# Settings come from deploy/.env. Every default is in deploy/.env.example, and
+# this file sets none: a required key that is missing stops Compose. An optional
+# key that is not set is left out, so an optional setting is on only when set.
 # A TLS proxy must stand in front. Setup: docs/deployment.md, "Compose".
 name: werkbank
 
@@ -15,9 +16,9 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
     environment:
-      TRUSTED_PROXIES: ${PROZESSWERK_TRUSTED_PROXIES:-private_ranges}
+      TRUSTED_PROXIES: ${PROZESSWERK_TRUSTED_PROXIES:?}
     ports:
-      - "${PROZESSWERK_BIND:-0.0.0.0}:41414:41414"
+      - "${PROZESSWERK_BIND:?}:41414:41414"
     depends_on:
       api:
         condition: service_healthy
@@ -40,10 +41,10 @@ services:
     # Starts only with COMPOSE_PROFILES=database in .env.
     profiles: [database]
     environment:
-      POSTGRES_DB: ${PROZESSWERK_DB_NAME:?set PROZESSWERK_DB_NAME}
+      POSTGRES_DB: ${PROZESSWERK_DB_NAME:?}
       POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
       # The server and its tools read this port, so it is the same everywhere.
-      PGPORT: ${PROZESSWERK_DB_PORT:-5432}
+      PGPORT: ${PROZESSWERK_DB_PORT:?}
     secrets:
       - postgres_password
     configs:
@@ -64,7 +65,7 @@ services:
     image: &engine docker.io/madduck/prozesswerk:latest
     command: ["alembic", "upgrade", "head"]
     environment:
-      PROZESSWERK_DATABASE_URL: postgresql+psycopg://migrator:${PROZESSWERK_DB_MIGRATOR_PASSWORD:?set PROZESSWERK_DB_MIGRATOR_PASSWORD}@${PROZESSWERK_DB_HOST:-postgres}:${PROZESSWERK_DB_PORT:-5432}/${PROZESSWERK_DB_NAME}${PROZESSWERK_DB_OPTIONS:-}
+      PROZESSWERK_DATABASE_URL: postgresql+psycopg://migrator:${PROZESSWERK_DB_MIGRATOR_PASSWORD:?set PROZESSWERK_DB_MIGRATOR_PASSWORD}@${PROZESSWERK_DB_HOST:?}:${PROZESSWERK_DB_PORT:?}/${PROZESSWERK_DB_NAME:?}${PROZESSWERK_DB_OPTIONS?}
     depends_on:
       postgres:
         condition: service_healthy
@@ -74,12 +75,14 @@ services:
     image: *engine
     restart: unless-stopped
     # Never publish its port: it believes X-Forwarded-For from any peer.
+    # The three database URLs differ only in their login. The host, port, name
+    # and options come from the DB_* keys in .env.
     environment:
-      PROZESSWERK_DATABASE_URL: postgresql+psycopg://runtime:${PROZESSWERK_DB_RUNTIME_PASSWORD:?set PROZESSWERK_DB_RUNTIME_PASSWORD}@${PROZESSWERK_DB_HOST:-postgres}:${PROZESSWERK_DB_PORT:-5432}/${PROZESSWERK_DB_NAME}${PROZESSWERK_DB_OPTIONS:-}
-      PROZESSWERK_DATA_DATABASE_URL: postgresql+psycopg://reader:${PROZESSWERK_DB_READER_PASSWORD:?set PROZESSWERK_DB_READER_PASSWORD}@${PROZESSWERK_DB_HOST:-postgres}:${PROZESSWERK_DB_PORT:-5432}/${PROZESSWERK_DB_NAME}${PROZESSWERK_DB_OPTIONS:-}
+      PROZESSWERK_DATABASE_URL: postgresql+psycopg://runtime:${PROZESSWERK_DB_RUNTIME_PASSWORD:?set PROZESSWERK_DB_RUNTIME_PASSWORD}@${PROZESSWERK_DB_HOST:?}:${PROZESSWERK_DB_PORT:?}/${PROZESSWERK_DB_NAME:?}${PROZESSWERK_DB_OPTIONS?}
+      PROZESSWERK_DATA_DATABASE_URL: postgresql+psycopg://reader:${PROZESSWERK_DB_READER_PASSWORD:?set PROZESSWERK_DB_READER_PASSWORD}@${PROZESSWERK_DB_HOST:?}:${PROZESSWERK_DB_PORT:?}/${PROZESSWERK_DB_NAME:?}${PROZESSWERK_DB_OPTIONS?}
       PROZESSWERK_SESSION_SIGNING_KEY: ${PROZESSWERK_SESSION_SIGNING_KEY:?set PROZESSWERK_SESSION_SIGNING_KEY}
       PROZESSWERK_ORIGIN: ${PROZESSWERK_ORIGIN:?set PROZESSWERK_ORIGIN}
-      PROZESSWERK_LOCALAUTH_ENABLED: ${PROZESSWERK_LOCALAUTH_ENABLED:-true}
+      PROZESSWERK_LOCALAUTH_ENABLED: ${PROZESSWERK_LOCALAUTH_ENABLED:?}
       # Optional: set in .env only when used. Unset keys are not passed on.
       PROZESSWERK_SESSION_TTL:
       PROZESSWERK_LOCALAUTH_LIMITS:

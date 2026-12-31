@@ -49,7 +49,9 @@ Run these commands in `deploy/`.
    Git ignores it. Keep it private.
 
 2. Fill in `.env`. The comments explain each setting. Generate each password and
-   key with `openssl rand -hex 32`. Unset any `PROZESSWERK_*` variables in your
+   key with `openssl rand -hex 32`. `.env` holds every default, copied from
+   `.env.example`. To change a default, edit `.env`, not `compose.yaml`, then run
+   `docker compose up --detach` again. Unset any `PROZESSWERK_*` variables in your
    shell, because they override `.env`.
 3. Start the stack:
 
@@ -138,8 +140,12 @@ Two settings changed their form:
   the stack's own database. Without it, the database does not start.
 - `PROZESSWERK_DB_HOST` takes no port. Put the port in `PROZESSWERK_DB_PORT`.
 
-Compose stops if a required name is missing, but not for the optional ones. If
-you used `PWK_BIND` and do not rename it, port 41414 listens on every address.
+Compose stops if a required key is missing, so a renamed key shows at the first
+start.
+
+Since this change, `.env` must also contain these keys. Copy them from `.env.example`: `PROZESSWERK_BIND`,
+`PROZESSWERK_TRUSTED_PROXIES`, `PROZESSWERK_DB_HOST`, `PROZESSWERK_DB_PORT`,
+`PROZESSWERK_DB_OPTIONS` (it may be empty) and `PROZESSWERK_LOCALAUTH_ENABLED`.
 
 To upgrade, make a backup, update this checkout and run:
 
